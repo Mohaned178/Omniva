@@ -80,6 +80,15 @@ export {
   UpdateRecordRequestSchema,
   type UpdateRecordRequest,
 } from './records/update-record-request.js';
+export {
+  DeliveryProblemKindSchema,
+  EmailDeliverySchema,
+  TestNotificationResultSchema,
+  type DeliveryProblemKind,
+  type EmailDelivery,
+  type TestNotificationResult,
+} from './notifications/email-delivery.js';
+export { EmailEventSchema, type EmailEvent } from './notifications/email-event.js';
 export { ReminderStatusSchema, type ReminderStatus } from './reminders/reminder-status.js';
 export {
   SetReminderStatusRequestSchema,

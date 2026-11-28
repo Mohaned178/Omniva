@@ -1,5 +1,6 @@
 import { Module, type OnModuleInit } from '@nestjs/common';
 import { IdentityWorkerModule } from '../identity/identity-worker.module.js';
+import { NotificationsWorkerModule } from '../notifications/notifications-worker.module.js';
 import { RecordChangeSubscribers } from '../records/change-notifications/record-change-subscribers.js';
 import { RecordsWorkerModule } from '../records/records-worker.module.js';
 import { WorkspacesWorkerModule } from '../workspaces/workspaces-worker.module.js';
@@ -15,7 +16,12 @@ import { ReminderSchedule } from './reminder-schedule.js';
  * step with its changes, delivers them as they come due, and reconciles them every day.
  */
 @Module({
-  imports: [RecordsWorkerModule, WorkspacesWorkerModule, IdentityWorkerModule],
+  imports: [
+    RecordsWorkerModule,
+    WorkspacesWorkerModule,
+    IdentityWorkerModule,
+    NotificationsWorkerModule,
+  ],
   providers: [
     ReminderSchedule,
     ReminderDeliveries,

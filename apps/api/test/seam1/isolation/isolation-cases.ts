@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import type { CurrentSession } from '@omniva/schemas';
 import { expect } from 'vitest';
+import { signedEmailEvent } from '../support/email-events.js';
+import { MailCatcher } from '../support/mail-catcher.js';
 import type { RawRequest, Visitor } from '../support/visitor.js';
 
 /** The user whose data an intruder from another workspace tries to reach. */
@@ -21,6 +23,39 @@ interface Target extends RawRequest {
 type IsolationCase = (victim: Victim) => Promise<Target>;
 
 const INTRUDERS_PASSWORD = 'an intruder chose this password';
+/** A time zone few would choose, so finding it in a response gives the victim's settings away. */
+const VICTIMS_TIME_ZONE = 'Pacific/Chatham';
+
+/** The victim's workspace settings, made their own, and a check that they stay so. */
+async function settingsOf({ user, session }: Victim) {
+  const params = { workspaceId: session.personalWorkspace.id };
+  const chosen = {
+    timeZone: VICTIMS_TIME_ZONE,
+    quietHours: { startsAt: '21:17', endsAt: '05:43' },
+  };
+  await user.api.PUT('/v1/workspaces/{workspaceId}/settings', {
+    params: { path: params },
+    body: chosen,
+  });
+  return {
+    params,
+    secrets: [VICTIMS_TIME_ZONE, '21:17'],
+    expectUnharmed: async () => {
+      const { data } = await user.api.GET('/v1/workspaces/{workspaceId}/settings', {
+        params: { path: params },
+      });
+      expect(data).toEqual(chosen);
+    },
+  };
+}
+
+/** The victim's email delivery stays as it was: no problem planted, none cleared. */
+const deliveryUnharmed =
+  ({ user }: Victim) =>
+  async (): Promise<void> => {
+    const { data } = await user.api.GET('/v1/email-delivery');
+    expect(data?.problem).toBeNull();
+  };
 
 /** The victim's session survived: they are still signed in as themselves. */
 const stillSignedIn =
@@ -177,6 +212,38 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
       },
     };
   },
+
+  getWorkspaceSettings: settingsOf,
+
+  // Changing the victim's time zone or quiet hours must fail and leave them as they chose.
+  updateWorkspaceSettings: async (victim) => ({
+    ...(await settingsOf(victim)),
+    body: { timeZone: 'Asia/Tokyo', quietHours: null },
+  }),
+
+  // A user's email delivery is their own; the intruder can only ever see their own.
+  getEmailDelivery: (victim) => Promise.resolve({ expectUnharmed: deliveryUnharmed(victim) }),
+
+  // A test notification goes only to the caller's own address, never to the victim's.
+  sendTestNotification: (victim) =>
+    Promise.resolve({
+      expectUnharmed: async () => {
+        const toVictim = await new MailCatcher().messagesTo(victim.session.user.email);
+        expect(toVictim.filter(({ subject }) => subject.startsWith('Test notification'))).toEqual(
+          [],
+        );
+      },
+    }),
+
+  // An email event forged without the provider's key must not mark the victim's address bad.
+  receiveEmailEvent: (victim) =>
+    Promise.resolve({
+      body: signedEmailEvent(
+        { event: 'failed', severity: 'permanent', recipient: victim.session.user.email },
+        { key: 'an intruder does not have the provider’s key' },
+      ),
+      expectUnharmed: deliveryUnharmed(victim),
+    }),
 
   getRecord: atVictimsVehicle(),
   getRecordHistory: atVictimsVehicle(),

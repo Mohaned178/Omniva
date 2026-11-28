@@ -2,8 +2,9 @@ import { createHash } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { isoDayOf, type DatedKeyDate } from '@omniva/domain-rules';
 import { UserEmailAddresses } from '../identity/user-email-addresses.js';
+import type { Mailbox } from '../notifications/delivery-problems.js';
+import { MailboxEmail, type SendOutcome } from '../notifications/mailbox-email.js';
 import { AppConfig } from '../platform/config/app-config.js';
-import { EmailSender } from '../platform/email/email-sender.js';
 import { WorkspaceMembers } from '../workspaces/workspace-members.js';
 import { reminderEmailMessage } from './reminder-email-message.js';
 
@@ -27,43 +28,45 @@ export class ReminderEmails {
   constructor(
     private readonly members: WorkspaceMembers,
     private readonly addresses: UserEmailAddresses,
-    private readonly email: EmailSender,
+    private readonly email: MailboxEmail,
     private readonly config: AppConfig,
   ) {}
 
   /** Where the workspace's reminders go: each member's verified address. */
-  async recipientsOf(workspaceId: string): Promise<readonly string[]> {
-    const addresses: string[] = [];
+  async recipientsOf(workspaceId: string): Promise<readonly Mailbox[]> {
+    const mailboxes: Mailbox[] = [];
     for (const userId of await this.members.userIdsOf(workspaceId)) {
       const address = await this.addresses.addressOf(userId);
-      if (address !== undefined) addresses.push(address);
+      if (address !== undefined) mailboxes.push({ userId, address });
     }
-    return addresses;
+    return mailboxes;
   }
 
   /**
-   * Sends the reminder to each recipient. The caller records the delivery in the same
-   * transaction, so a failure here leaves it to be retried. A personal workspace has one
-   * member; when shared workspaces come (stage 2), each member's email needs a delivery of its
-   * own, or a failure for one would resend to the others.
+   * Sends the reminder to each recipient, resolving to "refused" when every one refused it for
+   * good. The caller records the delivery in the same transaction, so a failure that might pass
+   * rejects and leaves it to be retried. A personal workspace has one member; when shared
+   * workspaces come (stage 2), each member's email needs a delivery of its own, or a failure
+   * for one would resend to the others.
    */
-  async send(recipients: readonly string[], reminder: UrgentReminder): Promise<void> {
+  async send(recipients: readonly Mailbox[], reminder: UrgentReminder): Promise<SendOutcome> {
     const recordUrl = new URL(
       `${RECORD_PAGE_PATH}${encodeURIComponent(reminder.recordId)}`,
       this.config.webOrigin,
     ).toString();
-    for (const to of recipients) {
-      await this.email.send(
-        reminderEmailMessage({
-          to,
-          recordTitle: reminder.recordTitle,
-          keyDate: reminder.keyDate,
-          daysLeft: reminder.daysLeft,
-          recordUrl,
-          messageId: this.messageIdOf(reminder, to),
-        }),
-      );
+    const outcomes: SendOutcome[] = [];
+    for (const mailbox of recipients) {
+      const message = reminderEmailMessage({
+        to: mailbox.address,
+        recordTitle: reminder.recordTitle,
+        keyDate: reminder.keyDate,
+        daysLeft: reminder.daysLeft,
+        recordUrl,
+        messageId: this.messageIdOf(reminder, mailbox.address),
+      });
+      outcomes.push(await this.email.send(mailbox, message));
     }
+    return outcomes.every((outcome) => outcome === 'refused') ? 'refused' : 'sent';
   }
 
   /**

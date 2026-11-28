@@ -17,4 +17,13 @@ export class UserEmailAddresses {
     });
     return user?.emailVerified === true ? user.email : undefined;
   }
+
+  /** The user an email address belongs to, if any, as a mail provider reports on it. */
+  async userIdAt(address: string): Promise<string | undefined> {
+    const user = await this.database.user.findFirst({
+      where: { email: { equals: address, mode: 'insensitive' } },
+      select: { id: true },
+    });
+    return user?.id;
+  }
 }

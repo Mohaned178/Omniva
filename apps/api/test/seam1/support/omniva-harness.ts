@@ -42,6 +42,8 @@ export interface HarnessOptions {
   readonly workerModules?: readonly Type[];
   /** Sends the worker's email in place of the real sender, such as one that injects faults. */
   readonly workerEmailSender?: EmailSender;
+  /** Sends the API's own email, such as test notifications, in place of the real sender. */
+  readonly apiEmailSender?: EmailSender;
 }
 
 /** A further worker process, as during a deploy when the old and new workers overlap. */
@@ -73,7 +75,10 @@ export class OmnivaHarness {
     const config = testConfig(options.environment);
 
     const apiApp = (
-      await compile([ApiModule.forRoot(config), ...(options.apiModules ?? [])], { clock })
+      await compile([ApiModule.forRoot(config), ...(options.apiModules ?? [])], {
+        clock,
+        emailSender: options.apiEmailSender,
+      })
     ).createNestApplication({ logger: false });
     configureApi(apiApp, config);
     await apiApp.listen(0, '127.0.0.1');
@@ -96,6 +101,18 @@ export class OmnivaHarness {
   /** A new person using Omniva through the web app, with no session yet. */
   visitor(): Visitor {
     return new Visitor(this.apiUrl, this.config.webOrigin);
+  }
+
+  /**
+   * Posts an email event to the webhook as the mail provider does: from its own servers, so
+   * with no browser Origin and no session.
+   */
+  async postEmailEvent(payload: unknown): Promise<Response> {
+    return fetch(new URL('/v1/email-events', this.apiUrl), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
   }
 
   /** The API's OpenAPI document, built from the running application's routes. */

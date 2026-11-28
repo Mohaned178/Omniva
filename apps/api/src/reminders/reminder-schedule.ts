@@ -15,6 +15,7 @@ interface StoredDelivery extends Occurrence {
   readonly daysBefore: number;
   readonly isUrgent: boolean;
   readonly emailedAt: Date | null;
+  readonly emailRefusedAt: Date | null;
 }
 
 /** One due notice of a record, as the schedule holds it. */
@@ -67,7 +68,14 @@ export class ReminderSchedule {
     const keyDates = await this.keyDates.ofRecord(transaction, workspaceId, recordId);
     const deliveries = await transaction.reminderDelivery.findMany({
       where: { workspaceId, recordId },
-      select: { fieldKey: true, occursOn: true, daysBefore: true, isUrgent: true, emailedAt: true },
+      select: {
+        fieldKey: true,
+        occursOn: true,
+        daysBefore: true,
+        isUrgent: true,
+        emailedAt: true,
+        emailRefusedAt: true,
+      },
     });
     const handlings = await transaction.reminderHandling.findMany({
       where: { workspaceId, recordId },
@@ -119,10 +127,15 @@ function noticeRowsOf(
 }
 
 /**
- * A delivery is done once it has reached the app and, if urgent, its email has gone through.
+ * A delivery is done once it has reached the app and, if urgent, its email has gone through or
+ * been refused for good.
  * Until then its notice stays on the schedule, so the next check sends the email still owed
  * (ADR 0012) even after the schedule has been rebuilt.
  */
-function isFullyDelivered({ isUrgent, emailedAt }: OfRecord<StoredDelivery>): boolean {
-  return !isUrgent || emailedAt !== null;
+function isFullyDelivered({
+  isUrgent,
+  emailedAt,
+  emailRefusedAt,
+}: OfRecord<StoredDelivery>): boolean {
+  return !isUrgent || emailedAt !== null || emailRefusedAt !== null;
 }

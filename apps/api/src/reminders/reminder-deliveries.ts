@@ -15,6 +15,7 @@ import type { CalendarDate } from '@omniva/schemas';
 import { Clock } from '../platform/clock/clock.js';
 import { dateColumnOf } from '../platform/database/date-column.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
+import type { Mailbox } from '../notifications/delivery-problems.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
 import { errorName } from '../platform/errors/error-name.js';
 import { KeyDateReader, type RemindableKeyDate } from '../records/key-dates/key-date-reader.js';
@@ -38,7 +39,7 @@ type RemindableDate = RemindableKeyDate & { readonly date: DatedKeyDate };
  */
 interface Sending {
   readonly today: CalendarDate;
-  readonly recipients: readonly string[];
+  readonly recipients: readonly Mailbox[];
   readonly isQuiet: boolean;
 }
 
@@ -173,7 +174,8 @@ export class ReminderDeliveries {
     const delivery = noticeToDeliver({ keyDate: keyDate.date, notices: [...ids.keys()], today });
     if (delivery === undefined) return undefined;
     const recorded = await this.recordDelivery(tx, workspaceId, occurrence, delivery);
-    const owesEmail = recorded.isUrgent && recorded.emailedAt === null;
+    const owesEmail =
+      recorded.isUrgent && recorded.emailedAt === null && recorded.emailRefusedAt === null;
     const idsOf = (notices: readonly DueNotice[]) =>
       notices.flatMap((notice) => {
         const id = ids.get(notice);
@@ -247,28 +249,34 @@ export class ReminderDeliveries {
     });
     return tx.reminderDelivery.findUniqueOrThrow({
       where: { recordId_fieldKey_occursOn_daysBefore: key },
-      select: { id: true, isUrgent: true, emailedAt: true },
+      select: { id: true, isUrgent: true, emailedAt: true, emailRefusedAt: true },
     });
   }
 
-  /** Emails the reminder and marks it emailed in one transaction, unless another holds it. */
+  /**
+   * Emails the reminder and marks it emailed in one transaction, unless another holds it. An
+   * email the mail server refuses for good is marked refused instead and not tried again; the
+   * reminder stays in the app, and the user is told about the address (spec D52, D53).
+   */
   private async sendOwedEmail(
     workspaceId: string,
     owed: OwedEmail,
-    recipients: readonly string[],
+    recipients: readonly Mailbox[],
   ): Promise<void> {
     await this.database.$scopedTransaction(
       { workspaceId },
       async (tx) => {
         const [unsent] = await tx.$queryRaw<{ id: string }[]>`
           SELECT id FROM reminder_delivery
-          WHERE workspace_id = ${workspaceId} AND id = ${owed.deliveryId} AND emailed_at IS NULL
+          WHERE workspace_id = ${workspaceId} AND id = ${owed.deliveryId}
+            AND emailed_at IS NULL AND email_refused_at IS NULL
           FOR UPDATE SKIP LOCKED`;
         if (unsent === undefined) return;
-        await this.emails.send(recipients, owed.reminder);
+        const outcome = await this.emails.send(recipients, owed.reminder);
+        const at = this.clock.now();
         await tx.reminderDelivery.update({
           where: { id: owed.deliveryId },
-          data: { emailedAt: this.clock.now() },
+          data: outcome === 'sent' ? { emailedAt: at } : { emailRefusedAt: at },
         });
         await deleteNotices(tx, [{ id: owed.noticeId }]);
       },

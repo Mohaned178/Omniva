@@ -29,6 +29,7 @@ describe('PostgreSQL row-level security, with the application gate bypassed', ()
   let scoped: ScopedDatabase;
   let unscoped: DatabaseClient;
   let myUserId: string;
+  let theirUserId: string;
   let mine: CurrentSession['personalWorkspace'];
   let theirs: CurrentSession['personalWorkspace'];
   let myCarId: string;
@@ -43,7 +44,10 @@ describe('PostgreSQL row-level security, with the application gate bypassed', ()
       user: { id: myUserId },
       personalWorkspace: mine,
     } = await currentSessionOf(me));
-    ({ personalWorkspace: theirs } = await currentSessionOf(them));
+    ({
+      user: { id: theirUserId },
+      personalWorkspace: theirs,
+    } = await currentSessionOf(them));
     [myCarId, theirCarId] = await Promise.all([
       carWithAReminder(omniva, me),
       carWithAReminder(omniva, them),
@@ -260,6 +264,38 @@ describe('PostgreSQL row-level security, with the application gate bypassed', ()
 
     expect(changed).toEqual({ updated: 0, deleted: 0 });
     expect(theirSettings).toEqual({ timeZone: null });
+  });
+
+  it('shows a user’s email delivery problems to no one but that user, and lets no one plant one', async () => {
+    const theirProblem = {
+      userId: theirUserId,
+      address: 'their-address@example.test',
+      kind: 'bounced' as const,
+      firstFailedAt: new Date(),
+      lastFailedAt: new Date(),
+      failures: 1,
+    };
+    await scoped.$scopedTransaction({ userId: theirUserId }, (tx) =>
+      tx.deliveryProblem.create({ data: theirProblem }),
+    );
+
+    const seenByMe = await scoped.$scopedTransaction({ userId: myUserId }, (tx) =>
+      tx.deliveryProblem.count({ where: { userId: theirUserId } }),
+    );
+    const seenInTheirWorkspace = await scoped.$scopedTransaction({ workspaceId: theirs.id }, (tx) =>
+      tx.deliveryProblem.count({ where: { userId: theirUserId } }),
+    );
+    const seenUnscoped = await unscoped.deliveryProblem.count({ where: { userId: theirUserId } });
+    const planting = scoped.$scopedTransaction({ userId: myUserId }, (tx) =>
+      tx.deliveryProblem.create({ data: { ...theirProblem, address: 'planted@example.test' } }),
+    );
+
+    expect({ seenByMe, seenInTheirWorkspace, seenUnscoped }).toEqual({
+      seenByMe: 0,
+      seenInTheirWorkspace: 0,
+      seenUnscoped: 0,
+    });
+    await expect(planting).rejects.toThrow(/row-level security/);
   });
 
   it('refuses to run a scoped transaction on a connection that could bypass row-level security', async () => {
