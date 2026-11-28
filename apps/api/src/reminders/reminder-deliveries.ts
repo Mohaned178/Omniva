@@ -15,11 +15,11 @@ import type { CalendarDate } from '@omniva/schemas';
 import { Clock } from '../platform/clock/clock.js';
 import { dateColumnOf } from '../platform/database/date-column.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
-import type { Mailbox } from '../notifications/delivery-problems.js';
+import type { UserAddress } from '../notifications/user-address.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
 import { errorName } from '../platform/errors/error-name.js';
 import { KeyDateReader, type RemindableKeyDate } from '../records/key-dates/key-date-reader.js';
-import { WorkspaceSettingsStore } from '../workspaces/workspace-settings-store.js';
+import { WorkspaceNotificationTimes } from '../workspaces/workspace-notification-times.js';
 import type { Occurrence } from './occurrence.js';
 import { ReminderEmails, type UrgentReminder } from './reminder-emails.js';
 import { handlingOf } from './stored-handling.js';
@@ -39,7 +39,7 @@ type RemindableDate = RemindableKeyDate & { readonly date: DatedKeyDate };
  */
 interface Sending {
   readonly today: CalendarDate;
-  readonly recipients: readonly Mailbox[];
+  readonly recipients: readonly UserAddress[];
   readonly isQuiet: boolean;
 }
 
@@ -77,7 +77,7 @@ export class ReminderDeliveries {
     private readonly database: ScopedDatabase,
     private readonly keyDates: KeyDateReader,
     private readonly emails: ReminderEmails,
-    private readonly settings: WorkspaceSettingsStore,
+    private readonly notificationTimes: WorkspaceNotificationTimes,
     private readonly clock: Clock,
   ) {}
 
@@ -108,7 +108,7 @@ export class ReminderDeliveries {
   }
 
   private async deliverDueIn(workspaceId: string, now: Date): Promise<void> {
-    const times = await this.settings.notificationTimesOf(workspaceId);
+    const times = await this.notificationTimes.of(workspaceId);
     const today = calendarDateIn(now, times.timeZone);
     const isQuiet = isQuietAt(now, times);
     const occurrences = await this.database.$scopedTransaction({ workspaceId }, (tx) =>
@@ -261,7 +261,7 @@ export class ReminderDeliveries {
   private async sendOwedEmail(
     workspaceId: string,
     owed: OwedEmail,
-    recipients: readonly Mailbox[],
+    recipients: readonly UserAddress[],
   ): Promise<void> {
     await this.database.$scopedTransaction(
       { workspaceId },

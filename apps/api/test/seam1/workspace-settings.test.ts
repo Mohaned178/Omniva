@@ -56,6 +56,10 @@ describe('Workspace settings', () => {
       { timeZone: 'UTC', quietHours: { startsAt: '07:00', endsAt: '07:00' } },
     ],
     [
+      'quiet hours longer than sixteen hours, which would leave a day too little time to notify',
+      { timeZone: 'UTC', quietHours: { startsAt: '07:00', endsAt: '06:00' } },
+    ],
+    [
       'a time of day past midnight',
       { timeZone: 'UTC', quietHours: { startsAt: '24:00', endsAt: '07:00' } },
     ],

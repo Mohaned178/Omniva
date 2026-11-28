@@ -2,6 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
+  QuietHoursSchema,
   TimeOfDaySchema,
   TimeZoneSchema,
   type UpdateWorkspaceSettingsRequest,
@@ -28,10 +29,12 @@ const NotificationTimesFormSchema = z
     startsAt: TimeOfDaySchema,
     endsAt: TimeOfDaySchema,
   })
-  .refine(({ keepsQuietHours, startsAt, endsAt }) => !keepsQuietHours || startsAt !== endsAt, {
-    path: ['endsAt'],
-    error: 'sameTime',
-  });
+  // Quiet hours, when kept, follow the shared rules; switched off, their times don't matter.
+  .refine(
+    ({ keepsQuietHours, startsAt, endsAt }) =>
+      !keepsQuietHours || QuietHoursSchema.safeParse({ startsAt, endsAt }).success,
+    { path: ['endsAt'], error: 'invalidQuietHours' },
+  );
 type NotificationTimesFormValues = z.infer<typeof NotificationTimesFormSchema>;
 
 function formValuesOf({ timeZone, quietHours }: WorkspaceSettings): NotificationTimesFormValues {
@@ -133,7 +136,7 @@ export function NotificationTimesForm({ settings }: { readonly settings: Workspa
             <FormField
               type="time"
               label={t('until')}
-              error={errors.endsAt ? t('sameTime') : undefined}
+              error={errors.endsAt ? t('invalidQuietHours') : undefined}
               {...register('endsAt')}
             />
           </div>

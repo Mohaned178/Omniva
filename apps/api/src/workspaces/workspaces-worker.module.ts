@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 import { WorkspaceMembers } from './workspace-members.js';
-import { WorkspaceSettingsStore } from './workspace-settings-store.js';
+import { WorkspaceNotificationTimes } from './workspace-notification-times.js';
 
 /** Workspaces & Membership, worker side: who belongs to each workspace, and when to notify them. */
 @Module({
-  providers: [WorkspaceMembers, WorkspaceSettingsStore],
-  exports: [WorkspaceMembers, WorkspaceSettingsStore],
+  providers: [WorkspaceMembers, WorkspaceNotificationTimes],
+  exports: [WorkspaceMembers, WorkspaceNotificationTimes],
 })
 export class WorkspacesWorkerModule {}

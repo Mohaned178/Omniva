@@ -2,8 +2,8 @@ import { createHash } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { isoDayOf, type DatedKeyDate } from '@omniva/domain-rules';
 import { UserEmailAddresses } from '../identity/user-email-addresses.js';
-import type { Mailbox } from '../notifications/delivery-problems.js';
-import { MailboxEmail, type SendOutcome } from '../notifications/mailbox-email.js';
+import { TrackedEmail, type SendOutcome } from '../notifications/tracked-email.js';
+import type { UserAddress } from '../notifications/user-address.js';
 import { AppConfig } from '../platform/config/app-config.js';
 import { WorkspaceMembers } from '../workspaces/workspace-members.js';
 import { reminderEmailMessage } from './reminder-email-message.js';
@@ -28,18 +28,18 @@ export class ReminderEmails {
   constructor(
     private readonly members: WorkspaceMembers,
     private readonly addresses: UserEmailAddresses,
-    private readonly email: MailboxEmail,
+    private readonly email: TrackedEmail,
     private readonly config: AppConfig,
   ) {}
 
   /** Where the workspace's reminders go: each member's verified address. */
-  async recipientsOf(workspaceId: string): Promise<readonly Mailbox[]> {
-    const mailboxes: Mailbox[] = [];
+  async recipientsOf(workspaceId: string): Promise<readonly UserAddress[]> {
+    const recipients: UserAddress[] = [];
     for (const userId of await this.members.userIdsOf(workspaceId)) {
       const address = await this.addresses.addressOf(userId);
-      if (address !== undefined) mailboxes.push({ userId, address });
+      if (address !== undefined) recipients.push({ userId, address });
     }
-    return mailboxes;
+    return recipients;
   }
 
   /**
@@ -49,22 +49,22 @@ export class ReminderEmails {
    * workspaces come (stage 2), each member's email needs a delivery of its own, or a failure
    * for one would resend to the others.
    */
-  async send(recipients: readonly Mailbox[], reminder: UrgentReminder): Promise<SendOutcome> {
+  async send(recipients: readonly UserAddress[], reminder: UrgentReminder): Promise<SendOutcome> {
     const recordUrl = new URL(
       `${RECORD_PAGE_PATH}${encodeURIComponent(reminder.recordId)}`,
       this.config.webOrigin,
     ).toString();
     const outcomes: SendOutcome[] = [];
-    for (const mailbox of recipients) {
+    for (const recipient of recipients) {
       const message = reminderEmailMessage({
-        to: mailbox.address,
+        to: recipient.address,
         recordTitle: reminder.recordTitle,
         keyDate: reminder.keyDate,
         daysLeft: reminder.daysLeft,
         recordUrl,
-        messageId: this.messageIdOf(reminder, mailbox.address),
+        messageId: this.messageIdOf(reminder, recipient.address),
       });
-      outcomes.push(await this.email.send(mailbox, message));
+      outcomes.push(await this.email.send(recipient, message));
     }
     return outcomes.every((outcome) => outcome === 'refused') ? 'refused' : 'sent';
   }

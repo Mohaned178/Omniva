@@ -64,7 +64,7 @@ export class ReminderReconciliation {
       );
       differences = sumOf(differences, ofRecord);
     }
-    if (differences.missing + differences.wrong + differences.unexpected === 0) return;
+    if (!hasDifferences(differences)) return;
     this.alerts.raise({ name: SCHEDULE_REPAIRED_ALERT, details: { workspaceId, ...differences } });
   }
 
@@ -104,7 +104,7 @@ export class ReminderReconciliation {
       FOR UPDATE`;
     const expected = await this.schedule.expectedOf(tx, workspaceId, recordId);
     const differences = differencesBetween(expected, live);
-    if (differences !== NO_DIFFERENCES) {
+    if (hasDifferences(differences)) {
       await this.schedule.replace(tx, workspaceId, recordId, expected);
     }
     return differences;
@@ -134,7 +134,11 @@ function differencesBetween(
     return found !== undefined && !isSameDays(found, notice);
   }).length;
   const unexpected = live.filter((notice) => !expectedKeys.has(keyOf(notice))).length;
-  return missing + wrong + unexpected === 0 ? NO_DIFFERENCES : { missing, wrong, unexpected };
+  return { missing, wrong, unexpected };
+}
+
+function hasDifferences({ missing, wrong, unexpected }: ScheduleDifferences): boolean {
+  return missing + wrong + unexpected > 0;
 }
 
 function sumOf(a: ScheduleDifferences, b: ScheduleDifferences): ScheduleDifferences {

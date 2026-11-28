@@ -4,7 +4,7 @@ import type { TestNotificationResult } from '@omniva/schemas';
 import type { SignedInUser } from '../identity/authentication.js';
 import { AppConfig } from '../platform/config/app-config.js';
 import { errorName } from '../platform/errors/error-name.js';
-import { MailboxEmail } from './mailbox-email.js';
+import { TrackedEmail } from './tracked-email.js';
 
 const TEST_SUBJECT = 'Test notification from Omniva';
 const TEST_TEXT = [
@@ -25,7 +25,7 @@ export class TestNotifications {
   private readonly logger = new Logger(TestNotifications.name);
 
   constructor(
-    private readonly email: MailboxEmail,
+    private readonly email: TrackedEmail,
     private readonly config: AppConfig,
   ) {}
 

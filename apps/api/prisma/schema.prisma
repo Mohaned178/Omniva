@@ -395,9 +395,8 @@ model DeliveryProblem {
   userId        String              @map("user_id")
   address       String
   kind          DeliveryProblemKind
+  /// When the first email in this run of failures failed.
   firstFailedAt DateTime            @map("first_failed_at")
-  lastFailedAt  DateTime            @map("last_failed_at")
-  failures      Int
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

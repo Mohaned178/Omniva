@@ -4,9 +4,11 @@ import { ReminderReconciliation } from './reminder-reconciliation.js';
 
 const RECONCILE_QUEUE = 'reminders.reconcile';
 /**
- * Every day at 00:15 UTC. It repairs the whole future schedule at once, so a notice lost
- * before then is back before its day begins anywhere; one lost later in the day is back
- * within a day, while its date has not yet passed (ADR 0012).
+ * Every day at 00:15 UTC, early in the morning across Europe. Each run repairs the whole
+ * future schedule at once, so a notice lost at any time is back within a day; a notice stays
+ * due until its Key date has passed, so one repaired on the day it was due still goes out that
+ * day (ADR 0012). A notice whose day ends within that day may still be missed, which is why
+ * the alert asks an operator to look.
  */
 const RECONCILE_EVERY_DAY = '15 0 * * *';
 const POLLING_INTERVAL_SECONDS = 60;

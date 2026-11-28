@@ -11,6 +11,12 @@ import { EmailEventNotSigned } from './errors/email-event-not-signed.js';
 const SIGNATURE_TOLERANCE_MS = 15 * 60 * 1000;
 const MS_PER_SECOND = 1000;
 
+/** The provider's names for what became of an email (Mailgun's event data). */
+const FAILED_EVENT = 'failed';
+const DELIVERED_EVENT = 'delivered';
+/** A failure the provider has given up retrying; a temporary one it still retries itself. */
+const PERMANENT_FAILURE = 'permanent';
+
 /**
  * What the mail provider reports about the emails Omniva sent (spec D53): a permanent failure
  * is a bounce, which the user is told about, and a delivery clears any problem with the
@@ -29,15 +35,14 @@ export class EmailEvents {
     if (!this.isSignedByProvider(signature)) {
       throw new EmailEventNotSigned('The email event is not signed by the mail provider.');
     }
-    const address = data.recipient;
-    if (address === undefined) return;
-    const userId = await this.addresses.userIdAt(address);
+    if (data.recipient === undefined) return;
+    const owner = await this.addresses.ownerOf(data.recipient);
     // An address that belongs to no user says nothing about anyone.
-    if (userId === undefined) return;
-    if (data.event === 'failed' && data.severity === 'permanent') {
-      await this.problems.recordFailure({ userId, address }, 'bounced');
-    } else if (data.event === 'delivered') {
-      await this.problems.recordSuccess({ userId, address }, 'delivered');
+    if (owner === undefined) return;
+    if (data.event === FAILED_EVENT && data.severity === PERMANENT_FAILURE) {
+      await this.problems.recordFailure(owner, 'bounced');
+    } else if (data.event === DELIVERED_EVENT) {
+      await this.problems.emailDelivered(owner);
     }
   }
 

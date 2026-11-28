@@ -36,14 +36,11 @@ CREATE TABLE "delivery_problem" (
     "address" TEXT NOT NULL,
     "kind" "delivery_problem_kind" NOT NULL,
     "first_failed_at" TIMESTAMP(3) NOT NULL,
-    "last_failed_at" TIMESTAMP(3) NOT NULL,
-    "failures" INTEGER NOT NULL,
 
     CONSTRAINT "delivery_problem_pkey" PRIMARY KEY ("id")
 );
 CREATE UNIQUE INDEX "delivery_problem_once" ON "delivery_problem"("user_id", "address");
 ALTER TABLE "delivery_problem" ADD CONSTRAINT "delivery_problem_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-ALTER TABLE "delivery_problem" ADD CONSTRAINT "delivery_problem_failures_positive" CHECK ("failures" >= 1);
 
 -- A user's own, in no workspace: a transaction sees only the rows of the user it names (ADR 0009).
 ALTER TABLE "delivery_problem" ENABLE ROW LEVEL SECURITY;

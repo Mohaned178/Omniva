@@ -114,6 +114,44 @@ describe('Email delivery', () => {
     });
   });
 
+  it('tells the user about a bounce the provider reports with their address in other letters', async () => {
+    const user = await newUser();
+
+    await omniva.postEmailEvent(
+      signedEmailEvent(
+        { event: 'failed', severity: 'permanent', recipient: user.email.toUpperCase() },
+        { signedAt: omniva.clock.now() },
+      ),
+    );
+    const whileBouncing = await deliveryOf(user);
+    await omniva.postEmailEvent(
+      signedEmailEvent(
+        { event: 'delivered', recipient: user.email.toUpperCase() },
+        { signedAt: omniva.clock.now() },
+      ),
+    );
+
+    expect(whileBouncing?.problem?.kind).toBe('bounced');
+    expect(await deliveryOf(user)).toEqual({ address: user.email, problem: null });
+  });
+
+  it('counts a bounce the provider reports twice as one problem since the first', async () => {
+    const user = await newUser();
+    const bounce = signedEmailEvent(
+      { event: 'failed', severity: 'permanent', recipient: user.email },
+      { signedAt: omniva.clock.now() },
+    );
+
+    await omniva.postEmailEvent(bounce);
+    omniva.clock.advanceBy(60_000);
+    await omniva.postEmailEvent(bounce);
+
+    expect(await deliveryOf(user)).toEqual({
+      address: user.email,
+      problem: { kind: 'bounced', since: HARNESS_START.toISOString() },
+    });
+  });
+
   it('clears the problem once the mail provider reports an email delivered', async () => {
     const user = await newUser();
     await omniva.postEmailEvent(

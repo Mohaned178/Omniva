@@ -18,12 +18,17 @@ export class UserEmailAddresses {
     return user?.emailVerified === true ? user.email : undefined;
   }
 
-  /** The user an email address belongs to, if any, as a mail provider reports on it. */
-  async userIdAt(address: string): Promise<string | undefined> {
+  /**
+   * The user an email address belongs to, with the address as they gave it, if any. A mail
+   * provider may report the address in other letters; mailboxes ignore case.
+   */
+  async ownerOf(
+    address: string,
+  ): Promise<{ readonly userId: string; readonly address: string } | undefined> {
     const user = await this.database.user.findFirst({
       where: { email: { equals: address, mode: 'insensitive' } },
-      select: { id: true },
+      select: { id: true, email: true },
     });
-    return user?.id;
+    return user === null ? undefined : { userId: user.id, address: user.email };
   }
 }

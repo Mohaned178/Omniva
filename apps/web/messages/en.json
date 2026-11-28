@@ -407,11 +407,11 @@
       "quietHoursHint": "Reminder emails wait until your quiet hours end. Reminders still show here at once.",
       "from": "From",
       "until": "Until",
-      "sameTime": "Quiet hours must end at another time than they start.",
       "save": "Save settings",
       "saved": "Settings saved.",
       "failed": "Your settings couldn’t be saved. Try again in a moment.",
-      "loadFailed": "Your settings couldn’t be loaded. Try again in a moment."
+      "loadFailed": "Your settings couldn’t be loaded. Try again in a moment.",
+      "invalidQuietHours": "Quiet hours must end at another time than they start, and last sixteen hours at most."
     },
     "email": {
       "heading": "Email",

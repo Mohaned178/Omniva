@@ -7,6 +7,24 @@ export const TimeOfDaySchema = z
   .meta({ id: 'TimeOfDay', example: '22:00' });
 export type TimeOfDay = z.infer<typeof TimeOfDaySchema>;
 
+const MINUTES_PER_HOUR = 60;
+const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
+/**
+ * The longest quiet hours may last. Every day keeps at least eight hours to notify in, so a
+ * reminder held overnight goes out before its day ends (the exactly-once property tests run
+ * the worker against nights this long).
+ */
+const LONGEST_QUIET_HOURS_MINUTES = 16 * MINUTES_PER_HOUR;
+
+/** Minutes from one time of day to the next time it comes round. */
+function minutesBetween(from: TimeOfDay, to: TimeOfDay): number {
+  const minutes = (time: TimeOfDay) => {
+    const [hours = 0, rest = 0] = time.split(':').map(Number);
+    return hours * MINUTES_PER_HOUR + rest;
+  };
+  return (minutes(to) - minutes(from) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
+}
+
 /** Whether the platform knows the IANA time zone, such as "Europe/Berlin". */
 export function isKnownTimeZone(timeZone: string): boolean {
   try {
@@ -35,6 +53,13 @@ export const QuietHoursSchema = z
     path: ['endsAt'],
     error: 'Quiet hours must end at another time than they start',
   })
+  .refine(
+    ({ startsAt, endsAt }) => minutesBetween(startsAt, endsAt) <= LONGEST_QUIET_HOURS_MINUTES,
+    {
+      path: ['endsAt'],
+      error: 'Quiet hours may last sixteen hours at most',
+    },
+  )
   .meta({ id: 'QuietHours' });
 export type QuietHours = z.infer<typeof QuietHoursSchema>;
 

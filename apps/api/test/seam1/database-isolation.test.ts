@@ -272,8 +272,6 @@ describe('PostgreSQL row-level security, with the application gate bypassed', ()
       address: 'their-address@example.test',
       kind: 'bounced' as const,
       firstFailedAt: new Date(),
-      lastFailedAt: new Date(),
-      failures: 1,
     };
     await scoped.$scopedTransaction({ userId: theirUserId }, (tx) =>
       tx.deliveryProblem.create({ data: theirProblem }),

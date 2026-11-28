@@ -4,7 +4,7 @@ import { DeliveryProblems } from './delivery-problems.js';
 import { EmailDeliveryController } from './email-delivery.controller.js';
 import { EmailEvents } from './email-events.js';
 import { EmailEventsController } from './email-events.controller.js';
-import { MailboxEmail } from './mailbox-email.js';
+import { TrackedEmail } from './tracked-email.js';
 import { TestNotifications } from './test-notifications.js';
 
 /**
@@ -14,6 +14,6 @@ import { TestNotifications } from './test-notifications.js';
 @Module({
   imports: [IdentityModule],
   controllers: [EmailDeliveryController, EmailEventsController],
-  providers: [DeliveryProblems, EmailEvents, MailboxEmail, TestNotifications],
+  providers: [DeliveryProblems, EmailEvents, TrackedEmail, TestNotifications],
 })
 export class NotificationsModule {}
