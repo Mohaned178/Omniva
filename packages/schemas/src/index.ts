@@ -87,5 +87,17 @@ export {
 } from './reminders/set-reminder-status-request.js';
 export { WorkspaceSchema, type Workspace } from './workspaces/workspace.js';
 export { WorkspaceIdSchema } from './workspaces/workspace-id.js';
+export {
+  QuietHoursSchema,
+  TimeOfDaySchema,
+  TimeZoneSchema,
+  UpdateWorkspaceSettingsRequestSchema,
+  WorkspaceSettingsSchema,
+  isKnownTimeZone,
+  type QuietHours,
+  type TimeOfDay,
+  type UpdateWorkspaceSettingsRequest,
+  type WorkspaceSettings,
+} from './workspaces/workspace-settings.js';
 export { implausibleDatesIn } from './records/implausible-dates-in.js';
 export type { ImplausibleDate } from '@omniva/domain-rules';

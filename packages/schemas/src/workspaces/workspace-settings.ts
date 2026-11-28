@@ -1,0 +1,56 @@
+import { z } from 'zod';
+
+/** A time on a 24-hour clock, such as "07:00" or "22:30". */
+export const TimeOfDaySchema = z
+  .string()
+  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'A time of day from 00:00 to 23:59')
+  .meta({ id: 'TimeOfDay', example: '22:00' });
+export type TimeOfDay = z.infer<typeof TimeOfDaySchema>;
+
+/** Whether the platform knows the IANA time zone, such as "Europe/Berlin". */
+export function isKnownTimeZone(timeZone: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Where in the world the user is (GLOSSARY.md, Time zone), as an IANA name. */
+export const TimeZoneSchema = z
+  .string()
+  .min(1)
+  .max(64)
+  .refine(isKnownTimeZone, 'A time zone such as Europe/Berlin')
+  .meta({ id: 'TimeZone', example: 'Europe/Berlin' });
+
+/**
+ * The hours of each night when Omniva notifies no one (GLOSSARY.md, Quiet hours), in the
+ * user's time zone: from `startsAt` up to `endsAt`, across midnight when it starts later.
+ */
+export const QuietHoursSchema = z
+  .object({ startsAt: TimeOfDaySchema, endsAt: TimeOfDaySchema })
+  .refine(({ startsAt, endsAt }) => startsAt !== endsAt, {
+    path: ['endsAt'],
+    message: 'Quiet hours must end at another time than they start',
+  })
+  .meta({ id: 'QuietHours' });
+export type QuietHours = z.infer<typeof QuietHoursSchema>;
+
+/** When the workspace's members are notified (spec D41, D50). */
+export const WorkspaceSettingsSchema = z
+  .object({
+    timeZone: TimeZoneSchema.nullable().describe(
+      'Null until the user chooses one; until then days are counted in UTC',
+    ),
+    quietHours: QuietHoursSchema.nullable().describe('Null when the user keeps no quiet hours'),
+  })
+  .meta({ id: 'WorkspaceSettings' });
+export type WorkspaceSettings = z.infer<typeof WorkspaceSettingsSchema>;
+
+/** The settings the user chooses, all of them at once. A time zone, once chosen, stays one. */
+export const UpdateWorkspaceSettingsRequestSchema = z
+  .object({ timeZone: TimeZoneSchema, quietHours: QuietHoursSchema.nullable() })
+  .meta({ id: 'UpdateWorkspaceSettingsRequest' });
+export type UpdateWorkspaceSettingsRequest = z.infer<typeof UpdateWorkspaceSettingsRequestSchema>;

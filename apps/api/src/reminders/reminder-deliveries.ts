@@ -1,9 +1,13 @@
 import { Injectable, Logger } from '@nestjs/common';
 import {
+  calendarDateIn,
   calendarDateOf,
+  daysTodayCanBe,
+  isQuietAt,
   isoDayOf,
   noticeToDeliver,
   type DatedKeyDate,
+  type DaysOnEarth,
   type DueNotice,
   type NoticeDelivery,
 } from '@omniva/domain-rules';
@@ -14,6 +18,7 @@ import type { DatabaseTransaction } from '../platform/database/database-transact
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
 import { errorName } from '../platform/errors/error-name.js';
 import { KeyDateReader, type RemindableKeyDate } from '../records/key-dates/key-date-reader.js';
+import { WorkspaceSettingsStore } from '../workspaces/workspace-settings-store.js';
 import type { Occurrence } from './occurrence.js';
 import { ReminderEmails, type UrgentReminder } from './reminder-emails.js';
 import { handlingOf } from './stored-handling.js';
@@ -27,10 +32,14 @@ const EMAIL_TRANSACTION_TIMEOUT_MS = 60_000;
 /** A Key date that has a day, as it is reminded of. */
 type RemindableDate = RemindableKeyDate & { readonly date: DatedKeyDate };
 
-/** What one check works with: the day it runs on, and where the workspace's reminders go. */
+/**
+ * What one check works with in a workspace: the day it is there, where its reminders go, and
+ * whether it is quiet hours there, when emails wait.
+ */
 interface Sending {
   readonly today: CalendarDate;
   readonly recipients: readonly string[];
+  readonly isQuiet: boolean;
 }
 
 interface LockedNotice {
@@ -67,22 +76,29 @@ export class ReminderDeliveries {
     private readonly database: ScopedDatabase,
     private readonly keyDates: KeyDateReader,
     private readonly emails: ReminderEmails,
+    private readonly settings: WorkspaceSettingsStore,
     private readonly clock: Clock,
   ) {}
 
-  /** Delivers whatever is due today, workspace by workspace. */
+  /** Delivers whatever is due today, workspace by workspace, each by its own day. */
   async deliverDue(): Promise<void> {
-    const today = calendarDateOf(this.clock.now());
-    for (const workspaceId of await this.workspacesWithDueNotices(today)) {
-      await this.deliverDueIn(workspaceId, today);
+    const now = this.clock.now();
+    for (const workspaceId of await this.workspacesWithDueNotices(daysTodayCanBe(now))) {
+      await this.deliverDueIn(workspaceId, now);
     }
   }
 
-  /** The only look across workspaces: which have notices due, by id alone (ADR 0021). */
-  private async workspacesWithDueNotices(today: CalendarDate): Promise<readonly string[]> {
+  /**
+   * The only look across workspaces: which have notices due on any day it is somewhere now, by
+   * id alone (ADR 0021). Each workspace's own time zone then narrows it to its own day.
+   */
+  private async workspacesWithDueNotices({ earliest, latest }: DaysOnEarth) {
     const rows = await this.database.$scopedTransaction({ task: 'reminders.find-due' }, (tx) =>
       tx.reminderNotice.findMany({
-        where: dueOn(today),
+        where: {
+          remindOn: { lte: dateColumnOf(latest) },
+          lapsesOn: { gte: dateColumnOf(earliest) },
+        },
         distinct: ['workspaceId'],
         select: { workspaceId: true },
       }),
@@ -90,7 +106,10 @@ export class ReminderDeliveries {
     return rows.map(({ workspaceId }) => workspaceId);
   }
 
-  private async deliverDueIn(workspaceId: string, today: CalendarDate): Promise<void> {
+  private async deliverDueIn(workspaceId: string, now: Date): Promise<void> {
+    const times = await this.settings.notificationTimesOf(workspaceId);
+    const today = calendarDateIn(now, times.timeZone);
+    const isQuiet = isQuietAt(now, times);
     const occurrences = await this.database.$scopedTransaction({ workspaceId }, (tx) =>
       tx.reminderNotice.findMany({
         where: { workspaceId, ...dueOn(today) },
@@ -101,7 +120,7 @@ export class ReminderDeliveries {
     const recipients = await this.emails.recipientsOf(workspaceId);
     for (const occurrence of occurrences) {
       try {
-        await this.deliverOccurrence(workspaceId, occurrence, { today, recipients });
+        await this.deliverOccurrence(workspaceId, occurrence, { today, recipients, isQuiet });
       } catch (error) {
         // Left for the next check to try again; identifiers only in the log.
         this.logger.error(
@@ -114,12 +133,13 @@ export class ReminderDeliveries {
   private async deliverOccurrence(
     workspaceId: string,
     occurrence: Occurrence,
-    { today, recipients }: Sending,
+    { today, recipients, isQuiet }: Sending,
   ): Promise<void> {
     const owed = await this.database.$scopedTransaction({ workspaceId }, (tx) =>
       this.deliverToApp(tx, workspaceId, occurrence, today),
     );
-    if (owed !== undefined && recipients.length > 0) {
+    // In quiet hours the reminder is in the app already; its email waits for a later check.
+    if (owed !== undefined && recipients.length > 0 && !isQuiet) {
       await this.sendOwedEmail(workspaceId, owed, recipients);
     }
   }

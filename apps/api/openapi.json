@@ -935,6 +935,126 @@
         ],
         "x-omniva-minimum-role": "viewer"
       }
+    },
+    "/v1/workspaces/{workspaceId}/settings": {
+      "get": {
+        "operationId": "getWorkspaceSettings",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceSettings"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The workspace’s time zone and quiet hours",
+        "tags": [
+          "workspaces"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      },
+      "put": {
+        "operationId": "updateWorkspaceSettings",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWorkspaceSettingsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The settings now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "An unknown time zone, or quiet hours that end when they start",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Choose the workspace’s time zone and quiet hours",
+        "tags": [
+          "workspaces"
+        ],
+        "x-omniva-minimum-role": "owner"
+      }
     }
   },
   "info": {
@@ -1759,6 +1879,82 @@
           "id",
           "kind",
           "role"
+        ],
+        "additionalProperties": false
+      },
+      "TimeOfDay": {
+        "type": "string",
+        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+        "example": "22:00"
+      },
+      "TimeZone": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "example": "Europe/Berlin"
+      },
+      "QuietHours": {
+        "type": "object",
+        "properties": {
+          "startsAt": {
+            "$ref": "#/components/schemas/TimeOfDay"
+          },
+          "endsAt": {
+            "$ref": "#/components/schemas/TimeOfDay"
+          }
+        },
+        "required": [
+          "startsAt",
+          "endsAt"
+        ],
+        "additionalProperties": false
+      },
+      "WorkspaceSettings": {
+        "type": "object",
+        "properties": {
+          "timeZone": {
+            "nullable": true,
+            "description": "Null until the user chooses one; until then days are counted in UTC",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TimeZone"
+              }
+            ]
+          },
+          "quietHours": {
+            "nullable": true,
+            "description": "Null when the user keeps no quiet hours",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QuietHours"
+              }
+            ]
+          }
+        },
+        "required": [
+          "timeZone",
+          "quietHours"
+        ],
+        "additionalProperties": false
+      },
+      "UpdateWorkspaceSettingsRequest": {
+        "type": "object",
+        "properties": {
+          "timeZone": {
+            "$ref": "#/components/schemas/TimeZone"
+          },
+          "quietHours": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QuietHours"
+              }
+            ]
+          }
+        },
+        "required": [
+          "timeZone",
+          "quietHours"
         ],
         "additionalProperties": false
       }

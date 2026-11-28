@@ -112,6 +112,11 @@ model Workspace {
   /// Set only on a personal workspace, so each User has exactly one.
   personalOwnerUserId String?       @unique @map("personal_owner_user_id")
   createdAt           DateTime      @default(now()) @map("created_at")
+  /// The IANA time zone reminders count days in; null until the user chooses one (UTC).
+  timeZone            String?       @map("time_zone")
+  /// Quiet hours, as minutes after local midnight; both null when the user keeps none.
+  quietHoursStartsAt  Int?          @default(1320) @map("quiet_hours_starts_at") @db.SmallInt
+  quietHoursEndsAt    Int?          @default(420) @map("quiet_hours_ends_at") @db.SmallInt
 
   members            Member[]
   records            Record[]
