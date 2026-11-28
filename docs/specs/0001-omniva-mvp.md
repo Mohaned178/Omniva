@@ -280,7 +280,7 @@ Actor: **visitor** (not signed in), **user** (signed in; Owner of their personal
 - Isolation in two layers: an application gate that scopes every data access to the workspace, and PostgreSQL row-level security that refuses rows from other workspaces. With Prisma, isolation policies are written in hand-written SQL migrations and each request's transaction carries the workspace through a Prisma client extension.
 - Re-authentication for full export, email, password and two-factor changes, and account deletion. Rate limits (Redis, falling back to PostgreSQL) on sign-in, sign-up, password reset and email intake; temporary lockout with notification.
 - No routine staff access to user content; support access only by the user's time- and scope-limited grant, recorded in their Security log.
-- The public website is reachable without an account; every app route and API endpoint except the public, sign-up, sign-in, recovery, email-intake and calendar-feed endpoints requires a session.
+- The public website is reachable without an account; every app route and API endpoint except the public, sign-up, sign-in, recovery, email-intake, email-events (the mail provider's signed delivery reports) and calendar-feed endpoints requires a session.
 
 ### Reminders, notifications and digest (D5; ADR 0012)
 
