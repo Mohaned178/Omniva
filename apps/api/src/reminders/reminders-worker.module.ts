@@ -6,15 +6,24 @@ import { WorkspacesWorkerModule } from '../workspaces/workspaces-worker.module.j
 import { ReminderDeliveries } from './reminder-deliveries.js';
 import { ReminderDueCheck } from './reminder-due-check.js';
 import { ReminderEmails } from './reminder-emails.js';
+import { ReminderReconciliation } from './reminder-reconciliation.js';
+import { ReminderReconciliationJob } from './reminder-reconciliation-job.js';
 import { ReminderSchedule } from './reminder-schedule.js';
 
 /**
  * Scheduling & Reminders, worker side (ADR 0006, ADR 0012): keeps each record's due notices in
- * step with its changes, and delivers them as they come due.
+ * step with its changes, delivers them as they come due, and reconciles them every day.
  */
 @Module({
   imports: [RecordsWorkerModule, WorkspacesWorkerModule, IdentityWorkerModule],
-  providers: [ReminderSchedule, ReminderDeliveries, ReminderEmails, ReminderDueCheck],
+  providers: [
+    ReminderSchedule,
+    ReminderDeliveries,
+    ReminderEmails,
+    ReminderDueCheck,
+    ReminderReconciliation,
+    ReminderReconciliationJob,
+  ],
 })
 export class RemindersWorkerModule implements OnModuleInit {
   constructor(

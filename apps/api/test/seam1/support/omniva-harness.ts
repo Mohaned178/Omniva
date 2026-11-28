@@ -8,6 +8,8 @@ import type { OpenAPIObject } from '@nestjs/swagger';
 import { ApiModule } from '../../../src/api.module.js';
 import { configureApi } from '../../../src/configure-api.js';
 import { buildOpenApiDocument } from '../../../src/openapi/build-openapi-document.js';
+import { OperationalAlerts } from '../../../src/platform/alerts/operational-alerts.js';
+import type { OperationalAlert } from '../../../src/platform/alerts/operational-alert.js';
 import type { AppConfig } from '../../../src/platform/config/app-config.js';
 import { Clock } from '../../../src/platform/clock/clock.js';
 import { DatabaseClient } from '../../../src/platform/database/database-client.js';
@@ -16,11 +18,13 @@ import { JobQueue } from '../../../src/platform/jobs/job-queue.js';
 import type { RecordChangeNotification } from '../../../src/records/change-notifications/record-change-notification.js';
 import { RECORD_CHANGE_QUEUE } from '../../../src/records/change-notifications/record-change-queue.js';
 import { ReminderDueCheck } from '../../../src/reminders/reminder-due-check.js';
+import { ReminderReconciliation } from '../../../src/reminders/reminder-reconciliation.js';
 import { ScopedDatabase } from '../../../src/platform/database/scoped-database.js';
 import { WorkerModule } from '../../../src/worker.module.js';
 import { ControllableClock } from './controllable-clock.js';
 import { withDatabaseAdmin } from './database-admin.js';
 import { MailCatcher } from './mail-catcher.js';
+import { RecordingAlerts } from './recording-alerts.js';
 import { testConfig } from './test-environment.js';
 import { Visitor } from './visitor.js';
 
@@ -52,6 +56,7 @@ export interface AnotherWorker {
  */
 export class OmnivaHarness {
   readonly mail = new MailCatcher();
+  private readonly alerts = new RecordingAlerts();
   private worker: TestingModule | undefined;
 
   private constructor(
@@ -140,6 +145,17 @@ export class OmnivaHarness {
     await remindersCheckedIn(this.worker);
   }
 
+  /** Runs the daily reconciliation of the reminder schedule in the worker now, and waits for it. */
+  async scheduleReconciled(): Promise<void> {
+    if (!this.worker) throw new Error('The worker is not running');
+    await this.worker.get(ReminderReconciliation, { strict: false }).reconcile();
+  }
+
+  /** The operational alerts the workers raised about a workspace. */
+  alertsAbout(workspaceId: string): readonly OperationalAlert[] {
+    return this.alerts.about(workspaceId);
+  }
+
   async startWorker(): Promise<void> {
     if (this.worker) return;
     this.worker = await this.newWorker(this.workerOptions.workerEmailSender);
@@ -167,7 +183,7 @@ export class OmnivaHarness {
   private async newWorker(emailSender: EmailSender | undefined): Promise<TestingModule> {
     const worker = await compile(
       [WorkerModule.forRoot(this.config), ...(this.workerOptions.workerModules ?? [])],
-      { clock: this.clock, emailSender },
+      { clock: this.clock, emailSender, alerts: this.alerts },
     );
     worker.useLogger(false);
     await worker.init();
@@ -194,15 +210,20 @@ async function pendingJobs(queue: string): Promise<number> {
 interface Overrides {
   readonly clock: Clock;
   readonly emailSender?: EmailSender | undefined;
+  readonly alerts?: OperationalAlerts;
 }
 
 function compile(
   modules: readonly (DynamicModule | Type)[],
-  { clock, emailSender }: Overrides,
+  { clock, emailSender, alerts }: Overrides,
 ): Promise<TestingModule> {
-  const builder = Test.createTestingModule({ imports: [...modules] })
+  const withClock = Test.createTestingModule({ imports: [...modules] })
     .overrideProvider(Clock)
     .useValue(clock);
+  const builder =
+    alerts === undefined
+      ? withClock
+      : withClock.overrideProvider(OperationalAlerts).useValue(alerts);
   return (
     emailSender === undefined
       ? builder

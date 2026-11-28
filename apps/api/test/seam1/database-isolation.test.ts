@@ -207,6 +207,61 @@ describe('PostgreSQL row-level security, with the application gate bypassed', ()
     await expect(planting).rejects.toThrow(/row-level security/);
   });
 
+  it('lets Omniva’s daily reconciliation see which workspaces exist, by id, and nothing else (ADR 0021)', async () => {
+    const records = [myCarId, theirCarId];
+    const visible = await scoped.$scopedTransaction(
+      { task: 'reminders.reconcile' },
+      async (tx) => ({
+        workspaces: (
+          await tx.workspace.findMany({
+            where: { id: { in: [mine.id, theirs.id] } },
+            select: { id: true },
+            orderBy: { id: 'asc' },
+          })
+        ).map(({ id }) => id),
+        records: await tx.record.count({ where: { id: { in: records } } }),
+        keyDates: await tx.keyDate.count({ where: { recordId: { in: records } } }),
+        notices: await tx.reminderNotice.count({ where: { recordId: { in: records } } }),
+        deliveries: await tx.reminderDelivery.count(),
+        handlings: await tx.reminderHandling.count(),
+        members: await tx.member.count(),
+        activity: await tx.activityEntry.count(),
+      }),
+    );
+
+    expect(visible).toEqual({
+      workspaces: [mine.id, theirs.id].sort(),
+      records: 0,
+      keyDates: 0,
+      notices: 0,
+      deliveries: 0,
+      handlings: 0,
+      members: 0,
+      activity: 0,
+    });
+  });
+
+  it('lets Omniva’s daily reconciliation change nothing', async () => {
+    const changed = await scoped.$scopedTransaction(
+      { task: 'reminders.reconcile' },
+      async (tx) => ({
+        updated: (
+          await tx.workspace.updateMany({
+            where: { id: theirs.id },
+            data: { timeZone: 'Asia/Tokyo' },
+          })
+        ).count,
+        deleted: (await tx.workspace.deleteMany({ where: { id: theirs.id } })).count,
+      }),
+    );
+    const theirSettings = await scoped.$scopedTransaction({ workspaceId: theirs.id }, (tx) =>
+      tx.workspace.findUnique({ where: { id: theirs.id }, select: { timeZone: true } }),
+    );
+
+    expect(changed).toEqual({ updated: 0, deleted: 0 });
+    expect(theirSettings).toEqual({ timeZone: null });
+  });
+
   it('refuses to run a scoped transaction on a connection that could bypass row-level security', async () => {
     const applicationRole = await scoped.$scopedTransaction({}, async (tx) => {
       const [row] = await tx.$queryRaw<{ role: string }[]>`SELECT current_user AS role`;

@@ -52,6 +52,16 @@ export class MailCatcher {
     return list.messages.map(toCaughtMessage);
   }
 
+  /** Every message sent to the address so far, in full, oldest first. */
+  async fullMessagesTo(address: string): Promise<readonly CaughtMessageWithBody[]> {
+    const query = new URLSearchParams({ query: `to:"${address}"` });
+    const list = (await (
+      await this.request('GET', `/api/v1/search?${query.toString()}`)
+    ).json()) as MailpitMessageList;
+    const newestFirst = await Promise.all(list.messages.map(({ ID }) => this.message(ID)));
+    return newestFirst.reverse();
+  }
+
   /** Waits until a message to the address arrives, then returns the newest one in full. */
   async waitForMessageTo(
     address: string,

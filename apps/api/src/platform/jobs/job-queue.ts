@@ -102,6 +102,14 @@ export class JobQueue implements OnModuleInit, OnModuleDestroy {
     });
   }
 
+  /**
+   * Sends a job to the queue on a cron schedule, in UTC. Only the worker keeps schedules
+   * (pg-boss runs them once across every worker), and declaring one again replaces it.
+   */
+  async schedule(queue: string, cron: string): Promise<void> {
+    await this.boss.schedule(queue, cron, null, { tz: 'UTC' });
+  }
+
   async isCompleted(queue: string, jobId: string): Promise<boolean> {
     const [job] = await this.boss.findJobs(queue, { id: jobId });
     return job?.state === 'completed';

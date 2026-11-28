@@ -17,6 +17,15 @@ interface StoredDelivery extends Occurrence {
   readonly emailedAt: Date | null;
 }
 
+/** One due notice of a record, as the schedule holds it. */
+export interface ScheduledNotice {
+  readonly fieldKey: string;
+  readonly occursOn: Date;
+  readonly daysBefore: number;
+  readonly remindOn: Date;
+  readonly lapsesOn: Date;
+}
+
 /**
  * The derived schedule of due notices (ADR 0012), one record at a time. It is rebuilt from the
  * record's Key dates and their reminder rules, what was delivered and how the user handled each
@@ -45,6 +54,16 @@ export class ReminderSchedule {
     workspaceId: string,
     recordId: string,
   ): Promise<void> {
+    const notices = await this.expectedOf(transaction, workspaceId, recordId);
+    await this.replace(transaction, workspaceId, recordId, notices);
+  }
+
+  /** The due notices the record's sources give now: what its schedule should hold. */
+  async expectedOf(
+    transaction: DatabaseTransaction,
+    workspaceId: string,
+    recordId: string,
+  ): Promise<readonly ScheduledNotice[]> {
     const keyDates = await this.keyDates.ofRecord(transaction, workspaceId, recordId);
     const deliveries = await transaction.reminderDelivery.findMany({
       where: { workspaceId, recordId },
@@ -54,9 +73,17 @@ export class ReminderSchedule {
       where: { workspaceId, recordId },
       select: { fieldKey: true, occursOn: true, status: true, snoozedUntil: true },
     });
+    return keyDates.flatMap((keyDate) => noticeRowsOf(keyDate, deliveries, handlings));
+  }
 
+  /** Replaces the record's due notices with these. */
+  async replace(
+    transaction: DatabaseTransaction,
+    workspaceId: string,
+    recordId: string,
+    notices: readonly ScheduledNotice[],
+  ): Promise<void> {
     await transaction.reminderNotice.deleteMany({ where: { workspaceId, recordId } });
-    const notices = keyDates.flatMap((keyDate) => noticeRowsOf(keyDate, deliveries, handlings));
     if (notices.length === 0) return;
     await transaction.reminderNotice.createMany({
       data: notices.map((notice) => ({ workspaceId, recordId, ...notice })),
@@ -69,7 +96,7 @@ function noticeRowsOf(
   keyDate: RemindableKeyDate,
   deliveries: readonly OfRecord<StoredDelivery>[],
   handlings: readonly OfRecord<Occurrence & StoredHandling>[],
-) {
+): readonly ScheduledNotice[] {
   if (keyDate.date === undefined || keyDate.record.isArchived) return [];
   const occursOn = dateColumnOf(keyDate.date.day);
   const isThisOccurrence = (stored: OfRecord<Occurrence>): boolean =>

@@ -12,3 +12,10 @@ ALTER TABLE "workspace" ADD CONSTRAINT "workspace_quiet_hours_whole" CHECK (
 ALTER TABLE "workspace" ADD CONSTRAINT "workspace_quiet_hours_in_a_day" CHECK (
     "quiet_hours_starts_at" BETWEEN 0 AND 1439 AND "quiet_hours_ends_at" BETWEEN 0 AND 1439
     AND "quiet_hours_starts_at" <> "quiet_hours_ends_at");
+
+-- ── Daily reconciliation of the reminder schedule (ADR 0012) ──
+
+-- It names its task instead of a workspace and may only read which workspaces exist, by id; it
+-- then reconciles each in a transaction scoped to that workspace (ADR 0021).
+CREATE POLICY "workspace_reconcile" ON "workspace" FOR SELECT
+    USING (current_setting('app.task', true) = 'reminders.reconcile');
