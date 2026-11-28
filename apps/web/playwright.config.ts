@@ -1,11 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
+import { API_PORT, API_URL, EMAIL_EVENTS_SIGNING_KEY } from './e2e/support/api';
 
 // Ports apart from local development (web 3000, API 4000), so tests and a dev server can run
 // side by side.
 const WEB_PORT = '3100';
-const API_PORT = '4100';
 const WEB_ORIGIN = `http://localhost:${WEB_PORT}`;
-const API_URL = `http://localhost:${API_PORT}`;
 
 /**
  * Seam 3: browser journeys against the production build of the web app, talking to the real
@@ -24,7 +23,13 @@ export default defineConfig({
       url: `${API_URL}/v1/health`,
       // The worker checks for due reminders every second rather than every minute, so a
       // journey sees its reminder without waiting.
-      env: { API_PORT, API_PUBLIC_URL: API_URL, WEB_ORIGIN, REMINDER_CHECK_INTERVAL_MS: '1000' },
+      env: {
+        API_PORT,
+        API_PUBLIC_URL: API_URL,
+        WEB_ORIGIN,
+        REMINDER_CHECK_INTERVAL_MS: '1000',
+        EMAIL_EVENTS_SIGNING_KEY,
+      },
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
     },

@@ -33,7 +33,7 @@ export const QuietHoursSchema = z
   .object({ startsAt: TimeOfDaySchema, endsAt: TimeOfDaySchema })
   .refine(({ startsAt, endsAt }) => startsAt !== endsAt, {
     path: ['endsAt'],
-    message: 'Quiet hours must end at another time than they start',
+    error: 'Quiet hours must end at another time than they start',
   })
   .meta({ id: 'QuietHours' });
 export type QuietHours = z.infer<typeof QuietHoursSchema>;

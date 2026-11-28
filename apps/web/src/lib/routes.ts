@@ -6,6 +6,9 @@ export const APP_HOME_PATH = '/app';
 /** Where anyone without a session is sent. */
 export const SIGN_IN_PATH = '/sign-in';
 
+/** When the user is notified, and whether their email gets through. */
+export const SETTINGS_PATH = '/app/settings';
+
 /** Where a visitor signs up. */
 export const SIGN_UP_PATH = '/sign-up';
 

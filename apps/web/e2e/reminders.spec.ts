@@ -47,6 +47,11 @@ test.describe('Reminders', () => {
     page,
   }) => {
     await signUpAndEnterApp(page);
+    // Journeys run on the real clock, so the email must not wait out the night's quiet hours.
+    await page.getByRole('link', { name: 'Settings' }).click();
+    await page.getByLabel('Keep quiet hours').uncheck();
+    await page.getByRole('button', { name: 'Save settings' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Settings saved' })).toBeVisible();
     // Both reminders, 30 days before by default, are due at once: the first is urgent.
     await addVehicle(page, 'Runabout', dayFromToday(3));
     await addVehicle(page, 'Tourer', dayFromToday(20));
