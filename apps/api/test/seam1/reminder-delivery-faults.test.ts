@@ -170,6 +170,27 @@ describe('reminder delivery under faults', () => {
     expect(await remindersTo(omniva, user)).toHaveLength(1);
   });
 
+  it('still emails a reminder once when its record is edited while the email is owed', async () => {
+    const user = await userWithAReminderDue(omniva);
+    const held = email.holdNextSendTo(user.email);
+
+    omniva.clock.setTo(REMINDER_DAY);
+    await held.reached;
+    // The edit rebuilds the record's schedule while its reminder's email is still owed.
+    await user.visitor.api.PATCH('/v1/workspaces/{workspaceId}/records/{recordId}', {
+      params: { path: { workspaceId: user.workspaceId, recordId: user.recordId } },
+      body: { title: 'Daily driver, renamed' },
+    });
+    await omniva.recordChangesPassedOn();
+    held.fail();
+
+    await expect
+      .poll(() => remindersTo(omniva, user), { timeout: DELIVERY_TIMEOUT_MS })
+      .toHaveLength(1);
+    await laterChecks(omniva);
+    expect(await remindersTo(omniva, user)).toHaveLength(1);
+  });
+
   it('sends exactly one email when two workers take up the same reminder at once', async () => {
     const user = await userWithAReminderDue(omniva);
     const held = email.holdNextSendTo(user.email);

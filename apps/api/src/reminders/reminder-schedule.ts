@@ -13,6 +13,8 @@ type OfRecord<T extends Occurrence> = Omit<T, 'recordId'>;
 
 interface StoredDelivery extends Occurrence {
   readonly daysBefore: number;
+  readonly isUrgent: boolean;
+  readonly emailedAt: Date | null;
 }
 
 /**
@@ -46,7 +48,7 @@ export class ReminderSchedule {
     const keyDates = await this.keyDates.ofRecord(transaction, workspaceId, recordId);
     const deliveries = await transaction.reminderDelivery.findMany({
       where: { workspaceId, recordId },
-      select: { fieldKey: true, occursOn: true, daysBefore: true },
+      select: { fieldKey: true, occursOn: true, daysBefore: true, isUrgent: true, emailedAt: true },
     });
     const handlings = await transaction.reminderHandling.findMany({
       where: { workspaceId, recordId },
@@ -76,7 +78,9 @@ function noticeRowsOf(
   return outstandingDueNotices({
     keyDate: keyDate.date,
     daysBefore: keyDate.reminderDaysBefore,
-    deliveredDaysBefore: deliveries.filter(isThisOccurrence).map(({ daysBefore }) => daysBefore),
+    deliveredDaysBefore: deliveries
+      .filter((delivery) => isThisOccurrence(delivery) && isFullyDelivered(delivery))
+      .map(({ daysBefore }) => daysBefore),
     handling: handlingOf(handlings.find(isThisOccurrence)),
   }).map(({ daysBefore, remindOn, lapsesOn }) => ({
     fieldKey: keyDate.fieldKey,
@@ -85,4 +89,13 @@ function noticeRowsOf(
     remindOn: dateColumnOf(remindOn),
     lapsesOn: dateColumnOf(lapsesOn),
   }));
+}
+
+/**
+ * A delivery is done once it has reached the app and, if urgent, its email has gone through.
+ * Until then its notice stays on the schedule, so the next check sends the email still owed
+ * (ADR 0012) even after the schedule has been rebuilt.
+ */
+function isFullyDelivered({ isUrgent, emailedAt }: OfRecord<StoredDelivery>): boolean {
+  return !isUrgent || emailedAt !== null;
 }
