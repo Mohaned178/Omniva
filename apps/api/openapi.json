@@ -880,6 +880,86 @@
         "x-omniva-minimum-role": "editor"
       }
     },
+    "/v1/email-delivery": {
+      "get": {
+        "operationId": "getEmailDelivery",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "How emails fare",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailDelivery"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Whether emails to the signed-in user’s address are getting through",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/v1/email-delivery/test": {
+      "post": {
+        "operationId": "sendTestNotification",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Whether the mail server took it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestNotificationResult"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Email the signed-in user a test notification now",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/v1/email-events": {
+      "post": {
+        "operationId": "receiveEmailEvent",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Taken in"
+          },
+          "401": {
+            "description": "Not signed by the mail provider, or signed too long ago",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The mail provider reports an email delivered, or failed",
+        "tags": [
+          "notifications"
+        ],
+        "x-omniva-public": true
+      }
+    },
     "/v1/workspaces/{workspaceId}": {
       "get": {
         "operationId": "getWorkspace",
@@ -934,6 +1014,126 @@
           "workspaces"
         ],
         "x-omniva-minimum-role": "viewer"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/settings": {
+      "get": {
+        "operationId": "getWorkspaceSettings",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceSettings"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The workspace’s time zone and quiet hours",
+        "tags": [
+          "workspaces"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      },
+      "put": {
+        "operationId": "updateWorkspaceSettings",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWorkspaceSettingsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The settings now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "An unknown time zone, or quiet hours that end when they start",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Choose the workspace’s time zone and quiet hours",
+        "tags": [
+          "workspaces"
+        ],
+        "x-omniva-minimum-role": "owner"
       }
     }
   },
@@ -1614,6 +1814,123 @@
         },
         "additionalProperties": false
       },
+      "EmailDelivery": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "problem": {
+            "nullable": true,
+            "description": "Null while emails to the address are getting through",
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "refused",
+                  "bounced"
+                ]
+              },
+              "since": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              }
+            },
+            "required": [
+              "kind",
+              "since"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "address",
+          "problem"
+        ],
+        "additionalProperties": false
+      },
+      "TestNotificationResult": {
+        "type": "object",
+        "properties": {
+          "sentTo": {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "sent",
+              "refused",
+              "failed"
+            ]
+          }
+        },
+        "required": [
+          "sentTo",
+          "outcome"
+        ],
+        "additionalProperties": false
+      },
+      "EmailEvent": {
+        "type": "object",
+        "properties": {
+          "signature": {
+            "type": "object",
+            "properties": {
+              "timestamp": {
+                "type": "string",
+                "pattern": "^\\d{1,12}$"
+              },
+              "token": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "signature": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "timestamp",
+              "token",
+              "signature"
+            ],
+            "additionalProperties": false
+          },
+          "event-data": {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "maxLength": 50
+              },
+              "recipient": {
+                "type": "string",
+                "maxLength": 320
+              },
+              "severity": {
+                "type": "string",
+                "maxLength": 50
+              }
+            },
+            "required": [
+              "event"
+            ],
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "signature",
+          "event-data"
+        ],
+        "additionalProperties": false
+      },
       "ReminderStatus": {
         "type": "object",
         "properties": {
@@ -1759,6 +2076,82 @@
           "id",
           "kind",
           "role"
+        ],
+        "additionalProperties": false
+      },
+      "TimeOfDay": {
+        "type": "string",
+        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+        "example": "22:00"
+      },
+      "TimeZone": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "example": "Europe/Berlin"
+      },
+      "QuietHours": {
+        "type": "object",
+        "properties": {
+          "startsAt": {
+            "$ref": "#/components/schemas/TimeOfDay"
+          },
+          "endsAt": {
+            "$ref": "#/components/schemas/TimeOfDay"
+          }
+        },
+        "required": [
+          "startsAt",
+          "endsAt"
+        ],
+        "additionalProperties": false
+      },
+      "WorkspaceSettings": {
+        "type": "object",
+        "properties": {
+          "timeZone": {
+            "nullable": true,
+            "description": "Null until the user chooses one; until then days are counted in UTC",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TimeZone"
+              }
+            ]
+          },
+          "quietHours": {
+            "nullable": true,
+            "description": "Null when the user keeps no quiet hours",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QuietHours"
+              }
+            ]
+          }
+        },
+        "required": [
+          "timeZone",
+          "quietHours"
+        ],
+        "additionalProperties": false
+      },
+      "UpdateWorkspaceSettingsRequest": {
+        "type": "object",
+        "properties": {
+          "timeZone": {
+            "$ref": "#/components/schemas/TimeZone"
+          },
+          "quietHours": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QuietHours"
+              }
+            ]
+          }
+        },
+        "required": [
+          "timeZone",
+          "quietHours"
         ],
         "additionalProperties": false
       }

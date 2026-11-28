@@ -240,7 +240,8 @@
     "signedInAs": "Signed in as {email}",
     "signOut": "Sign out",
     "nav": {
-      "label": "Modules"
+      "label": "Modules",
+      "settings": "Settings"
     },
     "home": {
       "title": "Home",
@@ -391,6 +392,46 @@
         "registrationExpiresOn": "Registration expires",
         "inspectionDueOn": "Next inspection due"
       }
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "heading": "Settings",
+    "when": {
+      "heading": "When Omniva notifies you",
+      "timeZone": "Time zone",
+      "timeZoneHint": "Reminders come on their day as your time zone counts it.",
+      "notChosen": "Not chosen yet (UTC)",
+      "useDevice": "Use this device’s time zone ({timeZone})",
+      "keepQuietHours": "Keep quiet hours",
+      "quietHoursHint": "Reminder emails wait until your quiet hours end. Reminders still show here at once.",
+      "from": "From",
+      "until": "Until",
+      "save": "Save settings",
+      "saved": "Settings saved.",
+      "failed": "Your settings couldn’t be saved. Try again in a moment.",
+      "loadFailed": "Your settings couldn’t be loaded. Try again in a moment.",
+      "invalidQuietHours": "Quiet hours must end at another time than they start, and last sixteen hours at most."
+    },
+    "email": {
+      "heading": "Email",
+      "goesTo": "Reminders are emailed to {address}.",
+      "send": "Send a test notification",
+      "sending": "Sending…",
+      "sent": "A test notification was sent to {address}. If it isn’t in your inbox in a few minutes, look in your spam folder.",
+      "refused": "The mail server refused {address}. Check that the address is right.",
+      "failed": "The test notification couldn’t be sent just now. Try again in a few minutes."
+    },
+    "timeZonePrompt": {
+      "label": "Your time zone",
+      "body": "Reminders count days in UTC until you choose your time zone.",
+      "use": "Use {timeZone}",
+      "choose": "Choose another"
+    },
+    "deliveryProblem": {
+      "refused": "Emails to {address} aren’t reaching you: the mail server refused the address. Your reminders still show here.",
+      "bounced": "Emails to {address} aren’t reaching you: they came back undelivered. Your reminders still show here.",
+      "link": "Check your email settings"
     }
   }
 }

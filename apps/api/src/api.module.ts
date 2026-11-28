@@ -2,6 +2,7 @@ import { type DynamicModule, Module } from '@nestjs/common';
 import { HealthModule } from './health/health.module.js';
 import { IdentityModule } from './identity/identity.module.js';
 import { LifeModulesModule } from './life-modules/life-modules.module.js';
+import { NotificationsModule } from './notifications/notifications.module.js';
 import type { AppConfig } from './platform/config/app-config.js';
 import { PlatformModule } from './platform/platform.module.js';
 import { RecordsModule } from './records/records.module.js';
@@ -20,6 +21,7 @@ export class ApiModule {
         RecordsModule,
         RemindersModule,
         LifeModulesModule,
+        NotificationsModule,
       ],
     };
   }

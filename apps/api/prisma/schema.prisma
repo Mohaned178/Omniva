@@ -28,9 +28,10 @@ model User {
   createdAt     DateTime @map("created_at")
   updatedAt     DateTime @map("updated_at")
 
-  sessions    Session[]
-  credentials UserCredential[]
-  memberships Member[]
+  sessions         Session[]
+  credentials      UserCredential[]
+  memberships      Member[]
+  deliveryProblems DeliveryProblem[]
 
   @@map("user")
 }
@@ -112,6 +113,11 @@ model Workspace {
   /// Set only on a personal workspace, so each User has exactly one.
   personalOwnerUserId String?       @unique @map("personal_owner_user_id")
   createdAt           DateTime      @default(now()) @map("created_at")
+  /// The IANA time zone reminders count days in; null until the user chooses one (UTC).
+  timeZone            String?       @map("time_zone")
+  /// Quiet hours, as minutes after local midnight; both null when the user keeps none.
+  quietHoursStartsAt  Int?          @default(1320) @map("quiet_hours_starts_at") @db.SmallInt
+  quietHoursEndsAt    Int?          @default(420) @map("quiet_hours_ends_at") @db.SmallInt
 
   members            Member[]
   records            Record[]
@@ -330,18 +336,20 @@ model ReminderNotice {
 
 /// Every due notice delivered, under its unique key, so no retry delivers it twice (ADR 0012).
 model ReminderDelivery {
-  id          String    @id @default(uuid())
-  workspaceId String    @map("workspace_id")
-  recordId    String    @map("record_id")
-  fieldKey    String    @map("field_key")
-  occursOn    DateTime  @map("occurs_on") @db.Date
-  daysBefore  Int       @map("days_before")
+  id             String    @id @default(uuid())
+  workspaceId    String    @map("workspace_id")
+  recordId       String    @map("record_id")
+  fieldKey       String    @map("field_key")
+  occursOn       DateTime  @map("occurs_on") @db.Date
+  daysBefore     Int       @map("days_before")
   /// Urgent reminders are emailed; the others wait for the digest.
-  isUrgent    Boolean   @map("is_urgent")
+  isUrgent       Boolean   @map("is_urgent")
   /// When it reached the app, which is as soon as it is recorded.
-  deliveredAt DateTime  @map("delivered_at")
+  deliveredAt    DateTime  @map("delivered_at")
   /// When an urgent reminder's email went through; null until it has.
-  emailedAt   DateTime? @map("emailed_at")
+  emailedAt      DateTime? @map("emailed_at")
+  /// When the mail server refused the email for good; it is not tried again.
+  emailRefusedAt DateTime? @map("email_refused_at")
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   record    Record    @relation(fields: [recordId], references: [id], onDelete: Cascade)
@@ -368,4 +376,30 @@ model ReminderHandling {
   @@unique([recordId, fieldKey, occursOn], map: "reminder_handling_once")
   @@index([workspaceId])
   @@map("reminder_handling")
+}
+
+// ── Notifications & Digest ────────────────────────────────────────────────────────────────
+
+/// Why emails to an address are not getting through (GLOSSARY.md, Delivery problem).
+enum DeliveryProblemKind {
+  refused
+  bounced
+
+  @@map("delivery_problem_kind")
+}
+
+/// Emails to one of a user's addresses that are not getting through, shown to the user so they
+/// can fix the address (spec D53). A user's own, in no workspace.
+model DeliveryProblem {
+  id            String              @id @default(uuid())
+  userId        String              @map("user_id")
+  address       String
+  kind          DeliveryProblemKind
+  /// When the first email in this run of failures failed.
+  firstFailedAt DateTime            @map("first_failed_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, address], map: "delivery_problem_once")
+  @@map("delivery_problem")
 }

@@ -5,9 +5,11 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type ReactNode, useEffect, useState } from 'react';
+import { DeliveryProblemNotice } from '@/components/settings/delivery-problem-notice';
+import { TimeZonePrompt } from '@/components/settings/time-zone-prompt';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
-import { modulePath, SIGN_IN_PATH } from '@/lib/routes';
+import { modulePath, SETTINGS_PATH, SIGN_IN_PATH } from '@/lib/routes';
 import { CURRENT_SESSION_QUERY_KEY, useCurrentSession } from './use-current-session';
 
 /**
@@ -62,6 +64,11 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
                   {modules('assets')}
                 </Link>
               </li>
+              <li>
+                <Link href={SETTINGS_PATH} className="underline-offset-4 hover:underline">
+                  {t('nav.settings')}
+                </Link>
+              </li>
             </ul>
           </nav>
           <div className="flex items-center gap-3 text-sm">
@@ -79,7 +86,11 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">{children}</main>
+      <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 py-10">
+        <DeliveryProblemNotice />
+        <TimeZonePrompt />
+        <div>{children}</div>
+      </main>
     </div>
   );
 }

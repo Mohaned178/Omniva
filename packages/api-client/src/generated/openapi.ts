@@ -244,6 +244,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/email-delivery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether emails to the signed-in user’s address are getting through */
+        get: operations["getEmailDelivery"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/email-delivery/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Email the signed-in user a test notification now */
+        post: operations["sendTestNotification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/email-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The mail provider reports an email delivered, or failed */
+        post: operations["receiveEmailEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workspaces/{workspaceId}": {
         parameters: {
             query?: never;
@@ -254,6 +305,24 @@ export interface paths {
         /** A workspace the user is a member of, with their role in it */
         get: operations["getWorkspace"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The workspace’s time zone and quiet hours */
+        get: operations["getWorkspaceSettings"];
+        /** Choose the workspace’s time zone and quiet hours */
+        put: operations["updateWorkspaceSettings"];
         post?: never;
         delete?: never;
         options?: never;
@@ -413,6 +482,37 @@ export interface components {
             reminderRules?: components["schemas"]["RecordReminderRules"];
             acknowledgeImplausibleDates?: boolean;
         };
+        EmailDelivery: {
+            /** Format: email */
+            address: string;
+            /** @description Null while emails to the address are getting through */
+            problem: {
+                /** @enum {string} */
+                kind: "refused" | "bounced";
+                /** Format: date-time */
+                since: string;
+            } | null;
+        };
+        TestNotificationResult: {
+            /** Format: email */
+            sentTo: string;
+            /** @enum {string} */
+            outcome: "sent" | "refused" | "failed";
+        };
+        EmailEvent: {
+            signature: {
+                timestamp: string;
+                token: string;
+                signature: string;
+            };
+            "event-data": {
+                event: string;
+                recipient?: string;
+                severity?: string;
+            } & {
+                [key: string]: unknown;
+            };
+        };
         ReminderStatus: {
             recordId: components["schemas"]["RecordId"];
             fieldKey: components["schemas"]["FieldKey"];
@@ -458,6 +558,24 @@ export interface components {
             kind: "personal" | "shared";
             /** @enum {string} */
             role: "owner" | "editor" | "viewer";
+        };
+        /** @example 22:00 */
+        TimeOfDay: string;
+        /** @example Europe/Berlin */
+        TimeZone: string;
+        QuietHours: {
+            startsAt: components["schemas"]["TimeOfDay"];
+            endsAt: components["schemas"]["TimeOfDay"];
+        };
+        WorkspaceSettings: {
+            /** @description Null until the user chooses one; until then days are counted in UTC */
+            timeZone: components["schemas"]["TimeZone"] | null;
+            /** @description Null when the user keeps no quiet hours */
+            quietHours: components["schemas"]["QuietHours"] | null;
+        };
+        UpdateWorkspaceSettingsRequest: {
+            timeZone: components["schemas"]["TimeZone"];
+            quietHours: components["schemas"]["QuietHours"] | null;
         };
     };
     responses: never;
@@ -1083,6 +1201,77 @@ export interface operations {
             };
         };
     };
+    getEmailDelivery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description How emails fare */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailDelivery"];
+                };
+            };
+        };
+    };
+    sendTestNotification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Whether the mail server took it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestNotificationResult"];
+                };
+            };
+        };
+    };
+    receiveEmailEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailEvent"];
+            };
+        };
+        responses: {
+            /** @description Taken in */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed by the mail provider, or signed too long ago */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     getWorkspace: {
         parameters: {
             query?: never;
@@ -1105,6 +1294,90 @@ export interface operations {
             };
             /** @description No valid session */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The workspace does not exist, or the user is not a member of it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getWorkspaceSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The settings */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceSettings"];
+                };
+            };
+            /** @description The workspace does not exist, or the user is not a member of it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    updateWorkspaceSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateWorkspaceSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description The settings now */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceSettings"];
+                };
+            };
+            /** @description An unknown time zone, or quiet hours that end when they start */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The user’s role in the workspace does not allow this */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

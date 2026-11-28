@@ -80,6 +80,15 @@ export {
   UpdateRecordRequestSchema,
   type UpdateRecordRequest,
 } from './records/update-record-request.js';
+export {
+  DeliveryProblemKindSchema,
+  EmailDeliverySchema,
+  TestNotificationResultSchema,
+  type DeliveryProblemKind,
+  type EmailDelivery,
+  type TestNotificationResult,
+} from './notifications/email-delivery.js';
+export { EmailEventSchema, type EmailEvent } from './notifications/email-event.js';
 export { ReminderStatusSchema, type ReminderStatus } from './reminders/reminder-status.js';
 export {
   SetReminderStatusRequestSchema,
@@ -87,5 +96,17 @@ export {
 } from './reminders/set-reminder-status-request.js';
 export { WorkspaceSchema, type Workspace } from './workspaces/workspace.js';
 export { WorkspaceIdSchema } from './workspaces/workspace-id.js';
+export {
+  QuietHoursSchema,
+  TimeOfDaySchema,
+  TimeZoneSchema,
+  UpdateWorkspaceSettingsRequestSchema,
+  WorkspaceSettingsSchema,
+  isKnownTimeZone,
+  type QuietHours,
+  type TimeOfDay,
+  type UpdateWorkspaceSettingsRequest,
+  type WorkspaceSettings,
+} from './workspaces/workspace-settings.js';
 export { implausibleDatesIn } from './records/implausible-dates-in.js';
 export type { ImplausibleDate } from '@omniva/domain-rules';

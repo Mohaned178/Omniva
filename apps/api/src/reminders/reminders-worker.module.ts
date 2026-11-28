@@ -1,20 +1,35 @@
 import { Module, type OnModuleInit } from '@nestjs/common';
 import { IdentityWorkerModule } from '../identity/identity-worker.module.js';
+import { NotificationsWorkerModule } from '../notifications/notifications-worker.module.js';
 import { RecordChangeSubscribers } from '../records/change-notifications/record-change-subscribers.js';
 import { RecordsWorkerModule } from '../records/records-worker.module.js';
 import { WorkspacesWorkerModule } from '../workspaces/workspaces-worker.module.js';
 import { ReminderDeliveries } from './reminder-deliveries.js';
 import { ReminderDueCheck } from './reminder-due-check.js';
 import { ReminderEmails } from './reminder-emails.js';
+import { ReminderReconciliation } from './reminder-reconciliation.js';
+import { ReminderReconciliationJob } from './reminder-reconciliation-job.js';
 import { ReminderSchedule } from './reminder-schedule.js';
 
 /**
  * Scheduling & Reminders, worker side (ADR 0006, ADR 0012): keeps each record's due notices in
- * step with its changes, and delivers them as they come due.
+ * step with its changes, delivers them as they come due, and reconciles them every day.
  */
 @Module({
-  imports: [RecordsWorkerModule, WorkspacesWorkerModule, IdentityWorkerModule],
-  providers: [ReminderSchedule, ReminderDeliveries, ReminderEmails, ReminderDueCheck],
+  imports: [
+    RecordsWorkerModule,
+    WorkspacesWorkerModule,
+    IdentityWorkerModule,
+    NotificationsWorkerModule,
+  ],
+  providers: [
+    ReminderSchedule,
+    ReminderDeliveries,
+    ReminderEmails,
+    ReminderDueCheck,
+    ReminderReconciliation,
+    ReminderReconciliationJob,
+  ],
 })
 export class RemindersWorkerModule implements OnModuleInit {
   constructor(

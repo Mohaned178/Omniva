@@ -29,3 +29,13 @@ export async function verificationLinkFor(email: string): Promise<string> {
   if (!link) throw new Error('The verification email has no link');
   return link;
 }
+
+/** The subject of every email sent to the address so far. */
+export async function subjectsTo(email: string): Promise<readonly string[]> {
+  const query = new URLSearchParams({ query: `to:"${email}"` });
+  const response = await fetch(`${MAILPIT_API_URL}/api/v1/search?${query.toString()}`);
+  const list = (await response.json()) as {
+    readonly messages: readonly { readonly Subject: string }[];
+  };
+  return list.messages.map(({ Subject }) => Subject);
+}

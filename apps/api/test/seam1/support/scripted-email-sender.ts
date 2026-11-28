@@ -1,4 +1,5 @@
 import type { AppConfig } from '../../../src/platform/config/app-config.js';
+import { EmailRefused } from '../../../src/platform/email/email-refused.js';
 import { EmailSender, type EmailMessage } from '../../../src/platform/email/email-sender.js';
 import { SmtpEmailSender } from '../../../src/platform/email/smtp-email-sender.js';
 
@@ -14,6 +15,7 @@ export interface HeldSend {
 
 type Step =
   | { readonly kind: 'fail' }
+  | { readonly kind: 'refuse' }
   | {
       readonly kind: 'hold';
       readonly markReached: () => void;
@@ -22,7 +24,8 @@ type Step =
 
 /**
  * Sends email to Mailpit like the real sender, except where a test has scripted a fault for
- * the next message to an address: the mail provider refusing it, or a send left hanging.
+ * the next message to an address: the provider failing for now, the mail server refusing the
+ * address for good, or a send left hanging.
  */
 export class ScriptedEmailSender extends EmailSender {
   private readonly real: SmtpEmailSender;
@@ -37,6 +40,11 @@ export class ScriptedEmailSender extends EmailSender {
   /** The next message to the address fails, as a mail provider's error would. */
   failNextSendTo(address: string): void {
     this.script(address, { kind: 'fail' });
+  }
+
+  /** The mail server refuses the next message to the address for good, as for a dead mailbox. */
+  refuseNextSendTo(address: string): void {
+    this.script(address, { kind: 'refuse' });
   }
 
   /** The next message to the address waits, mid-send, until the test lets it go or fail. */
@@ -70,7 +78,8 @@ export class ScriptedEmailSender extends EmailSender {
     this.attempts.set(message.to, [...this.attemptsTo(message.to), message.subject]);
     const step = this.steps.get(message.to)?.shift();
     if (step === undefined) return this.real.send(message);
-    if (step.kind === 'fail') throw new Error('The mail provider refused the message');
+    if (step.kind === 'fail') throw new Error('The mail provider could not take the message');
+    if (step.kind === 'refuse') throw new EmailRefused('550 No such mailbox');
     step.markReached();
     if ((await step.outcome) === 'fail') {
       throw new Error('The connection closed before the mail server accepted the message');

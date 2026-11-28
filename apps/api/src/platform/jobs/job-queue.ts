@@ -12,6 +12,8 @@ import type { DatabaseTransaction } from '../database/database-transaction.js';
 import { PROCESS_ROLE, type ProcessRole } from '../process-role.js';
 
 const STOP_TIMEOUT_MS = 10_000;
+/** Schedules read the same everywhere, whatever zone a server's clock is in. */
+const SCHEDULE_TIME_ZONE = 'UTC';
 
 export interface QueuePolicy {
   readonly retryLimit: number;
@@ -100,6 +102,14 @@ export class JobQueue implements OnModuleInit, OnModuleDestroy {
         }),
       },
     });
+  }
+
+  /**
+   * Sends a job to the queue on a cron schedule, in UTC. Only the worker keeps schedules
+   * (pg-boss runs them once across every worker), and declaring one again replaces it.
+   */
+  async schedule(queue: string, cron: string): Promise<void> {
+    await this.boss.schedule(queue, cron, null, { tz: SCHEDULE_TIME_ZONE });
   }
 
   async isCompleted(queue: string, jobId: string): Promise<boolean> {

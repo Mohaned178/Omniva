@@ -52,7 +52,10 @@ export function useReminderAction(item: KeyDateAttentionItem) {
   });
 }
 
-/** "Today" is the UTC day, as the API counts it until a workspace time zone exists. */
+/**
+ * A week from today's UTC day. The API counts today in the user's time zone, at most a day
+ * either side of UTC, so a week on is always ahead of it.
+ */
 function aWeekFromToday(): string {
   return isoDayOf(addCalendarDays(calendarDateOf(new Date()), SNOOZE_DAYS));
 }

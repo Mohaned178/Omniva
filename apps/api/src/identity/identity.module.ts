@@ -7,6 +7,7 @@ import { Authentication } from './authentication.js';
 import { CurrentSessionView } from './current-session-view.js';
 import { SessionController } from './session.controller.js';
 import { SessionGuard } from './session.guard.js';
+import { UserEmailAddresses } from './user-email-addresses.js';
 import { VerificationEmails } from './verification-email/verification-emails.js';
 import { WorkspaceAccessGuard } from './workspace-access.guard.js';
 
@@ -23,9 +24,11 @@ import { WorkspaceAccessGuard } from './workspace-access.guard.js';
     Authentication,
     CurrentSessionView,
     VerificationEmails,
+    UserEmailAddresses,
     { provide: APP_GUARD, useClass: TrustedOriginGuard },
     { provide: APP_GUARD, useClass: SessionGuard },
     { provide: APP_GUARD, useClass: WorkspaceAccessGuard },
   ],
+  exports: [UserEmailAddresses],
 })
 export class IdentityModule {}

@@ -36,6 +36,11 @@ const EnvironmentSchema = z
      * cookie reaches both subdomains. Unset locally, where both run on localhost.
      */
     COOKIE_DOMAIN: z.string().min(1).optional(),
+    /**
+     * The mail provider signs each email event it posts with this key (Mailgun's webhook
+     * signing key). Unset, the email-events webhook refuses every event.
+     */
+    EMAIL_EVENTS_SIGNING_KEY: z.string().min(1).optional(),
   })
   // A deployment shares the session cookie across subdomains, and that cookie must be Secure
   // (spec, D3): refuse to start rather than hand out sessions over plain http.
@@ -58,6 +63,7 @@ export abstract class AppConfig {
   abstract readonly mailFrom: string;
   abstract readonly authSecret: string;
   abstract readonly cookieDomain: string | undefined;
+  abstract readonly emailEventsSigningKey: string | undefined;
 }
 
 export function loadAppConfig(
@@ -76,5 +82,6 @@ export function loadAppConfig(
     mailFrom: parsed.MAIL_FROM,
     authSecret: parsed.AUTH_SECRET,
     cookieDomain: parsed.COOKIE_DOMAIN,
+    emailEventsSigningKey: parsed.EMAIL_EVENTS_SIGNING_KEY,
   };
 }

@@ -14,5 +14,9 @@ export interface EmailMessage {
  * environments (spec, Operations). Also the DI token.
  */
 export abstract class EmailSender {
+  /**
+   * Resolves once the mail server has taken the message. Rejects with EmailRefused when it
+   * refuses the message for good, and with any other error when it might take it later.
+   */
   abstract send(message: EmailMessage): Promise<void>;
 }

@@ -5,8 +5,11 @@ import { PASSWORD, signedInUser, verifiedUser } from './support/users.js';
 
 const ANOTHER_SITE = 'https://another-site.example';
 
-/** The only endpoints a visitor may use without a session (spec, D3). */
-const PUBLIC_OPERATIONS = ['getHealth', 'signUp', 'verifyEmail', 'signIn'];
+/**
+ * The only endpoints a visitor may use without a session (spec, D3), and the providers'
+ * webhooks, which prove their sender by signature instead.
+ */
+const PUBLIC_OPERATIONS = ['getHealth', 'signUp', 'verifyEmail', 'signIn', 'receiveEmailEvent'];
 
 describe('access to the API', () => {
   let omniva: OmnivaHarness;
@@ -19,7 +22,7 @@ describe('access to the API', () => {
     await omniva.stop();
   });
 
-  it('lets a visitor without a session reach only the public, sign-up and sign-in endpoints', () => {
+  it('lets a visitor without a session reach only the public, sign-up and sign-in endpoints, and the providers’ webhooks', () => {
     const publicOperations = operations.filter((operation) => operation.isPublic);
 
     expect(publicOperations.map((operation) => operation.operationId).sort()).toEqual(

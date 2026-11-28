@@ -178,6 +178,26 @@ _Avoid_: Done (a Task's state), dismissed, read
 A reminder the user has put off until a day they choose. Until then its key date is off the attention list and its reminders wait.
 _Avoid_: Postponed, muted, hidden
 
+**Time zone**:
+Where in the world the user is, which decides when their day begins: key dates have no time of their own, so a reminder comes on its day as the user's current time zone counts it.
+_Avoid_: Locale, region, offset
+
+**Quiet hours**:
+The hours of each night, in the user's time zone, when Omniva notifies no one. A reminder whose day comes during them still reaches the app at once; its email waits until they end.
+_Avoid_: Do not disturb, mute, silent mode
+
+**Test notification**:
+An email the user asks Omniva to send them now, so they know reminders reach them.
+_Avoid_: Test reminder, ping
+
+**Delivery problem**:
+Emails to a user's address that keep failing or come back undelivered, which the user is told about so they can fix the address. Their reminders still reach the app.
+_Avoid_: Bounce (one kind of problem), email error
+
+**Reconciliation**:
+Omniva's daily check that its schedule of due notices is exactly what the key dates give, repairing any difference it finds and raising an alert for each.
+_Avoid_: Sync, audit, repair job
+
 **Digest**:
 The periodic summary that gathers what is coming up, decisions to make and items to sort.
 _Avoid_: Newsletter, report

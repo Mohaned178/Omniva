@@ -8,7 +8,8 @@ export const PUBLIC_OPERATION_EXTENSION = 'x-omniva-public';
 
 /**
  * Lets a visitor without a session use this endpoint. Every other endpoint requires a session
- * (spec, D3): only the public, sign-up, sign-in and recovery endpoints may carry this.
+ * (spec, D3): only the public, sign-up, sign-in and recovery endpoints, and the providers'
+ * webhooks (ProviderWebhook), may carry this.
  */
 export function Public(): MethodDecorator & ClassDecorator {
   return applyDecorators(

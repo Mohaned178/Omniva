@@ -1,4 +1,6 @@
 import { type DynamicModule, Global, Module } from '@nestjs/common';
+import { LoggedOperationalAlerts } from './alerts/logged-operational-alerts.js';
+import { OperationalAlerts } from './alerts/operational-alerts.js';
 import { RedisClient } from './cache/redis-client.js';
 import { Clock } from './clock/clock.js';
 import { SystemClock } from './clock/system-clock.js';
@@ -17,8 +19,8 @@ export interface PlatformOptions {
 }
 
 /**
- * Infrastructure shared by every capability module: config, clock, database, Redis, jobs and
- * email.
+ * Infrastructure shared by every capability module: config, clock, database, Redis, jobs,
+ * email and operational alerts.
  */
 @Global()
 @Module({})
@@ -39,6 +41,7 @@ export class PlatformModule {
         RedisClient,
         JobQueue,
         { provide: EmailSender, useClass: SmtpEmailSender },
+        { provide: OperationalAlerts, useClass: LoggedOperationalAlerts },
       ],
       exports: [
         AppConfig,
@@ -48,6 +51,7 @@ export class PlatformModule {
         RedisClient,
         JobQueue,
         EmailSender,
+        OperationalAlerts,
       ],
     };
   }

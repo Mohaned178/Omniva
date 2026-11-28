@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { calendarDateOf, dayOfIso, isoDayOf, isSnoozeAhead } from '@omniva/domain-rules';
+import { dayOfIso, isoDayOf, isSnoozeAhead } from '@omniva/domain-rules';
 import type { ReminderStatus, SetReminderStatusRequest } from '@omniva/schemas';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { Clock } from '../platform/clock/clock.js';
@@ -11,6 +11,7 @@ import { KeyDateNotFound } from './errors/key-date-not-found.js';
 import { SnoozeNotAhead } from './errors/snooze-not-ahead.js';
 import type { Occurrence } from './occurrence.js';
 import { ReminderSchedule } from './reminder-schedule.js';
+import { WorkspaceToday } from './workspace-today.js';
 
 /**
  * A member handling, snoozing or reopening a Key date's reminder (spec D57). The record's due
@@ -24,6 +25,7 @@ export class ReminderStatuses {
     private readonly keyDates: KeyDateReader,
     private readonly schedule: ReminderSchedule,
     private readonly clock: Clock,
+    private readonly today: WorkspaceToday,
   ) {}
 
   async set(
@@ -33,7 +35,9 @@ export class ReminderStatuses {
   ): Promise<ReminderStatus> {
     const now = this.clock.now();
     const snoozedUntil = request.status === 'snoozed' ? request.until : null;
-    if (snoozedUntil !== null && !isSnoozeAhead(dayOfIso(snoozedUntil), calendarDateOf(now))) {
+    // A snooze is counted from the user's own today, in their time zone.
+    const today = await this.today.of(access.workspaceId);
+    if (snoozedUntil !== null && !isSnoozeAhead(dayOfIso(snoozedUntil), today)) {
       throw new SnoozeNotAhead('A snooze must end after today.');
     }
     return this.database.$scopedTransaction(access, async (transaction) => {

@@ -3,7 +3,6 @@ import {
   addCalendarDays,
   ATTENTION_LOOKAHEAD_DAYS,
   ATTENTION_LOOKBACK_DAYS,
-  calendarDateOf,
   dayNumberOf,
   isOnAttentionList,
   isoDayOf,
@@ -12,12 +11,12 @@ import {
 import type { CalendarDate, KeyDateAttentionItem, KeyDateAttentionList } from '@omniva/schemas';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
-import { Clock } from '../platform/clock/clock.js';
 import { dateColumnOf } from '../platform/database/date-column.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
 import { KeyDateReader, type RemindableKeyDate } from '../records/key-dates/key-date-reader.js';
 import type { Occurrence } from './occurrence.js';
 import { handlingOf, type StoredHandling } from './stored-handling.js';
+import { WorkspaceToday } from './workspace-today.js';
 
 /** What has happened to the workspace's reminders that are not handled. */
 interface ReminderState {
@@ -47,11 +46,11 @@ export class AttentionList {
   constructor(
     private readonly database: ScopedDatabase,
     private readonly keyDates: KeyDateReader,
-    private readonly clock: Clock,
+    private readonly workspaceToday: WorkspaceToday,
   ) {}
 
   async list(access: WorkspaceAccess): Promise<KeyDateAttentionList> {
-    const today = calendarDateOf(this.clock.now());
+    const today = await this.workspaceToday.of(access.workspaceId);
     const days: AttentionDays = {
       today,
       from: addCalendarDays(today, -ATTENTION_LOOKBACK_DAYS),
