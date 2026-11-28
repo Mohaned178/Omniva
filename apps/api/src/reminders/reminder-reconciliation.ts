@@ -6,7 +6,7 @@ import { errorName } from '../platform/errors/error-name.js';
 import { ReminderSchedule, type ScheduledNotice } from './reminder-schedule.js';
 
 /** The alert an operator sees when a workspace's schedule had to be repaired. */
-export const SCHEDULE_REPAIRED_ALERT = 'reminders.schedule-repaired';
+const SCHEDULE_REPAIRED_ALERT = 'reminders.schedule-repaired';
 
 /** How a live schedule differed from what its Key dates give, notice by notice. */
 interface ScheduleDifferences {
