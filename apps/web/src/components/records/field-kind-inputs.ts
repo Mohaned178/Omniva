@@ -22,7 +22,7 @@ export const FIELD_KIND_INPUTS: Readonly<Record<FieldKind, FieldKindInput>> = {
   },
   date: { inputType: 'date', errorMessage: 'date', fromInput: (text) => text },
   // A Timed Event's start, kept as written with its offset and zone, so editing other fields
-  // never moves it into the browser's zone. Its own picker comes with the first built-in Type
-  // that has one.
+  // never moves it into the browser's zone. The form enters it with its own picker
+  // (`DateTimeField`), so the input type here is only the fallback.
   datetime: { inputType: 'text', errorMessage: 'date', fromInput: (text) => text },
 };

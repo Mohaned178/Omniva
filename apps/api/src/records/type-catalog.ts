@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { TypeDefinitionSchema, type TypeDefinition } from '@omniva/schemas';
+import { TypeDefinitionSchema, type LifeModule, type TypeDefinition } from '@omniva/schemas';
 
 /**
  * Every Type records can be created from (ADR 0007). Life-module packs register their
@@ -23,6 +23,13 @@ export class TypeCatalog {
 
   find(typeKey: string): TypeDefinition | undefined {
     return this.builtIn.get(typeKey);
+  }
+
+  /** The keys of the Types whose records the module shows without being their home. */
+  keysShownIn(module: LifeModule): readonly string[] {
+    return this.all()
+      .filter(({ alsoShownIn }) => alsoShownIn?.includes(module) === true)
+      .map(({ key }) => key);
   }
 
   all(): readonly TypeDefinition[] {
