@@ -99,6 +99,19 @@ export class AutomaticChangeLog {
     };
   }
 
+  /** Which of the automatic changes, by id, the workspace has not undone yet. */
+  async notUndoneAmong(
+    transaction: DatabaseTransaction,
+    workspaceId: string,
+    ids: readonly string[],
+  ): Promise<ReadonlySet<string>> {
+    const changes = await transaction.automaticChange.findMany({
+      where: { workspaceId, id: { in: [...ids] }, undoneAt: null },
+      select: { id: true },
+    });
+    return new Set(changes.map(({ id }) => id));
+  }
+
   /** Marks the change undone; its unique key stays, so Omniva never makes it again. */
   async markUndone(transaction: DatabaseTransaction, id: string, at: Date): Promise<void> {
     await transaction.automaticChange.update({ where: { id }, data: { undoneAt: at } });

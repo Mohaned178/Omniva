@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { WorkspaceActivity } from '@omniva/schemas';
+import { AutomaticChangeLog } from '../automation/automatic-change-log.js';
 import { ActivityTimeline } from '../history/activity-timeline.js';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
@@ -14,6 +15,7 @@ export class WorkspaceActivityView {
   constructor(
     private readonly database: ScopedDatabase,
     private readonly timeline: ActivityTimeline,
+    private readonly automaticChanges: AutomaticChangeLog,
     private readonly summaries: RecordSummaries,
   ) {}
 
@@ -25,11 +27,23 @@ export class WorkspaceActivityView {
         access.workspaceId,
         changes.map(({ recordId }) => recordId),
       );
+      const notUndone = await this.automaticChanges.notUndoneAmong(
+        transaction,
+        access.workspaceId,
+        changes.flatMap(({ automaticChangeId }) => automaticChangeId ?? []),
+      );
       return {
         entries: changes.flatMap(({ occurredAt, recordId, ...change }) => {
           const recordTitle = titles.get(recordId);
           if (recordTitle === undefined) return [];
-          return [{ ...change, recordId, recordTitle, occurredAt: occurredAt.toISOString() }];
+          // Omniva's change can be undone once; the user's own undo of it cannot be.
+          const isUndoable =
+            change.action !== 'undone' &&
+            change.automaticChangeId !== null &&
+            notUndone.has(change.automaticChangeId);
+          return [
+            { ...change, recordId, recordTitle, occurredAt: occurredAt.toISOString(), isUndoable },
+          ];
         }),
       };
     });

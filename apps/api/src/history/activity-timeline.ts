@@ -59,10 +59,7 @@ export class ActivityTimeline {
     }));
   }
 
-  /**
-   * The workspace's latest changes to records still there, newest first, each with whether its
-   * automatic change can still be undone.
-   */
+  /** The workspace's latest changes to records still there, newest first. */
   async page(
     transaction: DatabaseTransaction,
     workspaceId: string,
@@ -79,13 +76,10 @@ export class ActivityTimeline {
         actorUserId: true,
         occurredAt: true,
         automaticChangeId: true,
-        automaticChange: { select: { undoneAt: true } },
       },
     });
-    return entries.flatMap(({ recordId, automaticChange, ...entry }) =>
-      recordId === null
-        ? []
-        : [{ ...entry, recordId, isUndoable: isUndoable(entry.action, automaticChange) }],
+    return entries.flatMap(({ recordId, ...entry }) =>
+      recordId === null ? [] : [{ ...entry, recordId }],
     );
   }
 
@@ -124,10 +118,4 @@ export interface WorkspaceTimelineEntry {
   readonly actorUserId: string | null;
   readonly occurredAt: Date;
   readonly automaticChangeId: string | null;
-  readonly isUndoable: boolean;
-}
-
-/** Only the change Omniva made can be undone, and once. The user's own undo cannot be. */
-function isUndoable(action: ActivityAction, change: { readonly undoneAt: Date | null } | null) {
-  return change !== null && change.undoneAt === null && action !== 'undone';
 }
