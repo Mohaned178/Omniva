@@ -18,23 +18,36 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ButtonLink } from '@/components/ui/button-link';
 import { FormAlert } from '@/components/ui/form-alert';
+import { RecordLinksSection } from '@/components/links/record-links-section';
 import { api } from '@/lib/api';
 import { editRecordPath } from '@/lib/routes';
 import { QueryStatus } from './query-status';
 import { recordKeys, useRecord, useRecordHistory, useTypes } from './record-queries';
 import { useTypeWording } from './use-type-wording';
 
-/** A record's own page: what it is, where it stands, its details and its history. */
-export function RecordPage({ recordId }: { readonly recordId: string }) {
+interface RecordPageProps {
+  readonly recordId: string;
+  /** A link the user confirmed while creating the record could not be made. */
+  readonly hasUnmadeLinks: boolean;
+}
+
+/** A record's own page: what it is, where it stands, its details, links and history. */
+export function RecordPage({ recordId, hasUnmadeLinks }: RecordPageProps) {
   const t = useTranslations('records');
   const record = useRecord(recordId);
 
   if (record.data === undefined) return <QueryStatus isError={record.isError} />;
   if (record.data === null) return <p role="alert">{t('notFound')}</p>;
-  return <RecordPageContent record={record.data} />;
+  return <RecordPageContent record={record.data} hasUnmadeLinks={hasUnmadeLinks} />;
 }
 
-function RecordPageContent({ record }: { readonly record: RecordView }) {
+function RecordPageContent({
+  record,
+  hasUnmadeLinks,
+}: {
+  readonly record: RecordView;
+  readonly hasUnmadeLinks: boolean;
+}) {
   const t = useTranslations('records');
   const wording = useTypeWording();
   const archive = useArchiveToggle(record);
@@ -68,6 +81,7 @@ function RecordPageContent({ record }: { readonly record: RecordView }) {
         {archive.isError ? <FormAlert>{t('page.actionFailed')}</FormAlert> : null}
       </header>
       <RecordDetails record={record} />
+      <RecordLinksSection recordId={record.id} hasUnmadeLinks={hasUnmadeLinks} />
       <RecordHistoryList recordId={record.id} />
     </article>
   );

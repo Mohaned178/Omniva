@@ -193,6 +193,63 @@ describe('PostgreSQL row-level security, with the application gate bypassed', ()
     await expect(intrusion).rejects.toThrow(/row-level security/);
   });
 
+  it('shows a transaction only its own workspace’s links, and refuses to link across workspaces', async () => {
+    const [mineId, theirId] = [myCarId, theirCarId];
+    const otherOfMine = mySubscriptionId;
+    await scoped.$scopedTransaction({ workspaceId: mine.id }, (tx) =>
+      tx.link.create({
+        data: {
+          workspaceId: mine.id,
+          fromRecordId: otherOfMine,
+          toRecordId: mineId,
+          relationship: 'related_to',
+        },
+      }),
+    );
+    await scoped.$scopedTransaction({ workspaceId: theirs.id }, (tx) =>
+      tx.link.create({
+        data: {
+          workspaceId: theirs.id,
+          fromRecordId: theirSubscriptionId,
+          toRecordId: theirId,
+          relationship: 'related_to',
+        },
+      }),
+    );
+
+    const visible = await scoped.$scopedTransaction({ workspaceId: mine.id }, (tx) =>
+      tx.link.findMany({ select: { workspaceId: true } }),
+    );
+    // Row-level security lets the row through only when it names the caller's workspace, and
+    // the keys on both ends refuse it when a record is another workspace's.
+    const acrossWorkspaces = (): Promise<unknown> =>
+      scoped.$scopedTransaction({ workspaceId: mine.id }, (tx) =>
+        tx.link.create({
+          data: {
+            workspaceId: mine.id,
+            fromRecordId: otherOfMine,
+            toRecordId: theirId,
+            relationship: 'covers',
+          },
+        }),
+      );
+    const intoTheirWorkspace = (): Promise<unknown> =>
+      scoped.$scopedTransaction({ workspaceId: mine.id }, (tx) =>
+        tx.link.create({
+          data: {
+            workspaceId: theirs.id,
+            fromRecordId: theirSubscriptionId,
+            toRecordId: theirId,
+            relationship: 'covers',
+          },
+        }),
+      );
+
+    expect(visible).toEqual([{ workspaceId: mine.id }]);
+    await expect(acrossWorkspaces()).rejects.toThrow(/Foreign key constraint/);
+    await expect(intoTheirWorkspace()).rejects.toThrow(/row-level security/);
+  });
+
   it('shows nothing to a query that names no workspace', async () => {
     const [records, members, workspaces] = await Promise.all([
       unscoped.record.count(),

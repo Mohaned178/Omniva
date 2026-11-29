@@ -157,8 +157,12 @@ A stored connection between two records in the same workspace, of a named Relati
 _Avoid_: Reference, association, relation
 
 **Relationship**:
-The named kind of a Link: attached to, costs, covers, maintains, part of, involves, located at, results in, replaces, related to.
+The named kind of a Link: attached to, costs, covers, maintains, part of, involves, located at, replaces, related to.
 _Avoid_: Link type, edge
+
+**Connection suggestion**:
+A question Omniva asks as a record is created, by a rule, naming records already there it might link to and why it asks. The user confirms each; nothing is linked unless they do. Never stored.
+_Avoid_: Suggested link, auto-link, smart link
 
 **Inferred connection**:
 A connection Omniva computes from Links by rules and never stores, such as "possibly covered by" or overlapping cover.

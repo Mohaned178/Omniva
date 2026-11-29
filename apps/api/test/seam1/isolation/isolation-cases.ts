@@ -235,6 +235,62 @@ async function vehicleOfWithDate({ user, session }: Victim) {
   };
 }
 
+interface VictimsLink {
+  readonly params: { readonly workspaceId: string; readonly recordId: string };
+  readonly linkId: string;
+  readonly policyId: string;
+  /** The records' titles, which no response to anyone else may contain. */
+  readonly secrets: readonly string[];
+  /** Fails when the victim's links are not exactly as they left them. */
+  readonly expectUnharmed: () => Promise<void>;
+}
+
+/** Gives the victim a car and a policy that covers it, with titles only they know. */
+async function linkedCarOf({ user, session }: Victim): Promise<VictimsLink> {
+  const workspaceId = session.personalWorkspace.id;
+  const carTitle = `Victim's linked car ${randomUUID()}`;
+  const policyTitle = `Victim's policy ${randomUUID()}`;
+  const create = async (typeKey: string, title: string) => {
+    const { data } = await user.api.POST('/v1/workspaces/{workspaceId}/records', {
+      params: { path: { workspaceId } },
+      body: { typeKey, title, fields: {} },
+    });
+    if (!data) throw new Error(`The victim’s ${typeKey} was not created`);
+    return data.id;
+  };
+  const carId = await create('vehicle', carTitle);
+  const policyId = await create('insurance_policy', policyTitle);
+  const { data: link } = await user.api.POST(
+    '/v1/workspaces/{workspaceId}/records/{recordId}/links',
+    {
+      params: { path: { workspaceId, recordId: policyId } },
+      body: { toRecordId: carId, relationship: 'covers' },
+    },
+  );
+  if (!link) throw new Error('The victim’s link was not made');
+  const linksNow = async () =>
+    Promise.all(
+      [carId, policyId].map(
+        async (recordId) =>
+          (
+            await user.api.GET('/v1/workspaces/{workspaceId}/records/{recordId}/links', {
+              params: { path: { workspaceId, recordId } },
+            })
+          ).data,
+      ),
+    );
+  const linksBefore = await linksNow();
+  return {
+    params: { workspaceId, recordId: carId },
+    linkId: link.id,
+    policyId,
+    secrets: [carTitle, policyTitle],
+    expectUnharmed: async () => {
+      expect(await linksNow()).toEqual(linksBefore);
+    },
+  };
+}
+
 /** Aims an endpoint that names one record at the victim's vehicle. */
 const atVictimsVehicle =
   (body?: unknown): IsolationCase =>
@@ -432,6 +488,40 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
     );
     return {
       params: { workspaceId: params.workspaceId, automaticChangeId },
+      secrets,
+      expectUnharmed,
+    };
+  },
+
+  // The victim's links name their records' titles, which stay theirs.
+  listRecordLinks: async (victim) => {
+    const { params, secrets, expectUnharmed } = await linkedCarOf(victim);
+    return { params, secrets, expectUnharmed };
+  },
+
+  // Linking the victim's records from outside their workspace must fail and add nothing.
+  createRecordLink: async (victim) => {
+    const { params, policyId, secrets, expectUnharmed } = await linkedCarOf(victim);
+    return {
+      params,
+      secrets,
+      body: { toRecordId: policyId, relationship: 'related_to' },
+      expectUnharmed,
+    };
+  },
+
+  // Removing the victim's link must fail and leave it on both of their records.
+  removeRecordLink: async (victim) => {
+    const { params, linkId, secrets, expectUnharmed } = await linkedCarOf(victim);
+    return { params: { ...params, linkId }, secrets, expectUnharmed };
+  },
+
+  // The victim's records are never offered as a suggestion to someone else's new record.
+  listConnectionSuggestions: async (victim) => {
+    const { params, secrets, expectUnharmed } = await linkedCarOf(victim);
+    return {
+      params: { workspaceId: params.workspaceId },
+      query: { typeKey: 'insurance_policy' },
       secrets,
       expectUnharmed,
     };

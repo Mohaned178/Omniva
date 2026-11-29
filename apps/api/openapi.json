@@ -288,7 +288,7 @@
           },
           {
             "name": "module",
-            "required": true,
+            "required": false,
             "in": "query",
             "schema": {
               "allOf": [
@@ -343,7 +343,7 @@
             }
           }
         },
-        "summary": "The records whose home is a module, in use or archived",
+        "summary": "The records whose home is a module, or of every module, in use or archived",
         "tags": [
           "records"
         ],
@@ -686,6 +686,291 @@
           "records"
         ],
         "x-omniva-minimum-role": "editor"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/records/{recordId}/links": {
+      "get": {
+        "operationId": "listRecordLinks",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The record’s links",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordLinks"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record or link in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Every link of a record, seen from its side",
+        "tags": [
+          "links"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      },
+      "post": {
+        "operationId": "createRecordLink",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLinkRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The link",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Link"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input, such as linking a record to itself",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record or link in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Link a record to another of the workspace; an existing link is returned as it is",
+        "tags": [
+          "links"
+        ],
+        "x-omniva-minimum-role": "editor"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/records/{recordId}/links/{linkId}": {
+      "delete": {
+        "operationId": "removeRecordLink",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "linkId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/LinkId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The link is gone from both records"
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record or link in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Remove a link of a record",
+        "tags": [
+          "links"
+        ],
+        "x-omniva-minimum-role": "editor"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/connection-suggestions": {
+      "get": {
+        "operationId": "listConnectionSuggestions",
+        "parameters": [
+          {
+            "name": "typeKey",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/TypeKey"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The suggestions, none when no record fits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionSuggestionList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input, such as linking a record to itself",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The records a new record of a Type might link to, by rule, for the user to confirm",
+        "tags": [
+          "links"
+        ],
+        "x-omniva-minimum-role": "viewer"
       }
     },
     "/v1/workspaces/{workspaceId}/types": {
@@ -1647,7 +1932,9 @@
               "unarchived",
               "rolled_forward",
               "expired",
-              "undone"
+              "undone",
+              "linked",
+              "unlinked"
             ]
           },
           "actorUserId": {
@@ -2308,6 +2595,165 @@
         "required": [
           "upcoming",
           "missing"
+        ],
+        "additionalProperties": false
+      },
+      "Relationship": {
+        "type": "string",
+        "enum": [
+          "attached_to",
+          "costs",
+          "covers",
+          "maintains",
+          "located_at",
+          "replaces",
+          "involves",
+          "part_of",
+          "related_to"
+        ]
+      },
+      "LinkedRecord": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/RecordId"
+          },
+          "title": {
+            "type": "string"
+          },
+          "typeKey": {
+            "$ref": "#/components/schemas/TypeKey"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "typeKey"
+        ],
+        "additionalProperties": false
+      },
+      "Link": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "relationship": {
+            "$ref": "#/components/schemas/Relationship"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "outgoing",
+              "incoming"
+            ]
+          },
+          "record": {
+            "$ref": "#/components/schemas/LinkedRecord"
+          }
+        },
+        "required": [
+          "id",
+          "relationship",
+          "direction",
+          "record"
+        ],
+        "additionalProperties": false
+      },
+      "RecordLinks": {
+        "type": "object",
+        "properties": {
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Link"
+            }
+          }
+        },
+        "required": [
+          "links"
+        ],
+        "additionalProperties": false
+      },
+      "CreateLinkRequest": {
+        "type": "object",
+        "properties": {
+          "toRecordId": {
+            "$ref": "#/components/schemas/RecordId"
+          },
+          "relationship": {
+            "$ref": "#/components/schemas/Relationship"
+          }
+        },
+        "required": [
+          "toRecordId",
+          "relationship"
+        ],
+        "additionalProperties": false
+      },
+      "LinkId": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
+      "ConnectionSuggestionsQuery": {
+        "type": "object",
+        "properties": {
+          "typeKey": {
+            "$ref": "#/components/schemas/TypeKey"
+          }
+        },
+        "required": [
+          "typeKey"
+        ],
+        "additionalProperties": false
+      },
+      "ConnectionSuggestion": {
+        "type": "object",
+        "properties": {
+          "ruleId": {
+            "type": "string"
+          },
+          "relationship": {
+            "$ref": "#/components/schemas/Relationship"
+          },
+          "newRecordIs": {
+            "type": "string",
+            "enum": [
+              "from",
+              "to"
+            ]
+          },
+          "candidates": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LinkedRecord"
+            }
+          }
+        },
+        "required": [
+          "ruleId",
+          "relationship",
+          "newRecordIs",
+          "candidates"
+        ],
+        "additionalProperties": false
+      },
+      "ConnectionSuggestionList": {
+        "type": "object",
+        "properties": {
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConnectionSuggestion"
+            }
+          }
+        },
+        "required": [
+          "suggestions"
         ],
         "additionalProperties": false
       },
@@ -3134,7 +3580,9 @@
               "unarchived",
               "rolled_forward",
               "expired",
-              "undone"
+              "undone",
+              "linked",
+              "unlinked"
             ]
           },
           "isAutomatic": {

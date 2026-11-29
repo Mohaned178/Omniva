@@ -15,8 +15,13 @@ import { FormAlert } from '@/components/ui/form-alert';
 import { FormField } from '@/components/ui/form-field';
 import { ImplausibleDatesWarning } from '@/components/key-dates/implausible-dates-warning';
 import { KeyDateField } from '@/components/key-dates/key-date-field';
+import {
+  ConnectionSuggestionFields,
+  type ConfirmedLink,
+} from '@/components/links/connection-suggestion-fields';
+import { useCreateLink } from '@/components/links/link-queries';
 import { api } from '@/lib/api';
-import { recordPath } from '@/lib/routes';
+import { recordPath, recordPathWithUnmadeLinks } from '@/lib/routes';
 import {
   recordFormSchemaFor,
   recordFormValuesOf,
@@ -44,6 +49,8 @@ export function RecordForm({ type, heading, record, cancelPath }: RecordFormProp
   const save = useSaveRecord(type, record);
   const [hasFailed, setHasFailed] = useState(false);
   const [implausible, setImplausible] = useState<readonly ImplausibleDate[]>([]);
+  // The links the user confirmed from Omniva's suggestions; a new record only.
+  const [confirmedLinks, setConfirmedLinks] = useState<readonly ConfirmedLink[]>([]);
   const {
     register,
     control,
@@ -65,11 +72,11 @@ export function RecordForm({ type, heading, record, cancelPath }: RecordFormProp
     });
     setImplausible(found);
     if (found.length > 0) return;
-    setHasFailed(!(await save(values, { acknowledgeImplausibleDates: false })));
+    setHasFailed(!(await save(values, { acknowledgeImplausibleDates: false, confirmedLinks })));
   }
 
   async function saveAsGiven(values: RecordFormOutput): Promise<void> {
-    setHasFailed(!(await save(values, { acknowledgeImplausibleDates: true })));
+    setHasFailed(!(await save(values, { acknowledgeImplausibleDates: true, confirmedLinks })));
   }
 
   return (
@@ -151,6 +158,13 @@ export function RecordForm({ type, heading, record, cancelPath }: RecordFormProp
             />
           );
         })}
+        {record ? null : (
+          <ConnectionSuggestionFields
+            typeKey={type.key}
+            confirmed={confirmedLinks}
+            onChange={setConfirmedLinks}
+          />
+        )}
         {implausible.length > 0 ? (
           <ImplausibleDatesWarning
             type={type}
@@ -179,10 +193,17 @@ function useSaveRecord(type: TypeDefinition, record: RecordView | undefined) {
   const workspaceId = useWorkspaceId();
   const queryClient = useQueryClient();
   const router = useRouter();
+  const createLink = useCreateLink();
 
   return async (
     values: RecordFormOutput,
-    { acknowledgeImplausibleDates }: { readonly acknowledgeImplausibleDates: boolean },
+    {
+      acknowledgeImplausibleDates,
+      confirmedLinks,
+    }: {
+      readonly acknowledgeImplausibleDates: boolean;
+      readonly confirmedLinks: readonly ConfirmedLink[];
+    },
   ): Promise<boolean> => {
     const { data } = record
       ? await api.PATCH('/v1/workspaces/{workspaceId}/records/{recordId}', {
@@ -205,8 +226,17 @@ function useSaveRecord(type: TypeDefinition, record: RecordView | undefined) {
           },
         });
     if (!data) return false;
+    // The record is saved by now, so the user goes to its page whatever happens to the links
+    // they confirmed; one that was not made is said there, where they can add it again.
+    const made = await Promise.all(
+      confirmedLinks.map(({ newRecordIs, relationship, candidateId }) =>
+        newRecordIs === 'from'
+          ? createLink(data.id, { relationship, toRecordId: candidateId })
+          : createLink(candidateId, { relationship, toRecordId: data.id }),
+      ),
+    );
     await queryClient.invalidateQueries({ queryKey: recordKeys.all(workspaceId) });
-    router.push(recordPath(data.id));
+    router.push(made.every(Boolean) ? recordPath(data.id) : recordPathWithUnmadeLinks(data.id));
     return true;
   };
 }

@@ -30,6 +30,14 @@ export function recordPath(recordId: string): string {
   return `/app/records/${encodeURIComponent(recordId)}`;
 }
 
+/** The search parameter that tells a new record's page a link the user confirmed failed. */
+export const UNMADE_LINKS_PARAM = 'unmadeLinks';
+
+/** A new record's page, saying that a link the user confirmed could not be made. */
+export function recordPathWithUnmadeLinks(recordId: string): string {
+  return `${recordPath(recordId)}?${UNMADE_LINKS_PARAM}=1`;
+}
+
 /** Where a record is edited. */
 export function editRecordPath(recordId: string): string {
   return `${recordPath(recordId)}/edit`;

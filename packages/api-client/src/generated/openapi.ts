@@ -113,7 +113,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The records whose home is a module, in use or archived */
+        /** The records whose home is a module, or of every module, in use or archived */
         get: operations["listRecords"];
         put?: never;
         /** Create a record of a Type, in the Type’s home module */
@@ -187,6 +187,58 @@ export interface paths {
         put?: never;
         /** Bring an archived record back into use */
         post: operations["unarchiveRecord"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/records/{recordId}/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every link of a record, seen from its side */
+        get: operations["listRecordLinks"];
+        put?: never;
+        /** Link a record to another of the workspace; an existing link is returned as it is */
+        post: operations["createRecordLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/records/{recordId}/links/{linkId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a link of a record */
+        delete: operations["removeRecordLink"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/connection-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The records a new record of a Type might link to, by rule, for the user to confirm */
+        get: operations["listConnectionSuggestions"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -441,7 +493,7 @@ export interface components {
         ActivityEntry: {
             id: string;
             /** @enum {string} */
-            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone";
+            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone" | "linked" | "unlinked";
             actorUserId: string | null;
             /** Format: date-time */
             occurredAt: string;
@@ -579,6 +631,43 @@ export interface components {
         KeyDateAttentionList: {
             upcoming: components["schemas"]["KeyDateAttentionItem"][];
             missing: components["schemas"]["MissingKeyDateItem"][];
+        };
+        /** @enum {string} */
+        Relationship: "attached_to" | "costs" | "covers" | "maintains" | "located_at" | "replaces" | "involves" | "part_of" | "related_to";
+        LinkedRecord: {
+            id: components["schemas"]["RecordId"];
+            title: string;
+            typeKey: components["schemas"]["TypeKey"];
+        };
+        Link: {
+            /** Format: uuid */
+            id: string;
+            relationship: components["schemas"]["Relationship"];
+            /** @enum {string} */
+            direction: "outgoing" | "incoming";
+            record: components["schemas"]["LinkedRecord"];
+        };
+        RecordLinks: {
+            links: components["schemas"]["Link"][];
+        };
+        CreateLinkRequest: {
+            toRecordId: components["schemas"]["RecordId"];
+            relationship: components["schemas"]["Relationship"];
+        };
+        /** Format: uuid */
+        LinkId: string;
+        ConnectionSuggestionsQuery: {
+            typeKey: components["schemas"]["TypeKey"];
+        };
+        ConnectionSuggestion: {
+            ruleId: string;
+            relationship: components["schemas"]["Relationship"];
+            /** @enum {string} */
+            newRecordIs: "from" | "to";
+            candidates: components["schemas"]["LinkedRecord"][];
+        };
+        ConnectionSuggestionList: {
+            suggestions: components["schemas"]["ConnectionSuggestion"][];
         };
         Occurrence: {
             fieldKey: components["schemas"]["FieldKey"];
@@ -781,7 +870,7 @@ export interface components {
             recordId: components["schemas"]["RecordId"];
             recordTitle: string;
             /** @enum {string} */
-            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone";
+            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone" | "linked" | "unlinked";
             isAutomatic: boolean;
             /** Format: date-time */
             occurredAt: string;
@@ -986,9 +1075,9 @@ export interface operations {
     };
     listRecords: {
         parameters: {
-            query: {
+            query?: {
                 archived?: boolean;
-                module: components["schemas"]["LifeModule"];
+                module?: components["schemas"]["LifeModule"];
             };
             header?: never;
             path: {
@@ -1290,6 +1379,186 @@ export interface operations {
              *
              *     The workspace does not exist, or the user is not a member of it
              */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    listRecordLinks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: components["schemas"]["RecordId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The record’s links */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordLinks"];
+                };
+            };
+            /**
+             * @description No such record or link in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    createRecordLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: components["schemas"]["RecordId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateLinkRequest"];
+            };
+        };
+        responses: {
+            /** @description The link */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Link"];
+                };
+            };
+            /** @description Invalid input, such as linking a record to itself */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The user’s role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /**
+             * @description No such record or link in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    removeRecordLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: components["schemas"]["RecordId"];
+                linkId: components["schemas"]["LinkId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The link is gone from both records */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The user’s role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /**
+             * @description No such record or link in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    listConnectionSuggestions: {
+        parameters: {
+            query: {
+                typeKey: components["schemas"]["TypeKey"];
+            };
+            header?: never;
+            path: {
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The suggestions, none when no record fits */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionSuggestionList"];
+                };
+            };
+            /** @description Invalid input, such as linking a record to itself */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The workspace does not exist, or the user is not a member of it */
             404: {
                 headers: {
                     [name: string]: unknown;
