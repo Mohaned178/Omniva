@@ -18,6 +18,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ButtonLink } from '@/components/ui/button-link';
 import { FormAlert } from '@/components/ui/form-alert';
+import { RecordLinksSection } from '@/components/links/record-links-section';
 import { api } from '@/lib/api';
 import { editRecordPath } from '@/lib/routes';
 import { QueryStatus } from './query-status';
@@ -68,6 +69,7 @@ function RecordPageContent({ record }: { readonly record: RecordView }) {
         {archive.isError ? <FormAlert>{t('page.actionFailed')}</FormAlert> : null}
       </header>
       <RecordDetails record={record} />
+      <RecordLinksSection recordId={record.id} />
       <RecordHistoryList recordId={record.id} />
     </article>
   );

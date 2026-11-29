@@ -79,11 +79,11 @@ export class RecordsController {
   @RequiresRole('viewer')
   @ApiOperation({
     operationId: 'listRecords',
-    summary: 'The records whose home is a module, in use or archived',
+    summary: 'The records whose home is a module, or of every module, in use or archived',
   })
   @ApiQuery({
     name: 'module',
-    required: true,
+    required: false,
     schema: { allOf: [{ $ref: zodComponentRef(LifeModuleSchema) }] },
   })
   @ApiQuery({ name: 'archived', required: false, schema: { type: 'boolean', default: false } })

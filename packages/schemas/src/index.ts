@@ -32,6 +32,7 @@ export type {
   LifeModule,
   LifecycleState,
   MemberRole,
+  Relationship,
 } from '@omniva/domain-types';
 export { CustomFieldsSchema, type CustomFields } from './records/custom-field.js';
 export { CustomTypeRequestSchema, type CustomTypeRequest } from './records/custom-type-request.js';
@@ -48,11 +49,32 @@ export {
 } from './records/key-date-attention.js';
 export { LifeModuleSchema } from './records/life-module.js';
 export {
+  ConnectionSuggestionListSchema,
+  ConnectionSuggestionSchema,
+  ConnectionSuggestionsQuerySchema,
+  type ConnectionSuggestion,
+  type ConnectionSuggestionList,
+  type ConnectionSuggestionsQuery,
+} from './records/connection-suggestions.js';
+export {
+  CreateLinkRequestSchema,
+  LinkIdSchema,
+  LinkSchema,
+  LinkedRecordSchema,
+  RecordLinksSchema,
+  type CreateLinkRequest,
+  type LinkView,
+  type LinkedRecord,
+  type RecordLinks,
+} from './records/link.js';
+export { RelationshipSchema } from './records/relationship.js';
+export {
   RecordFieldsSchema,
   recordFieldsSchemaFor,
   type RecordFields,
 } from './records/record-fields.js';
 export { RecordIdSchema } from './records/record-id.js';
+export { TypeKeySchema } from './records/type-key.js';
 export {
   RecordReminderRulesSchema,
   reminderRulesFor,

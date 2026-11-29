@@ -130,6 +130,7 @@ model Workspace {
   reminderHandlings  ReminderHandling[]
   automaticChanges   AutomaticChange[]
   overviewAreaCards  OverviewAreaCard[]
+  links              Link[]
 
   @@map("workspace")
 }
@@ -244,7 +245,11 @@ model Record {
   reminderDeliveries ReminderDelivery[]
   reminderHandlings  ReminderHandling[]
   automaticChanges   AutomaticChange[]
+  linksFrom          Link[]             @relation("LinkFrom")
+  linksTo            Link[]             @relation("LinkTo")
 
+  /// The target of the composite keys that keep a Link inside one workspace.
+  @@unique([workspaceId, id])
   @@index([workspaceId])
   @@index([workspaceId, homeModule])
   @@index([tags], type: Gin)
@@ -281,6 +286,10 @@ enum ActivityAction {
   expired
   /// The user undid one of Omniva's automatic changes.
   undone
+  /// The user linked the record to another, or the other to it.
+  linked
+  /// The user removed a link between the record and another.
+  unlinked
 
   @@map("activity_action")
 }
@@ -518,4 +527,42 @@ model OverviewAreaCard {
 
   @@id([workspaceId, userId, module])
   @@map("overview_area_card")
+}
+
+// ── Links ─────────────────────────────────────────────────────────────────────────────────
+
+/// The named kind of a Link (GLOSSARY.md, Relationship).
+enum Relationship {
+  attached_to
+  costs
+  covers
+  maintains
+  located_at
+  replaces
+  involves
+  part_of
+  related_to
+
+  @@map("relationship")
+}
+
+/// A connection between two records of one workspace, seen from both sides (spec, Domain
+/// model). Both ends are keyed with the workspace, so the data itself refuses a link across
+/// workspaces. Deleting a record that still has links is refused here; the deletion flow shows
+/// the links first and nothing cascades silently (spec G36).
+model Link {
+  id           String       @id @default(uuid())
+  workspaceId  String       @map("workspace_id")
+  fromRecordId String       @map("from_record_id")
+  toRecordId   String       @map("to_record_id")
+  relationship Relationship
+  createdAt    DateTime     @default(now()) @map("created_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  from      Record    @relation("LinkFrom", fields: [workspaceId, fromRecordId], references: [workspaceId, id], onDelete: NoAction)
+  to        Record    @relation("LinkTo", fields: [workspaceId, toRecordId], references: [workspaceId, id], onDelete: NoAction)
+
+  @@unique([workspaceId, fromRecordId, toRecordId, relationship])
+  @@index([workspaceId, toRecordId])
+  @@map("link")
 }

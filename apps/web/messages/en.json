@@ -303,7 +303,7 @@
     },
     "history": {
       "heading": "History",
-      "entry": "{action, select, created {Created} updated {Edited} archived {Archived} unarchived {Unarchived} rolled_forward {Renewal date moved on} expired {Marked expired} undone {Change undone} other {Changed}} {actor, select, you {by you} omniva {by Omniva} other {by another member}}, {time}"
+      "entry": "{action, select, created {Created} updated {Edited} archived {Archived} unarchived {Unarchived} rolled_forward {Renewal date moved on} expired {Marked expired} undone {Change undone} linked {Linked} unlinked {Link removed} other {Changed}} {actor, select, you {by you} omniva {by Omniva} other {by another member}}, {time}"
     },
     "form": {
       "editHeading": "Edit {title}",
@@ -774,7 +774,9 @@
         "unarchived": "brought back",
         "rolled_forward": "renewal moved on",
         "expired": "marked expired",
-        "undone": "change undone"
+        "undone": "change undone",
+        "linked": "linked",
+        "unlinked": "link removed"
       }
     }
   },
@@ -790,5 +792,105 @@
     "event": "Event",
     "keyDate": "Key date",
     "monthOnly": "(sometime this month)"
+  },
+  "links": {
+    "heading": "Links",
+    "empty": "Nothing is linked to this yet.",
+    "relationship": {
+      "attached_to": {
+        "forward": "attached to",
+        "inverse": "has attached"
+      },
+      "costs": {
+        "forward": "costs",
+        "inverse": "has cost"
+      },
+      "covers": {
+        "forward": "covers",
+        "inverse": "covered by"
+      },
+      "maintains": {
+        "forward": "maintains",
+        "inverse": "maintained by"
+      },
+      "located_at": {
+        "forward": "located at",
+        "inverse": "location of"
+      },
+      "replaces": {
+        "forward": "replaces",
+        "inverse": "replaced by"
+      },
+      "involves": {
+        "forward": "involves",
+        "inverse": "involved in"
+      },
+      "part_of": {
+        "forward": "part of",
+        "inverse": "includes"
+      },
+      "related_to": {
+        "forward": "related to",
+        "inverse": "related to"
+      }
+    },
+    "item": "{relationship} {title}",
+    "remove": "Remove link to {title}",
+    "removeFailed": "That link could not be removed. Try again in a moment.",
+    "add": {
+      "heading": "Add a link",
+      "relationship": "This record",
+      "record": "Record",
+      "choose": "Choose a record",
+      "submit": "Add link",
+      "noRecords": "There are no other records to link to yet.",
+      "failed": "That link could not be added. Try again in a moment.",
+      "option": "{title} ({type})"
+    },
+    "suggestions": {
+      "heading": "Connect it?",
+      "hint": "Omniva suggests these from the kind of record you are adding. Nothing is linked unless you tick it.",
+      "why": "Why Omniva asks: {reason}",
+      "generic": {
+        "question": "Should this be linked to one of these?",
+        "reason": "records of this kind are often linked to these."
+      },
+      "rules": {
+        "insurance-covers-vehicle": {
+          "question": "Is this insurance for your car?",
+          "reason": "insurance policies often cover a vehicle."
+        },
+        "insurance-covers-property": {
+          "question": "Is this insurance for your home or another property?",
+          "reason": "insurance policies often cover a property."
+        },
+        "service-contract-maintains-item": {
+          "question": "Does this service contract look after any of these?",
+          "reason": "service contracts usually maintain a vehicle, an appliance or a property."
+        },
+        "vehicle-covered-by-insurance": {
+          "question": "Is this vehicle covered by a policy you already have?",
+          "reason": "vehicles are usually covered by an insurance policy."
+        },
+        "possession-located-at-property": {
+          "question": "Is this kept at one of your properties?",
+          "reason": "appliances, electronics, furniture and valuables are kept somewhere you own or rent."
+        },
+        "document-attached-to-item": {
+          "question": "Does this document belong to one of these?",
+          "reason": "receipts, invoices and warranties belong to something you own."
+        },
+        "property-covered-by-insurance": {
+          "question": "Is this property covered by a policy you already have?",
+          "reason": "properties are usually covered by an insurance policy."
+        },
+        "cost-costs-item": {
+          "question": "Is this a cost of one of these?",
+          "reason": "costs usually belong to something you own."
+        }
+      },
+      "candidate": "{type} · {relationship} this record"
+    },
+    "removeShort": "Remove"
   }
 }

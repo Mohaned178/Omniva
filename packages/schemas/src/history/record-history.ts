@@ -12,6 +12,8 @@ export const ACTIVITY_ACTIONS = [
   'rolled_forward',
   'expired',
   'undone',
+  'linked',
+  'unlinked',
 ] as const;
 export type ActivityAction = (typeof ACTIVITY_ACTIONS)[number];
 

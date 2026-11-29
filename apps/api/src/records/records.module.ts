@@ -6,6 +6,10 @@ import { PersonRecords } from './person-records.js';
 import { RecordChangeLog } from './record-change-log.js';
 import { KeyDateCollection } from './key-dates/key-date-collection.js';
 import { KeyDateReader } from './key-dates/key-date-reader.js';
+import { ConnectionSuggestionRules } from './links/connection-suggestion-rules.js';
+import { ConnectionSuggestions } from './links/connection-suggestions.js';
+import { LinksController } from './links/links.controller.js';
+import { RecordLinks } from './links/record-links.js';
 import { RecordChanges } from './record-changes.js';
 import { RecordLibrary } from './record-library.js';
 import { RecordSummaries } from './record-summaries.js';
@@ -17,9 +21,11 @@ import { WorkspaceTypes } from './workspace-types.js';
 /** Records core: every record and its anatomy (ADR 0006, ADR 0011). */
 @Module({
   imports: [HistoryModule],
-  controllers: [RecordsController, TypesController],
+  controllers: [RecordsController, LinksController, TypesController],
   providers: [
     AutomaticRecordChanges,
+    ConnectionSuggestionRules,
+    ConnectionSuggestions,
     KeyDateCollection,
     KeyDateReader,
     PersonRecords,
@@ -27,10 +33,18 @@ import { WorkspaceTypes } from './workspace-types.js';
     RecordChangeLog,
     RecordChanges,
     RecordLibrary,
+    RecordLinks,
     RecordSummaries,
     TypeCatalog,
     WorkspaceTypes,
   ],
-  exports: [AutomaticRecordChanges, KeyDateReader, PersonRecords, RecordSummaries, TypeCatalog],
+  exports: [
+    AutomaticRecordChanges,
+    ConnectionSuggestionRules,
+    KeyDateReader,
+    PersonRecords,
+    RecordSummaries,
+    TypeCatalog,
+  ],
 })
 export class RecordsModule {}
