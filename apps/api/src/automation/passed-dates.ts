@@ -48,9 +48,16 @@ export class PassedDates {
       this.passed.passedIn(tx, workspaceId, today),
     );
     for (const keyDate of keyDates) {
-      await this.database.$scopedTransaction({ workspaceId }, (tx) =>
-        this.dealWith(tx, workspaceId, keyDate, today),
-      );
+      try {
+        await this.database.$scopedTransaction({ workspaceId }, (tx) =>
+          this.dealWith(tx, workspaceId, keyDate, today),
+        );
+      } catch (error) {
+        // Left for the next check; one record must not hold up the rest. Identifiers only.
+        this.logger.error(
+          `A passed date of record ${keyDate.recordId} failed: ${errorName(error)}`,
+        );
+      }
     }
   }
 
