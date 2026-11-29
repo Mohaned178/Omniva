@@ -839,7 +839,8 @@
       "expired": "Marked expired:",
       "undone": "Change undone for",
       "linked": "Linked",
-      "unlinked": "Link removed"
+      "unlinked": "Link removed",
+      "file_attached": "File attached to"
     }
   },
   "calendar": {
