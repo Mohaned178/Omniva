@@ -248,11 +248,52 @@ function useFieldValueFormat() {
 }
 
 const FIELD_CHANGE_PREFIX = 'fields.';
+const CUSTOM_FIELD_CHANGE_PREFIX = 'customFields.';
+
+/** Names what a history entry changed and shows its values as the record page does. */
+function useChangeWording(record: RecordView) {
+  const t = useTranslations('records');
+  const wording = useTypeWording();
+  const type = useTypes().data?.find(({ key }) => key === record.typeKey);
+  const formatValue = useFieldValueFormat();
+  const dateText = useKeyDateText();
+
+  function labelOf(field: string): string {
+    if (field.startsWith(FIELD_CHANGE_PREFIX)) {
+      return wording.fieldLabel(record.typeKey, field.slice(FIELD_CHANGE_PREFIX.length));
+    }
+    // A custom field is named by the label the user gave it.
+    if (field.startsWith(CUSTOM_FIELD_CHANGE_PREFIX)) {
+      return field.slice(CUSTOM_FIELD_CHANGE_PREFIX.length);
+    }
+    return t(`history.field.${field === 'tags' || field === 'title' ? field : 'lifecycleState'}`);
+  }
+
+  function fieldValueOf(key: string, value: string | number): string {
+    if (type?.keyDateFields.includes(key) === true && typeof value === 'string') {
+      return dateText(value);
+    }
+    const kind = type?.fields.find((definition) => definition.key === key)?.kind;
+    return kind === undefined ? String(value) : formatValue(kind, value);
+  }
+
+  function valueOf(field: string, value: ChangedValue): string {
+    if (value === null) return t('history.nothing');
+    if (Array.isArray(value)) return value.join(', ');
+    if (field === 'lifecycleState') return t(`lifecycle.${value as LifecycleState}`);
+    if (field.startsWith(FIELD_CHANGE_PREFIX)) {
+      return fieldValueOf(field.slice(FIELD_CHANGE_PREFIX.length), value);
+    }
+    return String(value);
+  }
+
+  return { labelOf, valueOf };
+}
 
 function RecordHistoryList({ record }: { readonly record: RecordView }) {
   const t = useTranslations('records');
   const format = useFormatter();
-  const wording = useTypeWording();
+  const { labelOf, valueOf } = useChangeWording(record);
   const headingId = useId();
   const { data: session } = useCurrentSession();
   const history = useRecordHistory(record.id);
@@ -260,20 +301,6 @@ function RecordHistoryList({ record }: { readonly record: RecordView }) {
   function actorOf(actorUserId: string | null): 'you' | 'omniva' | 'other' {
     if (actorUserId === null) return 'omniva';
     return actorUserId === session?.user.id ? 'you' : 'other';
-  }
-
-  function labelOf(field: string): string {
-    if (field.startsWith(FIELD_CHANGE_PREFIX)) {
-      return wording.fieldLabel(record.typeKey, field.slice(FIELD_CHANGE_PREFIX.length));
-    }
-    return t(`history.field.${field === 'tags' || field === 'title' ? field : 'lifecycleState'}`);
-  }
-
-  function valueOf(field: string, value: ChangedValue): string {
-    if (value === null) return t('history.nothing');
-    if (Array.isArray(value)) return value.join(', ');
-    if (field === 'lifecycleState') return t(`lifecycle.${value as LifecycleState}`);
-    return String(value);
   }
 
   return (

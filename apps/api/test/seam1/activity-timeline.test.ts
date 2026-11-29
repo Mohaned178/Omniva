@@ -187,6 +187,25 @@ describe('Activity Timeline', () => {
     expect(await rollAs(viewer)).toMatchObject({ isUndoable: false });
   });
 
+  it('shows what a record’s custom fields were and became in its history', async () => {
+    const member = await newMember();
+    const recordId = await subscribe(member, 'Streaming', '2027-06-15');
+    const change = (customFields: readonly { label: string; value: string }[]) =>
+      member.visitor.api.PATCH('/v1/workspaces/{workspaceId}/records/{recordId}', {
+        params: { path: { workspaceId: member.workspaceId, recordId } },
+        body: { customFields: [...customFields] },
+      });
+    await change([{ label: 'Plan', value: 'Single' }]);
+    await change([{ label: 'Plan', value: 'Family' }]);
+
+    const entries = await historyOf(member, recordId);
+
+    expect(entries.slice(-2).map(({ changes }) => changes)).toEqual([
+      [{ field: 'customFields.Plan', before: null, after: 'Single' }],
+      [{ field: 'customFields.Plan', before: 'Single', after: 'Family' }],
+    ]);
+  });
+
   it('keeps no record of what the user only looked at', async () => {
     const member = await newMember();
     const recordId = await subscribe(member, 'Streaming', '2027-06-15');

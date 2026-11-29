@@ -23,8 +23,8 @@ export type ChangedValue = z.infer<typeof ChangedValueSchema>;
 
 /**
  * One thing a change altered, for a record's own history (spec K134). `field` is `title`,
- * `tags`, `lifecycleState` or `fields.<key>`. Kept on the entry, not on the record, so deleting
- * the record takes it away (ADR 0004).
+ * `tags`, `lifecycleState`, `fields.<key>` or `customFields.<label>`. Kept on the entry, not on
+ * the record, so deleting the record takes it away (ADR 0004).
  */
 export const FieldChangeSchema = z
   .object({ field: z.string(), before: ChangedValueSchema, after: ChangedValueSchema })
