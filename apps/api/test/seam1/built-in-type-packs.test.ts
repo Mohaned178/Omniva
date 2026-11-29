@@ -72,7 +72,9 @@ const DEFAULT_REMINDERS: Readonly<Record<string, readonly (readonly [string, num
 /** The web app's English words: what the user reads in place of each Type and field. */
 const WORDING = JSON.parse(
   readFileSync(new URL('../../../web/messages/en.json', import.meta.url), 'utf8'),
-) as { types: Record<string, { name: string; add: string; new: string; fields: Record<string, string> }> };
+) as {
+  types: Record<string, { name: string; add: string; new: string; fields: Record<string, string> }>;
+};
 
 /** The built-in Type packs (spec C28–C30, D47; ticket 10). */
 describe('the built-in Type packs', () => {

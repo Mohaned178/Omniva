@@ -14,11 +14,7 @@ function expiringDocument(
     key,
     block: 'document',
     homeModule: 'documents',
-    fields: [
-      ...extraFields,
-      { key: 'issuedOn', kind: 'date' },
-      { key: 'expiresOn', kind: 'date' },
-    ],
+    fields: [...extraFields, { key: 'issuedOn', kind: 'date' }, { key: 'expiresOn', kind: 'date' }],
     keyDateFields: ['expiresOn'],
     expiryKeyDateField: 'expiresOn',
     defaultReminderRules: [{ keyDateField: 'expiresOn', daysBefore }],
