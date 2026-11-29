@@ -3,6 +3,7 @@ import { formatTimedValue, isoDayOf, parseTimedValue } from '@omniva/domain-rule
 import {
   RecordFieldsSchema,
   type CalendarDate,
+  type FieldChange,
   type LifecycleState,
   type RecordFields,
   type RecordView,
@@ -17,12 +18,15 @@ import { KeyDateCollection, type KeyDateOfRecord } from './key-dates/key-date-co
 import type { KeyDateKey } from './key-dates/passed-key-dates.js';
 import { lockRecord } from './lock-record.js';
 import { RecordChangeLog } from './record-change-log.js';
+import { oneFieldChange } from './record-field-changes.js';
 import { STORED_RECORD_SELECT, storedRecordOf, toRecordView } from './stored-record.js';
 
 /** An automatic change being undone, and what puts the record back as it was. */
 interface Restoring extends KeyDateKey {
   readonly automaticChangeId: string;
   readonly restore: { readonly fields: RecordFields } | { readonly lifecycleState: LifecycleState };
+  /** What the undo altered, for the record's history. */
+  readonly changes: readonly FieldChange[];
 }
 
 /**
@@ -67,9 +71,10 @@ export class AutomaticRecordChanges {
     const record = await storedRecordOf(transaction, { workspaceId }, recordId);
     const fields = RecordFieldsSchema.parse(record.fields);
     const now = this.clock.now();
+    const rolledTo = valueOnDay(fields[fieldKey], to);
     await transaction.record.update({
       where: { id: recordId },
-      data: { fields: { ...fields, [fieldKey]: valueOnDay(fields[fieldKey], to) }, updatedAt: now },
+      data: { fields: { ...fields, [fieldKey]: rolledTo }, updatedAt: now },
     });
     await this.keyDates.moveToOccurrence(transaction, { workspaceId, recordId, fieldKey, to });
     await this.changeLog.note(transaction, {
@@ -79,6 +84,7 @@ export class AutomaticRecordChanges {
       actorUserId: null,
       occurredAt: now,
       automaticChangeId,
+      changes: oneFieldChange(`fields.${fieldKey}`, fields[fieldKey] ?? null, rolledTo),
     });
   }
 
@@ -88,9 +94,12 @@ export class AutomaticRecordChanges {
    */
   async expire(
     transaction: DatabaseTransaction,
-    change: KeyDateOfRecord & { readonly automaticChangeId: string },
+    change: KeyDateOfRecord & {
+      readonly replacedState: LifecycleState;
+      readonly automaticChangeId: string;
+    },
   ): Promise<void> {
-    const { workspaceId, recordId, fieldKey, automaticChangeId } = change;
+    const { workspaceId, recordId, fieldKey, replacedState, automaticChangeId } = change;
     const now = this.clock.now();
     await transaction.record.update({
       where: { id: recordId },
@@ -104,6 +113,7 @@ export class AutomaticRecordChanges {
       actorUserId: null,
       occurredAt: now,
       automaticChangeId,
+      changes: oneFieldChange('lifecycleState', replacedState, 'expired'),
     });
   }
 
@@ -135,9 +145,11 @@ export class AutomaticRecordChanges {
       fieldKey,
       to: from,
     });
+    const rolledBack = valueOnDay(fields[fieldKey], from);
     return this.restore(transaction, access, {
       ...change,
-      restore: { fields: { ...fields, [fieldKey]: valueOnDay(fields[fieldKey], from) } },
+      restore: { fields: { ...fields, [fieldKey]: rolledBack } },
+      changes: oneFieldChange(`fields.${fieldKey}`, fields[fieldKey] ?? null, rolledBack),
     });
   }
 
@@ -160,6 +172,7 @@ export class AutomaticRecordChanges {
     return this.restore(transaction, access, {
       ...change,
       restore: { lifecycleState: change.replacedState },
+      changes: oneFieldChange('lifecycleState', 'expired', change.replacedState),
     });
   }
 
@@ -172,7 +185,7 @@ export class AutomaticRecordChanges {
   private async restore(
     transaction: DatabaseTransaction,
     access: WorkspaceAccess,
-    { recordId, fieldKey, automaticChangeId, restore }: Restoring,
+    { recordId, fieldKey, automaticChangeId, restore, changes }: Restoring,
   ): Promise<RecordView> {
     const { workspaceId } = access;
     const now = this.clock.now();
@@ -189,6 +202,7 @@ export class AutomaticRecordChanges {
       actorUserId: access.userId,
       occurredAt: now,
       automaticChangeId,
+      changes,
     });
     return toRecordView(restored);
   }

@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { APP_MODULES } from '@/lib/modules';
 import {
+  ACTIVITY_PATH,
   APP_HOME_PATH,
   CALENDAR_PATH,
   modulePath,
@@ -83,6 +84,11 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link href={ACTIVITY_PATH} className="underline-offset-4 hover:underline">
+                  {t('nav.activity')}
+                </Link>
+              </li>
               <li>
                 <Link href={SETTINGS_PATH} className="underline-offset-4 hover:underline">
                   {t('nav.settings')}

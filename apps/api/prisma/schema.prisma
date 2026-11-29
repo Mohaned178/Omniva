@@ -310,6 +310,9 @@ model ActivityEntry {
   recordedAt        DateTime       @default(dbgenerated("clock_timestamp()")) @map("recorded_at") @db.Timestamp(6)
   /// The automatic change this entry made or undid, so the user can undo it from here.
   automaticChangeId String?        @map("automatic_change_id")
+  /// What the change altered, as `{ field, before, after }` entries, for the record's own
+  /// history. Cleared when the record is deleted, by a trigger, so no content outlives it (ADR 0004).
+  changes           Json           @default("[]")
 
   workspace       Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   record          Record?          @relation(fields: [recordId], references: [id], onDelete: SetNull)

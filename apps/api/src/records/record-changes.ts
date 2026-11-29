@@ -3,6 +3,7 @@ import { calendarDateOf, initialLifecycleState, normalizedTags } from '@omniva/d
 import type {
   ActivityAction,
   CreateRecordRequest,
+  FieldChange,
   RecordView,
   TypeDefinition,
   UpdateRecordRequest,
@@ -12,6 +13,7 @@ import { Clock } from '../platform/clock/clock.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
 import { changedRecordOf, isUnchanged } from './changed-record.js';
+import { fieldChangesOf } from './record-field-changes.js';
 import { UnknownType } from './errors/unknown-type.js';
 import { assertPlausibleDates } from './key-dates/plausible-dates.js';
 import { KeyDateCollection } from './key-dates/key-date-collection.js';
@@ -124,8 +126,15 @@ export class RecordChanges {
         },
         select: STORED_RECORD_SELECT,
       });
-      await this.noteChange(transaction, access, record, 'updated');
-      return toRecordView(record);
+      const updated = toRecordView(record);
+      await this.noteChange(
+        transaction,
+        access,
+        record,
+        'updated',
+        fieldChangesOf(current, updated),
+      );
+      return updated;
     });
   }
 
@@ -172,6 +181,7 @@ export class RecordChanges {
     access: WorkspaceAccess,
     record: StoredRecord,
     action: ActivityAction,
+    changes: readonly FieldChange[] = [],
   ): Promise<void> {
     const view = toRecordView(record);
     await this.keyDates.keepInStepWith(transaction, {
@@ -191,6 +201,7 @@ export class RecordChanges {
       action,
       actorUserId: access.userId,
       occurredAt: record.updatedAt,
+      changes,
     });
   }
 

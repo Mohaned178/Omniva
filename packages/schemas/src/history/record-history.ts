@@ -17,6 +17,20 @@ export const ACTIVITY_ACTIONS = [
 ] as const;
 export type ActivityAction = (typeof ACTIVITY_ACTIONS)[number];
 
+/** What a field held before or after a change; null when it held nothing. */
+export const ChangedValueSchema = z.union([z.string(), z.number(), z.array(z.string()), z.null()]);
+export type ChangedValue = z.infer<typeof ChangedValueSchema>;
+
+/**
+ * One thing a change altered, for a record's own history (spec K134). `field` is `title`,
+ * `tags`, `lifecycleState` or `fields.<key>`. Kept on the entry, not on the record, so deleting
+ * the record takes it away (ADR 0004).
+ */
+export const FieldChangeSchema = z
+  .object({ field: z.string(), before: ChangedValueSchema, after: ChangedValueSchema })
+  .meta({ id: 'FieldChange' });
+export type FieldChange = z.infer<typeof FieldChangeSchema>;
+
 /**
  * One change on the Activity Timeline. It refers to the record rather than copying its
  * content (ADR 0004).
@@ -33,6 +47,8 @@ export const ActivityEntrySchema = z
      * null for the user's own changes.
      */
     automaticChangeId: z.string().nullable(),
+    /** What the change altered, before and after; empty when it altered nothing shown here. */
+    changes: z.array(FieldChangeSchema),
   })
   .meta({ id: 'ActivityEntry' });
 export type ActivityEntry = z.infer<typeof ActivityEntrySchema>;

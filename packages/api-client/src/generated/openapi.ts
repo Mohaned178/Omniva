@@ -314,6 +314,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workspaces/{workspaceId}/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The latest changes in the workspace, including Omniva’s own, newest first */
+        get: operations["getActivityTimeline"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workspaces/{workspaceId}/key-dates/attention": {
         parameters: {
             query?: never;
@@ -490,6 +507,11 @@ export interface components {
                 worker: "up" | "down";
             };
         };
+        FieldChange: {
+            field: string;
+            before: string | number | string[] | (null);
+            after: string | number | string[] | (null);
+        };
         ActivityEntry: {
             id: string;
             /** @enum {string} */
@@ -498,9 +520,25 @@ export interface components {
             /** Format: date-time */
             occurredAt: string;
             automaticChangeId: string | null;
+            changes: components["schemas"]["FieldChange"][];
         };
         RecordHistory: {
             entries: components["schemas"]["ActivityEntry"][];
+        };
+        TimelineEntry: {
+            id: string;
+            /** @enum {string} */
+            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone";
+            recordId: string;
+            recordTitle: string;
+            actorUserId: string | null;
+            /** Format: date-time */
+            occurredAt: string;
+            automaticChangeId: string | null;
+            isUndoable: boolean;
+        };
+        WorkspaceActivity: {
+            entries: components["schemas"]["TimelineEntry"][];
         };
         ApiError: {
             code: string;
@@ -1754,6 +1792,48 @@ export interface operations {
                 };
             };
             /** @description Invalid input, such as a range that ends before it starts */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The workspace does not exist, or the user is not a member of it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getActivityTimeline: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The changes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceActivity"];
+                };
+            };
+            /** @description Invalid input, such as a limit that is not a whole number */
             400: {
                 headers: {
                     [name: string]: unknown;

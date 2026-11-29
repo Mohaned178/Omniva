@@ -243,7 +243,8 @@
       "label": "Modules",
       "settings": "Settings",
       "overview": "Overview",
-      "calendar": "Calendar"
+      "calendar": "Calendar",
+      "activity": "Activity"
     }
   },
   "modules": {
@@ -303,6 +304,13 @@
     },
     "history": {
       "heading": "History",
+      "nothing": "nothing",
+      "change": "{field}: {before} → {after}",
+      "field": {
+        "title": "Name",
+        "tags": "Tags",
+        "lifecycleState": "State"
+      },
       "entry": "{action, select, created {Created} updated {Edited} archived {Archived} unarchived {Unarchived} rolled_forward {Renewal date moved on} expired {Marked expired} undone {Change undone} linked {Linked} unlinked {Link removed} other {Changed}} {actor, select, you {by you} omniva {by Omniva} other {by another member}}, {time}"
     },
     "form": {
@@ -778,6 +786,30 @@
         "linked": "linked",
         "unlinked": "link removed"
       }
+    }
+  },
+  "activity": {
+    "heading": "Activity",
+    "intro": "What changed in your workspace, including what Omniva did on its own.",
+    "empty": "Nothing has changed yet.",
+    "loading": "Loading activity…",
+    "unavailable": "Activity can’t be shown right now.",
+    "by": {
+      "omniva": "by Omniva",
+      "you": "by you",
+      "member": "by another member"
+    },
+    "undo": "Undo",
+    "undoLabel": "Undo the change to {title}",
+    "undoFailed": "That change can’t be undone any more. The record was changed after it.",
+    "action": {
+      "created": "Added",
+      "updated": "Changed",
+      "archived": "Put away",
+      "unarchived": "Brought back",
+      "rolled_forward": "Renewal moved on for",
+      "expired": "Marked expired:",
+      "undone": "Change undone for"
     }
   },
   "calendar": {
