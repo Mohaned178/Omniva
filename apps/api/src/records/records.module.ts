@@ -11,6 +11,7 @@ import { RecordLibrary } from './record-library.js';
 import { RecordsController } from './records.controller.js';
 import { TypeCatalog } from './type-catalog.js';
 import { TypesController } from './types.controller.js';
+import { WorkspaceTypes } from './workspace-types.js';
 
 /** Records core: every record and its anatomy (ADR 0006, ADR 0011). */
 @Module({
@@ -26,6 +27,7 @@ import { TypesController } from './types.controller.js';
     RecordChanges,
     RecordLibrary,
     TypeCatalog,
+    WorkspaceTypes,
   ],
   exports: [AutomaticRecordChanges, KeyDateReader, PersonRecords, TypeCatalog],
 })

@@ -34,6 +34,14 @@ export type {
   MemberRole,
 } from '@omniva/domain-types';
 export {
+  CustomFieldSchema,
+  CustomFieldsSchema,
+  type CustomField,
+  type CustomFields,
+} from './records/custom-field.js';
+export { CustomTypeRequestSchema, type CustomTypeRequest } from './records/custom-type-request.js';
+export { RecordTagsSchema, type RecordTags } from './records/record-tags.js';
+export {
   CreateRecordRequestSchema,
   type CreateRecordRequest,
 } from './records/create-record-request.js';

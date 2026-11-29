@@ -732,6 +732,80 @@
           "records"
         ],
         "x-omniva-minimum-role": "viewer"
+      },
+      "post": {
+        "operationId": "createCustomType",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomTypeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new Type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypeDefinition"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input, such as a Key date that is not a date",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Make a Type of the workspace’s own, in a module or the general area",
+        "tags": [
+          "records"
+        ],
+        "x-omniva-minimum-role": "editor"
       }
     },
     "/v1/workspaces/{workspaceId}/key-dates/attention": {
@@ -1530,39 +1604,6 @@
         ],
         "additionalProperties": false
       },
-      "RecordFields": {
-        "type": "object",
-        "additionalProperties": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "number"
-            }
-          ]
-        }
-      },
-      "RecurrenceRule": {
-        "type": "string",
-        "maxLength": 64,
-        "example": "FREQ=MONTHLY;INTERVAL=1"
-      },
-      "RecordRecurrence": {
-        "type": "object",
-        "properties": {
-          "rule": {
-            "$ref": "#/components/schemas/RecurrenceRule"
-          },
-          "isAutoRenewing": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "rule"
-        ],
-        "additionalProperties": false
-      },
       "Block": {
         "type": "string",
         "enum": [
@@ -1592,7 +1633,8 @@
           "home",
           "subscriptions",
           "documents",
-          "entertainment"
+          "entertainment",
+          "general"
         ]
       },
       "TypeKey": {
@@ -1619,6 +1661,11 @@
               "date",
               "datetime"
             ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
           }
         },
         "required": [
@@ -1666,6 +1713,11 @@
         "properties": {
           "key": {
             "$ref": "#/components/schemas/TypeKey"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
           },
           "block": {
             "$ref": "#/components/schemas/Block"
@@ -1744,6 +1796,150 @@
         ],
         "additionalProperties": false
       },
+      "CustomField": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              {
+                "type": "number"
+              }
+            ]
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "CustomFields": {
+        "maxItems": 25,
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/CustomField"
+        }
+      },
+      "CustomTypeField": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "number",
+              "date",
+              "datetime"
+            ]
+          },
+          "isKeyDate": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "label",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "CustomTypeRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "block": {
+            "type": "string",
+            "enum": [
+              "item",
+              "document",
+              "money_record",
+              "obligation",
+              "event",
+              "task",
+              "person",
+              "note",
+              "plan"
+            ]
+          },
+          "homeModule": {
+            "$ref": "#/components/schemas/LifeModule"
+          },
+          "fields": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomTypeField"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "block",
+          "homeModule",
+          "fields"
+        ],
+        "additionalProperties": false
+      },
+      "RecordTags": {
+        "maxItems": 20,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        }
+      },
+      "RecordFields": {
+        "type": "object",
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "RecurrenceRule": {
+        "type": "string",
+        "maxLength": 64,
+        "example": "FREQ=MONTHLY;INTERVAL=1"
+      },
+      "RecordRecurrence": {
+        "type": "object",
+        "properties": {
+          "rule": {
+            "$ref": "#/components/schemas/RecurrenceRule"
+          },
+          "isAutoRenewing": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "rule"
+        ],
+        "additionalProperties": false
+      },
       "RecordReminderRules": {
         "maxItems": 20,
         "type": "array",
@@ -1764,6 +1960,20 @@
           },
           "fields": {
             "$ref": "#/components/schemas/RecordFields"
+          },
+          "tags": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecordTags"
+              }
+            ]
+          },
+          "customFields": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomFields"
+              }
+            ]
           },
           "reminderRules": {
             "allOf": [
@@ -1994,6 +2204,12 @@
           "fields": {
             "$ref": "#/components/schemas/RecordFields"
           },
+          "tags": {
+            "$ref": "#/components/schemas/RecordTags"
+          },
+          "customFields": {
+            "$ref": "#/components/schemas/CustomFields"
+          },
           "reminderRules": {
             "type": "array",
             "items": {
@@ -2027,6 +2243,8 @@
           "lifecycleState",
           "isArchived",
           "fields",
+          "tags",
+          "customFields",
           "reminderRules",
           "recurrence",
           "createdAt",
@@ -2061,6 +2279,20 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/RecordFields"
+              }
+            ]
+          },
+          "tags": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecordTags"
+              }
+            ]
+          },
+          "customFields": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomFields"
               }
             ]
           },

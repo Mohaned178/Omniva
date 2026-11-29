@@ -165,6 +165,34 @@ describe('PostgreSQL row-level security, with the application gate bypassed', ()
     expect(theirMe).toEqual({ title: 'Me' });
   });
 
+  it('shows a transaction only its own workspace’s custom Types, and refuses to plant one in another’s', async () => {
+    const own = await scoped.$scopedTransaction({ workspaceId: mine.id }, (tx) =>
+      tx.customType.create({
+        data: { workspaceId: mine.id, key: 'custom_mine', definition: {} },
+        select: { workspaceId: true },
+      }),
+    );
+    await scoped.$scopedTransaction({ workspaceId: theirs.id }, (tx) =>
+      tx.customType.create({
+        data: { workspaceId: theirs.id, key: 'custom_theirs', definition: {} },
+        select: { id: true },
+      }),
+    );
+
+    const visible = await scoped.$scopedTransaction({ workspaceId: mine.id }, (tx) =>
+      tx.customType.findMany({ select: { workspaceId: true } }),
+    );
+    const intrusion = scoped.$scopedTransaction({ workspaceId: mine.id }, (tx) =>
+      tx.customType.create({
+        data: { workspaceId: theirs.id, key: 'custom_planted', definition: {} },
+      }),
+    );
+
+    expect(own).toEqual({ workspaceId: mine.id });
+    expect(visible).toEqual([{ workspaceId: mine.id }]);
+    await expect(intrusion).rejects.toThrow(/row-level security/);
+  });
+
   it('shows nothing to a query that names no workspace', async () => {
     const [records, members, workspaces] = await Promise.all([
       unscoped.record.count(),

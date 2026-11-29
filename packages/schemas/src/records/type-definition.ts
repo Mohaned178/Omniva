@@ -23,9 +23,17 @@ export const FieldKeySchema = z
   .regex(/^[a-z][A-Za-z0-9]*$/)
   .meta({ id: 'FieldKey' });
 
-/** One Type-specific field a record of the Type may carry. */
+const MAX_LABEL_LENGTH = 60;
+
+/** What the user calls a field or a custom field, such as "Frame size". */
+export const LabelSchema = z.string().trim().min(1).max(MAX_LABEL_LENGTH);
+
+/**
+ * One Type-specific field a record of the Type may carry. A custom Type's fields also carry
+ * the label their maker gave them; a built-in Type's are labelled by the translation files.
+ */
 export const FieldDefinitionSchema = z
-  .object({ key: FieldKeySchema, kind: z.enum(FIELD_KINDS) })
+  .object({ key: FieldKeySchema, kind: z.enum(FIELD_KINDS), label: LabelSchema.optional() })
   .meta({ id: 'FieldDefinition' });
 export type FieldDefinition = z.infer<typeof FieldDefinitionSchema>;
 
@@ -53,8 +61,15 @@ export const DateOrderSchema = z
   .meta({ id: 'DateOrder' });
 export type DateOrder = z.infer<typeof DateOrderSchema>;
 
+const MAX_TYPE_NAME_LENGTH = 60;
+
+/** What the user calls a custom Type, such as "Bicycle". */
+export const TypeNameSchema = z.string().trim().min(1).max(MAX_TYPE_NAME_LENGTH);
+
 const TypeDefinitionShape = z.object({
   key: TypeKeySchema,
+  /** Set on a custom Type, named by the user; a built-in Type is named by the translation files. */
+  name: TypeNameSchema.optional(),
   block: BlockSchema,
   homeModule: LifeModuleSchema,
   alsoShownIn: z.array(LifeModuleSchema).optional(),
@@ -81,6 +96,12 @@ function dateFieldsOf({ fields }: Definition): ReadonlySet<string> {
 }
 
 const DEFINITION_CHECKS: readonly DefinitionCheck[] = [
+  ({ fields }) =>
+    fields.flatMap(({ key }, index) =>
+      fields.findIndex((other) => other.key === key) === index
+        ? []
+        : [{ path: ['fields', index, 'key'], message: 'Two fields of a Type cannot share a key' }],
+    ),
   ({ alsoShownIn, homeModule }) =>
     (alsoShownIn ?? []).includes(homeModule)
       ? [{ path: ['alsoShownIn'], message: 'A record is not also shown where it is at home' }]

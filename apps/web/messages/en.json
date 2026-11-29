@@ -261,7 +261,8 @@
     "home": "Home Management",
     "subscriptions": "Subscriptions & Services",
     "documents": "Documents & Files",
-    "entertainment": "Entertainment & Lifestyle"
+    "entertainment": "Entertainment & Lifestyle",
+    "general": "General"
   },
   "records": {
     "loading": "Loading…",

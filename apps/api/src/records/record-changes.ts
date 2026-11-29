@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { calendarDateOf, initialLifecycleState } from '@omniva/domain-rules';
+import { calendarDateOf, initialLifecycleState, normalizedTags } from '@omniva/domain-rules';
 import type {
   ActivityAction,
   CreateRecordRequest,
@@ -28,7 +28,7 @@ import {
   toRecordView,
   type StoredRecord,
 } from './stored-record.js';
-import { TypeCatalog } from './type-catalog.js';
+import { WorkspaceTypes } from './workspace-types.js';
 import { validFields, validReminderRules } from './valid-record-input.js';
 
 /**
@@ -39,7 +39,7 @@ import { validFields, validReminderRules } from './valid-record-input.js';
 export class RecordChanges {
   constructor(
     private readonly database: ScopedDatabase,
-    private readonly types: TypeCatalog,
+    private readonly types: WorkspaceTypes,
     private readonly changeLog: RecordChangeLog,
     private readonly keyDates: KeyDateCollection,
     private readonly clock: Clock,
@@ -47,25 +47,25 @@ export class RecordChanges {
 
   /** Creates a record of a Type; it lives in the Type's home module from the start. */
   async create(access: WorkspaceAccess, request: CreateRecordRequest): Promise<RecordView> {
-    const type = this.typeCalled(request.typeKey);
-    const fields = validFields(type, request.fields);
-    const recurrence = recurrenceForChange({ type, fields, requested: request.recurrence });
-    // Omniva sets the Type's default reminders on a new record unless the user chose their own
-    // (spec D23, D47).
-    const reminderRules =
-      request.reminderRules === undefined
-        ? defaultRemindersWithinCycle({
-            type,
-            recurrence,
-            reminderRules: type.defaultReminderRules,
-          })
-        : validReminderRules(type, request.reminderRules);
-    assertRemindersWithinCycle({ type, recurrence, reminderRules });
-    const now = this.clock.now();
-    if (request.acknowledgeImplausibleDates !== true) {
-      assertPlausibleDates({ type, fields, today: calendarDateOf(now) });
-    }
     return this.database.$scopedTransaction(access, async (transaction) => {
+      const type = await this.typeCalled(transaction, access, request.typeKey);
+      const fields = validFields(type, request.fields);
+      const recurrence = recurrenceForChange({ type, fields, requested: request.recurrence });
+      // Omniva sets the Type's default reminders on a new record unless the user chose their own
+      // (spec D23, D47).
+      const reminderRules =
+        request.reminderRules === undefined
+          ? defaultRemindersWithinCycle({
+              type,
+              recurrence,
+              reminderRules: type.defaultReminderRules,
+            })
+          : validReminderRules(type, request.reminderRules);
+      assertRemindersWithinCycle({ type, recurrence, reminderRules });
+      const now = this.clock.now();
+      if (request.acknowledgeImplausibleDates !== true) {
+        assertPlausibleDates({ type, fields, today: calendarDateOf(now) });
+      }
       const record = await transaction.record.create({
         data: {
           workspaceId: access.workspaceId,
@@ -75,6 +75,8 @@ export class RecordChanges {
           title: request.title,
           lifecycleState: initialLifecycleState(type.block) ?? null,
           fields,
+          tags: [...normalizedTags(request.tags ?? [])],
+          customFields: request.customFields ?? [],
           reminderRules,
           ...recurrenceColumnsOf(recurrence),
           createdAt: now,
@@ -99,7 +101,7 @@ export class RecordChanges {
     return this.database.$scopedTransaction(access, async (transaction) => {
       const stored = await storedRecordOf(transaction, access, recordId);
       const current = toRecordView(stored);
-      const type = this.typeCalled(current.typeKey);
+      const type = await this.typeCalled(transaction, access, current.typeKey);
       const changed = changedRecordOf(type, stored, request);
       if (isUnchanged(current, stored, changed)) return current;
       const now = this.clock.now();
@@ -114,7 +116,12 @@ export class RecordChanges {
       const { recurrence, ...anatomy } = changed;
       const record = await transaction.record.update({
         where: { id: recordId },
-        data: { ...anatomy, ...recurrenceColumnsOf(recurrence), updatedAt: now },
+        data: {
+          ...anatomy,
+          tags: [...anatomy.tags],
+          ...recurrenceColumnsOf(recurrence),
+          updatedAt: now,
+        },
         select: STORED_RECORD_SELECT,
       });
       await this.noteChange(transaction, access, record, 'updated');
@@ -170,7 +177,7 @@ export class RecordChanges {
     await this.keyDates.keepInStepWith(transaction, {
       workspaceId: access.workspaceId,
       recordId: record.id,
-      type: this.typeCalled(record.typeKey),
+      type: await this.typeCalled(transaction, access, record.typeKey),
       fields: view.fields,
       reminderRules: view.reminderRules,
       lifecycleState: record.lifecycleState,
@@ -187,8 +194,12 @@ export class RecordChanges {
     });
   }
 
-  private typeCalled(typeKey: string): TypeDefinition {
-    const type = this.types.find(typeKey);
+  private async typeCalled(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    typeKey: string,
+  ): Promise<TypeDefinition> {
+    const type = await this.types.find(transaction, access.workspaceId, typeKey);
     if (!type) throw new UnknownType('No Type has this key.');
     return type;
   }

@@ -1,4 +1,10 @@
-import { RecordFieldsSchema, ReminderRuleSchema, type RecordView } from '@omniva/schemas';
+import {
+  CustomFieldsSchema,
+  RecordFieldsSchema,
+  RecordTagsSchema,
+  ReminderRuleSchema,
+  type RecordView,
+} from '@omniva/schemas';
 import { z } from 'zod';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
@@ -16,6 +22,8 @@ export const STORED_RECORD_SELECT = {
   lifecycleState: true,
   isArchived: true,
   fields: true,
+  tags: true,
+  customFields: true,
   reminderRules: true,
   recurrenceRule: true,
   recurrenceStartsOn: true,
@@ -56,6 +64,8 @@ export function toRecordView(record: StoredRecord): RecordView {
     isArchived: record.isArchived,
     // Written only after validation against the Type, but JSON comes back untyped (§4).
     fields: RecordFieldsSchema.parse(record.fields),
+    tags: RecordTagsSchema.parse(record.tags),
+    customFields: CustomFieldsSchema.parse(record.customFields),
     reminderRules: ReminderRulesColumnSchema.parse(record.reminderRules),
     recurrence: recurrenceViewOf(keptRecurrenceOf(record)),
     createdAt: record.createdAt.toISOString(),

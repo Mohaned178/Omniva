@@ -32,6 +32,22 @@ _Avoid_: Cancelled, closing
 The lifecycle state of a Document or Obligation whose action-required renewal date has passed, until the user enters the new date. Omniva does not claim it has ended.
 _Avoid_: Lapsed, ended, overdue
 
+**Custom type**:
+A Type a user makes for their own workspace, inside a module or the general area, choosing its building block and its fields, some of which may be Key dates. Stored as data in the same definition shape as a built-in Type.
+_Avoid_: User-defined type, template (a Template presets a Type's defaults)
+
+**Custom field**:
+A label and a value a user adds to one record beyond its Type's fields, such as "Parking space: B-14". Never a Key date.
+_Avoid_: Extra field, attribute, property
+
+**Tag**:
+A short lower-case word a user puts on a record to find it again from any module. Each tag is kept once per record, however it was typed.
+_Avoid_: Label, category, folder
+
+**General area**:
+The fallback home for custom Types that fit none of the twelve modules. It is not one of the twelve.
+_Avoid_: Other, miscellaneous, uncategorised
+
 **Template**:
 A preset for creating records of a Type, with default key dates and reminders.
 _Avoid_: Blueprint, form
@@ -49,7 +65,7 @@ A workspace with several members, such as a couple or household.
 _Avoid_: Team, group, family space
 
 **Module**:
-One of the twelve life areas (for example Assets & Possessions, Subscriptions & Services) that gives records a home and a domain-specific view.
+One of the twelve life areas (for example Assets & Possessions, Subscriptions & Services) that gives records a home and a domain-specific view. The General area is a thirteenth home for custom Types, not a module.
 _Avoid_: App, section, category
 
 **Home module**:
