@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { LifecycleState } from '@omniva/schemas';
-import type { CalendarDate } from '@omniva/schemas';
+import { calendarDateOf } from '@omniva/domain-rules';
+import type { CalendarDate, LifecycleState } from '@omniva/schemas';
 import type { AutomaticChangeKind } from '../generated/prisma/client.js';
 import { dateColumnOf } from '../platform/database/date-column.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
@@ -16,6 +16,18 @@ interface AutomaticChangeToMake {
   readonly rolledTo?: CalendarDate;
   readonly replacedState?: LifecycleState;
   readonly madeAt: Date;
+}
+
+/** An automatic change as it was made, for undoing it. */
+export interface MadeAutomaticChange {
+  readonly id: string;
+  readonly recordId: string;
+  readonly fieldKey: string;
+  readonly occursOn: CalendarDate;
+  readonly kind: AutomaticChangeKind;
+  readonly rolledTo: CalendarDate | undefined;
+  readonly replacedState: LifecycleState | undefined;
+  readonly isUndone: boolean;
 }
 
 /**
@@ -45,5 +57,50 @@ export class AutomaticChangeLog {
       select: { id: true },
     });
     return made?.id;
+  }
+
+  /**
+   * The automatic change in the workspace, locked until the caller commits so two undos of it
+   * cannot both go through; undefined when the workspace has none by that id.
+   */
+  async lock(
+    transaction: DatabaseTransaction,
+    workspaceId: string,
+    id: string,
+  ): Promise<MadeAutomaticChange | undefined> {
+    const [row] = await transaction.$queryRaw<
+      {
+        id: string;
+        recordId: string;
+        fieldKey: string;
+        occursOn: Date;
+        kind: AutomaticChangeKind;
+        rolledTo: Date | null;
+        replacedState: LifecycleState | null;
+        undoneAt: Date | null;
+      }[]
+    >`
+      SELECT id, record_id AS "recordId", field_key AS "fieldKey", occurs_on AS "occursOn",
+             kind, rolled_to AS "rolledTo", replaced_state AS "replacedState",
+             undone_at AS "undoneAt"
+      FROM automatic_change
+      WHERE workspace_id = ${workspaceId} AND id = ${id}
+      FOR UPDATE`;
+    if (row === undefined) return undefined;
+    return {
+      id: row.id,
+      recordId: row.recordId,
+      fieldKey: row.fieldKey,
+      occursOn: calendarDateOf(row.occursOn),
+      kind: row.kind,
+      rolledTo: row.rolledTo === null ? undefined : calendarDateOf(row.rolledTo),
+      replacedState: row.replacedState ?? undefined,
+      isUndone: row.undoneAt !== null,
+    };
+  }
+
+  /** Marks the change undone; its unique key stays, so Omniva never makes it again. */
+  async markUndone(transaction: DatabaseTransaction, id: string, at: Date): Promise<void> {
+    await transaction.automaticChange.update({ where: { id }, data: { undoneAt: at } });
   }
 }

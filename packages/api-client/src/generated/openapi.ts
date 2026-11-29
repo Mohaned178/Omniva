@@ -295,6 +295,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workspaces/{workspaceId}/automatic-changes/{automaticChangeId}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Undo a change Omniva made on its own, such as a renewal it rolled forward */
+        post: operations["undoAutomaticChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workspaces/{workspaceId}": {
         parameters: {
             query?: never;
@@ -334,6 +351,8 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Format: uuid */
+        AutomaticChangeId: string;
         HealthReport: {
             /** @enum {string} */
             status: "ok" | "degraded" | "down";
@@ -351,11 +370,13 @@ export interface components {
             };
         };
         ActivityEntry: {
+            id: string;
             /** @enum {string} */
             action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone";
             actorUserId: string | null;
             /** Format: date-time */
             occurredAt: string;
+            automaticChangeId: string | null;
         };
         RecordHistory: {
             entries: components["schemas"]["ActivityEntry"][];
@@ -1274,6 +1295,60 @@ export interface operations {
             };
             /** @description Not signed by the mail provider, or signed too long ago */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    undoAutomaticChange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                automaticChangeId: components["schemas"]["AutomaticChangeId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The record, as it was before the change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Record"];
+                };
+            };
+            /** @description The user’s role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /**
+             * @description No such automatic change in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The change was undone already, or the record has been changed since */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

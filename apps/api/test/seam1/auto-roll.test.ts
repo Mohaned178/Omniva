@@ -188,6 +188,109 @@ describe('Auto-roll', () => {
     expect(await remindersTo(member)).toHaveLength(3);
   });
 
+  describe('undoing a roll', () => {
+    async function rolledSubscription(member: Member) {
+      const recordId = await subscribe(member, '2027-03-15');
+      await itIsNow('2027-03-16T08:00:00Z');
+      const roll = (await historyOf(member, recordId)).find(
+        ({ action }) => action === 'rolled_forward',
+      );
+      if (roll?.automaticChangeId == null) throw new Error('The renewal was not rolled');
+      return { recordId, automaticChangeId: roll.automaticChangeId };
+    }
+
+    function undo({ visitor, workspaceId }: Member, automaticChangeId: string) {
+      return visitor.api.POST(
+        '/v1/workspaces/{workspaceId}/automatic-changes/{automaticChangeId}/undo',
+        { params: { path: { workspaceId, automaticChangeId } } },
+      );
+    }
+
+    it('puts the renewal back as it was, and notes the undo as the user’s', async () => {
+      const member = await newMember();
+      const { recordId, automaticChangeId } = await rolledSubscription(member);
+      omniva.clock.setTo(new Date('2027-03-16T09:30:00Z'));
+
+      const { data, response } = await undo(member, automaticChangeId);
+
+      expect(response.status).toBe(200);
+      expect(data?.fields.renewsOn).toBe('2027-03-15');
+      const session = await currentSessionOf(member.visitor);
+      expect((await historyOf(member, recordId)).at(-1)).toMatchObject({
+        action: 'undone',
+        actorUserId: session.user.id,
+        occurredAt: '2027-03-16T09:30:00.000Z',
+        automaticChangeId,
+      });
+    });
+
+    it('does not roll that renewal again', async () => {
+      const member = await newMember();
+      const { recordId, automaticChangeId } = await rolledSubscription(member);
+      await undo(member, automaticChangeId);
+      await omniva.recordChangesPassedOn();
+
+      await itIsNow('2027-03-17T08:00:00Z');
+      await itIsNow('2027-04-20T08:00:00Z');
+
+      expect(await renewalOf(member, recordId)).toBe('2027-03-15');
+      const rolls = (await historyOf(member, recordId)).filter(
+        ({ action }) => action === 'rolled_forward',
+      );
+      expect(rolls).toHaveLength(1);
+    });
+
+    it('rolls again from a new date the user gives it', async () => {
+      const member = await newMember();
+      const { recordId, automaticChangeId } = await rolledSubscription(member);
+      await undo(member, automaticChangeId);
+      await member.visitor.api.PATCH('/v1/workspaces/{workspaceId}/records/{recordId}', {
+        params: { path: { workspaceId: member.workspaceId, recordId } },
+        body: { fields: { renewsOn: '2027-03-20' } },
+      });
+      await omniva.recordChangesPassedOn();
+
+      await itIsNow('2027-03-21T08:00:00Z');
+
+      expect(await renewalOf(member, recordId)).toBe('2027-04-20');
+    });
+
+    it('refuses to undo a change twice', async () => {
+      const member = await newMember();
+      const { automaticChangeId } = await rolledSubscription(member);
+      await undo(member, automaticChangeId);
+
+      const again = await undo(member, automaticChangeId);
+
+      expect(again.response.status).toBe(409);
+      expect(again.error?.code).toBe('AUTOMATIC_CHANGE_UNDONE');
+    });
+
+    it('refuses to undo a roll once the user has given the renewal another date', async () => {
+      const member = await newMember();
+      const { recordId, automaticChangeId } = await rolledSubscription(member);
+      await member.visitor.api.PATCH('/v1/workspaces/{workspaceId}/records/{recordId}', {
+        params: { path: { workspaceId: member.workspaceId, recordId } },
+        body: { fields: { renewsOn: '2027-04-18' } },
+      });
+
+      const attempt = await undo(member, automaticChangeId);
+
+      expect(attempt.response.status).toBe(409);
+      expect(attempt.error?.code).toBe('CHANGED_SINCE_AUTOMATIC_CHANGE');
+      expect(await renewalOf(member, recordId)).toBe('2027-04-18');
+    });
+
+    it('finds no automatic change by an id that exists nowhere', async () => {
+      const member = await newMember();
+
+      const attempt = await undo(member, crypto.randomUUID());
+
+      expect(attempt.response.status).toBe(404);
+      expect(attempt.error?.code).toBe('AUTOMATIC_CHANGE_NOT_FOUND');
+    });
+  });
+
   it('leaves an archived subscription’s renewal alone until it is back in use', async () => {
     const member = await newMember();
     const recordId = await subscribe(member, '2027-03-15');

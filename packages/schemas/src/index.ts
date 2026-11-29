@@ -1,3 +1,4 @@
+export { AutomaticChangeIdSchema } from './automation/automatic-change-id.js';
 export {
   HealthReportSchema,
   type ComponentStatus,

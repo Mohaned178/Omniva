@@ -1,16 +1,27 @@
 import { Injectable } from '@nestjs/common';
 import { formatTimedValue, isoDayOf, parseTimedValue } from '@omniva/domain-rules';
-import { RecordFieldsSchema, type CalendarDate } from '@omniva/schemas';
+import { RecordFieldsSchema, type CalendarDate, type RecordView } from '@omniva/schemas';
+import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { Clock } from '../platform/clock/clock.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
 import { KeyDateCollection } from './key-dates/key-date-collection.js';
 import type { KeyDateKey } from './key-dates/passed-key-dates.js';
+import { ChangedSinceAutomaticChange } from './errors/changed-since-automatic-change.js';
 import { RecordChangeLog } from './record-change-log.js';
-import { storedRecordOf } from './stored-record.js';
+import { exactDayOf } from './recurrence/recurrence-for-change.js';
+import { STORED_RECORD_SELECT, storedRecordOf, toRecordView } from './stored-record.js';
 
 /** A Key date of a record in a workspace. */
 interface KeyDateIn extends KeyDateKey {
   readonly workspaceId: string;
+}
+
+/** An auto-roll a member is undoing. */
+interface RollToUndo extends KeyDateKey {
+  /** The renewal's day before the roll, and the day the roll moved it to. */
+  readonly from: CalendarDate;
+  readonly to: CalendarDate;
+  readonly automaticChangeId: string;
 }
 
 /**
@@ -52,12 +63,60 @@ export class AutomaticRecordChanges {
   }
 
   /**
+   * Puts a rolled renewal back on the day it had, as the member's own change, if the record
+   * still shows the day the roll moved it to. The renewal's passing is settled: Omniva does
+   * not roll that occurrence again.
+   */
+  async undoRoll(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    { recordId, fieldKey, from, to, automaticChangeId }: RollToUndo,
+  ): Promise<RecordView> {
+    const { workspaceId } = access;
+    await lockRecord(transaction, workspaceId, recordId);
+    const record = await storedRecordOf(transaction, access, recordId);
+    const fields = RecordFieldsSchema.parse(record.fields);
+    const day = exactDayOf(fields[fieldKey]);
+    if (day === undefined || isoDayOf(day) !== isoDayOf(to)) {
+      throw new ChangedSinceAutomaticChange('The date has been changed since it was rolled.');
+    }
+    const now = this.clock.now();
+    const restored = await transaction.record.update({
+      where: { id: recordId },
+      data: { fields: { ...fields, [fieldKey]: valueOnDay(fields[fieldKey], from) }, updatedAt: now },
+      select: STORED_RECORD_SELECT,
+    });
+    const keyDate = { workspaceId, recordId, fieldKey };
+    await this.keyDates.moveToOccurrence(transaction, { ...keyDate, to: from });
+    await this.keyDates.settlePassing(transaction, keyDate);
+    await this.changeLog.note(transaction, {
+      workspaceId,
+      recordId,
+      action: 'undone',
+      actorUserId: access.userId,
+      occurredAt: now,
+      automaticChangeId,
+    });
+    return toRecordView(restored);
+  }
+
+  /**
    * Notes that a passed Key date calls for nothing more, as when Omniva made its change for
    * that occurrence already and the user undid it.
    */
   async settlePassing(transaction: DatabaseTransaction, keyDate: KeyDateIn): Promise<void> {
     await this.keyDates.settlePassing(transaction, keyDate);
   }
+}
+
+/** Waits for any change in progress on the record, and holds it until the caller commits. */
+async function lockRecord(
+  transaction: DatabaseTransaction,
+  workspaceId: string,
+  recordId: string,
+): Promise<void> {
+  await transaction.$queryRaw`
+    SELECT id FROM record WHERE workspace_id = ${workspaceId} AND id = ${recordId} FOR UPDATE`;
 }
 
 /** The field's value moved to another day, keeping a Timed Event's time and zone. */

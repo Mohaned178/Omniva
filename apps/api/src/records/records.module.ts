@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { HistoryModule } from '../history/history.module.js';
+import { AutomaticRecordChanges } from './automatic-record-changes.js';
 import { RecordChangeAnnouncer } from './change-notifications/record-change-announcer.js';
 import { PersonRecords } from './person-records.js';
 import { RecordChangeLog } from './record-change-log.js';
@@ -16,6 +17,7 @@ import { TypesController } from './types.controller.js';
   imports: [HistoryModule],
   controllers: [RecordsController, TypesController],
   providers: [
+    AutomaticRecordChanges,
     KeyDateCollection,
     KeyDateReader,
     PersonRecords,
@@ -25,6 +27,6 @@ import { TypesController } from './types.controller.js';
     RecordLibrary,
     TypeCatalog,
   ],
-  exports: [KeyDateReader, PersonRecords, TypeCatalog],
+  exports: [AutomaticRecordChanges, KeyDateReader, PersonRecords, TypeCatalog],
 })
 export class RecordsModule {}
