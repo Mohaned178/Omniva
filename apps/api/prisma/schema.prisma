@@ -131,6 +131,7 @@ model Workspace {
   automaticChanges   AutomaticChange[]
   overviewAreaCards  OverviewAreaCard[]
   links              Link[]
+  storedFiles        StoredFile[]
 
   @@map("workspace")
 }
@@ -247,6 +248,7 @@ model Record {
   automaticChanges   AutomaticChange[]
   linksFrom          Link[]             @relation("LinkFrom")
   linksTo            Link[]             @relation("LinkTo")
+  storedFiles        StoredFile[]
 
   /// The target of the composite keys that keep a Link inside one workspace.
   @@unique([workspaceId, id])
@@ -290,6 +292,8 @@ enum ActivityAction {
   linked
   /// The user removed a link between the record and another.
   unlinked
+  /// A stored file was attached to the record.
+  file_attached
 
   @@map("activity_action")
 }
@@ -568,4 +572,43 @@ model Link {
   @@unique([workspaceId, fromRecordId, toRecordId, relationship])
   @@index([workspaceId, toRecordId])
   @@map("link")
+}
+
+// ── Files ─────────────────────────────────────────────────────────────────────────────────
+
+/// Where an uploaded file stands (GLOSSARY.md, Stored file).
+enum FileStatus {
+  scanning
+  available
+  infected
+
+  @@map("file_status")
+}
+
+/// An uploaded file. Its bytes live in object storage under `objectKey`, apart from the
+/// database; this row says whose it is, what it is called and whether the scan let it through.
+model StoredFile {
+  id          String     @id @default(uuid())
+  workspaceId String     @map("workspace_id")
+  /// The record the file is attached to; null while it is attached to none.
+  recordId    String?    @map("record_id")
+  /// The user who uploaded it.
+  uploadedBy  String     @map("uploaded_by")
+  name        String
+  /// What the uploader said the file is; previews trust only what the scan found in its bytes.
+  mediaType   String     @map("media_type")
+  /// The previewable type the scan recognised in the bytes, such as `image/png`; null when none.
+  previewType String?    @map("preview_type")
+  sizeBytes   Int        @map("size_bytes")
+  status      FileStatus
+  /// A random key in object storage, never derived from the name.
+  objectKey   String     @unique @map("object_key")
+  uploadedAt  DateTime   @map("uploaded_at")
+  scannedAt   DateTime?  @map("scanned_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  record    Record?   @relation(fields: [recordId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, recordId])
+  @@map("stored_file")
 }

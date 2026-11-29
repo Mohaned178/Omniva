@@ -1,0 +1,15 @@
+import { Module } from '@nestjs/common';
+import { RecordsModule } from '../records/records.module.js';
+import { FileAttachments } from './file-attachments.js';
+import { FileLibrary } from './file-library.js';
+import { FileUploads } from './file-uploads.js';
+import { FileScanDeclaration } from './scan/file-scan-declaration.js';
+import { FilesController } from './files.controller.js';
+
+/** Files: uploaded files, kept apart from the database and scanned before use (ADR 0006). */
+@Module({
+  imports: [RecordsModule],
+  controllers: [FilesController],
+  providers: [FileAttachments, FileLibrary, FileScanDeclaration, FileUploads],
+})
+export class FilesModule {}

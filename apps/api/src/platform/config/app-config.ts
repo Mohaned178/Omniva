@@ -8,6 +8,9 @@ const DEFAULT_MAIL_FROM = 'Omniva <no-reply@omniva.local>';
 const DEFAULT_REMINDER_CHECK_INTERVAL_MS = 60_000;
 /** Better Auth signs tokens with this secret; shorter secrets are too easy to guess. */
 const MIN_AUTH_SECRET_LENGTH = 32;
+const DEFAULT_CLAMAV_PORT = 3310;
+/** MinIO ignores the region and R2 wants `auto`; the S3 client only needs some value. */
+const DEFAULT_FILE_STORAGE_REGION = 'auto';
 
 const EnvironmentSchema = z
   .object({
@@ -41,6 +44,20 @@ const EnvironmentSchema = z
      * signing key). Unset, the email-events webhook refuses every event.
      */
     EMAIL_EVENTS_SIGNING_KEY: z.string().min(1).optional(),
+    /** The S3-compatible object storage uploaded files live in: MinIO locally, R2 in production. */
+    FILE_STORAGE_ENDPOINT: z.url(),
+    /**
+     * The address browsers reach the storage at, when it differs from the one the API and worker
+     * use. Signed links are made for this one.
+     */
+    FILE_STORAGE_PUBLIC_ENDPOINT: z.url().optional(),
+    FILE_STORAGE_REGION: z.string().min(1).default(DEFAULT_FILE_STORAGE_REGION),
+    FILE_STORAGE_BUCKET: z.string().min(1),
+    FILE_STORAGE_ACCESS_KEY_ID: z.string().min(1),
+    FILE_STORAGE_SECRET_ACCESS_KEY: z.string().min(1),
+    /** The ClamAV daemon the worker scans uploaded files with. */
+    CLAMAV_HOST: z.string().min(1),
+    CLAMAV_PORT: z.coerce.number().int().min(1).max(65_535).default(DEFAULT_CLAMAV_PORT),
   })
   // A deployment shares the session cookie across subdomains, and that cookie must be Secure
   // (spec, D3): refuse to start rather than hand out sessions over plain http.
@@ -64,6 +81,19 @@ export abstract class AppConfig {
   abstract readonly authSecret: string;
   abstract readonly cookieDomain: string | undefined;
   abstract readonly emailEventsSigningKey: string | undefined;
+  abstract readonly fileStorage: FileStorageConfig;
+  abstract readonly clamav: { readonly host: string; readonly port: number };
+}
+
+/** Where uploaded files are kept, and the credentials the API and worker reach it with. */
+export interface FileStorageConfig {
+  readonly endpoint: string;
+  /** What signed links point at; the endpoint itself when browsers reach the storage there. */
+  readonly publicEndpoint: string;
+  readonly region: string;
+  readonly bucket: string;
+  readonly accessKeyId: string;
+  readonly secretAccessKey: string;
 }
 
 export function loadAppConfig(
@@ -83,5 +113,14 @@ export function loadAppConfig(
     authSecret: parsed.AUTH_SECRET,
     cookieDomain: parsed.COOKIE_DOMAIN,
     emailEventsSigningKey: parsed.EMAIL_EVENTS_SIGNING_KEY,
+    fileStorage: {
+      endpoint: parsed.FILE_STORAGE_ENDPOINT,
+      publicEndpoint: parsed.FILE_STORAGE_PUBLIC_ENDPOINT ?? parsed.FILE_STORAGE_ENDPOINT,
+      region: parsed.FILE_STORAGE_REGION,
+      bucket: parsed.FILE_STORAGE_BUCKET,
+      accessKeyId: parsed.FILE_STORAGE_ACCESS_KEY_ID,
+      secretAccessKey: parsed.FILE_STORAGE_SECRET_ACCESS_KEY,
+    },
+    clamav: { host: parsed.CLAMAV_HOST, port: parsed.CLAMAV_PORT },
   };
 }

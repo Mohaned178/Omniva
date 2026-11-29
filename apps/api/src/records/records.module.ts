@@ -11,6 +11,7 @@ import { ConnectionSuggestions } from './links/connection-suggestions.js';
 import { LinksController } from './links/links.controller.js';
 import { RecordLinks } from './links/record-links.js';
 import { RecordChanges } from './record-changes.js';
+import { RecordFileAttachments } from './record-file-attachments.js';
 import { RecordLibrary } from './record-library.js';
 import { RecordSummaries } from './record-summaries.js';
 import { RecordsController } from './records.controller.js';
@@ -32,6 +33,7 @@ import { WorkspaceTypes } from './workspace-types.js';
     RecordChangeAnnouncer,
     RecordChangeLog,
     RecordChanges,
+    RecordFileAttachments,
     RecordLibrary,
     RecordLinks,
     RecordSummaries,
@@ -43,6 +45,7 @@ import { WorkspaceTypes } from './workspace-types.js';
     ConnectionSuggestionRules,
     KeyDateReader,
     PersonRecords,
+    RecordFileAttachments,
     RecordSummaries,
     TypeCatalog,
   ],

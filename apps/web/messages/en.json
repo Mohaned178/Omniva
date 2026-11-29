@@ -311,7 +311,7 @@
         "tags": "Tags",
         "lifecycleState": "State"
       },
-      "entry": "{action, select, created {Created} updated {Edited} archived {Archived} unarchived {Unarchived} rolled_forward {Renewal date moved on} expired {Marked expired} undone {Change undone} linked {Linked} unlinked {Link removed} other {Changed}} {actor, select, you {by you} omniva {by Omniva} other {by another member}}, {time}"
+      "entry": "{action, select, created {Created} updated {Edited} archived {Archived} unarchived {Unarchived} rolled_forward {Renewal date moved on} expired {Marked expired} undone {Change undone} file_attached {File attached} linked {Linked} unlinked {Link removed} other {Changed}} {actor, select, you {by you} omniva {by Omniva} other {by another member}}, {time}"
     },
     "form": {
       "editHeading": "Edit {title}",
@@ -330,6 +330,33 @@
         "time": "Time (optional)",
         "timeZone": "Time zone"
       }
+    }
+  },
+  "files": {
+    "heading": "Files",
+    "empty": "No files yet.",
+    "add": "Add a file",
+    "uploading": "Uploading…",
+    "listLabel": "Files on this record",
+    "loadFailed": "The files can’t be shown right now. Try again in a moment.",
+    "size": {
+      "kilobytes": "{count, number} KB",
+      "megabytes": "{count, number, ::.#} MB"
+    },
+    "status": {
+      "scanning": "Checking for malware…",
+      "infected": "Rejected: malware was found, so this file was deleted."
+    },
+    "preview": "Preview",
+    "previewOf": "Preview {name}",
+    "closePreview": "Close preview",
+    "previewTitle": "Preview of {name}",
+    "download": "Download",
+    "downloadOf": "Download {name}",
+    "errors": {
+      "tooLarge": "That file is too large to upload.",
+      "uploadFailed": "The file couldn’t be uploaded. Try again.",
+      "linkFailed": "The file can’t be opened right now. Try again in a moment."
     }
   },
   "keyDates": {
@@ -784,7 +811,8 @@
         "expired": "marked expired",
         "undone": "change undone",
         "linked": "linked",
-        "unlinked": "link removed"
+        "unlinked": "link removed",
+        "file_attached": "file attached"
       }
     }
   },
@@ -811,7 +839,8 @@
       "expired": "Marked expired:",
       "undone": "Change undone for",
       "linked": "Linked",
-      "unlinked": "Link removed"
+      "unlinked": "Link removed",
+      "file_attached": "File attached to"
     }
   },
   "calendar": {

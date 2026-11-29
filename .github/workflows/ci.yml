@@ -43,8 +43,28 @@ jobs:
       mailpit:
         image: axllent/mailpit:latest
         ports: ['51025:1025', '58025:8025']
+      # Downloads its virus signatures on first start; the step below waits until it answers.
+      clamav:
+        image: clamav/clamav:stable
+        ports: ['53310:3310']
 
     steps:
+      # A service container cannot be given MinIO's `server` command, so it is started here.
+      - name: Start MinIO, the stand-in for R2
+        run: |
+          docker run -d --name minio -p 59000:9000 -e MINIO_ROOT_USER=omniva -e MINIO_ROOT_PASSWORD=omniva-dev-secret pgsty/minio:RELEASE.2026-08-04T00-00-00Z server /data
+          for attempt in $(seq 1 60); do
+            curl -fsS http://localhost:59000/minio/health/live && exit 0
+            sleep 2
+          done
+          echo "MinIO did not start" && exit 1
+      - name: Wait for ClamAV to load its signatures
+        run: |
+          for attempt in $(seq 1 120); do
+            [ "$(printf 'PING\n' | nc -w 2 localhost 53310)" = "PONG" ] && exit 0
+            sleep 5
+          done
+          echo "ClamAV did not become ready" && exit 1
       - uses: actions/checkout@v7
         with:
           # The forward-only migration check compares against main.

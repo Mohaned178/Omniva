@@ -15,6 +15,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { useCurrentSession } from '@/components/app/use-current-session';
 import { useWorkspaceId } from '@/components/app/use-workspace-id';
+import { RecordFiles } from '@/components/files/record-files';
 import { useKeyDateText, useKeyDateWords } from '@/components/key-dates/use-key-date-words';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -84,6 +85,7 @@ function RecordPageContent({
       </header>
       <RecordDetails record={record} />
       <RecordLinksSection recordId={record.id} hasUnmadeLinks={hasUnmadeLinks} />
+      <RecordFiles recordId={record.id} />
       <RecordHistoryList record={record} />
     </article>
   );
