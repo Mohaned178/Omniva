@@ -17,7 +17,7 @@ A record the user has put away: hidden from the Overview, still searchable, with
 _Avoid_: Deleted, hidden, inactive
 
 **Lifecycle state**:
-Where a record stands in its own life, specific to its building block: an Item is owned or disposed; an Obligation is active, ending or ended; a Document is valid or expired; a Task is open or done; a Plan is upcoming, in progress or past.
+Where a record stands in its own life, specific to its building block: an Item is owned or disposed; an Obligation is active, ending, ended or expired; a Document is valid or expired; a Task is open or done; a Plan is upcoming, in progress or past.
 _Avoid_: Status (too vague), stage
 
 **Disposed**:
@@ -27,6 +27,10 @@ _Avoid_: Deleted, removed, archived
 **Ending**:
 The lifecycle state of an Obligation whose cancellation is pending until the user confirms it has really ended.
 _Avoid_: Cancelled, closing
+
+**Expired**:
+The lifecycle state of a Document or Obligation whose action-required renewal date has passed, until the user enters the new date. Omniva does not claim it has ended.
+_Avoid_: Lapsed, ended, overdue
 
 **Template**:
 A preset for creating records of a Type, with default key dates and reminders.
@@ -90,9 +94,21 @@ _Avoid_: Actual, paid, settled
 An ongoing commitment that repeats or renews, such as a subscription, insurance policy, rent or loan. It has a cycle and a next renewal date. Shown to users as "Recurring".
 _Avoid_: Bill, subscription (a subscription is one kind of Obligation), contract
 
+**Auto-renewing**:
+An Obligation that renews in the real world without the user acting, such as most subscriptions and some insurance policies.
+_Avoid_: Automatic, rolling
+
+**Action-required renewal**:
+A renewal that happens only when the user acts, such as a passport, a driving licence or a policy that is not auto-renewing. Omniva never rolls it forward; once its date passes, the Document or Obligation is expired.
+_Avoid_: Manual renewal, expiry (an expiry is its date)
+
 **Event**:
 Something that happens at a specific time, such as an appointment or a flight. Its start is also its key date.
 _Avoid_: Meeting, calendar entry
+
+**Timed Event**:
+An Event at a time of day in its own time zone, which it keeps wherever the user is; each occurrence keeps that local time across daylight-saving changes. Any other key date is a day with no time zone.
+_Avoid_: Appointment, scheduled event
 
 **Task**:
 Something a person needs to do.
@@ -145,6 +161,18 @@ _Avoid_: Approximate date, fuzzy date
 **Occurrence**:
 One day a key date falls on. A key date given a new day, or one that recurs, has a new occurrence; reminders are delivered and handled for one occurrence.
 _Avoid_: Instance, event (an Event is a building block)
+
+**Recurrence**:
+How the key date of an Obligation, Task or Event repeats: every so many days, weeks, months or years, counted from the day it started, with its next occurrence. A monthly or yearly recurrence on a day a month lacks falls on that month's last day. An Obligation's recurrence is its cycle.
+_Avoid_: Repeat rule, schedule, frequency
+
+**Occurrence window**:
+The thirteen months ahead for which a recurrence's occurrences are worked out, so a whole year of them is always in view.
+_Avoid_: Horizon, lookahead
+
+**Auto-roll**:
+Omniva moving an auto-renewing Obligation's renewal date on to its next occurrence once the date has passed. An automatic change.
+_Avoid_: Auto-renew (the real-world renewal), rollover
 
 **Date missing**:
 The state of a key date the user doesn't know yet, surfaced gently until it is filled in.
@@ -215,6 +243,10 @@ _Avoid_: Draft record, unsorted item, inbox item
 **Activity Timeline**:
 The record of changes and actions on records within a workspace, including automatic ones. Records changes, never views.
 _Avoid_: Audit log, feed, history (history is a record's own changes)
+
+**Automatic change**:
+A change Omniva makes to a record on its own, such as an auto-roll or an expiry, shown on the Activity Timeline as "by Omniva". The user can undo it; once undone, Omniva does not make it again for that occurrence.
+_Avoid_: System change, automation
 
 **Security log**:
 A user's record of sign-ins, devices, exports and sharing changes, visible only to that user.
