@@ -193,6 +193,21 @@ describe('files', () => {
     expect(((await response.json()) as { code: string }).code).toBe('FILE_SIZE_REQUIRED');
   });
 
+  it('refuses an upload whose body is not sent as the file’s raw bytes', async () => {
+    const before = await storedFileCount();
+
+    const response = await me.raw('POST', '/v1/workspaces/{workspaceId}/files', {
+      params: { workspaceId },
+      query: { name: 'settings.json', mediaType: 'application/json' },
+      bytes: Buffer.from('{"theme":"dark"}'),
+      headers: { 'Content-Type': 'application/json' },
+    });
+
+    expect(response.status).toBe(415);
+    expect(((await response.json()) as { code: string }).code).toBe('UPLOAD_NOT_RAW_BYTES');
+    expect(await storedFileCount()).toBe(before);
+  });
+
   it('stores nothing, and keeps serving, when the uploader goes away part-way', async () => {
     const before = await storedFileCount();
     const abandoned = new AbortController();

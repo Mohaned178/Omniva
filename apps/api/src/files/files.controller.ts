@@ -1,5 +1,5 @@
 import { Controller, Get, Header, HttpCode, HttpStatus, Param, Post, Req } from '@nestjs/common';
-import { ApiBody, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiConsumes, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import {
   ApiErrorSchema,
   AttachFileRequestSchema,
@@ -23,11 +23,14 @@ import { ApiSchemaParam } from '../platform/http/api-schema-param.js';
 import { ApiZodResponse } from '../platform/http/api-zod-response.js';
 import { ApiZodBody, ZodBody } from '../platform/http/zod-body.js';
 import { ZodQuery } from '../platform/http/zod-query.js';
+import { UploadNotRawBytes } from './errors/upload-not-raw-bytes.js';
 import { FileAttachments } from './file-attachments.js';
 import { FileLibrary } from './file-library.js';
-import { FileUploads } from './file-uploads.js';
+import { FileUploads, type UploadBody } from './file-uploads.js';
 
 const FILE_ID_PARAM = 'fileId';
+/** The one body an upload is sent as: the file's bytes, whatever kind of file it is. */
+const RAW_BYTES_MEDIA_TYPE = 'application/octet-stream';
 const RECORD_ID_PARAM = 'recordId';
 
 const FILE_NOT_FOUND_RESPONSE = {
@@ -44,6 +47,18 @@ const NOT_AVAILABLE_RESPONSE = {
 
 function ApiFileIdParam(): MethodDecorator {
   return ApiSchemaParam(FILE_ID_PARAM, FileIdSchema);
+}
+
+/**
+ * The request's body as the file's raw bytes. Express reads a JSON or form body before any
+ * handler runs, so a body sent as anything else may no longer be there to store.
+ */
+function uploadBodyOf(request: Request): UploadBody {
+  const isRawBytes = typeof request.is(RAW_BYTES_MEDIA_TYPE) === 'string';
+  if (!isRawBytes) {
+    throw new UploadNotRawBytes(`An upload's body must be sent as ${RAW_BYTES_MEDIA_TYPE}.`);
+  }
+  return { stream: request, declaredBytes: declaredBytesOf(request) };
 }
 
 /** The declared `Content-Length`, or undefined when the request declared none. */
@@ -77,6 +92,7 @@ export class FilesController {
     required: false,
     schema: { type: 'string', format: 'uuid' },
   })
+  @ApiConsumes(RAW_BYTES_MEDIA_TYPE)
   @ApiBody({
     required: true,
     description: 'The file’s bytes',
@@ -107,15 +123,17 @@ export class FilesController {
     description: 'The file is larger than the plan allows',
     schema: ApiErrorSchema,
   })
+  @ApiZodResponse({
+    status: HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+    description: `The body was not sent as ${RAW_BYTES_MEDIA_TYPE}`,
+    schema: ApiErrorSchema,
+  })
   async uploadFile(
     @CurrentWorkspace() access: WorkspaceAccess,
     @ZodQuery(UploadFileQuerySchema) query: UploadFileQuery,
     @Req() request: Request,
   ): Promise<StoredFile> {
-    return this.uploads.upload(access, query, {
-      stream: request,
-      declaredBytes: declaredBytesOf(request),
-    });
+    return this.uploads.upload(access, query, uploadBodyOf(request));
   }
 
   @Get(`files/:${FILE_ID_PARAM}`)

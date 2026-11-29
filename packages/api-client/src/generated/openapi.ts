@@ -1835,7 +1835,7 @@ export interface operations {
         /** @description The file’s bytes */
         requestBody: {
             content: {
-                "application/json": string;
+                "application/octet-stream": string;
             };
         };
         responses: {
@@ -1890,6 +1890,15 @@ export interface operations {
             };
             /** @description The file is larger than the plan allows */
             413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The body was not sent as application/octet-stream */
+            415: {
                 headers: {
                     [name: string]: unknown;
                 };

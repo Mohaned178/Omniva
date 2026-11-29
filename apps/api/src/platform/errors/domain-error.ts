@@ -9,7 +9,8 @@ export type DomainErrorKind =
   | 'not-found'
   | 'conflict'
   | 'too-large'
-  | 'length-required';
+  | 'length-required'
+  | 'unsupported-media-type';
 
 /** A typed failure with a stable, machine-readable code, such as `SESSION_REQUIRED`. */
 export abstract class DomainError extends Error {
