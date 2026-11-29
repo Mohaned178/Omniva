@@ -15,8 +15,14 @@ import { useRelationshipWords } from './use-relationship-words';
 
 const SELECT_CLASS = 'bg-background rounded-md border px-3 py-2 text-base';
 
+interface RecordLinksSectionProps {
+  readonly recordId: string;
+  /** A link the user confirmed while creating the record could not be made. */
+  readonly hasUnmadeLinks: boolean;
+}
+
 /** Every link of a record from its side, with a way to add one and to remove one (spec G79). */
-export function RecordLinksSection({ recordId }: { readonly recordId: string }) {
+export function RecordLinksSection({ recordId, hasUnmadeLinks }: RecordLinksSectionProps) {
   const t = useTranslations('links');
   const headingId = useId();
   const links = useRecordLinks(recordId);
@@ -26,6 +32,7 @@ export function RecordLinksSection({ recordId }: { readonly recordId: string }) 
       <h2 id={headingId} className="text-xl font-semibold">
         {t('heading')}
       </h2>
+      {hasUnmadeLinks ? <FormAlert>{t('unmade')}</FormAlert> : null}
       {links.data === undefined ? (
         <QueryStatus isError={links.isError} />
       ) : (

@@ -63,15 +63,22 @@ export function useConnectionSuggestions(typeKey: string) {
   });
 }
 
-/** Links one record to another. Resolves to whether the link was made. */
+/**
+ * Links one record to another. Resolves to whether the link was made, and never rejects: a
+ * request that never reached the API made no link either, and the caller says so.
+ */
 export function useCreateLink() {
   const workspaceId = useWorkspaceId();
   return async (fromRecordId: string, body: CreateLinkRequest): Promise<boolean> => {
-    const { response } = await api.POST('/v1/workspaces/{workspaceId}/records/{recordId}/links', {
-      params: { path: { workspaceId, recordId: fromRecordId } },
-      body,
-    });
-    return response.ok;
+    try {
+      const { response } = await api.POST('/v1/workspaces/{workspaceId}/records/{recordId}/links', {
+        params: { path: { workspaceId, recordId: fromRecordId } },
+        body,
+      });
+      return response.ok;
+    } catch {
+      return false;
+    }
   };
 }
 

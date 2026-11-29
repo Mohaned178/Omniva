@@ -21,7 +21,7 @@ import {
 } from '@/components/links/connection-suggestion-fields';
 import { useCreateLink } from '@/components/links/link-queries';
 import { api } from '@/lib/api';
-import { recordPath } from '@/lib/routes';
+import { recordPath, recordPathWithUnmadeLinks } from '@/lib/routes';
 import {
   recordFormSchemaFor,
   recordFormValuesOf,
@@ -226,9 +226,9 @@ function useSaveRecord(type: TypeDefinition, record: RecordView | undefined) {
           },
         });
     if (!data) return false;
-    // The record is saved by now; a link the user confirmed that fails shows as missing from
-    // the new record's Links section, where they can add it again.
-    await Promise.all(
+    // The record is saved by now, so the user goes to its page whatever happens to the links
+    // they confirmed; one that was not made is said there, where they can add it again.
+    const made = await Promise.all(
       confirmedLinks.map(({ newRecordIs, relationship, candidateId }) =>
         newRecordIs === 'from'
           ? createLink(data.id, { relationship, toRecordId: candidateId })
@@ -236,7 +236,7 @@ function useSaveRecord(type: TypeDefinition, record: RecordView | undefined) {
       ),
     );
     await queryClient.invalidateQueries({ queryKey: recordKeys.all(workspaceId) });
-    router.push(recordPath(data.id));
+    router.push(made.every(Boolean) ? recordPath(data.id) : recordPathWithUnmadeLinks(data.id));
     return true;
   };
 }

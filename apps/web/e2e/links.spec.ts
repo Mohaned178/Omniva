@@ -43,6 +43,34 @@ test.describe('links between records', () => {
     await expect(page.getByText('Nothing is linked to this yet.')).toBeVisible();
   });
 
+  test('a user is told when a link they confirmed could not be made', async ({ page }) => {
+    await signUpAndEnterApp(page);
+    await page.getByRole('link', { name: 'Assets & Possessions' }).click();
+    await page.getByRole('link', { name: 'Add a vehicle' }).click();
+    await page.getByLabel('Name').fill('Family car');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Family car');
+
+    await page.getByRole('link', { name: 'Subscriptions & Services' }).click();
+    await page.getByRole('link', { name: 'Add an insurance policy' }).click();
+    await page.getByLabel('Name').fill('Car insurance');
+    await page.getByRole('checkbox', { name: /Family car/ }).check();
+    // The record is saved, but the request for the link the user ticked never gets through.
+    await page.route('**/v1/workspaces/*/records/*/links', (route) =>
+      route.request().method() === 'POST' ? route.abort() : route.continue(),
+    );
+    await page.getByRole('button', { name: 'Save' }).click();
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Car insurance');
+    await expect(
+      page.getByRole('alert').filter({
+        hasText: 'A link you ticked could not be made. You can add it below.',
+      }),
+    ).toBeVisible();
+    await expect(page.getByText('Nothing is linked to this yet.')).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+  });
+
   test('a user links two records themselves by a named relationship', async ({ page }) => {
     await signUpAndEnterApp(page);
     await page.getByRole('link', { name: 'Assets & Possessions' }).click();
