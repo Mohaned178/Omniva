@@ -51,6 +51,22 @@ const DEFAULT_REMINDERS: Readonly<Record<string, readonly (readonly [string, num
   service_contract: [['renewsOn', 30]],
   contract: [['endsOn', 30]],
   warranty_document: [['expiresOn', 30]],
+  document: [['expiresOn', 30]],
+  electronics: [['warrantyExpiresOn', 30]],
+  appliance: [['warrantyExpiresOn', 30]],
+  loan: [
+    ['nextPaymentOn', 3],
+    ['endsOn', 30],
+  ],
+  bill: [['dueOn', 3]],
+  rent_or_mortgage: [
+    ['nextPaymentOn', 3],
+    ['endsOn', 30],
+  ],
+  utility: [['nextBillOn', 3]],
+  task: [['dueOn', 1]],
+  trip: [['startsOn', 7]],
+  booking: [['startsAt', 1]],
 };
 
 /** The web app's English words: what the user reads in place of each Type and field. */
@@ -147,6 +163,17 @@ describe('the built-in Type packs', () => {
     expect(await listed('subscriptions')).toContain(policy.data?.id);
     expect(await listed('finance')).toContain(policy.data?.id);
     expect(policy.data?.homeModule).toBe('subscriptions');
+  });
+
+  it('never shows another workspace’s record in a module that shows its Type', async () => {
+    const stranger = await signedInUser(omniva);
+    const strangerWorkspace = (await currentSessionOf(stranger)).personalWorkspace.id;
+    const theirs = await stranger.api.POST('/v1/workspaces/{workspaceId}/records', {
+      params: { path: { workspaceId: strangerWorkspace } },
+      body: { typeKey: 'insurance_policy', title: 'Theirs', fields: {} },
+    });
+
+    expect(await listed('finance')).not.toContain(theirs.data?.id);
   });
 
   it('leaves a record out of a module it is not relevant to', async () => {
