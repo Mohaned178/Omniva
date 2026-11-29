@@ -238,6 +238,23 @@ describe('files', () => {
     expect(afterwards.status).toBe('scanning');
   });
 
+  it('names a saved copy after the file, however its name is punctuated', async () => {
+    const uploaded = await uploadedFile(me, workspaceId, {
+      name: "Bob's lease (final).pdf",
+      mediaType: 'application/pdf',
+      bytes: PDF_BYTES,
+    });
+    await scannedFile(me, workspaceId, uploaded.id);
+
+    const { data: link } = await downloadLink(uploaded.id);
+    const fetched = await fetch(link?.url ?? '');
+
+    expect(fetched.headers.get('content-disposition')).toBe(
+      `attachment; filename="Bob's lease (final).pdf"; ` +
+        `filename*=UTF-8''Bob%27s%20lease%20%28final%29.pdf`,
+    );
+  });
+
   it('previews an image or PDF it recognises in the bytes, and nothing else', async () => {
     const image = await uploadedFile(me, workspaceId, { mediaType: 'image/png', bytes: PNG_BYTES });
     const pdf = await uploadedFile(me, workspaceId, {
