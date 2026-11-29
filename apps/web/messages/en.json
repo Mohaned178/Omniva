@@ -809,7 +809,9 @@
       "unarchived": "Brought back",
       "rolled_forward": "Renewal moved on for",
       "expired": "Marked expired:",
-      "undone": "Change undone for"
+      "undone": "Change undone for",
+      "linked": "Linked",
+      "unlinked": "Link removed"
     }
   },
   "calendar": {
