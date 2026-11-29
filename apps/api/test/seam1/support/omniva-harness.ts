@@ -6,6 +6,7 @@ import { Test, type TestingModule } from '@nestjs/testing';
 import { createApiClient, type ApiClient } from '@omniva/api-client';
 import type { OpenAPIObject } from '@nestjs/swagger';
 import { ApiModule } from '../../../src/api.module.js';
+import { PassedDateCheck } from '../../../src/automation/passed-date-check.js';
 import { configureApi } from '../../../src/configure-api.js';
 import { buildOpenApiDocument } from '../../../src/openapi/build-openapi-document.js';
 import { OperationalAlerts } from '../../../src/platform/alerts/operational-alerts.js';
@@ -160,6 +161,15 @@ export class OmnivaHarness {
   async remindersChecked(): Promise<void> {
     if (!this.worker) throw new Error('The worker is not running');
     await remindersCheckedIn(this.worker);
+  }
+
+  /**
+   * Runs one full check for Key dates that have passed in the worker, after any in progress,
+   * and waits for it: the worker also checks on its own timer.
+   */
+  async passedDatesChecked(): Promise<void> {
+    if (!this.worker) throw new Error('The worker is not running');
+    await this.worker.get(PassedDateCheck, { strict: false }).runNow();
   }
 
   /** Runs the daily reconciliation of the reminder schedule in the worker now, and waits for it. */

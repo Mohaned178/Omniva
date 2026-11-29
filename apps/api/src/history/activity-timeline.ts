@@ -10,6 +10,8 @@ export interface TimelineChange {
   /** The user who made the change; null when Omniva made it. */
   readonly actorUserId: string | null;
   readonly occurredAt: Date;
+  /** The automatic change this entry made or undid (GLOSSARY.md, Automatic change). */
+  readonly automaticChangeId?: string;
 }
 
 /**
@@ -32,7 +34,13 @@ export class ActivityTimeline {
     const entries = await transaction.activityEntry.findMany({
       where: { workspaceId, recordId },
       orderBy: [{ occurredAt: 'asc' }, { recordedAt: 'asc' }],
-      select: { action: true, actorUserId: true, occurredAt: true },
+      select: {
+        id: true,
+        action: true,
+        actorUserId: true,
+        occurredAt: true,
+        automaticChangeId: true,
+      },
     });
     return entries.map((entry) => ({ ...entry, occurredAt: entry.occurredAt.toISOString() }));
   }
