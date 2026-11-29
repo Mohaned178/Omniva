@@ -57,8 +57,9 @@ test.describe('Reminders', () => {
     await addVehicle(page, 'Tourer', dayFromToday(20));
 
     await page.goto('/app');
-    const runabout = page.getByRole('listitem').filter({ hasText: 'Runabout' });
-    const tourer = page.getByRole('listitem').filter({ hasText: 'Tourer' });
+    const attention = page.getByRole('region', { name: 'Needs your attention' });
+    const runabout = attention.getByRole('listitem').filter({ hasText: 'Runabout' });
+    const tourer = attention.getByRole('listitem').filter({ hasText: 'Tourer' });
     await expect(async () => {
       await page.reload();
       await expect(runabout.getByText('Reminder sent by email')).toBeVisible({ timeout: 1000 });

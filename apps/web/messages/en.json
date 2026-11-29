@@ -241,12 +241,9 @@
     "signOut": "Sign out",
     "nav": {
       "label": "Modules",
-      "settings": "Settings"
-    },
-    "home": {
-      "title": "Home",
-      "heading": "You’re signed in",
-      "body": "Your personal workspace is ready. Everything you add here is private to you."
+      "settings": "Settings",
+      "overview": "Overview",
+      "calendar": "Calendar"
     }
   },
   "modules": {
@@ -737,5 +734,60 @@
       "bounced": "Emails to {address} aren’t reaching you: they came back undelivered. Your reminders still show here.",
       "link": "Check your email settings"
     }
+  },
+  "overview": {
+    "heading": "Overview",
+    "overdue": {
+      "heading": "Overdue tasks",
+      "item": "{days, plural, one {1 day overdue} other {# days overdue}}, due {date}"
+    },
+    "expiring": {
+      "heading": "Expiring soon",
+      "item": "{days, plural, =0 {expires today} one {expires in 1 day} other {expires in # days}}, on {date}"
+    },
+    "areas": {
+      "heading": "Your areas",
+      "none": "Add your first record and its area will appear here.",
+      "records": "{count, plural, one {1 record} other {# records}}",
+      "nothingComing": "Nothing dated coming up.",
+      "next": "Next: {title}, {field}, {date}",
+      "earlier": "Move earlier: {area}",
+      "later": "Move later: {area}",
+      "hide": "Hide {area}",
+      "show": "Show {area}",
+      "earlierShort": "Move earlier",
+      "laterShort": "Move later",
+      "hideShort": "Hide",
+      "showShort": "Show",
+      "hiddenHeading": "Hidden areas",
+      "failed": "That didn’t work. Try again in a moment."
+    },
+    "recent": {
+      "heading": "Recent changes",
+      "empty": "Nothing has changed yet.",
+      "byOmniva": "by Omniva",
+      "action": {
+        "created": "added",
+        "updated": "changed",
+        "archived": "put away",
+        "unarchived": "brought back",
+        "rolled_forward": "renewal moved on",
+        "expired": "marked expired",
+        "undone": "change undone"
+      }
+    }
+  },
+  "calendar": {
+    "heading": "Calendar",
+    "previous": "Previous month",
+    "next": "Next month",
+    "today": "This month",
+    "filterModule": "Area",
+    "filterType": "Kind of record",
+    "all": "All",
+    "empty": "Nothing is dated in this month.",
+    "event": "Event",
+    "keyDate": "Key date",
+    "monthOnly": "(sometime this month)"
   }
 }

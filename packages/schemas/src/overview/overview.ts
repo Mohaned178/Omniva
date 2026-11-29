@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import { ACTIVITY_ACTIONS } from '../history/record-history.js';
-import { KeyDateAttentionItemSchema, MissingKeyDateItemSchema } from '../records/key-date-attention.js';
+import {
+  KeyDateAttentionItemSchema,
+  MissingKeyDateItemSchema,
+} from '../records/key-date-attention.js';
 import { LifeModuleSchema } from '../records/life-module.js';
 import { RecordIdSchema } from '../records/record-id.js';
 import { FieldKeySchema } from '../records/type-definition.js';
@@ -93,7 +96,7 @@ export const SetAreaCardsRequestSchema = z
       .array(z.object({ module: LifeModuleSchema, isHidden: z.boolean() }))
       .max(MAX_AREA_CARDS)
       .refine((areas) => new Set(areas.map(({ module }) => module)).size === areas.length, {
-        message: 'An area is named once',
+        error: 'An area is named once',
       }),
   })
   .meta({ id: 'SetAreaCardsRequest' });

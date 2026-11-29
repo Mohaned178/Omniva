@@ -179,8 +179,11 @@ async function vehicleOfWithDate({ user, session }: Victim) {
     body: { typeKey: 'vehicle', title, fields: { registrationExpiresOn: '2027-06-17' } },
   });
   const overview = async () =>
-    (await user.api.GET('/v1/workspaces/{workspaceId}/overview', { params: { path: { workspaceId } } }))
-      .data;
+    (
+      await user.api.GET('/v1/workspaces/{workspaceId}/overview', {
+        params: { path: { workspaceId } },
+      })
+    ).data;
   const before = await overview();
   return {
     params: { workspaceId },

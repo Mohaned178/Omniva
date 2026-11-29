@@ -174,9 +174,7 @@ describe('Overview and calendar', () => {
 
     const { recentChanges } = await overviewOf(member);
 
-    expect(
-      recentChanges.map(({ recordTitle, action }) => [recordTitle, action]),
-    ).toEqual([
+    expect(recentChanges.map(({ recordTitle, action }) => [recordTitle, action])).toEqual([
       ['File the return', 'created'],
       ['Family car', 'created'],
     ]);

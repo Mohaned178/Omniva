@@ -4,6 +4,8 @@ import { RecordIdSchema } from '../records/record-id.js';
 import { FieldKeySchema } from '../records/type-definition.js';
 import { TypeKeySchema } from '../records/type-key.js';
 
+const MILLISECONDS_PER_DAY = 86_400_000;
+
 /** The longest stretch one calendar request covers, about a year and a quarter. */
 export const MAX_CALENDAR_DAYS = 400;
 
@@ -15,10 +17,12 @@ export const CalendarQuerySchema = z
     module: LifeModuleSchema.optional(),
     typeKey: TypeKeySchema.optional(),
   })
-  .refine(({ from, to }) => from <= to, { message: 'The calendar ends before it starts' })
+  .refine(({ from, to }) => from <= to, { error: 'The calendar ends before it starts' })
   .refine(
-    ({ from, to }) => Date.parse(to) - Date.parse(from) <= MAX_CALENDAR_DAYS * 86_400_000,
-    { message: `The calendar covers at most ${MAX_CALENDAR_DAYS} days at a time` },
+    ({ from, to }) => Date.parse(to) - Date.parse(from) <= MAX_CALENDAR_DAYS * MILLISECONDS_PER_DAY,
+    {
+      error: `The calendar covers at most ${String(MAX_CALENDAR_DAYS)} days at a time`,
+    },
   );
 export type CalendarQuery = z.infer<typeof CalendarQuerySchema>;
 

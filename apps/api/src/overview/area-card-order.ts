@@ -12,7 +12,9 @@ export function inUsersOrder(
   cards: readonly Omit<AreaCard, 'isHidden'>[],
   arrangement: AreaArrangement,
 ): AreaCard[] {
-  const chosen = new Map(arrangement.map(({ module, isHidden }, position) => [module, { position, isHidden }]));
+  const chosen = new Map(
+    arrangement.map(({ module, isHidden }, position) => [module, { position, isHidden }]),
+  );
   const rank = (module: LifeModule): number =>
     chosen.get(module)?.position ?? arrangement.length + DEFAULT_AREA_ORDER.indexOf(module);
   return cards

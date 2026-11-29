@@ -57,7 +57,9 @@ export class ActivityTimeline {
       take: limit,
       select: { recordId: true, action: true, actorUserId: true, occurredAt: true },
     });
-    return entries.flatMap(({ recordId, ...entry }) => (recordId === null ? [] : [{ recordId, ...entry }]));
+    return entries.flatMap(({ recordId, ...entry }) =>
+      recordId === null ? [] : [{ recordId, ...entry }],
+    );
   }
 }
 
