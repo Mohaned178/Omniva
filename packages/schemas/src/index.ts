@@ -2,10 +2,12 @@ export { FileIdSchema } from './files/file-id.js';
 export { FileLinkSchema, type FileLink } from './files/file-link.js';
 export {
   FILE_STATUSES,
+  PreviewTypeSchema,
   FileStatusSchema,
   RecordFilesSchema,
   StoredFileSchema,
   type FileStatus,
+  type PreviewType,
   type RecordFiles,
   type StoredFile,
 } from './files/stored-file.js';

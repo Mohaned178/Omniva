@@ -1,6 +1,4 @@
-/** The kinds of file Omniva shows a preview of: images a browser draws and PDFs. */
-export type PreviewType =
-  'image/png' | 'image/jpeg' | 'image/gif' | 'image/webp' | 'application/pdf';
+import type { PreviewType } from '@omniva/schemas';
 
 /** How many leading bytes tell the kinds apart. */
 export const PREVIEW_SIGNATURE_BYTES = 12;

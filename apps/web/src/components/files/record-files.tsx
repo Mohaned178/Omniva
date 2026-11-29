@@ -8,7 +8,7 @@ import { FormAlert } from '@/components/ui/form-alert';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { QueryStatus } from '@/components/records/query-status';
-import { UploadRefused, useFileLink, useRecordFiles, useUploadFile } from './file-queries';
+import { UploadRefused, useDownloadLink, useRecordFiles, useUploadFile } from './file-queries';
 import { FilePreview } from './file-preview';
 import { useFileSizeText } from './use-file-size-text';
 
@@ -70,7 +70,7 @@ function AddFile({ recordId }: { readonly recordId: string }) {
 function FileList({ files }: { readonly files: readonly StoredFile[] }) {
   const t = useTranslations('files');
   const [previewed, setPreviewed] = useState<string | null>(null);
-  const link = useFileLink();
+  const link = useDownloadLink();
 
   if (files.length === 0) return <p className="text-muted-foreground">{t('empty')}</p>;
   return (
@@ -85,14 +85,11 @@ function FileList({ files }: { readonly files: readonly StoredFile[] }) {
               setPreviewed(previewed === file.id ? null : file.id);
             }}
             onDownload={() => {
-              link.mutate(
-                { fileId: file.id, kind: 'download' },
-                {
-                  onSuccess: ({ url }) => {
-                    window.location.assign(url);
-                  },
+              link.mutate(file.id, {
+                onSuccess: ({ url }) => {
+                  window.location.assign(url);
                 },
-              );
+              });
             }}
           />
         ))}
@@ -123,7 +120,7 @@ function FileRow({
         <span className="text-muted-foreground">{sizeText(file.sizeBytes)}</span>
         {file.status === 'available' ? (
           <span className="flex gap-2">
-            {file.isPreviewable ? (
+            {file.previewType !== null ? (
               <Button
                 variant="outline"
                 aria-expanded={isPreviewed}

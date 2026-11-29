@@ -50,7 +50,9 @@ test.describe('files on a record', () => {
     await page.getByRole('button', { name: 'Preview registration.png' }).click();
     const preview = page.getByRole('img', { name: 'Preview of registration.png' });
     await expect(preview).toBeVisible();
-    await expect.poll(() => preview.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(1);
+    await expect
+      .poll(() => preview.evaluate((image: HTMLImageElement) => image.naturalWidth))
+      .toBe(1);
     await expectNoAccessibilityViolations(page);
 
     const download = page.waitForEvent('download');

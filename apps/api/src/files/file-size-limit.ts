@@ -7,7 +7,7 @@ const BYTES_PER_MEBIBYTE = 1024 * 1024;
  */
 const FILE_SIZE_LIMIT_BYTES_BY_PLAN = { free: 25 * BYTES_PER_MEBIBYTE } as const;
 
-export type Plan = keyof typeof FILE_SIZE_LIMIT_BYTES_BY_PLAN;
+type Plan = keyof typeof FILE_SIZE_LIMIT_BYTES_BY_PLAN;
 
 export function fileSizeLimitBytes(plan: Plan = 'free'): number {
   return FILE_SIZE_LIMIT_BYTES_BY_PLAN[plan];

@@ -1,4 +1,4 @@
-import type { StoredFile } from '@omniva/schemas';
+import { PreviewTypeSchema, type StoredFile } from '@omniva/schemas';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
@@ -45,7 +45,7 @@ export function toStoredFile(file: StoredFileRow): StoredFile {
     mediaType: file.mediaType,
     sizeBytes: file.sizeBytes,
     status: file.status,
-    isPreviewable: file.previewType !== null,
+    previewType: PreviewTypeSchema.nullable().parse(file.previewType),
     uploadedAt: file.uploadedAt.toISOString(),
   };
 }

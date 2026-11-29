@@ -7,7 +7,7 @@ import { useWorkspaceId } from '@/components/app/use-workspace-id';
 import { QueryStatus } from '@/components/records/query-status';
 import { api } from '@/lib/api';
 
-const PDF_MEDIA_TYPE = 'application/pdf';
+const PDF_PREVIEW_TYPE = 'application/pdf';
 
 /** An image or PDF shown in the page, fetched through a fresh short-lived link. */
 export function FilePreview({ file }: { readonly file: StoredFile }) {
@@ -28,7 +28,7 @@ export function FilePreview({ file }: { readonly file: StoredFile }) {
   });
 
   if (link.data === undefined) return <QueryStatus isError={link.isError} />;
-  if (file.mediaType === PDF_MEDIA_TYPE) {
+  if (file.previewType === PDF_PREVIEW_TYPE) {
     return (
       <iframe
         src={link.data}

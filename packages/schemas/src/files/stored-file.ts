@@ -11,6 +11,15 @@ export const FILE_STATUSES = ['scanning', 'available', 'infected'] as const;
 export const FileStatusSchema = z.enum(FILE_STATUSES);
 export type FileStatus = z.infer<typeof FileStatusSchema>;
 
+export const PreviewTypeSchema = z.enum([
+  'image/png',
+  'image/jpeg',
+  'image/gif',
+  'image/webp',
+  'application/pdf',
+]);
+export type PreviewType = z.infer<typeof PreviewTypeSchema>;
+
 /** One uploaded file. It names no storage location: the bytes are reached by a signed link. */
 export const StoredFileSchema = z
   .object({
@@ -21,8 +30,11 @@ export const StoredFileSchema = z
     mediaType: z.string(),
     sizeBytes: z.number().int().nonnegative(),
     status: FileStatusSchema,
-    /** Whether an image or PDF preview can be shown; only an available file ever can. */
-    isPreviewable: z.boolean(),
+    /**
+     * The kind of preview the file can be shown as, found in its bytes by the scan rather than
+     * taken from the uploader's word; null when it has none. Only an available file has one.
+     */
+    previewType: PreviewTypeSchema.nullable(),
     uploadedAt: z.iso.datetime(),
   })
   .meta({ id: 'StoredFile' });

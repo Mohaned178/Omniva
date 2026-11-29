@@ -608,7 +608,8 @@ export interface components {
             sizeBytes: number;
             /** @enum {string} */
             status: "scanning" | "available" | "infected";
-            isPreviewable: boolean;
+            /** @enum {string|null} */
+            previewType: "image/png" | "image/jpeg" | "image/gif" | "image/webp" | "application/pdf" | null;
             /** Format: date-time */
             uploadedAt: string;
         };

@@ -2442,8 +2442,16 @@
               "infected"
             ]
           },
-          "isPreviewable": {
-            "type": "boolean"
+          "previewType": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "image/png",
+              "image/jpeg",
+              "image/gif",
+              "image/webp",
+              "application/pdf"
+            ]
           },
           "uploadedAt": {
             "type": "string",
@@ -2458,7 +2466,7 @@
           "mediaType",
           "sizeBytes",
           "status",
-          "isPreviewable",
+          "previewType",
           "uploadedAt"
         ],
         "additionalProperties": false

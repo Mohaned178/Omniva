@@ -223,12 +223,12 @@ describe('files', () => {
     const shownImage = await fetch(imageLink?.url ?? '');
     const shownPdf = await fetch(pdfLink?.url ?? '');
 
-    expect(scanned.map(({ isPreviewable }) => isPreviewable)).toEqual([
-      true,
-      true,
-      false,
-      false,
-      false,
+    expect(scanned.map(({ previewType }) => previewType)).toEqual([
+      'image/png',
+      'application/pdf',
+      null,
+      null,
+      null,
     ]);
     expect(refused).toEqual([400, 400, 400]);
     expect(shownImage.headers.get('content-type')).toBe('image/png');

@@ -1,6 +1,7 @@
 import type { FileLink, StoredFile } from '@omniva/schemas';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useWorkspaceId } from '@/components/app/use-workspace-id';
+import { recordKeys } from '@/components/records/record-queries';
 import { API_URL, api } from '@/lib/api';
 
 /** How often the list asks again while a file is still being scanned. */
@@ -62,29 +63,19 @@ export function useUploadFile(recordId: string) {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: fileKeys.ofRecord(workspaceId, recordId) }),
         // The record's history now says a file was attached.
-        queryClient.invalidateQueries({ queryKey: ['records', workspaceId, 'history', recordId] }),
+        queryClient.invalidateQueries({ queryKey: recordKeys.history(workspaceId, recordId) }),
       ]),
   });
 }
 
-export type LinkKind = 'download' | 'preview';
-
-/** Asks for a fresh signed link; they are short-lived, so one is never kept. */
-export function useFileLink() {
+/** Asks for a fresh download link; they are short-lived, so one is never kept. */
+export function useDownloadLink() {
   const workspaceId = useWorkspaceId();
   return useMutation({
-    mutationFn: async ({
-      fileId,
-      kind,
-    }: {
-      readonly fileId: string;
-      readonly kind: LinkKind;
-    }): Promise<FileLink> => {
-      const params = { path: { workspaceId, fileId } };
-      const { data } =
-        kind === 'download'
-          ? await api.GET('/v1/workspaces/{workspaceId}/files/{fileId}/download-link', { params })
-          : await api.GET('/v1/workspaces/{workspaceId}/files/{fileId}/preview-link', { params });
+    mutationFn: async (fileId: string): Promise<FileLink> => {
+      const { data } = await api.GET('/v1/workspaces/{workspaceId}/files/{fileId}/download-link', {
+        params: { path: { workspaceId, fileId } },
+      });
       if (!data) throw new Error('The link could not be made');
       return data;
     },
