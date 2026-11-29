@@ -222,30 +222,32 @@ describe('PostgreSQL row-level security, with the application gate bypassed', ()
     );
     // Row-level security lets the row through only when it names the caller's workspace, and
     // the keys on both ends refuse it when a record is another workspace's.
-    const acrossWorkspaces = scoped.$scopedTransaction({ workspaceId: mine.id }, (tx) =>
-      tx.link.create({
-        data: {
-          workspaceId: mine.id,
-          fromRecordId: otherOfMine,
-          toRecordId: theirId,
-          relationship: 'covers',
-        },
-      }),
-    );
-    const intoTheirWorkspace = scoped.$scopedTransaction({ workspaceId: mine.id }, (tx) =>
-      tx.link.create({
-        data: {
-          workspaceId: theirs.id,
-          fromRecordId: theirSubscriptionId,
-          toRecordId: theirId,
-          relationship: 'covers',
-        },
-      }),
-    );
+    const acrossWorkspaces = (): Promise<unknown> =>
+      scoped.$scopedTransaction({ workspaceId: mine.id }, (tx) =>
+        tx.link.create({
+          data: {
+            workspaceId: mine.id,
+            fromRecordId: otherOfMine,
+            toRecordId: theirId,
+            relationship: 'covers',
+          },
+        }),
+      );
+    const intoTheirWorkspace = (): Promise<unknown> =>
+      scoped.$scopedTransaction({ workspaceId: mine.id }, (tx) =>
+        tx.link.create({
+          data: {
+            workspaceId: theirs.id,
+            fromRecordId: theirSubscriptionId,
+            toRecordId: theirId,
+            relationship: 'covers',
+          },
+        }),
+      );
 
     expect(visible).toEqual([{ workspaceId: mine.id }]);
-    await expect(acrossWorkspaces).rejects.toThrow(/Foreign key constraint/);
-    await expect(intoTheirWorkspace).rejects.toThrow(/row-level security/);
+    await expect(acrossWorkspaces()).rejects.toThrow(/Foreign key constraint/);
+    await expect(intoTheirWorkspace()).rejects.toThrow(/row-level security/);
   });
 
   it('shows nothing to a query that names no workspace', async () => {
