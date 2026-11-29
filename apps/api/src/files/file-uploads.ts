@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { StoredFile, UploadFileQuery } from '@omniva/schemas';
 import { randomUUID } from 'node:crypto';
-import { type Readable } from 'node:stream';
+import { pipeline, type Readable } from 'node:stream';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { Clock } from '../platform/clock/clock.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
@@ -65,9 +65,13 @@ export class FileUploads {
 
   private async store(objectKey: string, stream: Readable, sizeBytes: number): Promise<void> {
     const exactly = new ExactlyBytes(sizeBytes);
-    stream.on('error', (error) => exactly.destroy(error));
+    // Unlike `pipe`, `pipeline` keeps every stream's error handled, so an uploader who goes away
+    // part-way, or a body that stops once the storage has given up, fails this upload only and
+    // never surfaces as an uncaught error that would stop the API. The storage sees the failure
+    // through `exactly`, which `pipeline` destroys with it.
+    pipeline(stream, exactly, ignoreHandledFailure);
     try {
-      await this.storage.put(objectKey, stream.pipe(exactly), sizeBytes);
+      await this.storage.put(objectKey, exactly, sizeBytes);
     } catch (error) {
       await this.storage.remove(objectKey).catch(() => undefined);
       if (exactly.wasWrongSize) throw new UploadIncomplete('The upload was not the size it said.');
@@ -103,6 +107,11 @@ export class FileUploads {
       return toStoredFile(file);
     });
   }
+}
+
+/** The storage's own call reports a failed upload; `pipeline` only needs to be told to stop. */
+function ignoreHandledFailure(): void {
+  return undefined;
 }
 
 /** The declared size, if the plan allows it. */

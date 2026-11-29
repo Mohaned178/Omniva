@@ -8,6 +8,10 @@ export interface RawRequest {
   readonly body?: unknown;
   /** The body as raw bytes, as an upload sends a file, in place of the JSON `body`. */
   readonly bytes?: Uint8Array | ReadableStream<Uint8Array>;
+  /** Headers to send as well, or in place of the Content-Type that `body` or `bytes` imply. */
+  readonly headers?: Readonly<Record<string, string>>;
+  /** Abandons the request part-way, as a browser does when its tab closes. */
+  readonly signal?: AbortSignal;
 }
 
 /**
@@ -49,7 +53,9 @@ export class Visitor {
         method: method.toUpperCase(),
         headers: {
           'Content-Type': request.bytes ? 'application/octet-stream' : 'application/json',
+          ...request.headers,
         },
+        ...(request.signal && { signal: request.signal }),
         ...(hasBody && { body: request.bytes ?? JSON.stringify(request.body ?? {}) }),
         // A streamed body has no length until it ends, so it goes out in chunks.
         ...(request.bytes instanceof ReadableStream && { duplex: 'half' }),

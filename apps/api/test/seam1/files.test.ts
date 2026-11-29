@@ -193,6 +193,36 @@ describe('files', () => {
     expect(((await response.json()) as { code: string }).code).toBe('FILE_SIZE_REQUIRED');
   });
 
+  it('stores nothing, and keeps serving, when the uploader goes away part-way', async () => {
+    const before = await storedFileCount();
+    const abandoned = new AbortController();
+    const firstHalf = new Uint8Array(PNG_BYTES.subarray(0, PNG_BYTES.length / 2));
+    const neverFinished = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(firstHalf);
+      },
+    });
+
+    const upload = me.raw('POST', '/v1/workspaces/{workspaceId}/files', {
+      params: { workspaceId },
+      query: { name: 'half.png', mediaType: 'image/png' },
+      bytes: neverFinished,
+      headers: { 'Content-Length': String(PNG_BYTES.length) },
+      signal: abandoned.signal,
+    });
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    abandoned.abort();
+    await expect(upload).rejects.toThrow();
+    await new Promise((resolve) => setTimeout(resolve, 1_000));
+
+    const afterwards = await uploadedFile(me, workspaceId, {
+      mediaType: 'image/png',
+      bytes: PNG_BYTES,
+    });
+    expect(await storedFileCount()).toBe(before + 1);
+    expect(afterwards.status).toBe('scanning');
+  });
+
   it('previews an image or PDF it recognises in the bytes, and nothing else', async () => {
     const image = await uploadedFile(me, workspaceId, { mediaType: 'image/png', bytes: PNG_BYTES });
     const pdf = await uploadedFile(me, workspaceId, {
