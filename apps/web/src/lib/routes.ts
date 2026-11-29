@@ -9,6 +9,9 @@ export const SIGN_IN_PATH = '/sign-in';
 /** The calendar of Events and Key dates. */
 export const CALENDAR_PATH = '/app/calendar';
 
+/** The Activity Timeline of changes in the workspace. */
+export const ACTIVITY_PATH = '/app/activity';
+
 /** When the user is notified, and whether their email gets through. */
 export const SETTINGS_PATH = '/app/settings';
 

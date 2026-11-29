@@ -96,7 +96,8 @@ export class PassedDates {
         await this.makeOnce(
           tx,
           { ...keyDate, occursOn, kind: 'expiry', replacedState },
-          (automaticChangeId) => this.records.expire(tx, { ...keyDate, automaticChangeId }),
+          (automaticChangeId) =>
+            this.records.expire(tx, { ...keyDate, replacedState, automaticChangeId }),
         );
         return;
       }

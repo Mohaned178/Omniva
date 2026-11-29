@@ -3,8 +3,10 @@
 import { parseDateValue } from '@omniva/domain-rules';
 import {
   reminderRulesFor,
+  type ChangedValue,
   type FieldDefinition,
   type FieldKind,
+  type LifecycleState,
   type RecordView,
   type TypeDefinition,
 } from '@omniva/schemas';
@@ -82,7 +84,7 @@ function RecordPageContent({
       </header>
       <RecordDetails record={record} />
       <RecordLinksSection recordId={record.id} hasUnmadeLinks={hasUnmadeLinks} />
-      <RecordHistoryList recordId={record.id} />
+      <RecordHistoryList record={record} />
     </article>
   );
 }
@@ -245,12 +247,56 @@ function useFieldValueFormat() {
   };
 }
 
-function RecordHistoryList({ recordId }: { readonly recordId: string }) {
+const FIELD_CHANGE_PREFIX = 'fields.';
+const CUSTOM_FIELD_CHANGE_PREFIX = 'customFields.';
+
+/** Names what a history entry changed and shows its values as the record page does. */
+function useChangeWording(record: RecordView) {
+  const t = useTranslations('records');
+  const wording = useTypeWording();
+  const type = useTypes().data?.find(({ key }) => key === record.typeKey);
+  const formatValue = useFieldValueFormat();
+  const dateText = useKeyDateText();
+
+  function labelOf(field: string): string {
+    if (field.startsWith(FIELD_CHANGE_PREFIX)) {
+      return wording.fieldLabel(record.typeKey, field.slice(FIELD_CHANGE_PREFIX.length));
+    }
+    // A custom field is named by the label the user gave it.
+    if (field.startsWith(CUSTOM_FIELD_CHANGE_PREFIX)) {
+      return field.slice(CUSTOM_FIELD_CHANGE_PREFIX.length);
+    }
+    return t(`history.field.${field === 'tags' || field === 'title' ? field : 'lifecycleState'}`);
+  }
+
+  function fieldValueOf(key: string, value: string | number): string {
+    if (type?.keyDateFields.includes(key) === true && typeof value === 'string') {
+      return dateText(value);
+    }
+    const kind = type?.fields.find((definition) => definition.key === key)?.kind;
+    return kind === undefined ? String(value) : formatValue(kind, value);
+  }
+
+  function valueOf(field: string, value: ChangedValue): string {
+    if (value === null) return t('history.nothing');
+    if (Array.isArray(value)) return value.join(', ');
+    if (field === 'lifecycleState') return t(`lifecycle.${value as LifecycleState}`);
+    if (field.startsWith(FIELD_CHANGE_PREFIX)) {
+      return fieldValueOf(field.slice(FIELD_CHANGE_PREFIX.length), value);
+    }
+    return String(value);
+  }
+
+  return { labelOf, valueOf };
+}
+
+function RecordHistoryList({ record }: { readonly record: RecordView }) {
   const t = useTranslations('records');
   const format = useFormatter();
+  const { labelOf, valueOf } = useChangeWording(record);
   const headingId = useId();
   const { data: session } = useCurrentSession();
-  const history = useRecordHistory(recordId);
+  const history = useRecordHistory(record.id);
 
   function actorOf(actorUserId: string | null): 'you' | 'omniva' | 'other' {
     if (actorUserId === null) return 'omniva';
@@ -266,9 +312,8 @@ function RecordHistoryList({ recordId }: { readonly recordId: string }) {
         <QueryStatus isError={history.isError} />
       ) : (
         <ul aria-labelledby={headingId} className="space-y-1">
-          {history.data.map((entry, position) => (
-            // History only grows at the end, so an entry's position identifies it.
-            <li key={position}>
+          {history.data.map((entry) => (
+            <li key={entry.id}>
               {t('history.entry', {
                 action: entry.action,
                 actor: actorOf(entry.actorUserId),
@@ -277,6 +322,16 @@ function RecordHistoryList({ recordId }: { readonly recordId: string }) {
                   timeStyle: 'short',
                 }),
               })}
+              {entry.changes.map((change) => (
+                // Not list items, so the history stays one item per change.
+                <span key={change.field} className="text-muted-foreground ms-4 block text-sm">
+                  {t('history.change', {
+                    field: labelOf(change.field),
+                    before: valueOf(change.field, change.before),
+                    after: valueOf(change.field, change.after),
+                  })}
+                </span>
+              ))}
             </li>
           ))}
         </ul>

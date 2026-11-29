@@ -6,10 +6,22 @@ export {
   type OverallStatus,
 } from './health/health-report.js';
 export {
+  ACTIVITY_TIMELINE_DEFAULT_ENTRIES,
+  ACTIVITY_TIMELINE_MAX_ENTRIES,
+  ActivityTimelineQuerySchema,
+  WorkspaceActivitySchema,
+  type WorkspaceActivity,
+  type ActivityTimelineQuery,
+  type TimelineEntry,
+} from './history/activity-timeline.js';
+export {
   ACTIVITY_ACTIONS,
+  FieldChangeSchema,
   RecordHistorySchema,
   type ActivityAction,
   type ActivityEntry,
+  type ChangedValue,
+  type FieldChange,
   type RecordHistory,
 } from './history/record-history.js';
 export { ApiErrorSchema, type ApiError } from './http/api-error.js';

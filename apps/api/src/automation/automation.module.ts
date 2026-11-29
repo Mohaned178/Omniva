@@ -9,5 +9,6 @@ import { AutomaticChangesController } from './automatic-changes.controller.js';
   imports: [RecordsModule],
   controllers: [AutomaticChangesController],
   providers: [AutomaticChangeLog, AutomaticChangeUndo],
+  exports: [AutomaticChangeLog],
 })
 export class AutomationModule {}

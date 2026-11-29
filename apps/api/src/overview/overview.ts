@@ -136,7 +136,7 @@ export class OverviewOfWorkspace {
     transaction: DatabaseTransaction,
     { workspaceId }: WorkspaceAccess,
   ): Promise<RecentChange[]> {
-    const changes = await this.timeline.latest(transaction, workspaceId, RECENT_CHANGES_SHOWN);
+    const changes = await this.timeline.page(transaction, workspaceId, RECENT_CHANGES_SHOWN);
     const titles = await this.summaries.titlesOf(
       transaction,
       workspaceId,

@@ -1,4 +1,5 @@
 import { type DynamicModule, Module } from '@nestjs/common';
+import { ActivityModule } from './activity/activity.module.js';
 import { AutomationModule } from './automation/automation.module.js';
 import { HealthModule } from './health/health.module.js';
 import { IdentityModule } from './identity/identity.module.js';
@@ -22,6 +23,7 @@ export class ApiModule {
         HealthModule,
         RecordsModule,
         OverviewModule,
+        ActivityModule,
         RemindersModule,
         LifeModulesModule,
         NotificationsModule,

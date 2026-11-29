@@ -527,6 +527,12 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
     };
   },
 
+  // The victim's Activity Timeline names their records, which no one else may see.
+  getActivityTimeline: async (victim) => {
+    const { params, secrets } = await vehicleOf(victim);
+    return { params: { workspaceId: params.workspaceId }, secrets };
+  },
+
   getRecord: atVictimsVehicle(),
   getRecordHistory: atVictimsVehicle(),
   updateRecord: atVictimsVehicle({ title: 'Renamed by an intruder' }),

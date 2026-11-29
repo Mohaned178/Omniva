@@ -1,5 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import type { ActivityAction, ActivityEntry } from '@omniva/schemas';
+import {
+  FieldChangeSchema,
+  type ActivityAction,
+  type ActivityEntry,
+  type FieldChange,
+} from '@omniva/schemas';
+import { z } from 'zod';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
 
 /** A change to one record, to note on the timeline. */
@@ -12,6 +18,8 @@ export interface TimelineChange {
   readonly occurredAt: Date;
   /** The automatic change this entry made or undid (GLOSSARY.md, Automatic change). */
   readonly automaticChangeId?: string;
+  /** What the change altered, before and after; none when nothing it altered is shown. */
+  readonly changes?: readonly FieldChange[];
 }
 
 /**
@@ -22,7 +30,8 @@ export interface TimelineChange {
 @Injectable()
 export class ActivityTimeline {
   async note(transaction: DatabaseTransaction, change: TimelineChange): Promise<void> {
-    await transaction.activityEntry.create({ data: change });
+    const { changes = [], ...entry } = change;
+    await transaction.activityEntry.create({ data: { ...entry, changes: [...changes] } });
   }
 
   /** A record's own changes, oldest first. */
@@ -40,34 +49,47 @@ export class ActivityTimeline {
         actorUserId: true,
         occurredAt: true,
         automaticChangeId: true,
+        changes: true,
       },
     });
-    return entries.map((entry) => ({ ...entry, occurredAt: entry.occurredAt.toISOString() }));
+    return entries.map(({ changes, ...entry }) => ({
+      ...entry,
+      occurredAt: entry.occurredAt.toISOString(),
+      changes: z.array(FieldChangeSchema).parse(changes),
+    }));
   }
 
   /** The workspace's latest changes to records still there, newest first. */
-  async latest(
+  async page(
     transaction: DatabaseTransaction,
     workspaceId: string,
     limit: number,
-  ): Promise<readonly WorkspaceChange[]> {
+  ): Promise<readonly WorkspaceTimelineEntry[]> {
     const entries = await transaction.activityEntry.findMany({
       where: { workspaceId, recordId: { not: null } },
       orderBy: [{ occurredAt: 'desc' }, { recordedAt: 'desc' }],
       take: limit,
-      select: { recordId: true, action: true, actorUserId: true, occurredAt: true },
+      select: {
+        id: true,
+        recordId: true,
+        action: true,
+        actorUserId: true,
+        occurredAt: true,
+        automaticChangeId: true,
+      },
     });
     return entries.flatMap(({ recordId, ...entry }) =>
-      recordId === null ? [] : [{ recordId, ...entry }],
+      recordId === null ? [] : [{ ...entry, recordId }],
     );
   }
 }
 
-/** A change to a record somewhere in the workspace. */
-export interface WorkspaceChange {
+/** An entry of the workspace's timeline, as History knows it: no title, which is Records'. */
+export interface WorkspaceTimelineEntry {
+  readonly id: string;
   readonly recordId: string;
   readonly action: ActivityAction;
-  /** The user who made it; null when Omniva made it. */
   readonly actorUserId: string | null;
   readonly occurredAt: Date;
+  readonly automaticChangeId: string | null;
 }
