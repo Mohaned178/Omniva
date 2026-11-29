@@ -98,6 +98,23 @@ describe('files', () => {
     expect(fetched.headers.get('content-disposition')).toContain('Lease%20agreement.pdf');
   });
 
+  it('signs each link to stop working when the API says it does', async () => {
+    const uploaded = await uploadedFile(me, workspaceId, {
+      mediaType: 'image/png',
+      bytes: PNG_BYTES,
+    });
+    await scannedFile(me, workspaceId, uploaded.id);
+
+    const links = [(await downloadLink(uploaded.id)).data, (await previewLink(uploaded.id)).data];
+
+    // The storage refuses a signed link once this many seconds have passed since signing.
+    const signedLives = links.map((link) =>
+      Number(new URL(link?.url ?? '').searchParams.get('X-Amz-Expires')),
+    );
+    expect(signedLives).toEqual(links.map((link) => link?.expiresInSeconds));
+    expect(signedLives.every((life) => life > 0 && life <= LONGEST_LINK_LIFE_SECONDS)).toBe(true);
+  });
+
   it('refuses to serve the bytes with the link altered', async () => {
     const uploaded = await uploadedFile(me, workspaceId, {
       mediaType: 'image/png',
@@ -373,10 +390,56 @@ describe('files', () => {
       mediaType: 'image/png',
       bytes: PNG_BYTES,
     });
+    const { data: record } = await owner.api.POST('/v1/workspaces/{workspaceId}/records', {
+      params: { path: { workspaceId: shared } },
+      body: { typeKey: 'vehicle', title: 'Shared car', fields: {} },
+    });
+    const attachAttempt = await viewer.api.POST(
+      '/v1/workspaces/{workspaceId}/files/{fileId}/attach',
+      {
+        params: { path: { workspaceId: shared, fileId: uploaded.id } },
+        body: { recordId: record?.id ?? '' },
+      },
+    );
 
     expect(seen.response.status).toBe(200);
     expect(downloaded.response.status).toBe(200);
     expect(uploadAttempt.status).toBe(403);
+    expect(attachAttempt.response.status).toBe(403);
+  });
+
+  it('refuses to attach a file to, or list the files of, a record in another workspace', async () => {
+    const other = await signedInUser(omniva);
+    const otherWorkspace = (await currentSessionOf(other)).personalWorkspace.id;
+    const { data: theirRecord } = await other.api.POST('/v1/workspaces/{workspaceId}/records', {
+      params: { path: { workspaceId: otherWorkspace } },
+      body: { typeKey: 'vehicle', title: 'Their car', fields: {} },
+    });
+    if (!theirRecord) throw new Error('Their record was not created');
+    const mine = await uploadedFile(me, workspaceId, { mediaType: 'image/png', bytes: PNG_BYTES });
+
+    const attached = await me.api.POST('/v1/workspaces/{workspaceId}/files/{fileId}/attach', {
+      params: { path: { workspaceId, fileId: mine.id } },
+      body: { recordId: theirRecord.id },
+    });
+    const listedThroughMine = await me.api.GET(
+      '/v1/workspaces/{workspaceId}/records/{recordId}/files',
+      { params: { path: { workspaceId, recordId: theirRecord.id } } },
+    );
+    const theirFiles = await other.api.GET(
+      '/v1/workspaces/{workspaceId}/records/{recordId}/files',
+      { params: { path: { workspaceId: otherWorkspace, recordId: theirRecord.id } } },
+    );
+    const theirHistory = await other.api.GET(
+      '/v1/workspaces/{workspaceId}/records/{recordId}/history',
+      { params: { path: { workspaceId: otherWorkspace, recordId: theirRecord.id } } },
+    );
+
+    expect(attached.response.status).toBe(404);
+    expect(listedThroughMine.response.status).toBe(404);
+    expect((await scannedFile(me, workspaceId, mine.id)).recordId).toBeNull();
+    expect(theirFiles.data?.files).toEqual([]);
+    expect(theirHistory.data?.entries.map(({ action }) => action)).toEqual(['created']);
   });
 
   async function storedFileCount(): Promise<number> {
