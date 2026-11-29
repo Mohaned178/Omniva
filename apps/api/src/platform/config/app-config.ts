@@ -4,7 +4,7 @@ const DEFAULT_API_PORT = 4000;
 /** How long the API waits for the worker to finish a probe job before reporting it down. */
 const DEFAULT_WORKER_PROBE_TIMEOUT_MS = 3000;
 const DEFAULT_MAIL_FROM = 'Omniva <no-reply@omniva.local>';
-/** The worker checks for due reminders every minute (ADR 0012). */
+/** The worker checks for due reminders and passed Key dates every minute (ADR 0012). */
 const DEFAULT_REMINDER_CHECK_INTERVAL_MS = 60_000;
 /** Better Auth signs tokens with this secret; shorter secrets are too easy to guess. */
 const MIN_AUTH_SECRET_LENGTH = 32;
@@ -22,7 +22,7 @@ const EnvironmentSchema = z
       .int()
       .positive()
       .default(DEFAULT_WORKER_PROBE_TIMEOUT_MS),
-    /** How often the worker checks for due reminders; tests shorten it. */
+    /** How often the worker checks for due reminders and passed Key dates; tests shorten it. */
     REMINDER_CHECK_INTERVAL_MS: z.coerce
       .number()
       .int()

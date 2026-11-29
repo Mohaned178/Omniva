@@ -780,6 +780,64 @@
         "x-omniva-minimum-role": "viewer"
       }
     },
+    "/v1/workspaces/{workspaceId}/records/{recordId}/occurrences": {
+      "get": {
+        "operationId": "listRecordOccurrences",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The occurrences, soonest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordOccurrences"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The days a record’s Key dates fall on in the thirteen months ahead",
+        "tags": [
+          "key-dates"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      }
+    },
     "/v1/workspaces/{workspaceId}/records/{recordId}/key-dates/{fieldKey}/reminder": {
       "put": {
         "operationId": "setReminderStatus",
@@ -958,6 +1016,84 @@
           "notifications"
         ],
         "x-omniva-public": true
+      }
+    },
+    "/v1/workspaces/{workspaceId}/automatic-changes/{automaticChangeId}/undo": {
+      "post": {
+        "operationId": "undoAutomaticChange",
+        "parameters": [
+          {
+            "name": "automaticChangeId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/AutomaticChangeId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The record, as it was before the change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such automatic change in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The change was undone already, or the record has been changed since",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Undo a change Omniva made on its own, such as a renewal it rolled forward",
+        "tags": [
+          "automatic-changes"
+        ],
+        "x-omniva-minimum-role": "editor"
       }
     },
     "/v1/workspaces/{workspaceId}": {
@@ -1147,6 +1283,11 @@
   "servers": [],
   "components": {
     "schemas": {
+      "AutomaticChangeId": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
       "HealthReport": {
         "type": "object",
         "properties": {
@@ -1214,13 +1355,19 @@
       "ActivityEntry": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string"
+          },
           "action": {
             "type": "string",
             "enum": [
               "created",
               "updated",
               "archived",
-              "unarchived"
+              "unarchived",
+              "rolled_forward",
+              "expired",
+              "undone"
             ]
           },
           "actorUserId": {
@@ -1231,12 +1378,18 @@
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "automaticChangeId": {
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
+          "id",
           "action",
           "actorUserId",
-          "occurredAt"
+          "occurredAt",
+          "automaticChangeId"
         ],
         "additionalProperties": false
       },
@@ -1390,6 +1543,26 @@
           ]
         }
       },
+      "RecurrenceRule": {
+        "type": "string",
+        "maxLength": 64,
+        "example": "FREQ=MONTHLY;INTERVAL=1"
+      },
+      "RecordRecurrence": {
+        "type": "object",
+        "properties": {
+          "rule": {
+            "$ref": "#/components/schemas/RecurrenceRule"
+          },
+          "isAutoRenewing": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "rule"
+        ],
+        "additionalProperties": false
+      },
       "Block": {
         "type": "string",
         "enum": [
@@ -1443,7 +1616,8 @@
             "enum": [
               "text",
               "number",
-              "date"
+              "date",
+              "datetime"
             ]
           }
         },
@@ -1522,6 +1696,20 @@
             "items": {
               "$ref": "#/components/schemas/DateOrder"
             }
+          },
+          "recurringKeyDateField": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FieldKey"
+              }
+            ]
+          },
+          "expiryKeyDateField": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FieldKey"
+              }
+            ]
           }
         },
         "required": [
@@ -1575,6 +1763,13 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/RecordReminderRules"
+              }
+            ]
+          },
+          "recurrence": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecordRecurrence"
               }
             ]
           },
@@ -1694,6 +1889,59 @@
         ],
         "additionalProperties": false
       },
+      "Occurrence": {
+        "type": "object",
+        "properties": {
+          "fieldKey": {
+            "$ref": "#/components/schemas/FieldKey"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "precision": {
+            "type": "string",
+            "enum": [
+              "exact",
+              "month"
+            ]
+          },
+          "startsAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "timeZone": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "fieldKey",
+          "date",
+          "precision",
+          "startsAt",
+          "timeZone"
+        ],
+        "additionalProperties": false
+      },
+      "RecordOccurrences": {
+        "type": "object",
+        "properties": {
+          "occurrences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Occurrence"
+            }
+          }
+        },
+        "required": [
+          "occurrences"
+        ],
+        "additionalProperties": false
+      },
       "LifecycleState": {
         "type": "string",
         "enum": [
@@ -1746,6 +1994,14 @@
               "$ref": "#/components/schemas/ReminderRule"
             }
           },
+          "recurrence": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecordRecurrence"
+              }
+            ]
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time",
@@ -1766,6 +2022,7 @@
           "isArchived",
           "fields",
           "reminderRules",
+          "recurrence",
           "createdAt",
           "updatedAt"
         ],
@@ -1805,6 +2062,14 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/RecordReminderRules"
+              }
+            ]
+          },
+          "recurrence": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecordRecurrence"
               }
             ]
           },

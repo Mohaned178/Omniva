@@ -1,0 +1,46 @@
+import { formatRecurrenceRule, type Recurrence } from '@omniva/domain-rules';
+import type { RecordRecurrence } from '@omniva/schemas';
+import { dateColumnOf } from '../../platform/database/date-column.js';
+import { storedRecurrenceOf } from './stored-recurrence.js';
+
+/**
+ * A record's recurrence as Records core keeps it (GLOSSARY.md, Recurrence): its rule, counted
+ * from the day the user last gave the date, which auto-rolls keep, and whether an Obligation
+ * renews automatically (undefined for a Task or Event).
+ */
+export interface KeptRecurrence extends Recurrence {
+  readonly isAutoRenewing: boolean | undefined;
+}
+
+/** The record's recurrence columns, all null when it does not repeat. */
+export interface RecurrenceColumns {
+  readonly recurrenceRule: string | null;
+  readonly recurrenceStartsOn: Date | null;
+  readonly isAutoRenewing: boolean | null;
+}
+
+export function keptRecurrenceOf(columns: RecurrenceColumns): KeptRecurrence | undefined {
+  const recurrence = storedRecurrenceOf(columns);
+  if (recurrence === undefined) return undefined;
+  return { ...recurrence, isAutoRenewing: columns.isAutoRenewing ?? undefined };
+}
+
+export function recurrenceColumnsOf(kept: KeptRecurrence | undefined): RecurrenceColumns {
+  if (kept === undefined) {
+    return { recurrenceRule: null, recurrenceStartsOn: null, isAutoRenewing: null };
+  }
+  return {
+    recurrenceRule: formatRecurrenceRule(kept.rule),
+    recurrenceStartsOn: dateColumnOf(kept.startsOn),
+    isAutoRenewing: kept.isAutoRenewing ?? null,
+  };
+}
+
+/** The recurrence as the API shows it: the rule in Omniva's one form, and no start day. */
+export function recurrenceViewOf(kept: KeptRecurrence | undefined): RecordRecurrence | null {
+  if (kept === undefined) return null;
+  return {
+    rule: formatRecurrenceRule(kept.rule),
+    ...(kept.isAutoRenewing !== undefined && { isAutoRenewing: kept.isAutoRenewing }),
+  };
+}

@@ -206,6 +206,7 @@ function RecordFieldDetails({
 /** Shows a field's value in the user's locale. */
 function useFieldValueFormat() {
   const format = useFormatter();
+  const keyDateText = useKeyDateText();
   return (kind: FieldKind, value: string | number): string => {
     switch (kind) {
       case 'date':
@@ -215,6 +216,8 @@ function useFieldValueFormat() {
           dateStyle: 'medium',
           timeZone: 'UTC',
         });
+      case 'datetime':
+        return keyDateText(String(value));
       case 'number':
         // Numbers such as a year read wrongly with thousands separators.
         return typeof value === 'number' ? format.number(value, { useGrouping: false }) : value;

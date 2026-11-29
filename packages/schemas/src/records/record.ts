@@ -3,6 +3,7 @@ import { LifeModuleSchema } from './life-module.js';
 import { LifecycleStateSchema } from './lifecycle-state.js';
 import { RecordFieldsSchema } from './record-fields.js';
 import { RecordIdSchema } from './record-id.js';
+import { RecordRecurrenceSchema } from './record-recurrence.js';
 import { ReminderRuleSchema } from './type-definition.js';
 import { TypeKeySchema } from './type-key.js';
 
@@ -20,6 +21,8 @@ export const RecordSchema = z
     fields: RecordFieldsSchema,
     /** When reminders come for the record's Key dates; a new record starts with its Type's. */
     reminderRules: z.array(ReminderRuleSchema),
+    /** How its Type's repeating Key date repeats; null when it does not. */
+    recurrence: RecordRecurrenceSchema.nullable(),
     createdAt: z.iso.datetime(),
     updatedAt: z.iso.datetime(),
   })

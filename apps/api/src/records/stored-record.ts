@@ -4,10 +4,12 @@ import type { Prisma } from '../generated/prisma/client.js';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
 import { RecordNotFound } from './errors/record-not-found.js';
+import { keptRecurrenceOf, recurrenceViewOf } from './recurrence/kept-recurrence.js';
 
-/** The columns a record is shown from. */
+/** The columns a record is shown and changed from. */
 export const STORED_RECORD_SELECT = {
   id: true,
+  block: true,
   typeKey: true,
   title: true,
   homeModule: true,
@@ -15,6 +17,9 @@ export const STORED_RECORD_SELECT = {
   isArchived: true,
   fields: true,
   reminderRules: true,
+  recurrenceRule: true,
+  recurrenceStartsOn: true,
+  isAutoRenewing: true,
   createdAt: true,
   updatedAt: true,
 } as const satisfies Prisma.RecordSelect;
@@ -27,7 +32,7 @@ export type StoredRecord = Prisma.RecordGetPayload<{ select: typeof STORED_RECOR
  */
 export async function storedRecordOf(
   transaction: DatabaseTransaction,
-  access: WorkspaceAccess,
+  access: Pick<WorkspaceAccess, 'workspaceId'>,
   recordId: string,
 ): Promise<StoredRecord> {
   const record = await transaction.record.findFirst({
@@ -43,10 +48,16 @@ const ReminderRulesColumnSchema = z.array(ReminderRuleSchema);
 /** A stored record as the API shows it. */
 export function toRecordView(record: StoredRecord): RecordView {
   return {
-    ...record,
+    id: record.id,
+    typeKey: record.typeKey,
+    title: record.title,
+    homeModule: record.homeModule,
+    lifecycleState: record.lifecycleState,
+    isArchived: record.isArchived,
     // Written only after validation against the Type, but JSON comes back untyped (§4).
     fields: RecordFieldsSchema.parse(record.fields),
     reminderRules: ReminderRulesColumnSchema.parse(record.reminderRules),
+    recurrence: recurrenceViewOf(keptRecurrenceOf(record)),
     createdAt: record.createdAt.toISOString(),
     updatedAt: record.updatedAt.toISOString(),
   };

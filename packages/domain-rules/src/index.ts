@@ -19,9 +19,42 @@ export {
   type DateOrder,
   type ImplausibleDate,
 } from './key-dates/find-implausible-dates.js';
+export { keyDateValueOf } from './key-dates/key-date-value-of.js';
+export {
+  outcomeOfPassing,
+  type PassingCheck,
+  type PassingOutcome,
+} from './key-dates/outcome-of-passing.js';
 export { MISSING_DATE_TEXT, parseDateValue } from './key-dates/parse-date-value.js';
+export {
+  passingOf,
+  type KeyDatePassing,
+  type KeyDateRole,
+  type PassingSources,
+} from './key-dates/passing-of.js';
 export { isQuietAt, type NotificationTimes, type QuietHours } from './notifications/is-quiet-at.js';
 export { isRoleAtLeast } from './membership/is-role-at-least.js';
+export { lifecycleAfterNewDate } from './records/lifecycle-after-new-date.js';
+export { isEarlierOccurrence } from './recurrence/is-earlier-occurrence.js';
+export {
+  keyDateOccurrencesWithin,
+  type OccurringKeyDate,
+} from './recurrence/key-date-occurrences-within.js';
+export { longestReminderLead } from './recurrence/longest-reminder-lead.js';
+export { occurrenceWindowFrom } from './recurrence/occurrence-window.js';
+export {
+  nextOccurrenceOnOrAfter,
+  type DayWindow,
+  type Recurrence,
+} from './recurrence/occurrences.js';
+export { RECURRING_BLOCKS } from './recurrence/recurring-blocks.js';
+export { repeatsOnItsOwn } from './recurrence/repeats-on-its-own.js';
+export {
+  formatRecurrenceRule,
+  parseRecurrenceRule,
+  type RecurrenceFrequency,
+  type RecurrenceRule,
+} from './recurrence/recurrence-rule.js';
 export { initialLifecycleState } from './records/initial-lifecycle-state.js';
 export {
   URGENT_WITHIN_DAYS,
@@ -37,3 +70,10 @@ export {
   type ReminderHandling,
 } from './reminders/outstanding-due-notices.js';
 export { isOnAttentionList, isSnoozeAhead } from './reminders/snooze.js';
+export { instantAt, type TimeOfDayIn } from './timed/instant-at.js';
+export {
+  formatTimedValue,
+  parseTimedValue,
+  type LocalStart,
+  type TimedValue,
+} from './timed/timed-value.js';

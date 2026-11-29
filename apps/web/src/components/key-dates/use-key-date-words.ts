@@ -1,4 +1,11 @@
-import { calendarDateOf, daysUntil, distanceInWords, parseDateValue } from '@omniva/domain-rules';
+import {
+  calendarDateOf,
+  daysUntil,
+  distanceInWords,
+  keyDateValueOf,
+  parseDateValue,
+  parseTimedValue,
+} from '@omniva/domain-rules';
 import type { DateValue } from '@omniva/schemas';
 import { useFormatter, useTranslations } from 'next-intl';
 
@@ -30,7 +37,7 @@ export function useKeyDateWords() {
 
   /** The date in plain words, or nothing when the text is no date (yet). */
   return (text: string): string | undefined => {
-    const value = parseDateValue(text);
+    const value = keyDateValueOf(text);
     return value ? wordsFor(value) : undefined;
   };
 }
@@ -41,6 +48,16 @@ export function useKeyDateText() {
   const format = useFormatter();
   const monthName = useMonthName();
   return (text: string): string => {
+    const timed = parseTimedValue(text);
+    // A Timed Event keeps its own time zone (GLOSSARY.md, Timed Event), so it is shown in it.
+    if (timed !== undefined) {
+      return format.dateTime(timed.instant, {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+        timeZone: timed.timeZone,
+        timeZoneName: 'short',
+      });
+    }
     const value = parseDateValue(text);
     if (!value) return text;
     switch (value.precision) {

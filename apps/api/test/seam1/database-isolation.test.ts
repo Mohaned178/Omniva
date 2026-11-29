@@ -4,6 +4,7 @@ import type { DatabaseClient } from '../../src/platform/database/database-client
 import type { ScopedDatabase } from '../../src/platform/database/scoped-database.js';
 import { withDatabaseAdmin } from './support/database-admin.js';
 import { OmnivaHarness } from './support/omniva-harness.js';
+import { StandInTypesModule } from './support/stand-in-types.module.js';
 import { currentSessionOf, signedInUser } from './support/users.js';
 import type { Visitor } from './support/visitor.js';
 
@@ -16,6 +17,23 @@ async function carWithAReminder(omniva: OmnivaHarness, user: Visitor): Promise<s
   });
   if (!data) throw new Error('The car was not created');
   await omniva.recordChangesPassedOn();
+  return data.id;
+}
+
+/** Gives the user an auto-renewing subscription whose renewal has passed, for Omniva to roll. */
+async function subscriptionDueToRoll(omniva: OmnivaHarness, user: Visitor): Promise<string> {
+  const { personalWorkspace } = await currentSessionOf(user);
+  const { data } = await user.api.POST('/v1/workspaces/{workspaceId}/records', {
+    params: { path: { workspaceId: personalWorkspace.id } },
+    body: {
+      typeKey: 'stand_in_subscription',
+      title: 'Streaming',
+      fields: { renewsOn: '2027-02-15' },
+      recurrence: { rule: 'FREQ=MONTHLY', isAutoRenewing: true },
+      reminderRules: [],
+    },
+  });
+  if (!data) throw new Error('The subscription was not created');
   return data.id;
 }
 
@@ -34,9 +52,11 @@ describe('PostgreSQL row-level security, with the application gate bypassed', ()
   let theirs: CurrentSession['personalWorkspace'];
   let myCarId: string;
   let theirCarId: string;
+  let mySubscriptionId: string;
+  let theirSubscriptionId: string;
 
   beforeAll(async () => {
-    omniva = await OmnivaHarness.start();
+    omniva = await OmnivaHarness.start({ apiModules: [StandInTypesModule] });
     scoped = omniva.scopedDatabase();
     unscoped = omniva.unscopedDatabase();
     const [me, them] = await Promise.all([signedInUser(omniva), signedInUser(omniva)]);
@@ -51,6 +71,10 @@ describe('PostgreSQL row-level security, with the application gate bypassed', ()
     [myCarId, theirCarId] = await Promise.all([
       carWithAReminder(omniva, me),
       carWithAReminder(omniva, them),
+    ]);
+    [mySubscriptionId, theirSubscriptionId] = await Promise.all([
+      subscriptionDueToRoll(omniva, me),
+      subscriptionDueToRoll(omniva, them),
     ]);
   });
 
@@ -264,6 +288,91 @@ describe('PostgreSQL row-level security, with the application gate bypassed', ()
 
     expect(changed).toEqual({ updated: 0, deleted: 0 });
     expect(theirSettings).toEqual({ timeZone: null });
+  });
+
+  it('lets Omniva’s check for passed dates see the Key dates of every workspace, and nothing else (ADR 0021)', async () => {
+    const records = [mySubscriptionId, theirSubscriptionId];
+    const visible = await scoped.$scopedTransaction(
+      { task: 'automation.find-passed' },
+      async (tx) => ({
+        keyDates: (
+          await tx.keyDate.findMany({
+            where: { recordId: { in: records } },
+            distinct: ['workspaceId'],
+            select: { workspaceId: true },
+            orderBy: { workspaceId: 'asc' },
+          })
+        ).map(({ workspaceId }) => workspaceId),
+        records: await tx.record.count({ where: { id: { in: records } } }),
+        automaticChanges: await tx.automaticChange.count(),
+        notices: await tx.reminderNotice.count({ where: { recordId: { in: records } } }),
+        members: await tx.member.count(),
+        workspaces: await tx.workspace.count(),
+        activity: await tx.activityEntry.count(),
+      }),
+    );
+
+    expect(visible).toEqual({
+      keyDates: [mine.id, theirs.id].sort(),
+      records: 0,
+      automaticChanges: 0,
+      notices: 0,
+      members: 0,
+      workspaces: 0,
+      activity: 0,
+    });
+  });
+
+  it('lets Omniva’s check for passed dates change nothing', async () => {
+    const changed = await scoped.$scopedTransaction(
+      { task: 'automation.find-passed' },
+      async (tx) => ({
+        updated: (
+          await tx.keyDate.updateMany({
+            where: { recordId: theirSubscriptionId },
+            data: { passing: null },
+          })
+        ).count,
+        deleted: (await tx.keyDate.deleteMany({ where: { recordId: theirSubscriptionId } })).count,
+      }),
+    );
+    const theirKeyDates = await scoped.$scopedTransaction({ workspaceId: theirs.id }, (tx) =>
+      tx.keyDate.findMany({ where: { recordId: theirSubscriptionId }, select: { passing: true } }),
+    );
+
+    expect(changed).toEqual({ updated: 0, deleted: 0 });
+    expect(theirKeyDates).toEqual([{ passing: 'auto_roll' }]);
+  });
+
+  it('shows a transaction scoped to one workspace only that workspace’s automatic changes, and lets it plant none in another', async () => {
+    omniva.clock.setTo(new Date('2027-03-02T09:00:00Z'));
+    await omniva.passedDatesChecked();
+    const records = [mySubscriptionId, theirSubscriptionId];
+
+    const visible = await scoped.$scopedTransaction({ workspaceId: mine.id }, (tx) =>
+      tx.automaticChange.findMany({
+        where: { recordId: { in: records } },
+        select: { recordId: true },
+      }),
+    );
+    const planting = scoped.$scopedTransaction({ workspaceId: mine.id }, (tx) =>
+      tx.automaticChange.create({
+        data: {
+          workspaceId: theirs.id,
+          recordId: theirSubscriptionId,
+          fieldKey: 'renewsOn',
+          occursOn: new Date('2030-01-01'),
+          kind: 'expiry',
+          replacedState: 'active',
+          madeAt: new Date(),
+        },
+      }),
+    );
+    const unscopedCount = await unscoped.automaticChange.count();
+
+    expect(visible).toEqual([{ recordId: mySubscriptionId }]);
+    await expect(planting).rejects.toThrow(/row-level security/);
+    expect(unscopedCount).toBe(0);
   });
 
   it('shows a user’s email delivery problems to no one but that user, and lets no one plant one', async () => {

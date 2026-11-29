@@ -1,26 +1,27 @@
-import { isDeepStrictEqual } from 'node:util';
 import { Injectable } from '@nestjs/common';
 import { calendarDateOf, initialLifecycleState } from '@omniva/domain-rules';
-import {
-  recordFieldsSchemaFor,
-  reminderRulesSchemaFor,
-  type ActivityAction,
-  type CreateRecordRequest,
-  type RecordFields,
-  type RecordView,
-  type ReminderRule,
-  type TypeDefinition,
-  type UpdateRecordRequest,
+import type {
+  ActivityAction,
+  CreateRecordRequest,
+  RecordView,
+  TypeDefinition,
+  UpdateRecordRequest,
 } from '@omniva/schemas';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { Clock } from '../platform/clock/clock.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
-import { parseInput } from '../platform/validation/parse-input.js';
+import { changedRecordOf, isUnchanged } from './changed-record.js';
 import { UnknownType } from './errors/unknown-type.js';
 import { assertPlausibleDates } from './key-dates/plausible-dates.js';
 import { KeyDateCollection } from './key-dates/key-date-collection.js';
 import { RecordChangeLog } from './record-change-log.js';
+import { keptRecurrenceOf, recurrenceColumnsOf } from './recurrence/kept-recurrence.js';
+import { recurrenceForChange } from './recurrence/recurrence-for-change.js';
+import {
+  assertRemindersWithinCycle,
+  defaultRemindersWithinCycle,
+} from './recurrence/reminders-within-cycle.js';
 import {
   STORED_RECORD_SELECT,
   storedRecordOf,
@@ -28,6 +29,7 @@ import {
   type StoredRecord,
 } from './stored-record.js';
 import { TypeCatalog } from './type-catalog.js';
+import { validFields, validReminderRules } from './valid-record-input.js';
 
 /**
  * A member creating and changing records in their workspace. Each change is noted in the
@@ -47,12 +49,18 @@ export class RecordChanges {
   async create(access: WorkspaceAccess, request: CreateRecordRequest): Promise<RecordView> {
     const type = this.typeCalled(request.typeKey);
     const fields = validFields(type, request.fields);
+    const recurrence = recurrenceForChange({ type, fields, requested: request.recurrence });
     // Omniva sets the Type's default reminders on a new record unless the user chose their own
     // (spec D23, D47).
     const reminderRules =
       request.reminderRules === undefined
-        ? type.defaultReminderRules
+        ? defaultRemindersWithinCycle({
+            type,
+            recurrence,
+            reminderRules: type.defaultReminderRules,
+          })
         : validReminderRules(type, request.reminderRules);
+    assertRemindersWithinCycle({ type, recurrence, reminderRules });
     const now = this.clock.now();
     if (request.acknowledgeImplausibleDates !== true) {
       assertPlausibleDates({ type, fields, today: calendarDateOf(now) });
@@ -68,17 +76,11 @@ export class RecordChanges {
           lifecycleState: initialLifecycleState(type.block) ?? null,
           fields,
           reminderRules,
+          ...recurrenceColumnsOf(recurrence),
           createdAt: now,
           updatedAt: now,
         },
         select: STORED_RECORD_SELECT,
-      });
-      await this.keyDates.keepInStepWith(transaction, {
-        workspaceId: access.workspaceId,
-        recordId: record.id,
-        type,
-        fields,
-        reminderRules,
       });
       await this.noteChange(transaction, access, record, 'created');
       return toRecordView(record);
@@ -86,9 +88,8 @@ export class RecordChanges {
   }
 
   /**
-   * Changes a record's title, fields or reminder rules; new fields or rules replace the old
-   * ones as a whole. An edit that leaves everything as it was is not a change, so nothing is
-   * noted.
+   * Changes a record's title, fields, reminder rules or recurrence (`changedRecordOf`). An edit
+   * that leaves everything as it was is not a change, so nothing is noted.
    */
   async update(
     access: WorkspaceAccess,
@@ -96,42 +97,25 @@ export class RecordChanges {
     request: UpdateRecordRequest,
   ): Promise<RecordView> {
     return this.database.$scopedTransaction(access, async (transaction) => {
-      const current = toRecordView(await storedRecordOf(transaction, access, recordId));
+      const stored = await storedRecordOf(transaction, access, recordId);
+      const current = toRecordView(stored);
       const type = this.typeCalled(current.typeKey);
-      const title = request.title ?? current.title;
-      const fields =
-        request.fields === undefined ? current.fields : validFields(type, request.fields);
-      const reminderRules =
-        request.reminderRules === undefined
-          ? current.reminderRules
-          : validReminderRules(type, request.reminderRules);
-      if (
-        title === current.title &&
-        isDeepStrictEqual(fields, current.fields) &&
-        isDeepStrictEqual(reminderRules, current.reminderRules)
-      ) {
-        return current;
-      }
+      const changed = changedRecordOf(type, stored, request);
+      if (isUnchanged(current, stored, changed)) return current;
       const now = this.clock.now();
       if (request.acknowledgeImplausibleDates !== true) {
         assertPlausibleDates({
           type,
-          fields,
+          fields: changed.fields,
           today: calendarDateOf(now),
           previousFields: current.fields,
         });
       }
+      const { recurrence, ...anatomy } = changed;
       const record = await transaction.record.update({
         where: { id: recordId },
-        data: { title, fields, reminderRules, updatedAt: now },
+        data: { ...anatomy, ...recurrenceColumnsOf(recurrence), updatedAt: now },
         select: STORED_RECORD_SELECT,
-      });
-      await this.keyDates.keepInStepWith(transaction, {
-        workspaceId: access.workspaceId,
-        recordId,
-        type,
-        fields,
-        reminderRules,
       });
       await this.noteChange(transaction, access, record, 'updated');
       return toRecordView(record);
@@ -165,18 +149,35 @@ export class RecordChanges {
         data: { isArchived, updatedAt: this.clock.now() },
         select: STORED_RECORD_SELECT,
       });
+      // Omniva leaves an archived record's dates alone, and takes them up again once it is back.
       await this.noteChange(transaction, access, record, action);
       return toRecordView(record);
     });
   }
 
-  /** Notes the change the member just made to the record, inside its transaction. */
+  /**
+   * Notes the change the member just made to the record, inside its transaction, and keeps its
+   * Key dates in step with it: they derive from its fields, rules, recurrence, lifecycle state
+   * and archived flag, any of which the change may have moved.
+   */
   private async noteChange(
     transaction: DatabaseTransaction,
     access: WorkspaceAccess,
     record: StoredRecord,
     action: ActivityAction,
   ): Promise<void> {
+    const view = toRecordView(record);
+    await this.keyDates.keepInStepWith(transaction, {
+      workspaceId: access.workspaceId,
+      recordId: record.id,
+      type: this.typeCalled(record.typeKey),
+      fields: view.fields,
+      reminderRules: view.reminderRules,
+      lifecycleState: record.lifecycleState,
+      isArchived: record.isArchived,
+      recurrence: keptRecurrenceOf(record),
+      now: record.updatedAt,
+    });
     await this.changeLog.note(transaction, {
       workspaceId: access.workspaceId,
       recordId: record.id,
@@ -191,27 +192,4 @@ export class RecordChanges {
     if (!type) throw new UnknownType('No Type has this key.');
     return type;
   }
-}
-
-/** The fields, validated against the record's Type definition (ADR 0011). */
-function validFields(type: TypeDefinition, fields: RecordFields): RecordFields {
-  return parseInput(recordFieldsSchemaFor(type), fields);
-}
-
-/**
- * The record's own reminder rules, validated against its Type, with a rule given twice kept
- * once, in the order given.
- */
-function validReminderRules(
-  type: TypeDefinition,
-  rules: readonly ReminderRule[],
-): readonly ReminderRule[] {
-  const valid = parseInput(reminderRulesSchemaFor(type), rules);
-  return valid.filter(
-    (rule, index) =>
-      valid.findIndex(
-        ({ keyDateField, daysBefore }) =>
-          keyDateField === rule.keyDateField && daysBefore === rule.daysBefore,
-      ) === index,
-  );
 }

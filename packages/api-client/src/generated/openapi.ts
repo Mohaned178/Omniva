@@ -227,6 +227,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workspaces/{workspaceId}/records/{recordId}/occurrences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The days a record’s Key dates fall on in the thirteen months ahead */
+        get: operations["listRecordOccurrences"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workspaces/{workspaceId}/records/{recordId}/key-dates/{fieldKey}/reminder": {
         parameters: {
             query?: never;
@@ -295,6 +312,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workspaces/{workspaceId}/automatic-changes/{automaticChangeId}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Undo a change Omniva made on its own, such as a renewal it rolled forward */
+        post: operations["undoAutomaticChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workspaces/{workspaceId}": {
         parameters: {
             query?: never;
@@ -334,6 +368,8 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Format: uuid */
+        AutomaticChangeId: string;
         HealthReport: {
             /** @enum {string} */
             status: "ok" | "degraded" | "down";
@@ -351,11 +387,13 @@ export interface components {
             };
         };
         ActivityEntry: {
+            id: string;
             /** @enum {string} */
-            action: "created" | "updated" | "archived" | "unarchived";
+            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone";
             actorUserId: string | null;
             /** Format: date-time */
             occurredAt: string;
+            automaticChangeId: string | null;
         };
         RecordHistory: {
             entries: components["schemas"]["ActivityEntry"][];
@@ -393,6 +431,12 @@ export interface components {
         RecordFields: {
             [key: string]: string | number;
         };
+        /** @example FREQ=MONTHLY;INTERVAL=1 */
+        RecurrenceRule: string;
+        RecordRecurrence: {
+            rule: components["schemas"]["RecurrenceRule"];
+            isAutoRenewing?: boolean;
+        };
         /** @enum {string} */
         Block: "item" | "document" | "money_record" | "obligation" | "event" | "task" | "person" | "note" | "plan" | "measurement";
         /** @enum {string} */
@@ -402,7 +446,7 @@ export interface components {
         FieldDefinition: {
             key: components["schemas"]["FieldKey"];
             /** @enum {string} */
-            kind: "text" | "number" | "date";
+            kind: "text" | "number" | "date" | "datetime";
         };
         ReminderRule: {
             keyDateField: components["schemas"]["FieldKey"];
@@ -420,6 +464,8 @@ export interface components {
             keyDateFields: components["schemas"]["FieldKey"][];
             defaultReminderRules: components["schemas"]["ReminderRule"][];
             dateOrder: components["schemas"]["DateOrder"][];
+            recurringKeyDateField?: components["schemas"]["FieldKey"];
+            expiryKeyDateField?: components["schemas"]["FieldKey"];
         };
         TypeList: {
             types: components["schemas"]["TypeDefinition"][];
@@ -430,6 +476,7 @@ export interface components {
             title: string;
             fields: components["schemas"]["RecordFields"];
             reminderRules?: components["schemas"]["RecordReminderRules"];
+            recurrence?: components["schemas"]["RecordRecurrence"];
             acknowledgeImplausibleDates?: boolean;
         };
         /** Format: uuid */
@@ -457,6 +504,19 @@ export interface components {
             upcoming: components["schemas"]["KeyDateAttentionItem"][];
             missing: components["schemas"]["MissingKeyDateItem"][];
         };
+        Occurrence: {
+            fieldKey: components["schemas"]["FieldKey"];
+            /** Format: date */
+            date: string;
+            /** @enum {string} */
+            precision: "exact" | "month";
+            /** Format: date-time */
+            startsAt: string | null;
+            timeZone: string | null;
+        };
+        RecordOccurrences: {
+            occurrences: components["schemas"]["Occurrence"][];
+        };
         /** @enum {string} */
         LifecycleState: "owned" | "disposed" | "active" | "ending" | "ended" | "valid" | "expired" | "open" | "done" | "upcoming" | "in_progress" | "past";
         Record: {
@@ -468,6 +528,7 @@ export interface components {
             isArchived: boolean;
             fields: components["schemas"]["RecordFields"];
             reminderRules: components["schemas"]["ReminderRule"][];
+            recurrence: components["schemas"]["RecordRecurrence"] | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -480,6 +541,7 @@ export interface components {
             title?: string;
             fields?: components["schemas"]["RecordFields"];
             reminderRules?: components["schemas"]["RecordReminderRules"];
+            recurrence?: components["schemas"]["RecordRecurrence"] | null;
             acknowledgeImplausibleDates?: boolean;
         };
         EmailDelivery: {
@@ -1142,6 +1204,42 @@ export interface operations {
             };
         };
     };
+    listRecordOccurrences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: components["schemas"]["RecordId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The occurrences, soonest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordOccurrences"];
+                };
+            };
+            /**
+             * @description No such record in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     setReminderStatus: {
         parameters: {
             query?: never;
@@ -1263,6 +1361,60 @@ export interface operations {
             };
             /** @description Not signed by the mail provider, or signed too long ago */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    undoAutomaticChange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                automaticChangeId: components["schemas"]["AutomaticChangeId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The record, as it was before the change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Record"];
+                };
+            };
+            /** @description The user’s role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /**
+             * @description No such automatic change in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The change was undone already, or the record has been changed since */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

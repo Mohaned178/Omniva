@@ -1,4 +1,4 @@
-import { parseDateValue } from '@omniva/domain-rules';
+import { parseDateValue, parseTimedValue } from '@omniva/domain-rules';
 import { z } from 'zod';
 import type { FieldKind, TypeDefinition } from './type-definition.js';
 
@@ -13,18 +13,37 @@ export const RecordFieldsSchema = z
   .meta({ id: 'RecordFields' });
 export type RecordFields = z.infer<typeof RecordFieldsSchema>;
 
+/**
+ * A local time with its offset and time zone, `2027-03-26T18:00+01:00[Europe/Berlin]`: a Timed
+ * Event's start, which keeps its own zone (GLOSSARY.md, Timed Event).
+ */
+const TIMED_SCHEMA = z.string().refine((text) => parseTimedValue(text) !== undefined);
+
 const VALUE_SCHEMAS: Readonly<Record<FieldKind, z.ZodType<string | number>>> = {
   text: z.string().trim().min(1).max(MAX_TEXT_FIELD_LENGTH),
   // Zod 4 numbers refuse NaN and infinities already.
   number: z.number(),
   date: z.iso.date(),
+  datetime: z.union([TIMED_SCHEMA, z.iso.date()]),
 };
 
 /**
  * A Key date field also takes a month only (`2027-03`) or the mark `missing` (spec D42), so a
- * record holds what the user actually knows.
+ * record holds what the user actually knows; a date-and-time one also takes a timed start.
  */
-const KEY_DATE_SCHEMA = z.string().refine((text) => parseDateValue(text) !== undefined);
+const KEY_DATE_SCHEMAS: Readonly<Record<'date' | 'datetime', z.ZodType<string>>> = {
+  date: z.string().refine((text) => parseDateValue(text) !== undefined),
+  datetime: z
+    .string()
+    .refine((text) => parseDateValue(text) !== undefined || parseTimedValue(text) !== undefined),
+};
+
+function schemaOf(definition: TypeDefinition, key: string, kind: FieldKind) {
+  if (definition.keyDateFields.includes(key) && (kind === 'date' || kind === 'datetime')) {
+    return KEY_DATE_SCHEMAS[kind];
+  }
+  return VALUE_SCHEMAS[kind];
+}
 
 /**
  * Validates a record's fields against its Type definition (ADR 0011): only the Type's own
@@ -37,10 +56,7 @@ export function recordFieldsSchemaFor(
   // The shape is only known at run time, so the inferred type is widened to the fields' own.
   return z.strictObject(
     Object.fromEntries(
-      definition.fields.map(({ key, kind }) => [
-        key,
-        (definition.keyDateFields.includes(key) ? KEY_DATE_SCHEMA : VALUE_SCHEMAS[kind]).optional(),
-      ]),
+      definition.fields.map(({ key, kind }) => [key, schemaOf(definition, key, kind).optional()]),
     ),
   ) as z.ZodType<RecordFields, RecordFields>;
 }

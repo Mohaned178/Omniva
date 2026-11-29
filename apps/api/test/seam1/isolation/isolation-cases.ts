@@ -3,6 +3,7 @@ import type { CurrentSession } from '@omniva/schemas';
 import { expect } from 'vitest';
 import { signedEmailEvent } from '../support/email-events.js';
 import { MailCatcher } from '../support/mail-catcher.js';
+import type { OmnivaHarness } from '../support/omniva-harness.js';
 import type { RawRequest, Visitor } from '../support/visitor.js';
 
 /** The user whose data an intruder from another workspace tries to reach. */
@@ -19,8 +20,12 @@ interface Target extends RawRequest {
   readonly expectUnharmed?: () => Promise<void>;
 }
 
-/** Gives the victim whatever data the endpoint could reach, and says how to aim at it. */
-type IsolationCase = (victim: Victim) => Promise<Target>;
+/**
+ * Gives the victim whatever data the endpoint could reach, and says how to aim at it. The
+ * harness lets a case move the clock and run the worker, as when the victim's data is a change
+ * Omniva makes once a date has passed.
+ */
+type IsolationCase = (victim: Victim, omniva: OmnivaHarness) => Promise<Target>;
 
 const INTRUDERS_PASSWORD = 'an intruder chose this password';
 /** A time zone few would choose, so finding it in a response gives the victim's settings away. */
@@ -104,6 +109,65 @@ async function historyOf(user: Visitor, path: VictimsVehicle['params']): Promise
     params: { path },
   });
   return data;
+}
+
+/** A day no one else's records hold, so finding it in a response gives the victim's away. */
+const VICTIMS_RENEWAL = '2027-03-07';
+const VICTIMS_ROLLED_RENEWAL = '2027-04-07';
+/** Just after the victim's renewal has passed, when Omniva rolls it forward. */
+const AFTER_VICTIMS_RENEWAL = new Date('2027-03-08T00:30:00Z');
+
+/**
+ * Gives the victim an auto-renewing subscription that Omniva has rolled forward once, with the
+ * automatic change that made the roll, and a check that both stay as they are.
+ */
+async function rolledSubscriptionOf({ user, session }: Victim, omniva: OmnivaHarness) {
+  const workspaceId = session.personalWorkspace.id;
+  const title = `Victim's subscription ${randomUUID()}`;
+  const { data: subscription } = await user.api.POST('/v1/workspaces/{workspaceId}/records', {
+    params: { path: { workspaceId } },
+    body: {
+      typeKey: 'stand_in_subscription',
+      title,
+      fields: { renewsOn: VICTIMS_RENEWAL },
+      recurrence: { rule: 'FREQ=MONTHLY', isAutoRenewing: true },
+    },
+  });
+  if (!subscription) throw new Error('The victim’s subscription was not created');
+  await omniva.recordChangesPassedOn();
+  const before = omniva.clock.now();
+  omniva.clock.setTo(AFTER_VICTIMS_RENEWAL);
+  await omniva.passedDatesChecked();
+  await omniva.recordChangesPassedOn();
+  omniva.clock.setTo(before);
+
+  const params = { workspaceId, recordId: subscription.id };
+  const recordNow = async () =>
+    (
+      await user.api.GET('/v1/workspaces/{workspaceId}/records/{recordId}', {
+        params: { path: params },
+      })
+    ).data;
+  const rolled = await recordNow();
+  const { data: history } = await user.api.GET(
+    '/v1/workspaces/{workspaceId}/records/{recordId}/history',
+    { params: { path: params } },
+  );
+  const automaticChangeId = history?.entries.find(
+    ({ action }) => action === 'rolled_forward',
+  )?.automaticChangeId;
+  if (rolled?.fields.renewsOn !== VICTIMS_ROLLED_RENEWAL || automaticChangeId == null) {
+    throw new Error('The victim’s subscription was not rolled forward');
+  }
+  return {
+    params,
+    automaticChangeId,
+    secrets: [title, VICTIMS_ROLLED_RENEWAL],
+    expectUnharmed: async () => {
+      expect(await recordNow()).toEqual(rolled);
+      expect(await historyOf(user, params)).toEqual(history);
+    },
+  };
 }
 
 /** Aims an endpoint that names one record at the victim's vehicle. */
@@ -244,6 +308,25 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
       ),
       expectUnharmed: deliveryUnharmed(victim),
     }),
+
+  // The days the victim's dates fall on stay theirs.
+  listRecordOccurrences: async (victim, omniva) => {
+    const { params, secrets, expectUnharmed } = await rolledSubscriptionOf(victim, omniva);
+    return { params, secrets, expectUnharmed };
+  },
+
+  // Undoing Omniva's change to the victim's record must fail and leave it as Omniva left it.
+  undoAutomaticChange: async (victim, omniva) => {
+    const { params, automaticChangeId, secrets, expectUnharmed } = await rolledSubscriptionOf(
+      victim,
+      omniva,
+    );
+    return {
+      params: { workspaceId: params.workspaceId, automaticChangeId },
+      secrets,
+      expectUnharmed,
+    };
+  },
 
   getRecord: atVictimsVehicle(),
   getRecordHistory: atVictimsVehicle(),

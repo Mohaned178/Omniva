@@ -1,3 +1,4 @@
+export { AutomaticChangeIdSchema } from './automation/automatic-change-id.js';
 export {
   HealthReportSchema,
   type ComponentStatus,
@@ -56,6 +57,17 @@ export {
   type RecordReminderRules,
 } from './records/record-reminder-rules.js';
 export { RecordListQuerySchema, type RecordListQuery } from './records/record-list-query.js';
+export {
+  OccurrenceSchema,
+  RecordOccurrencesSchema,
+  type Occurrence,
+  type RecordOccurrences,
+} from './records/record-occurrences.js';
+export {
+  RecordRecurrenceSchema,
+  RecurrenceRuleSchema,
+  type RecordRecurrence,
+} from './records/record-recurrence.js';
 export { RecordTitleSchema } from './records/record-title.js';
 export {
   RecordListSchema,

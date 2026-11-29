@@ -164,10 +164,11 @@ describe('a Vehicle record', () => {
 
     const at = (hoursLater: number) =>
       new Date(createdAt.getTime() + hoursLater * ONE_HOUR).toISOString();
+    const byUser = { id: expect.any(String) as string, automaticChangeId: null };
     expect(data?.entries).toEqual([
-      { action: 'created', actorUserId: user.id, occurredAt: at(0) },
-      { action: 'updated', actorUserId: user.id, occurredAt: at(1) },
-      { action: 'archived', actorUserId: user.id, occurredAt: at(2) },
+      { ...byUser, action: 'created', actorUserId: user.id, occurredAt: at(0) },
+      { ...byUser, action: 'updated', actorUserId: user.id, occurredAt: at(1) },
+      { ...byUser, action: 'archived', actorUserId: user.id, occurredAt: at(2) },
     ]);
   });
 
@@ -199,7 +200,13 @@ describe('a Vehicle record', () => {
     );
 
     expect(data?.entries).toEqual([
-      { action: 'created', actorUserId: null, occurredAt: expect.any(String) as string },
+      {
+        id: expect.any(String) as string,
+        action: 'created',
+        actorUserId: null,
+        occurredAt: expect.any(String) as string,
+        automaticChangeId: null,
+      },
     ]);
   });
 

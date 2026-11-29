@@ -94,7 +94,8 @@ export function RecordForm({ type, heading, record, cancelPath }: RecordFormProp
         />
         {type.fields.map(({ key, kind }) => {
           const { inputType, inputMode, errorMessage } = FIELD_KIND_INPUTS[kind];
-          if (type.keyDateFields.includes(key)) {
+          // The Key date picker takes calendar dates; a Timed Event's start is kept as written.
+          if (type.keyDateFields.includes(key) && kind === 'date') {
             return (
               <Controller
                 key={key}

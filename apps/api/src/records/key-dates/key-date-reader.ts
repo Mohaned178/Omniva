@@ -1,9 +1,16 @@
 import { Injectable } from '@nestjs/common';
-import { calendarDateOf, type DatedKeyDate } from '@omniva/domain-rules';
+import {
+  calendarDateOf,
+  type DatedKeyDate,
+  type Recurrence,
+  type TimeOfDayIn,
+} from '@omniva/domain-rules';
 import type { CalendarDate } from '@omniva/schemas';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { dateColumnOf } from '../../platform/database/date-column.js';
 import type { DatabaseTransaction } from '../../platform/database/database-transaction.js';
+import { RecordNotFound } from '../errors/record-not-found.js';
+import { storedRecurrenceOf } from '../recurrence/stored-recurrence.js';
 
 /** A record's Key date as reminders see it. */
 export interface RemindableKeyDate {
@@ -13,6 +20,10 @@ export interface RemindableKeyDate {
   readonly date: DatedKeyDate | undefined;
   /** When its reminders come, as days before it. */
   readonly reminderDaysBefore: readonly number[];
+  /** How it repeats, when its occurrences come on their own; its day is then its next one. */
+  readonly recurrence: Recurrence | undefined;
+  /** A Timed Event's local time of day and the time zone it keeps. */
+  readonly time: TimeOfDayIn | undefined;
   readonly record: {
     readonly title: string;
     readonly typeKey: string;
@@ -26,6 +37,10 @@ const REMINDABLE_SELECT = {
   precision: true,
   date: true,
   reminderDaysBefore: true,
+  recurrenceRule: true,
+  recurrenceStartsOn: true,
+  minuteOfDay: true,
+  timeZone: true,
   record: { select: { title: true, typeKey: true, isArchived: true } },
 } as const satisfies Prisma.KeyDateSelect;
 
@@ -59,6 +74,20 @@ export class KeyDateReader {
       select: REMINDABLE_SELECT,
     });
     return rows.map(toRemindable);
+  }
+
+  /** The Key dates of one record, which must be in the workspace. */
+  async ofKnownRecord(
+    transaction: DatabaseTransaction,
+    workspaceId: string,
+    recordId: string,
+  ): Promise<readonly RemindableKeyDate[]> {
+    const record = await transaction.record.findFirst({
+      where: { id: recordId, workspaceId },
+      select: { id: true },
+    });
+    if (record === null) throw new RecordNotFound('No such record.');
+    return this.ofRecord(transaction, workspaceId, recordId);
   }
 
   /**
@@ -97,6 +126,11 @@ function toRemindable(row: KeyDateRow): RemindableKeyDate {
         ? undefined
         : { precision: row.precision, day: calendarDateOf(row.date) },
     reminderDaysBefore: row.reminderDaysBefore,
+    recurrence: storedRecurrenceOf(row),
+    time:
+      row.minuteOfDay === null || row.timeZone === null
+        ? undefined
+        : { minuteOfDay: row.minuteOfDay, timeZone: row.timeZone },
     record: row.record,
   };
 }
