@@ -27,7 +27,7 @@ import { AreaCards } from './area-cards.js';
 
 const RECENT_CHANGES_SHOWN = 10;
 /** How far ahead an area card looks for the next Key date it has coming. */
-const AREA_NEXT_KEY_DATE_DAYS = 365;
+const AREA_NEXT_KEY_DATE_LOOKAHEAD_DAYS = 365;
 
 /**
  * The Overview (spec I124, I125): what needs attention first, then a card for each area in
@@ -123,11 +123,11 @@ export class OverviewOfWorkspace {
     const usage = await this.summaries.areaUsage(transaction, access.workspaceId);
     const coming = await this.keyDates.datedWithin(transaction, access.workspaceId, {
       from: today,
-      to: addCalendarDays(today, AREA_NEXT_KEY_DATE_DAYS),
+      to: addCalendarDays(today, AREA_NEXT_KEY_DATE_LOOKAHEAD_DAYS),
     });
     const cards = usage.map(({ module, recordCount }) => {
       const next = coming.find(({ record }) => record.homeModule === module);
-      return { module, recordCount, nextKeyDate: next === undefined ? null : nextOf(next, today) };
+      return { module, recordCount, nextKeyDate: (next && nextOf(next, today)) ?? null };
     });
     return inUsersOrder(cards, await this.areaCards.arrangementOf(transaction, access));
   }
@@ -162,8 +162,9 @@ function pointerTo({ recordId, fieldKey, record }: RemindableKeyDate) {
   return { recordId, recordTitle: record.title, typeKey: record.typeKey, fieldKey };
 }
 
+/** The Key date as an area's next one; undefined for one with no day, which is never next. */
 function nextOf(keyDate: RemindableKeyDate, today: CalendarDate) {
-  if (keyDate.date === undefined) throw new Error('A dated Key date has a day');
+  if (keyDate.date === undefined) return undefined;
   return {
     ...pointerTo(keyDate),
     date: isoDayOf(keyDate.date.day),

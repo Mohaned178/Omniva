@@ -30,7 +30,7 @@ export function useArrangeAreaCards() {
     mutationFn: async (areas: readonly Pick<AreaCard, 'module' | 'isHidden'>[]) => {
       const { response } = await api.PUT('/v1/workspaces/{workspaceId}/overview/area-cards', {
         params: { path: { workspaceId } },
-        body: { areas: areas.map(({ module, isHidden }) => ({ module, isHidden })) },
+        body: { areas: [...areas] },
       });
       if (!response.ok)
         throw new Error(`Arranging the cards failed with ${String(response.status)}`);
