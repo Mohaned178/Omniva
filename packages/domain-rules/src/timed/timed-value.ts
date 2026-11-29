@@ -2,7 +2,7 @@ import type { CalendarDate } from '@omniva/domain-types';
 import { daysInMonth } from '../calendar/days-in-month.js';
 import { isoDayOf } from '../calendar/iso-day-of.js';
 import { localClockOf } from '../calendar/local-clock.js';
-import { instantAt } from './instant-at.js';
+import { instantAt, type TimeOfDayIn } from './instant-at.js';
 
 const MINUTES_PER_HOUR = 60;
 const HOURS_PER_DAY = 24;
@@ -19,11 +19,8 @@ const TWO_DIGITS = 2;
 const TIMED = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})([+-])(\d{2}):(\d{2})\[([^\]]+)\]$/;
 
 /** A Timed Event's local start in its own time zone (GLOSSARY.md, Timed Event). */
-export interface LocalStart {
+export interface LocalStart extends TimeOfDayIn {
   readonly date: CalendarDate;
-  /** Minutes since local midnight, 0 to 1439. */
-  readonly minuteOfDay: number;
-  readonly timeZone: string;
 }
 
 /** A Timed Event's start: an instant plus the time zone it keeps (CODING_STANDARDS §6). */
@@ -77,7 +74,7 @@ export function parseTimedValue(text: string): TimedValue | undefined {
 
 /** Writes a local start with the offset its instant has, the earlier one if the time is repeated. */
 export function formatTimedValue(start: LocalStart): string {
-  const instant = instantAt(start.date, start.minuteOfDay, start.timeZone);
+  const instant = instantAt(start.date, start);
   const clock = localClockOf(instant, start.timeZone);
   const offset =
     (Date.UTC(clock.date.year, clock.date.month - 1, clock.date.day) - instant.getTime()) /

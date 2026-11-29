@@ -162,6 +162,10 @@ _Avoid_: Approximate date, fuzzy date
 One day a key date falls on. A key date given a new day, or one that recurs, has a new occurrence; reminders are delivered and handled for one occurrence.
 _Avoid_: Instance, event (an Event is a building block)
 
+**Passed key date**:
+A key date whose last day has ended in the user's time zone. Omniva then moves a recurring Event on to its next occurrence, auto-rolls an auto-renewing renewal, or expires an action-required one; any other date simply stays passed.
+_Avoid_: Overdue (a Task past its due day), lapsed
+
 **Recurrence**:
 How the key date of an Obligation, Task or Event repeats: every so many days, weeks, months or years, counted from the day it started, with its next occurrence. A monthly or yearly recurrence on a day a month lacks falls on that month's last day. An Obligation's recurrence is its cycle.
 _Avoid_: Repeat rule, schedule, frequency

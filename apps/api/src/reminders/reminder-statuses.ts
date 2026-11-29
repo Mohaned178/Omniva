@@ -1,11 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import {
-  dayNumberOf,
-  dayOfIso,
-  isOccurrenceOf,
-  isoDayOf,
-  isSnoozeAhead,
-} from '@omniva/domain-rules';
+import { dayOfIso, isEarlierOccurrence, isoDayOf, isSnoozeAhead } from '@omniva/domain-rules';
 import type { ReminderStatus, SetReminderStatusRequest } from '@omniva/schemas';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { Clock } from '../platform/clock/clock.js';
@@ -90,11 +84,10 @@ export class ReminderStatuses {
       throw new KeyDateNotFound('The record has no such Key date on that day.');
     }
     const day = dayOfIso(date);
-    const isEarlierOccurrence =
+    const isEarlier =
       keyDate?.recurrence !== undefined &&
-      dayNumberOf(day) < dayNumberOf(current.day) &&
-      isOccurrenceOf(keyDate.recurrence, day);
-    if (isoDayOf(current.day) !== date && !isEarlierOccurrence) {
+      isEarlierOccurrence(keyDate.recurrence, current.day, day);
+    if (isoDayOf(current.day) !== date && !isEarlier) {
       throw new KeyDateNotFound('The record has no such Key date on that day.');
     }
     return { recordId, fieldKey, occursOn: dateColumnOf(day) };

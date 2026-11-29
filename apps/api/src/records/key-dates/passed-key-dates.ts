@@ -1,9 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import {
   calendarDateOf,
-  dayNumberOf,
   isoDayOf,
-  lastDayOf,
   type DatedKeyDate,
   type KeyDatePassing,
   type Recurrence,
@@ -12,6 +10,7 @@ import type { CalendarDate, LifecycleState } from '@omniva/schemas';
 import { Prisma } from '../../generated/prisma/client.js';
 import type { DatabaseTransaction } from '../../platform/database/database-transaction.js';
 import { ScopedDatabase } from '../../platform/database/scoped-database.js';
+import { lockRecord } from '../lock-record.js';
 import { storedRecurrenceOf } from '../recurrence/stored-recurrence.js';
 
 /** One of a record's Key dates, by its keys. */
@@ -20,7 +19,7 @@ export interface KeyDateKey {
   readonly fieldKey: string;
 }
 
-/** A Key date that has passed, with what its passing calls for (GLOSSARY.md, Auto-roll, Expired). */
+/** A passed Key date and what its passing calls for (GLOSSARY.md, Passed key date). */
 export interface PassedKeyDate extends KeyDateKey {
   readonly passing: KeyDatePassing;
   readonly keyDate: DatedKeyDate;
@@ -78,17 +77,15 @@ export class PassedKeyDates {
 
   /**
    * Locks the record, waiting for any change in progress on it, then reads the Key date as it
-   * is now: what its passing calls for, if it has still passed and still calls for something.
+   * is now: what its passing calls for, if it still calls for something. Whether its day has
+   * passed by now is the caller's to judge, with the day it holds now.
    */
-  async lockIfPassed(
+  async lockWithPassing(
     transaction: DatabaseTransaction,
     workspaceId: string,
     { recordId, fieldKey }: KeyDateKey,
-    today: CalendarDate,
   ): Promise<PassedKeyDate | undefined> {
-    const [record] = await transaction.$queryRaw<{ lifecycleState: LifecycleState | null }[]>`
-      SELECT lifecycle_state AS "lifecycleState" FROM record
-      WHERE workspace_id = ${workspaceId} AND id = ${recordId} FOR UPDATE`;
+    const record = await lockRecord(transaction, workspaceId, recordId);
     if (record === undefined) return undefined;
     const row = await transaction.keyDate.findFirst({
       where: { workspaceId, recordId, fieldKey },
@@ -104,7 +101,6 @@ export class PassedKeyDates {
       return undefined;
     }
     const keyDate: DatedKeyDate = { precision: row.precision, day: calendarDateOf(row.date) };
-    if (dayNumberOf(lastDayOf(keyDate)) >= dayNumberOf(today)) return undefined;
     return {
       recordId,
       fieldKey,

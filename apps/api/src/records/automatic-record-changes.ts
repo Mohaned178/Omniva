@@ -4,44 +4,32 @@ import {
   RecordFieldsSchema,
   type CalendarDate,
   type LifecycleState,
+  type RecordFields,
   type RecordView,
 } from '@omniva/schemas';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { Clock } from '../platform/clock/clock.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
 import { RecordChangeAnnouncer } from './change-notifications/record-change-announcer.js';
-import { exactDayOf } from './key-dates/exact-day-of.js';
-import { KeyDateCollection } from './key-dates/key-date-collection.js';
-import type { KeyDateKey } from './key-dates/passed-key-dates.js';
 import { ChangedSinceAutomaticChange } from './errors/changed-since-automatic-change.js';
+import { exactDayOf } from './key-dates/exact-day-of.js';
+import { KeyDateCollection, type KeyDateOfRecord } from './key-dates/key-date-collection.js';
+import type { KeyDateKey } from './key-dates/passed-key-dates.js';
+import { lockRecord } from './lock-record.js';
 import { RecordChangeLog } from './record-change-log.js';
 import { STORED_RECORD_SELECT, storedRecordOf, toRecordView } from './stored-record.js';
 
-/** A Key date of a record in a workspace. */
-interface KeyDateIn extends KeyDateKey {
-  readonly workspaceId: string;
-}
-
-/** An expiry a member is undoing. */
-interface ExpiryToUndo extends KeyDateKey {
-  /** The state the record had before it expired. */
-  readonly replacedState: LifecycleState;
+/** An automatic change being undone, and what puts the record back as it was. */
+interface Restoring extends KeyDateKey {
   readonly automaticChangeId: string;
-}
-
-/** An auto-roll a member is undoing. */
-interface RollToUndo extends KeyDateKey {
-  /** The renewal's day before the roll, and the day the roll moved it to. */
-  readonly from: CalendarDate;
-  readonly to: CalendarDate;
-  readonly automaticChangeId: string;
+  readonly restore: { readonly fields: RecordFields } | { readonly lifecycleState: LifecycleState };
 }
 
 /**
  * Records core's interface for the changes Omniva makes to records on its own, for Automation
- * (GLOSSARY.md, Automatic change). Each works inside the caller's transaction, which has locked
- * the record, and notes the change there: on the Activity Timeline as made by Omniva, and as a
- * durable change notification (ADR 0008).
+ * (GLOSSARY.md, Automatic change), and for undoing them. Each works inside the caller's
+ * transaction with the record locked, and notes the change there: on the Activity Timeline,
+ * and as a durable change notification (ADR 0008).
  */
 @Injectable()
 export class AutomaticRecordChanges {
@@ -59,7 +47,7 @@ export class AutomaticRecordChanges {
    */
   async moveToNextOccurrence(
     transaction: DatabaseTransaction,
-    change: KeyDateIn & { readonly to: CalendarDate },
+    change: KeyDateOfRecord & { readonly to: CalendarDate },
   ): Promise<void> {
     await this.keyDates.moveToOccurrence(transaction, change);
     await this.announcer.announce(transaction, {
@@ -73,7 +61,7 @@ export class AutomaticRecordChanges {
   /** Moves an auto-renewing renewal on to the occurrence given (GLOSSARY.md, Auto-roll). */
   async rollForward(
     transaction: DatabaseTransaction,
-    change: KeyDateIn & { readonly to: CalendarDate; readonly automaticChangeId: string },
+    change: KeyDateOfRecord & { readonly to: CalendarDate; readonly automaticChangeId: string },
   ): Promise<void> {
     const { workspaceId, recordId, fieldKey, to, automaticChangeId } = change;
     const record = await storedRecordOf(transaction, { workspaceId }, recordId);
@@ -100,7 +88,7 @@ export class AutomaticRecordChanges {
    */
   async expire(
     transaction: DatabaseTransaction,
-    change: KeyDateIn & { readonly automaticChangeId: string },
+    change: KeyDateOfRecord & { readonly automaticChangeId: string },
   ): Promise<void> {
     const { workspaceId, recordId, fieldKey, automaticChangeId } = change;
     const now = this.clock.now();
@@ -108,7 +96,7 @@ export class AutomaticRecordChanges {
       where: { id: recordId },
       data: { lifecycleState: 'expired', updatedAt: now },
     });
-    await this.keyDates.settlePassing(transaction, { workspaceId, recordId, fieldKey });
+    await this.keyDates.clearPassing(transaction, { workspaceId, recordId, fieldKey });
     await this.changeLog.note(transaction, {
       workspaceId,
       recordId,
@@ -120,68 +108,80 @@ export class AutomaticRecordChanges {
   }
 
   /**
-   * Brings an expired record back to the state it had, as the member's own change, if it is
-   * still expired. Its date's passing stays settled: Omniva does not expire it again for it.
-   */
-  async undoExpiry(
-    transaction: DatabaseTransaction,
-    access: WorkspaceAccess,
-    { recordId, fieldKey, replacedState, automaticChangeId }: ExpiryToUndo,
-  ): Promise<RecordView> {
-    const { workspaceId } = access;
-    await lockRecord(transaction, workspaceId, recordId);
-    const record = await storedRecordOf(transaction, access, recordId);
-    if (record.lifecycleState !== 'expired') {
-      throw new ChangedSinceAutomaticChange('The record has been changed since it expired.');
-    }
-    const now = this.clock.now();
-    const restored = await transaction.record.update({
-      where: { id: recordId },
-      data: { lifecycleState: replacedState, updatedAt: now },
-      select: STORED_RECORD_SELECT,
-    });
-    await this.keyDates.settlePassing(transaction, { workspaceId, recordId, fieldKey });
-    await this.changeLog.note(transaction, {
-      workspaceId,
-      recordId,
-      action: 'undone',
-      actorUserId: access.userId,
-      occurredAt: now,
-      automaticChangeId,
-    });
-    return toRecordView(restored);
-  }
-
-  /**
    * Puts a rolled renewal back on the day it had, as the member's own change, if the record
-   * still shows the day the roll moved it to. The renewal's passing is settled: Omniva does
-   * not roll that occurrence again.
+   * still shows the day the roll moved it to. Omniva does not roll that occurrence again.
    */
   async undoRoll(
     transaction: DatabaseTransaction,
     access: WorkspaceAccess,
-    { recordId, fieldKey, from, to, automaticChangeId }: RollToUndo,
+    change: KeyDateKey & {
+      readonly from: CalendarDate;
+      readonly to: CalendarDate;
+      readonly automaticChangeId: string;
+    },
   ): Promise<RecordView> {
-    const { workspaceId } = access;
-    await lockRecord(transaction, workspaceId, recordId);
+    const { recordId, fieldKey, from, to } = change;
+    await lockRecord(transaction, access.workspaceId, recordId);
     const record = await storedRecordOf(transaction, access, recordId);
     const fields = RecordFieldsSchema.parse(record.fields);
     const day = exactDayOf(fields[fieldKey]);
     if (day === undefined || isoDayOf(day) !== isoDayOf(to)) {
-      throw new ChangedSinceAutomaticChange('The date has been changed since it was rolled.');
+      // The user gave it another date, or a later roll moved it on; that change comes first.
+      throw new ChangedSinceAutomaticChange('The date has moved since it was rolled.');
     }
+    await this.keyDates.moveToOccurrence(transaction, {
+      workspaceId: access.workspaceId,
+      recordId,
+      fieldKey,
+      to: from,
+    });
+    return this.restore(transaction, access, {
+      ...change,
+      restore: { fields: { ...fields, [fieldKey]: valueOnDay(fields[fieldKey], from) } },
+    });
+  }
+
+  /**
+   * Brings an expired record back to the state it had, as the member's own change, if it is
+   * still expired. Omniva does not expire it again for that date.
+   */
+  async undoExpiry(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    change: KeyDateKey & {
+      readonly replacedState: LifecycleState;
+      readonly automaticChangeId: string;
+    },
+  ): Promise<RecordView> {
+    const locked = await lockRecord(transaction, access.workspaceId, change.recordId);
+    if (locked?.lifecycleState !== 'expired') {
+      throw new ChangedSinceAutomaticChange('The record has changed since it expired.');
+    }
+    return this.restore(transaction, access, {
+      ...change,
+      restore: { lifecycleState: change.replacedState },
+    });
+  }
+
+  /** Notes that a passed Key date calls for nothing more, as when its change was undone. */
+  async clearPassing(transaction: DatabaseTransaction, keyDate: KeyDateOfRecord): Promise<void> {
+    await this.keyDates.clearPassing(transaction, keyDate);
+  }
+
+  /** Writes what an undo puts back, clears its date's passing and notes the member's undo. */
+  private async restore(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    { recordId, fieldKey, automaticChangeId, restore }: Restoring,
+  ): Promise<RecordView> {
+    const { workspaceId } = access;
     const now = this.clock.now();
     const restored = await transaction.record.update({
       where: { id: recordId },
-      data: {
-        fields: { ...fields, [fieldKey]: valueOnDay(fields[fieldKey], from) },
-        updatedAt: now,
-      },
+      data: { ...restore, updatedAt: now },
       select: STORED_RECORD_SELECT,
     });
-    const keyDate = { workspaceId, recordId, fieldKey };
-    await this.keyDates.moveToOccurrence(transaction, { ...keyDate, to: from });
-    await this.keyDates.settlePassing(transaction, keyDate);
+    await this.keyDates.clearPassing(transaction, { workspaceId, recordId, fieldKey });
     await this.changeLog.note(transaction, {
       workspaceId,
       recordId,
@@ -192,24 +192,6 @@ export class AutomaticRecordChanges {
     });
     return toRecordView(restored);
   }
-
-  /**
-   * Notes that a passed Key date calls for nothing more, as when Omniva made its change for
-   * that occurrence already and the user undid it.
-   */
-  async settlePassing(transaction: DatabaseTransaction, keyDate: KeyDateIn): Promise<void> {
-    await this.keyDates.settlePassing(transaction, keyDate);
-  }
-}
-
-/** Waits for any change in progress on the record, and holds it until the caller commits. */
-async function lockRecord(
-  transaction: DatabaseTransaction,
-  workspaceId: string,
-  recordId: string,
-): Promise<void> {
-  await transaction.$queryRaw`
-    SELECT id FROM record WHERE workspace_id = ${workspaceId} AND id = ${recordId} FOR UPDATE`;
 }
 
 /** The field's value moved to another day, keeping a Timed Event's time and zone. */

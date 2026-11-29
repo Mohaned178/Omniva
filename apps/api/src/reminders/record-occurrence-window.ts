@@ -46,8 +46,7 @@ function occurrencesOf(keyDate: RemindableKeyDate, window: DayWindow): Occurrenc
     fieldKey: keyDate.fieldKey,
     date: isoDayOf(day),
     precision: date.precision,
-    startsAt:
-      time === undefined ? null : instantAt(day, time.minuteOfDay, time.timeZone).toISOString(),
+    startsAt: time === undefined ? null : instantAt(day, time).toISOString(),
     timeZone: time?.timeZone ?? null,
   }));
 }

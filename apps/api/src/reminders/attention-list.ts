@@ -5,7 +5,7 @@ import {
   ATTENTION_LOOKBACK_DAYS,
   calendarDateOf,
   dayNumberOf,
-  isOccurrenceOf,
+  isEarlierOccurrence,
   isOnAttentionList,
   isoDayOf,
   type DatedKeyDate,
@@ -150,12 +150,9 @@ function earlierOccurrenceItemsOf(
   if (recurrence === undefined || date === undefined) return [];
   return deliveries.flatMap((delivery) => {
     const day = calendarDateOf(delivery.occursOn);
-    const isEarlierOccurrence =
-      delivery.recordId === keyDate.recordId &&
-      delivery.fieldKey === keyDate.fieldKey &&
-      dayNumberOf(day) < dayNumberOf(date.day) &&
-      isOccurrenceOf(recurrence, day);
-    if (!isEarlierOccurrence) return [];
+    const isOfThisKeyDate =
+      delivery.recordId === keyDate.recordId && delivery.fieldKey === keyDate.fieldKey;
+    if (!isOfThisKeyDate || !isEarlierOccurrence(recurrence, date.day, day)) return [];
     const handling = handlingOf(
       handlings.find(sameOccurrenceAs(keyDate, { precision: 'exact', day })),
     );

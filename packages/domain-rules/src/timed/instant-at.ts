@@ -4,13 +4,20 @@ import { localClockOf } from '../calendar/local-clock.js';
 
 const MILLISECONDS_PER_MINUTE = 60_000;
 
+/** A Timed Event's local time of day and the time zone it keeps (GLOSSARY.md, Timed Event). */
+export interface TimeOfDayIn {
+  /** Minutes since local midnight, 0 to 1439. */
+  readonly minuteOfDay: number;
+  readonly timeZone: string;
+}
+
 /**
  * The instant a local time of day on a date falls on in an IANA time zone, by its own clocks:
  * how a Timed Event's occurrence keeps its local time across daylight-saving changes (GLOSSARY.md,
  * Timed Event). As RFC 5545 has it, a time the clocks pass twice is the first of the two, and a
  * time they skip is moved on by the length of the gap (02:30 becomes 03:30).
  */
-export function instantAt(date: CalendarDate, minuteOfDay: number, timeZone: string): Date {
+export function instantAt(date: CalendarDate, { minuteOfDay, timeZone }: TimeOfDayIn): Date {
   const asIfUtc =
     Date.UTC(date.year, date.month - 1, date.day) + minuteOfDay * MILLISECONDS_PER_MINUTE;
   // Within a day of it the zone keeps at most two offsets: the one before a change and after.

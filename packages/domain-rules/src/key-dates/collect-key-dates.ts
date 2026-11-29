@@ -1,13 +1,7 @@
 import type { CalendarDate } from '@omniva/domain-types';
+import type { TimeOfDayIn } from '../timed/instant-at.js';
 import { parseTimedValue } from '../timed/timed-value.js';
 import { parseDateValue } from './parse-date-value.js';
-
-/** A Timed Event's local time of day and the time zone it keeps (GLOSSARY.md, Timed Event). */
-export interface TimeOfDayIn {
-  /** Minutes since local midnight, 0 to 1439. */
-  readonly minuteOfDay: number;
-  readonly timeZone: string;
-}
 
 /** A record's Key date as the collection holds it. */
 export type CollectedKeyDate =

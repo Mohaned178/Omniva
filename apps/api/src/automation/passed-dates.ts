@@ -67,7 +67,7 @@ export class PassedDates {
     key: KeyDateKey,
     today: CalendarDate,
   ): Promise<void> {
-    const passed = await this.passed.lockIfPassed(tx, workspaceId, key, today);
+    const passed = await this.passed.lockWithPassing(tx, workspaceId, key);
     if (passed === undefined) return;
     const outcome = outcomeOfPassing({
       passing: passed.passing,
@@ -109,7 +109,7 @@ export class PassedDates {
 
   /**
    * Makes an automatic change for the occurrence that passed, once: if one was made for it
-   * already, and perhaps undone since, the Key date's passing is settled instead.
+   * already, and perhaps undone since, the Key date's passing is cleared instead.
    */
   private async makeOnce(
     tx: DatabaseTransaction,
@@ -121,7 +121,7 @@ export class PassedDates {
       madeAt: this.clock.now(),
     });
     if (automaticChangeId === undefined) {
-      await this.records.settlePassing(tx, change);
+      await this.records.clearPassing(tx, change);
       return;
     }
     await make(automaticChangeId);

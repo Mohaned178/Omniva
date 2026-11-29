@@ -3,11 +3,12 @@ import type { RecordRecurrence } from '@omniva/schemas';
 import { dateColumnOf } from '../../platform/database/date-column.js';
 import { storedRecurrenceOf } from './stored-recurrence.js';
 
-/** A record's recurrence as Records core keeps it (GLOSSARY.md, Recurrence). */
-export interface KeptRecurrence {
-  /** The rule, and the day it counts from: the date the user last gave, which auto-rolls keep. */
-  readonly recurrence: Recurrence;
-  /** Whether an Obligation renews automatically; undefined for a Task or Event. */
+/**
+ * A record's recurrence as Records core keeps it (GLOSSARY.md, Recurrence): its rule, counted
+ * from the day the user last gave the date, which auto-rolls keep, and whether an Obligation
+ * renews automatically (undefined for a Task or Event).
+ */
+export interface KeptRecurrence extends Recurrence {
   readonly isAutoRenewing: boolean | undefined;
 }
 
@@ -21,7 +22,7 @@ export interface RecurrenceColumns {
 export function keptRecurrenceOf(columns: RecurrenceColumns): KeptRecurrence | undefined {
   const recurrence = storedRecurrenceOf(columns);
   if (recurrence === undefined) return undefined;
-  return { recurrence, isAutoRenewing: columns.isAutoRenewing ?? undefined };
+  return { ...recurrence, isAutoRenewing: columns.isAutoRenewing ?? undefined };
 }
 
 export function recurrenceColumnsOf(kept: KeptRecurrence | undefined): RecurrenceColumns {
@@ -29,8 +30,8 @@ export function recurrenceColumnsOf(kept: KeptRecurrence | undefined): Recurrenc
     return { recurrenceRule: null, recurrenceStartsOn: null, isAutoRenewing: null };
   }
   return {
-    recurrenceRule: formatRecurrenceRule(kept.recurrence.rule),
-    recurrenceStartsOn: dateColumnOf(kept.recurrence.startsOn),
+    recurrenceRule: formatRecurrenceRule(kept.rule),
+    recurrenceStartsOn: dateColumnOf(kept.startsOn),
     isAutoRenewing: kept.isAutoRenewing ?? null,
   };
 }
@@ -39,7 +40,7 @@ export function recurrenceColumnsOf(kept: KeptRecurrence | undefined): Recurrenc
 export function recurrenceViewOf(kept: KeptRecurrence | undefined): RecordRecurrence | null {
   if (kept === undefined) return null;
   return {
-    rule: formatRecurrenceRule(kept.recurrence.rule),
+    rule: formatRecurrenceRule(kept.rule),
     ...(kept.isAutoRenewing !== undefined && { isAutoRenewing: kept.isAutoRenewing }),
   };
 }

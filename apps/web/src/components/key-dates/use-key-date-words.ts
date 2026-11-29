@@ -2,6 +2,7 @@ import {
   calendarDateOf,
   daysUntil,
   distanceInWords,
+  keyDateValueOf,
   parseDateValue,
   parseTimedValue,
 } from '@omniva/domain-rules';
@@ -39,12 +40,6 @@ export function useKeyDateWords() {
     const value = keyDateValueOf(text);
     return value ? wordsFor(value) : undefined;
   };
-}
-
-/** A Key date's value; a Timed Event's start counts as the day it falls on in its own zone. */
-function keyDateValueOf(text: string): DateValue | undefined {
-  const timed = parseTimedValue(text);
-  return timed === undefined ? parseDateValue(text) : { precision: 'exact', date: timed.date };
 }
 
 /** Shows a date as the user gave it, in their locale: "Jun 30, 2027", "March 2027". */

@@ -10,7 +10,7 @@ export interface RecurrenceRule {
 }
 
 /** Every 99 years is already beyond a life; anything larger is a typo. */
-export const MAX_RECURRENCE_INTERVAL = 99;
+const MAX_RECURRENCE_INTERVAL = 99;
 
 const ICALENDAR_FREQUENCY: Readonly<Record<RecurrenceFrequency, string>> = {
   daily: 'DAILY',
@@ -20,12 +20,14 @@ const ICALENDAR_FREQUENCY: Readonly<Record<RecurrenceFrequency, string>> = {
 };
 
 /** FREQ first, then an optional INTERVAL without leading zeros: the form Omniva writes. */
-const RULE = /^FREQ=(DAILY|WEEKLY|MONTHLY|YEARLY)(?:;INTERVAL=([1-9]\d?))?$/;
+const RULE = /^FREQ=(DAILY|WEEKLY|MONTHLY|YEARLY)(?:;INTERVAL=([1-9]\d*))?$/;
 
 /**
- * Reads the iCalendar RRULE subset Omniva repeats by (RFC 5545): FREQ, and INTERVAL up to 99.
- * Anything more (COUNT, UNTIL, BY… parts) is refused rather than half-understood, so a stored
- * rule always means exactly what Omniva does with it.
+ * Reads the iCalendar RRULE subset Omniva repeats by (RFC 5545): FREQ, and INTERVAL up to
+ * `MAX_RECURRENCE_INTERVAL`. Anything more (COUNT, UNTIL, BY… parts) is refused rather than
+ * half-understood. One reading differs from RFC 5545: a monthly or yearly cycle from a day a
+ * month lacks lands on that month's last day (`occurrenceAt`), where RFC 5545 skips the month,
+ * so whatever writes Omniva's recurrences out for other calendars must say so with BYSETPOS.
  */
 export function parseRecurrenceRule(text: string): RecurrenceRule | undefined {
   const match = RULE.exec(text);
@@ -33,8 +35,9 @@ export function parseRecurrenceRule(text: string): RecurrenceRule | undefined {
   const frequency = RECURRENCE_FREQUENCIES.find(
     (candidate) => ICALENDAR_FREQUENCY[candidate] === match[1],
   );
-  if (frequency === undefined) return undefined;
-  return { frequency, interval: match[2] === undefined ? 1 : Number(match[2]) };
+  const interval = match[2] === undefined ? 1 : Number(match[2]);
+  if (frequency === undefined || interval > MAX_RECURRENCE_INTERVAL) return undefined;
+  return { frequency, interval };
 }
 
 /** The rule as an iCalendar RRULE, always naming its interval. */

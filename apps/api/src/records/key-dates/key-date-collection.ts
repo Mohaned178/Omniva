@@ -5,6 +5,7 @@ import {
   formatRecurrenceRule,
   nextOccurrenceOnOrAfter,
   passingOf,
+  repeatsOnItsOwn,
   type CollectedKeyDate,
   type KeyDatePassing,
 } from '@omniva/domain-rules';
@@ -19,6 +20,7 @@ import {
 import { dateColumnOf } from '../../platform/database/date-column.js';
 import type { DatabaseTransaction } from '../../platform/database/database-transaction.js';
 import type { KeptRecurrence } from '../recurrence/kept-recurrence.js';
+import { keyDateRoleOf } from './key-date-roles.js';
 
 interface RecordKeyDates {
   readonly workspaceId: string;
@@ -33,8 +35,8 @@ interface RecordKeyDates {
   readonly now: Date;
 }
 
-/** One of a record's Key dates. */
-interface KeyDateOfRecord {
+/** One of a record's Key dates, in its workspace. */
+export interface KeyDateOfRecord {
   readonly workspaceId: string;
   readonly recordId: string;
   readonly fieldKey: string;
@@ -70,8 +72,8 @@ export class KeyDateCollection {
     });
   }
 
-  /** Notes that what the Key date's passing called for has been dealt with. */
-  async settlePassing(
+  /** Clears what the Key date's passing calls for, once it has been dealt with. */
+  async clearPassing(
     transaction: DatabaseTransaction,
     { workspaceId, recordId, fieldKey }: KeyDateOfRecord,
   ): Promise<void> {
@@ -95,33 +97,29 @@ function rowOf(keyDate: CollectedKeyDate, record: RecordKeyDates) {
       reminderDaysBefore,
     };
   }
-  const repeats = repeatsOnItsOwn(keyDate.field, record);
+  const repeats = repeatsOnItsOwnOf(keyDate.field, record);
   const passing = passingOfKeyDate(keyDate.field, repeats, record);
   return {
     fieldKey: keyDate.field,
     precision: keyDate.precision,
     date: dateColumnOf(dayHeld(keyDate.day, passing, repeats, record.now)),
     reminderDaysBefore,
-    recurrenceRule: repeats === undefined ? null : formatRecurrenceRule(repeats.recurrence.rule),
-    recurrenceStartsOn: repeats === undefined ? null : dateColumnOf(repeats.recurrence.startsOn),
+    recurrenceRule: repeats === undefined ? null : formatRecurrenceRule(repeats.rule),
+    recurrenceStartsOn: repeats === undefined ? null : dateColumnOf(repeats.startsOn),
     minuteOfDay: keyDate.time?.minuteOfDay ?? null,
     timeZone: keyDate.time?.timeZone ?? null,
     passing: passing ?? null,
   };
 }
 
-/**
- * The recurrence the collection holds for a Key date: only where its occurrences come on their
- * own. An Obligation that needs the user to renew it has a cycle, but its next renewal is not
- * real until the user enters it, so its date is one occurrence alone.
- */
-function repeatsOnItsOwn(
+/** The recurrence the collection holds for a Key date: only where occurrences come on their own. */
+function repeatsOnItsOwnOf(
   field: string,
   { type, recurrence }: RecordKeyDates,
 ): KeptRecurrence | undefined {
   if (field !== type.recurringKeyDateField || recurrence === undefined) return undefined;
-  if (type.block === 'obligation' && recurrence.isAutoRenewing !== true) return undefined;
-  return recurrence;
+  const isAutoRenewing = recurrence.isAutoRenewing === true;
+  return repeatsOnItsOwn({ block: type.block, isAutoRenewing }) ? recurrence : undefined;
 }
 
 function passingOfKeyDate(
@@ -131,18 +129,12 @@ function passingOfKeyDate(
 ): KeyDatePassing | undefined {
   return passingOf({
     block: type.block,
-    role: roleOf(type, field),
+    role: keyDateRoleOf(type, field),
     lifecycleState: lifecycleState ?? undefined,
     isArchived,
     hasRecurrence: repeats !== undefined,
     isAutoRenewing: repeats?.isAutoRenewing === true,
   });
-}
-
-function roleOf(type: TypeDefinition, field: string) {
-  if (field === type.recurringKeyDateField) return 'recurring' as const;
-  if (field === type.expiryKeyDateField) return 'expiry' as const;
-  return undefined;
 }
 
 /**
@@ -157,5 +149,5 @@ function dayHeld(
   now: Date,
 ): CalendarDate {
   if (passing !== 'next_occurrence' || repeats === undefined) return day;
-  return nextOccurrenceOnOrAfter(repeats.recurrence, daysTodayCanBe(now).earliest);
+  return nextOccurrenceOnOrAfter(repeats, daysTodayCanBe(now).earliest);
 }

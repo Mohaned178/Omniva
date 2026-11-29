@@ -1,8 +1,9 @@
 import { DomainError } from '../../platform/errors/domain-error.js';
 
 /**
- * The record no longer shows what an automatic change left, because the user has changed it
- * since; undoing the change now would overwrite their own change, so it is refused.
+ * The record no longer shows what an automatic change left: the user has changed it since, or
+ * a later automatic change has. Undoing it now would overwrite that later change, so it is
+ * refused; the later change is undone first.
  */
 export class ChangedSinceAutomaticChange extends DomainError {
   readonly kind = 'conflict';

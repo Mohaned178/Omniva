@@ -74,7 +74,7 @@ Actor: **visitor** (not signed in), **user** (signed in; Owner of their personal
 32. As a user, I want a general fallback area for records that fit no module, so that I can store anything.
 33. As a user, I want to add custom fields and tags to any record, so that I can capture details the Type doesn't have.
 34. As a user, I want to archive a record, keeping its links and history, so that finished things stop cluttering the Overview but stay findable.
-35. As a user, I want to see a record's lifecycle state (an Item owned or disposed; an Obligation active, ending or ended; a Document valid or expired; a Task open or done; a Plan upcoming, in progress or past), so that I know where each thing stands.
+35. As a user, I want to see a record's lifecycle state (an Item owned or disposed; an Obligation active, ending, ended or expired; a Document valid or expired; a Task open or done; a Plan upcoming, in progress or past), so that I know where each thing stands.
 36. As a user, I want to delete a record after seeing everything linked to it, with nothing deleted silently, so that I stay in control.
 37. As a user, I want deletion to remove the record's content everywhere, including its history, so that "delete" really means delete.
 38. As a user, I want a "Me" record created for me automatically in the People directory, so that policies can cover me and identity documents can be mine.
@@ -262,7 +262,7 @@ Actor: **visitor** (not signed in), **user** (signed in; Owner of their personal
   - Travel (light): Trip (Plan), Booking (Event with attached Document).
   - Social (minimal): Person, including the automatic "Me".
   - General fallback area for custom types that fit no module.
-- **Lifecycle states** per block: Item owned/disposed; Obligation active/ending/ended; Document valid/expired; Task open/done; Plan upcoming/in progress/past. Archived is a separate universal flag.
+- **Lifecycle states** per block: Item owned/disposed; Obligation active/ending/ended/expired; Document valid/expired; Task open/done; Plan upcoming/in progress/past. Archived is a separate universal flag.
 - **Key dates** live in one dedicated collection (record, kind, date, precision exact or month-only, or missing), maintained by Records core whenever a date field changes. An Event's start is also a Key date. Reminders, the calendar and the Overview read only from this collection.
 - **Recurrence** for Obligations (cycle and next renewal), Tasks and Events only, stored as iCalendar RRULE plus next occurrence; occurrences generated for a rolling window of about 13 months. Date-only Key dates have no time zone; timed Events keep theirs.
 - **Money:** integer minor units plus currency code per Money record; each workspace has a main currency; conversions record rate, date and source and are marked approximate. Money records are **projected** (generated from an Obligation's cycle, never paid, never confirmed) or **recorded** (entered or confirmed by the user). There is no "paid" state.

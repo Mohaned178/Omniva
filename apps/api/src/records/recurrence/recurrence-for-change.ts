@@ -45,14 +45,12 @@ export function recurrenceForChange({
 
   const keepsItsStart =
     current?.recurrence !== undefined && fields[field] === current.fields[field];
-  const startsOn = keepsItsStart ? current.recurrence.recurrence.startsOn : day;
-  return { recurrence: { rule: cycle.rule, startsOn }, isAutoRenewing: cycle.isAutoRenewing };
+  const startsOn = keepsItsStart ? current.recurrence.startsOn : day;
+  return { rule: cycle.rule, startsOn, isAutoRenewing: cycle.isAutoRenewing };
 }
 
 function currentCycleOf(kept: KeptRecurrence | undefined): Cycle | undefined {
-  return kept === undefined
-    ? undefined
-    : { rule: kept.recurrence.rule, isAutoRenewing: kept.isAutoRenewing };
+  return kept === undefined ? undefined : { rule: kept.rule, isAutoRenewing: kept.isAutoRenewing };
 }
 
 /** The cycle asked for; none when the request clears it. */

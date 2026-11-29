@@ -155,6 +155,36 @@ describe('Recurrence', () => {
       expect(response.status).toBe(400);
     });
 
+    it('fits Omniva’s default reminders to a cycle given later, and back when it changes again', async () => {
+      const { data: created } = await create(subscription({ renewsOn: '2027-03-31' }));
+      const recordId = created?.id ?? '';
+
+      const monthly = await update(recordId, {
+        recurrence: { rule: 'FREQ=MONTHLY', isAutoRenewing: true },
+      });
+      const yearly = await update(recordId, {
+        recurrence: { rule: 'FREQ=YEARLY', isAutoRenewing: true },
+      });
+
+      expect(created?.reminderRules).toEqual([{ keyDateField: 'renewsOn', daysBefore: 30 }]);
+      expect(monthly.response.status).toBe(200);
+      expect(monthly.data?.reminderRules).toEqual([]);
+      expect(yearly.data?.reminderRules).toEqual([{ keyDateField: 'renewsOn', daysBefore: 30 }]);
+    });
+
+    it('refuses a cycle that the user’s own reminder would come too early for', async () => {
+      const { data: created } = await create({
+        ...subscription({ renewsOn: '2027-03-31' }),
+        reminderRules: [{ keyDateField: 'renewsOn', daysBefore: 45 }],
+      });
+
+      const { response } = await update(created?.id ?? '', {
+        recurrence: { rule: 'FREQ=MONTHLY', isAutoRenewing: true },
+      });
+
+      expect(response.status).toBe(400);
+    });
+
     it('leaves out a default reminder that would come before the occurrence before it', async () => {
       const monthly = await create(
         subscription({ renewsOn: '2027-03-31' }, { rule: 'FREQ=MONTHLY', isAutoRenewing: true }),

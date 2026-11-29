@@ -1,12 +1,12 @@
 import type { Block, LifecycleState } from '@omniva/domain-types';
+import { repeatsOnItsOwn } from '../recurrence/repeats-on-its-own.js';
 
 /**
  * What Omniva does once a Key date has passed: move a recurring Event on to its next
  * occurrence, roll an auto-renewing renewal forward (GLOSSARY.md, Auto-roll), or expire the
  * record of an action-required renewal (GLOSSARY.md, Expired).
  */
-export const KEY_DATE_PASSINGS = ['next_occurrence', 'auto_roll', 'expiry'] as const;
-export type KeyDatePassing = (typeof KEY_DATE_PASSINGS)[number];
+export type KeyDatePassing = 'next_occurrence' | 'auto_roll' | 'expiry';
 
 /** The part a Key date plays for its Type: the date that repeats, or the date it expires on. */
 export type KeyDateRole = 'recurring' | 'expiry';
@@ -54,11 +54,12 @@ export function passingOf(sources: PassingSources): KeyDatePassing | undefined {
 
 /** An auto-renewing renewal rolls forward; every other one needs the user's new date. */
 function renewalPassingOf({
+  block,
   role,
   lifecycleState,
   hasRecurrence,
   isAutoRenewing,
 }: PassingSources): KeyDatePassing | undefined {
   if (role !== 'recurring' || lifecycleState !== 'active') return undefined;
-  return hasRecurrence && isAutoRenewing ? 'auto_roll' : 'expiry';
+  return hasRecurrence && repeatsOnItsOwn({ block, isAutoRenewing }) ? 'auto_roll' : 'expiry';
 }

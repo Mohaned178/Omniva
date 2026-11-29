@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import { longestReminderLead } from '@omniva/domain-rules';
 import type { ReminderRule, TypeDefinition } from '@omniva/schemas';
 import { InvalidInput } from '../../platform/http/invalid-input.js';
@@ -23,6 +24,30 @@ export function defaultRemindersWithinCycle({
 }
 
 /**
+ * The record's reminders once its cycle may have changed. While they are still the defaults
+ * Omniva fitted to the old cycle, they are fitted to the new one, so giving a subscription a
+ * monthly cycle drops its "30 days before" default and a yearly one brings it back. The user's
+ * own reminders stay as they are, for `assertRemindersWithinCycle` to judge.
+ */
+export function remindersAfterCycleChange({
+  type,
+  reminderRules,
+  before,
+  recurrence,
+}: RemindersOfRecurrence & {
+  readonly before: KeptRecurrence | undefined;
+}): readonly ReminderRule[] {
+  const defaults = type.defaultReminderRules;
+  const fittedBefore = defaultRemindersWithinCycle({
+    type,
+    recurrence: before,
+    reminderRules: defaults,
+  });
+  if (!isDeepStrictEqual(reminderRules, fittedBefore)) return reminderRules;
+  return defaultRemindersWithinCycle({ type, recurrence, reminderRules: defaults });
+}
+
+/**
  * Refuses the user's own reminder on a repeating date that would come before the occurrence
  * before it: Omniva could only send it once that earlier occurrence had passed, so late.
  */
@@ -42,5 +67,5 @@ function fitsTheCycle(
   { keyDateField, daysBefore }: ReminderRule,
 ): boolean {
   if (recurrence === undefined || keyDateField !== type.recurringKeyDateField) return true;
-  return daysBefore <= longestReminderLead(recurrence.recurrence.rule);
+  return daysBefore <= longestReminderLead(recurrence.rule);
 }
