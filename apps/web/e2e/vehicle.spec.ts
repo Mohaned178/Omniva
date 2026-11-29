@@ -37,7 +37,7 @@ test.describe('a vehicle in Assets & Possessions', () => {
     await expect(page.getByLabel('Model')).toHaveValue('Corolla');
     await page.getByLabel('Model').fill('Yaris');
     await page.getByRole('button', { name: 'Save' }).click();
-    await expect(page.getByText('Yaris')).toBeVisible();
+    await expect(page.getByText('Yaris', { exact: true })).toBeVisible();
     await expect(historyOf(page)).toHaveText([/Created by you/, /Edited by you/]);
 
     await page.getByRole('link', { name: 'Assets & Possessions' }).click();
