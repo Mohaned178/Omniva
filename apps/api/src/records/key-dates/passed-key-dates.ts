@@ -9,7 +9,7 @@ import {
   type KeyDatePassing,
   type Recurrence,
 } from '@omniva/domain-rules';
-import type { CalendarDate } from '@omniva/schemas';
+import type { CalendarDate, LifecycleState } from '@omniva/schemas';
 import { Prisma } from '../../generated/prisma/client.js';
 import type { DatabaseTransaction } from '../../platform/database/database-transaction.js';
 import { ScopedDatabase } from '../../platform/database/scoped-database.js';
@@ -25,6 +25,8 @@ export interface PassedKeyDate extends KeyDateKey {
   readonly passing: KeyDatePassing;
   readonly keyDate: DatedKeyDate;
   readonly recurrence: Recurrence | undefined;
+  /** The record's lifecycle state now, which an expiry replaces. */
+  readonly lifecycleState: LifecycleState | null;
 }
 
 /**
@@ -82,8 +84,10 @@ export class PassedKeyDates {
     { recordId, fieldKey }: KeyDateKey,
     today: CalendarDate,
   ): Promise<PassedKeyDate | undefined> {
-    await transaction.$queryRaw`
-      SELECT id FROM record WHERE workspace_id = ${workspaceId} AND id = ${recordId} FOR UPDATE`;
+    const [record] = await transaction.$queryRaw<{ lifecycleState: LifecycleState | null }[]>`
+      SELECT lifecycle_state AS "lifecycleState" FROM record
+      WHERE workspace_id = ${workspaceId} AND id = ${recordId} FOR UPDATE`;
+    if (record === undefined) return undefined;
     const row = await transaction.keyDate.findFirst({
       where: { workspaceId, recordId, fieldKey },
       select: {
@@ -99,7 +103,14 @@ export class PassedKeyDates {
     }
     const keyDate: DatedKeyDate = { precision: row.precision, day: calendarDateOf(row.date) };
     if (dayNumberOf(lastDayOf(keyDate)) >= dayNumberOf(today)) return undefined;
-    return { recordId, fieldKey, passing: row.passing, keyDate, recurrence: recurrenceOf(row) };
+    return {
+      recordId,
+      fieldKey,
+      passing: row.passing,
+      keyDate,
+      recurrence: recurrenceOf(row),
+      lifecycleState: record.lifecycleState,
+    };
   }
 }
 

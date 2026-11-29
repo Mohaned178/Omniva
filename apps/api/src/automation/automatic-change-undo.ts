@@ -50,7 +50,13 @@ export class AutomaticChangeUndo {
           automaticChangeId: change.id,
         });
       case 'expiry':
-        throw new Error('Undoing an expiry is not supported yet');
+        if (change.replacedState === undefined) throw new Error('An expiry replaced no state');
+        return this.records.undoExpiry(transaction, access, {
+          recordId: change.recordId,
+          fieldKey: change.fieldKey,
+          replacedState: change.replacedState,
+          automaticChangeId: change.id,
+        });
       default: {
         const unknownKind: never = change.kind;
         throw new Error(`Unknown automatic change ${String(unknownKind)}`);

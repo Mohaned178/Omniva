@@ -86,7 +86,22 @@ export class PassedDates {
         await this.records.rollForward(tx, { ...keyDate, to: outcome.to, automaticChangeId });
         return;
       }
-      case 'expiry':
+      case 'expiry': {
+        if (passed.lifecycleState === null) throw new Error('Only a record in use expires');
+        const automaticChangeId = await this.changeLog.makeOnce(tx, {
+          ...keyDate,
+          occursOn: passed.keyDate.day,
+          kind: 'expiry',
+          replacedState: passed.lifecycleState,
+          madeAt: this.clock.now(),
+        });
+        if (automaticChangeId === undefined) {
+          await this.records.settlePassing(tx, keyDate);
+          return;
+        }
+        await this.records.expire(tx, { ...keyDate, automaticChangeId });
+        return;
+      }
       case 'next_occurrence':
         return;
       default: {

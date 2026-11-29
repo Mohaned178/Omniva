@@ -1,6 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { formatTimedValue, isoDayOf, parseTimedValue } from '@omniva/domain-rules';
-import { RecordFieldsSchema, type CalendarDate, type RecordView } from '@omniva/schemas';
+import {
+  RecordFieldsSchema,
+  type CalendarDate,
+  type LifecycleState,
+  type RecordView,
+} from '@omniva/schemas';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { Clock } from '../platform/clock/clock.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
@@ -14,6 +19,13 @@ import { STORED_RECORD_SELECT, storedRecordOf, toRecordView } from './stored-rec
 /** A Key date of a record in a workspace. */
 interface KeyDateIn extends KeyDateKey {
   readonly workspaceId: string;
+}
+
+/** An expiry a member is undoing. */
+interface ExpiryToUndo extends KeyDateKey {
+  /** The state the record had before it expired. */
+  readonly replacedState: LifecycleState;
+  readonly automaticChangeId: string;
 }
 
 /** An auto-roll a member is undoing. */
@@ -60,6 +72,64 @@ export class AutomaticRecordChanges {
       occurredAt: now,
       automaticChangeId,
     });
+  }
+
+  /**
+   * Marks the record expired once its action-required renewal has passed (GLOSSARY.md,
+   * Expired). Its date stays as it was: only the user can give it a new one.
+   */
+  async expire(
+    transaction: DatabaseTransaction,
+    change: KeyDateIn & { readonly automaticChangeId: string },
+  ): Promise<void> {
+    const { workspaceId, recordId, fieldKey, automaticChangeId } = change;
+    const now = this.clock.now();
+    await transaction.record.update({
+      where: { id: recordId },
+      data: { lifecycleState: 'expired', updatedAt: now },
+    });
+    await this.keyDates.settlePassing(transaction, { workspaceId, recordId, fieldKey });
+    await this.changeLog.note(transaction, {
+      workspaceId,
+      recordId,
+      action: 'expired',
+      actorUserId: null,
+      occurredAt: now,
+      automaticChangeId,
+    });
+  }
+
+  /**
+   * Brings an expired record back to the state it had, as the member's own change, if it is
+   * still expired. Its date's passing stays settled: Omniva does not expire it again for it.
+   */
+  async undoExpiry(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    { recordId, fieldKey, replacedState, automaticChangeId }: ExpiryToUndo,
+  ): Promise<RecordView> {
+    const { workspaceId } = access;
+    await lockRecord(transaction, workspaceId, recordId);
+    const record = await storedRecordOf(transaction, access, recordId);
+    if (record.lifecycleState !== 'expired') {
+      throw new ChangedSinceAutomaticChange('The record has been changed since it expired.');
+    }
+    const now = this.clock.now();
+    const restored = await transaction.record.update({
+      where: { id: recordId },
+      data: { lifecycleState: replacedState, updatedAt: now },
+      select: STORED_RECORD_SELECT,
+    });
+    await this.keyDates.settlePassing(transaction, { workspaceId, recordId, fieldKey });
+    await this.changeLog.note(transaction, {
+      workspaceId,
+      recordId,
+      action: 'undone',
+      actorUserId: access.userId,
+      occurredAt: now,
+      automaticChangeId,
+    });
+    return toRecordView(restored);
   }
 
   /**
