@@ -157,7 +157,7 @@ A stored connection between two records in the same workspace, of a named Relati
 _Avoid_: Reference, association, relation
 
 **Relationship**:
-The named kind of a Link: attached to, costs, covers, maintains, part of, involves, located at, results in, replaces, related to.
+The named kind of a Link: attached to, costs, covers, maintains, part of, involves, located at, replaces, related to.
 _Avoid_: Link type, edge
 
 **Connection suggestion**:
