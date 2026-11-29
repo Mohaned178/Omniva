@@ -6,7 +6,7 @@ import { dateColumnOf } from '../platform/database/date-column.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
 
 /** An automatic change Omniva is about to make, for the occurrence of a Key date that passed. */
-interface AutomaticChangeToMake {
+export interface AutomaticChangeToMake {
   readonly workspaceId: string;
   readonly recordId: string;
   readonly fieldKey: string;

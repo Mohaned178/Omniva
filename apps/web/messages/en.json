@@ -305,7 +305,7 @@
     },
     "history": {
       "heading": "History",
-      "entry": "{action, select, created {Created} updated {Edited} archived {Archived} other {Unarchived}} {actor, select, you {by you} omniva {by Omniva} other {by another member}}, {time}"
+      "entry": "{action, select, created {Created} updated {Edited} archived {Archived} unarchived {Unarchived} rolled_forward {Renewal date moved on} expired {Marked expired} undone {Change undone} other {Changed}} {actor, select, you {by you} omniva {by Omniva} other {by another member}}, {time}"
     },
     "form": {
       "editHeading": "Edit {title}",

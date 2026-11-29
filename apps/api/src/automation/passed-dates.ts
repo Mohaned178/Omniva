@@ -8,7 +8,7 @@ import { errorName } from '../platform/errors/error-name.js';
 import { AutomaticRecordChanges } from '../records/automatic-record-changes.js';
 import { PassedKeyDates, type KeyDateKey } from '../records/key-dates/passed-key-dates.js';
 import { WorkspaceNotificationTimes } from '../workspaces/workspace-notification-times.js';
-import { AutomaticChangeLog } from './automatic-change-log.js';
+import { AutomaticChangeLog, type AutomaticChangeToMake } from './automatic-change-log.js';
 
 /**
  * What Omniva does about Key dates once they have passed, in each workspace's own time zone
@@ -70,45 +70,53 @@ export class PassedDates {
     });
     if (outcome === undefined) return;
     const keyDate = { workspaceId, ...key };
+    const occursOn = passed.keyDate.day;
     switch (outcome.passing) {
-      case 'auto_roll': {
-        const automaticChangeId = await this.changeLog.makeOnce(tx, {
-          ...keyDate,
-          occursOn: passed.keyDate.day,
-          kind: 'auto_roll',
-          rolledTo: outcome.to,
-          madeAt: this.clock.now(),
-        });
-        if (automaticChangeId === undefined) {
-          await this.records.settlePassing(tx, keyDate);
-          return;
-        }
-        await this.records.rollForward(tx, { ...keyDate, to: outcome.to, automaticChangeId });
-        return;
-      }
-      case 'expiry': {
-        if (passed.lifecycleState === null) throw new Error('Only a record in use expires');
-        const automaticChangeId = await this.changeLog.makeOnce(tx, {
-          ...keyDate,
-          occursOn: passed.keyDate.day,
-          kind: 'expiry',
-          replacedState: passed.lifecycleState,
-          madeAt: this.clock.now(),
-        });
-        if (automaticChangeId === undefined) {
-          await this.records.settlePassing(tx, keyDate);
-          return;
-        }
-        await this.records.expire(tx, { ...keyDate, automaticChangeId });
-        return;
-      }
       case 'next_occurrence':
         await this.records.moveToNextOccurrence(tx, { ...keyDate, to: outcome.to });
         return;
+      case 'auto_roll':
+        await this.makeOnce(
+          tx,
+          { ...keyDate, occursOn, kind: 'auto_roll', rolledTo: outcome.to },
+          (automaticChangeId) =>
+            this.records.rollForward(tx, { ...keyDate, to: outcome.to, automaticChangeId }),
+        );
+        return;
+      case 'expiry': {
+        if (passed.lifecycleState === null) throw new Error('Only a record in use expires');
+        const replacedState = passed.lifecycleState;
+        await this.makeOnce(
+          tx,
+          { ...keyDate, occursOn, kind: 'expiry', replacedState },
+          (automaticChangeId) => this.records.expire(tx, { ...keyDate, automaticChangeId }),
+        );
+        return;
+      }
       default: {
         const unknownOutcome: never = outcome;
         throw new Error(`Unknown outcome ${String(unknownOutcome)}`);
       }
     }
+  }
+
+  /**
+   * Makes an automatic change for the occurrence that passed, once: if one was made for it
+   * already, and perhaps undone since, the Key date's passing is settled instead.
+   */
+  private async makeOnce(
+    tx: DatabaseTransaction,
+    change: Omit<AutomaticChangeToMake, 'madeAt'>,
+    make: (automaticChangeId: string) => Promise<void>,
+  ): Promise<void> {
+    const automaticChangeId = await this.changeLog.makeOnce(tx, {
+      ...change,
+      madeAt: this.clock.now(),
+    });
+    if (automaticChangeId === undefined) {
+      await this.records.settlePassing(tx, change);
+      return;
+    }
+    await make(automaticChangeId);
   }
 }

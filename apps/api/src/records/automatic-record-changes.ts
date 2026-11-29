@@ -10,11 +10,11 @@ import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { Clock } from '../platform/clock/clock.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
 import { RecordChangeAnnouncer } from './change-notifications/record-change-announcer.js';
+import { exactDayOf } from './key-dates/exact-day-of.js';
 import { KeyDateCollection } from './key-dates/key-date-collection.js';
 import type { KeyDateKey } from './key-dates/passed-key-dates.js';
 import { ChangedSinceAutomaticChange } from './errors/changed-since-automatic-change.js';
 import { RecordChangeLog } from './record-change-log.js';
-import { exactDayOf } from './recurrence/recurrence-for-change.js';
 import { STORED_RECORD_SELECT, storedRecordOf, toRecordView } from './stored-record.js';
 
 /** A Key date of a record in a workspace. */

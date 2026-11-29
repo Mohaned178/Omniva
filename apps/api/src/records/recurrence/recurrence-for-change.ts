@@ -1,11 +1,7 @@
-import {
-  parseDateValue,
-  parseRecurrenceRule,
-  parseTimedValue,
-  type RecurrenceRule,
-} from '@omniva/domain-rules';
-import type { CalendarDate, RecordFields, RecordRecurrence, TypeDefinition } from '@omniva/schemas';
+import { parseRecurrenceRule, type RecurrenceRule } from '@omniva/domain-rules';
+import type { RecordFields, RecordRecurrence, TypeDefinition } from '@omniva/schemas';
 import { InvalidInput } from '../../platform/http/invalid-input.js';
+import { exactDayOf } from '../key-dates/exact-day-of.js';
 import type { KeptRecurrence } from './kept-recurrence.js';
 
 interface RecurrenceChange {
@@ -72,13 +68,4 @@ function cycleAskedFor(type: TypeDefinition, asked: RecordRecurrence | null): Cy
   const rule = parseRecurrenceRule(asked.rule);
   if (rule === undefined) throw new InvalidInput('Invalid fields: recurrence.rule');
   return { rule, isAutoRenewing: asked.isAutoRenewing };
-}
-
-/** The exact day a Key date field holds, a Timed Event's start included; none otherwise. */
-export function exactDayOf(value: string | number | undefined): CalendarDate | undefined {
-  if (typeof value !== 'string') return undefined;
-  const timed = parseTimedValue(value);
-  if (timed !== undefined) return timed.date;
-  const date = parseDateValue(value);
-  return date?.precision === 'exact' ? date.date : undefined;
 }
