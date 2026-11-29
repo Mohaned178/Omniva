@@ -182,9 +182,7 @@ describe('Auto-roll', () => {
       await itIsNow(instant);
     }
 
-    await expect
-      .poll(async () => (await remindersTo(member)).length, { timeout: 15_000 })
-      .toBe(3);
+    await expect.poll(async () => (await remindersTo(member)).length, { timeout: 15_000 }).toBe(3);
     expect(await remindersTo(member)).toHaveLength(3);
   });
 

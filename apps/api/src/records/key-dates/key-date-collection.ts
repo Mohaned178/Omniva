@@ -95,7 +95,7 @@ function rowOf(keyDate: CollectedKeyDate, record: RecordKeyDates) {
       reminderDaysBefore,
     };
   }
-  const repeats = keyDate.field === type.recurringKeyDateField ? record.recurrence : undefined;
+  const repeats = repeatsOnItsOwn(keyDate.field, record);
   const passing = passingOfKeyDate(keyDate.field, repeats, record);
   return {
     fieldKey: keyDate.field,
@@ -108,6 +108,20 @@ function rowOf(keyDate: CollectedKeyDate, record: RecordKeyDates) {
     timeZone: keyDate.time?.timeZone ?? null,
     passing: passing ?? null,
   };
+}
+
+/**
+ * The recurrence the collection holds for a Key date: only where its occurrences come on their
+ * own. An Obligation that needs the user to renew it has a cycle, but its next renewal is not
+ * real until the user enters it, so its date is one occurrence alone.
+ */
+function repeatsOnItsOwn(
+  field: string,
+  { type, recurrence }: RecordKeyDates,
+): KeptRecurrence | undefined {
+  if (field !== type.recurringKeyDateField || recurrence === undefined) return undefined;
+  if (type.block === 'obligation' && recurrence.isAutoRenewing !== true) return undefined;
+  return recurrence;
 }
 
 function passingOfKeyDate(

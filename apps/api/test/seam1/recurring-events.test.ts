@@ -76,7 +76,12 @@ describe('Recurring Events and Tasks', () => {
     return (data?.upcoming ?? []).filter((item) => item.recordId === recordId);
   }
 
-  function handle({ visitor, workspaceId }: Member, recordId: string, fieldKey: string, date: string) {
+  function handle(
+    { visitor, workspaceId }: Member,
+    recordId: string,
+    fieldKey: string,
+    date: string,
+  ) {
     return visitor.api.PUT(
       '/v1/workspaces/{workspaceId}/records/{recordId}/key-dates/{fieldKey}/reminder',
       { params: { path: { workspaceId, recordId, fieldKey } }, body: { date, status: 'handled' } },

@@ -81,7 +81,11 @@ describe('Expiry', () => {
     await omniva.recordChangesPassedOn();
   }
 
-  function change({ visitor, workspaceId }: Member, recordId: string, fields: Record<string, string>) {
+  function change(
+    { visitor, workspaceId }: Member,
+    recordId: string,
+    fields: Record<string, string>,
+  ) {
     return visitor.api.PATCH('/v1/workspaces/{workspaceId}/records/{recordId}', {
       params: { path: { workspaceId, recordId } },
       body: { fields },
@@ -195,7 +199,10 @@ describe('Expiry', () => {
     const recordId = await create(member, passport('2027-03-10'));
     await itIsNow('2027-03-11T08:00:00Z');
 
-    const { data } = await change(member, recordId, { expiresOn: '2027-03-10', issuedOn: '2017-03-10' });
+    const { data } = await change(member, recordId, {
+      expiresOn: '2027-03-10',
+      issuedOn: '2017-03-10',
+    });
 
     expect(data?.lifecycleState).toBe('expired');
   });

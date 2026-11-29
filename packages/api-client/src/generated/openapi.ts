@@ -227,6 +227,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workspaces/{workspaceId}/records/{recordId}/occurrences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The days a record’s Key dates fall on in the thirteen months ahead */
+        get: operations["listRecordOccurrences"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workspaces/{workspaceId}/records/{recordId}/key-dates/{fieldKey}/reminder": {
         parameters: {
             query?: never;
@@ -486,6 +503,19 @@ export interface components {
         KeyDateAttentionList: {
             upcoming: components["schemas"]["KeyDateAttentionItem"][];
             missing: components["schemas"]["MissingKeyDateItem"][];
+        };
+        Occurrence: {
+            fieldKey: components["schemas"]["FieldKey"];
+            /** Format: date */
+            date: string;
+            /** @enum {string} */
+            precision: "exact" | "month";
+            /** Format: date-time */
+            startsAt: string | null;
+            timeZone: string | null;
+        };
+        RecordOccurrences: {
+            occurrences: components["schemas"]["Occurrence"][];
         };
         /** @enum {string} */
         LifecycleState: "owned" | "disposed" | "active" | "ending" | "ended" | "valid" | "expired" | "open" | "done" | "upcoming" | "in_progress" | "past";
@@ -1164,6 +1194,42 @@ export interface operations {
                 };
             };
             /** @description The workspace does not exist, or the user is not a member of it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    listRecordOccurrences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: components["schemas"]["RecordId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The occurrences, soonest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordOccurrences"];
+                };
+            };
+            /**
+             * @description No such record in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
             404: {
                 headers: {
                     [name: string]: unknown;

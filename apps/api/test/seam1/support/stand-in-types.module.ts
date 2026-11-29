@@ -72,6 +72,11 @@ export class StandInTypesModule implements OnModuleInit {
   constructor(private readonly types: TypeCatalog) {}
 
   onModuleInit(): void {
-    this.types.registerBuiltIn([STAND_IN_SUBSCRIPTION, STAND_IN_PASSPORT, STAND_IN_EVENT, STAND_IN_TASK]);
+    this.types.registerBuiltIn([
+      STAND_IN_SUBSCRIPTION,
+      STAND_IN_PASSPORT,
+      STAND_IN_EVENT,
+      STAND_IN_TASK,
+    ]);
   }
 }

@@ -39,6 +39,10 @@ export {
 } from './key-dates/passing-of.js';
 export { isQuietAt, type NotificationTimes, type QuietHours } from './notifications/is-quiet-at.js';
 export { isRoleAtLeast } from './membership/is-role-at-least.js';
+export {
+  keyDateOccurrencesWithin,
+  type OccurringKeyDate,
+} from './recurrence/key-date-occurrences-within.js';
 export { longestReminderLead } from './recurrence/longest-reminder-lead.js';
 export { OCCURRENCE_WINDOW_MONTHS, occurrenceWindowFrom } from './recurrence/occurrence-window.js';
 export {

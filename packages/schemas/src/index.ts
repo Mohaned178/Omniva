@@ -58,6 +58,12 @@ export {
 } from './records/record-reminder-rules.js';
 export { RecordListQuerySchema, type RecordListQuery } from './records/record-list-query.js';
 export {
+  OccurrenceSchema,
+  RecordOccurrencesSchema,
+  type Occurrence,
+  type RecordOccurrences,
+} from './records/record-occurrences.js';
+export {
   RecordRecurrenceSchema,
   RecurrenceRuleSchema,
   type RecordRecurrence,

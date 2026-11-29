@@ -33,9 +33,9 @@ const VALUE_SCHEMAS: Readonly<Record<FieldKind, z.ZodType<string | number>>> = {
  */
 const KEY_DATE_SCHEMAS: Readonly<Record<'date' | 'datetime', z.ZodType<string>>> = {
   date: z.string().refine((text) => parseDateValue(text) !== undefined),
-  datetime: z.string().refine(
-    (text) => parseDateValue(text) !== undefined || parseTimedValue(text) !== undefined,
-  ),
+  datetime: z
+    .string()
+    .refine((text) => parseDateValue(text) !== undefined || parseTimedValue(text) !== undefined),
 };
 
 function schemaOf(definition: TypeDefinition, key: string, kind: FieldKind) {

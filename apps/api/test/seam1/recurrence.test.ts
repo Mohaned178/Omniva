@@ -123,7 +123,9 @@ describe('Recurrence', () => {
     });
 
     it('asks of an Obligation alone whether it renews automatically', async () => {
-      const unsaid = await create(subscription({ renewsOn: '2027-03-31' }, { rule: 'FREQ=MONTHLY' }));
+      const unsaid = await create(
+        subscription({ renewsOn: '2027-03-31' }, { rule: 'FREQ=MONTHLY' }),
+      );
       const eventThatRenews = await create({
         typeKey: 'stand_in_event',
         title: 'Birthday',
@@ -163,6 +165,154 @@ describe('Recurrence', () => {
 
       expect(monthly.data?.reminderRules).toEqual([]);
       expect(yearly.data?.reminderRules).toEqual([{ keyDateField: 'renewsOn', daysBefore: 30 }]);
+    });
+  });
+
+  describe('the occurrence window', () => {
+    async function occurrencesOf(recordId: string) {
+      const { data, response } = await user.visitor.api.GET(
+        '/v1/workspaces/{workspaceId}/records/{recordId}/occurrences',
+        { params: { path: { workspaceId: user.workspaceId, recordId } } },
+      );
+      if (response.status !== 200 || !data) throw new Error(`Got ${String(response.status)}`);
+      return data.occurrences;
+    }
+
+    async function created(body: Record<string, unknown>): Promise<string> {
+      const { data } = await create({ reminderRules: [], ...body });
+      if (!data) throw new Error('The record was not created');
+      return data.id;
+    }
+
+    async function movedTo(timeZone: string): Promise<void> {
+      await user.visitor.api.PUT('/v1/workspaces/{workspaceId}/settings', {
+        params: { path: { workspaceId: user.workspaceId } },
+        body: { timeZone, quietHours: null },
+      });
+    }
+
+    it('lists an auto-renewing renewal’s occurrences for the thirteen months ahead, on the last day of shorter months', async () => {
+      const recordId = await created(
+        subscription({ renewsOn: '2027-03-31' }, { rule: 'FREQ=MONTHLY', isAutoRenewing: true }),
+      );
+
+      const occurrences = await occurrencesOf(recordId);
+
+      expect(occurrences.map(({ date }) => date)).toEqual([
+        '2027-03-31',
+        '2027-04-30',
+        '2027-05-31',
+        '2027-06-30',
+        '2027-07-31',
+        '2027-08-31',
+        '2027-09-30',
+        '2027-10-31',
+        '2027-11-30',
+        '2027-12-31',
+        '2028-01-31',
+        '2028-02-29',
+        '2028-03-31',
+      ]);
+      expect(occurrences[0]).toEqual({
+        fieldKey: 'renewsOn',
+        date: '2027-03-31',
+        precision: 'exact',
+        startsAt: null,
+        timeZone: null,
+      });
+    });
+
+    it('lists only the renewal itself for a commitment that needs the user to renew it', async () => {
+      const recordId = await created(
+        subscription({ renewsOn: '2027-03-31' }, { rule: 'FREQ=MONTHLY', isAutoRenewing: false }),
+      );
+
+      expect((await occurrencesOf(recordId)).map(({ date }) => date)).toEqual(['2027-03-31']);
+    });
+
+    it('lists a birthday from this year’s, with no time zone of its own', async () => {
+      const recordId = await created({
+        typeKey: 'stand_in_event',
+        title: 'Birthday',
+        fields: { startsAt: '1960-04-20' },
+        recurrence: { rule: 'FREQ=YEARLY' },
+      });
+
+      expect(await occurrencesOf(recordId)).toEqual([
+        {
+          fieldKey: 'startsAt',
+          date: '2027-04-20',
+          precision: 'exact',
+          startsAt: null,
+          timeZone: null,
+        },
+      ]);
+    });
+
+    it('keeps a weekly class at 18:00 in Berlin across the change to summer time', async () => {
+      const recordId = await created({
+        typeKey: 'stand_in_event',
+        title: 'Climbing class',
+        fields: { startsAt: '2027-03-19T18:00+01:00[Europe/Berlin]' },
+        recurrence: { rule: 'FREQ=WEEKLY' },
+      });
+
+      const occurrences = await occurrencesOf(recordId);
+
+      expect(occurrences.slice(0, 3)).toEqual([
+        {
+          fieldKey: 'startsAt',
+          date: '2027-03-19',
+          precision: 'exact',
+          startsAt: '2027-03-19T17:00:00.000Z',
+          timeZone: 'Europe/Berlin',
+        },
+        {
+          fieldKey: 'startsAt',
+          date: '2027-03-26',
+          precision: 'exact',
+          startsAt: '2027-03-26T17:00:00.000Z',
+          timeZone: 'Europe/Berlin',
+        },
+        {
+          fieldKey: 'startsAt',
+          date: '2027-04-02',
+          precision: 'exact',
+          startsAt: '2027-04-02T16:00:00.000Z',
+          timeZone: 'Europe/Berlin',
+        },
+      ]);
+    });
+
+    it('keeps date-only occurrences on their days, and timed ones at their instants, when the user moves time zone', async () => {
+      const birthday = await created({
+        typeKey: 'stand_in_event',
+        title: 'Birthday',
+        fields: { startsAt: '1960-04-20' },
+        recurrence: { rule: 'FREQ=YEARLY' },
+      });
+      const lesson = await created({
+        typeKey: 'stand_in_event',
+        title: 'Piano lesson',
+        fields: { startsAt: '2027-03-23T09:30-04:00[America/New_York]' },
+        recurrence: { rule: 'FREQ=WEEKLY;INTERVAL=2' },
+      });
+      const before = [await occurrencesOf(birthday), (await occurrencesOf(lesson)).slice(0, 4)];
+
+      await movedTo('Asia/Tokyo');
+      const after = [await occurrencesOf(birthday), (await occurrencesOf(lesson)).slice(0, 4)];
+      await movedTo('UTC');
+
+      expect(after).toEqual(before);
+    });
+
+    it('finds no occurrences of a record that exists nowhere', async () => {
+      const { response } = await user.visitor.api.GET(
+        '/v1/workspaces/{workspaceId}/records/{recordId}/occurrences',
+        { params: { path: { workspaceId: user.workspaceId, recordId: crypto.randomUUID() } } },
+      );
+
+      expect(response.status).toBe(404);
     });
   });
 });
