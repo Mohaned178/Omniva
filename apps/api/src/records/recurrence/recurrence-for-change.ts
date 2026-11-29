@@ -4,12 +4,7 @@ import {
   parseTimedValue,
   type RecurrenceRule,
 } from '@omniva/domain-rules';
-import type {
-  CalendarDate,
-  RecordFields,
-  RecordRecurrence,
-  TypeDefinition,
-} from '@omniva/schemas';
+import type { CalendarDate, RecordFields, RecordRecurrence, TypeDefinition } from '@omniva/schemas';
 import { InvalidInput } from '../../platform/http/invalid-input.js';
 import type { KeptRecurrence } from './kept-recurrence.js';
 

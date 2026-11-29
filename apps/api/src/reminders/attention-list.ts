@@ -3,7 +3,9 @@ import {
   addCalendarDays,
   ATTENTION_LOOKAHEAD_DAYS,
   ATTENTION_LOOKBACK_DAYS,
+  calendarDateOf,
   dayNumberOf,
+  isOccurrenceOf,
   isOnAttentionList,
   isoDayOf,
   type DatedKeyDate,
@@ -39,7 +41,8 @@ interface AttentionDays {
 /**
  * The attention list's Key dates (GLOSSARY.md; spec D44, D52, D124): what is coming up or just
  * passed, what is missing, and every date a reminder has come for, which stays until the user
- * handles it. A handled date leaves the list; a snoozed one is off it until the snooze ends.
+ * handles it, even once a recurring date has moved on to its next occurrence. A handled date
+ * leaves the list; a snoozed one is off it until the snooze ends.
  */
 @Injectable()
 export class AttentionList {
@@ -63,8 +66,12 @@ export class AttentionList {
         to: days.to,
         alsoOfRecords: [...new Set(state.deliveries.map(({ recordId }) => recordId))],
       });
+      const upcoming = keyDates.flatMap((keyDate) => [
+        ...earlierOccurrenceItemsOf(keyDate, state, days),
+        ...upcomingItemOf(keyDate, state, days),
+      ]);
       return {
-        upcoming: keyDates.flatMap((keyDate) => upcomingItemOf(keyDate, state, days)),
+        upcoming: upcoming.sort(soonestFirst),
         missing: keyDates.filter(({ date }) => date === undefined).map(itemOf),
       };
     });
@@ -127,6 +134,51 @@ function upcomingItemOf(
       remindedVia: latest === undefined ? null : remindedViaOf(latest),
     },
   ];
+}
+
+/**
+ * The reminders that came for a recurring Key date's earlier occurrences and are still not
+ * handled. The date has moved on to its next occurrence, but each reminder stays until the user
+ * handles it, so one whose email was lost is still seen (spec D52).
+ */
+function earlierOccurrenceItemsOf(
+  keyDate: RemindableKeyDate,
+  { deliveries, handlings }: ReminderState,
+  { today }: AttentionDays,
+): KeyDateAttentionItem[] {
+  const { recurrence, date } = keyDate;
+  if (recurrence === undefined || date === undefined) return [];
+  return deliveries.flatMap((delivery) => {
+    const day = calendarDateOf(delivery.occursOn);
+    const isEarlierOccurrence =
+      delivery.recordId === keyDate.recordId &&
+      delivery.fieldKey === keyDate.fieldKey &&
+      dayNumberOf(day) < dayNumberOf(date.day) &&
+      isOccurrenceOf(recurrence, day);
+    if (!isEarlierOccurrence) return [];
+    const handling = handlingOf(
+      handlings.find(sameOccurrenceAs(keyDate, { precision: 'exact', day })),
+    );
+    if (!isOnAttentionList(handling, today)) return [];
+    return [
+      {
+        ...itemOf(keyDate),
+        precision: 'exact' as const,
+        date: isoDayOf(day),
+        daysUntil: dayNumberOf(day) - dayNumberOf(today),
+        remindedVia: remindedViaOf(delivery),
+      },
+    ];
+  });
+}
+
+/** By day, then record and Key date, as the Key dates are read. */
+function soonestFirst(a: KeyDateAttentionItem, b: KeyDateAttentionItem): number {
+  return (
+    a.date.localeCompare(b.date) ||
+    a.recordId.localeCompare(b.recordId) ||
+    a.fieldKey.localeCompare(b.fieldKey)
+  );
 }
 
 /** An urgent reminder is emailed, and in the app until its email has gone through. */

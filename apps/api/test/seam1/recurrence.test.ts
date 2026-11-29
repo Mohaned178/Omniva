@@ -37,7 +37,7 @@ describe('Recurrence', () => {
   function update(recordId: string, body: Record<string, unknown>) {
     return user.visitor.api.PATCH('/v1/workspaces/{workspaceId}/records/{recordId}', {
       params: { path: { workspaceId: user.workspaceId, recordId } },
-      body: body as components['schemas']['UpdateRecordRequest'],
+      body,
     });
   }
 

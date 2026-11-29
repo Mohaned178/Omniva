@@ -103,6 +103,7 @@ export class PassedDates {
         return;
       }
       case 'next_occurrence':
+        await this.records.moveToNextOccurrence(tx, { ...keyDate, to: outcome.to });
         return;
       default: {
         const unknownOutcome: never = outcome;

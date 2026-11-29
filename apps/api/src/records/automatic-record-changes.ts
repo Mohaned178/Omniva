@@ -9,6 +9,7 @@ import {
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { Clock } from '../platform/clock/clock.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
+import { RecordChangeAnnouncer } from './change-notifications/record-change-announcer.js';
 import { KeyDateCollection } from './key-dates/key-date-collection.js';
 import type { KeyDateKey } from './key-dates/passed-key-dates.js';
 import { ChangedSinceAutomaticChange } from './errors/changed-since-automatic-change.js';
@@ -47,8 +48,27 @@ export class AutomaticRecordChanges {
   constructor(
     private readonly keyDates: KeyDateCollection,
     private readonly changeLog: RecordChangeLog,
+    private readonly announcer: RecordChangeAnnouncer,
     private readonly clock: Clock,
   ) {}
+
+  /**
+   * Moves a recurring Event's Key date on to its next occurrence once the last has passed. The
+   * record itself is unchanged, so nothing goes on the Activity Timeline; the change is still
+   * announced, so what derives from Key dates, such as its reminders, follows (ADR 0008).
+   */
+  async moveToNextOccurrence(
+    transaction: DatabaseTransaction,
+    change: KeyDateIn & { readonly to: CalendarDate },
+  ): Promise<void> {
+    await this.keyDates.moveToOccurrence(transaction, change);
+    await this.announcer.announce(transaction, {
+      workspaceId: change.workspaceId,
+      recordId: change.recordId,
+      action: 'moved_to_next_occurrence',
+      occurredAt: this.clock.now().toISOString(),
+    });
+  }
 
   /** Moves an auto-renewing renewal on to the occurrence given (GLOSSARY.md, Auto-roll). */
   async rollForward(
@@ -153,7 +173,10 @@ export class AutomaticRecordChanges {
     const now = this.clock.now();
     const restored = await transaction.record.update({
       where: { id: recordId },
-      data: { fields: { ...fields, [fieldKey]: valueOnDay(fields[fieldKey], from) }, updatedAt: now },
+      data: {
+        fields: { ...fields, [fieldKey]: valueOnDay(fields[fieldKey], from) },
+        updatedAt: now,
+      },
       select: STORED_RECORD_SELECT,
     });
     const keyDate = { workspaceId, recordId, fieldKey };

@@ -63,7 +63,11 @@ export class RecordChanges {
     // (spec D23, D47).
     const reminderRules =
       request.reminderRules === undefined
-        ? defaultRemindersWithinCycle({ type, recurrence, reminderRules: type.defaultReminderRules })
+        ? defaultRemindersWithinCycle({
+            type,
+            recurrence,
+            reminderRules: type.defaultReminderRules,
+          })
         : validReminderRules(type, request.reminderRules);
     assertRemindersWithinCycle({ type, recurrence, reminderRules });
     const now = this.clock.now();

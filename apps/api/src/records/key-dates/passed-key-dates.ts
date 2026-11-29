@@ -4,7 +4,6 @@ import {
   dayNumberOf,
   isoDayOf,
   lastDayOf,
-  parseRecurrenceRule,
   type DatedKeyDate,
   type KeyDatePassing,
   type Recurrence,
@@ -13,6 +12,7 @@ import type { CalendarDate, LifecycleState } from '@omniva/schemas';
 import { Prisma } from '../../generated/prisma/client.js';
 import type { DatabaseTransaction } from '../../platform/database/database-transaction.js';
 import { ScopedDatabase } from '../../platform/database/scoped-database.js';
+import { storedRecurrenceOf } from '../recurrence/stored-recurrence.js';
 
 /** One of a record's Key dates, by its keys. */
 export interface KeyDateKey {
@@ -53,8 +53,10 @@ export class PassedKeyDates {
    * is anywhere now, by id alone (ADR 0021). Each workspace's own time zone then decides.
    */
   async workspacesWithPassed(latestToday: CalendarDate): Promise<readonly string[]> {
-    const rows = await this.database.$scopedTransaction({ task: 'automation.find-passed' }, (tx) =>
-      tx.$queryRaw<{ workspaceId: string }[]>`
+    const rows = await this.database.$scopedTransaction(
+      { task: 'automation.find-passed' },
+      (tx) =>
+        tx.$queryRaw<{ workspaceId: string }[]>`
         SELECT DISTINCT workspace_id AS "workspaceId" FROM key_date
         WHERE ${passedBy(latestToday)}
         ORDER BY workspace_id`,
@@ -108,18 +110,8 @@ export class PassedKeyDates {
       fieldKey,
       passing: row.passing,
       keyDate,
-      recurrence: recurrenceOf(row),
+      recurrence: storedRecurrenceOf(row),
       lifecycleState: record.lifecycleState,
     };
   }
-}
-
-function recurrenceOf(row: {
-  readonly recurrenceRule: string | null;
-  readonly recurrenceStartsOn: Date | null;
-}): Recurrence | undefined {
-  if (row.recurrenceRule === null || row.recurrenceStartsOn === null) return undefined;
-  const rule = parseRecurrenceRule(row.recurrenceRule);
-  if (rule === undefined) throw new Error('A stored recurrence rule could not be read');
-  return { rule, startsOn: calendarDateOf(row.recurrenceStartsOn) };
 }

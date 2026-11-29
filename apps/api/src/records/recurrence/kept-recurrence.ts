@@ -1,11 +1,7 @@
-import {
-  calendarDateOf,
-  formatRecurrenceRule,
-  parseRecurrenceRule,
-  type Recurrence,
-} from '@omniva/domain-rules';
+import { formatRecurrenceRule, type Recurrence } from '@omniva/domain-rules';
 import type { RecordRecurrence } from '@omniva/schemas';
 import { dateColumnOf } from '../../platform/database/date-column.js';
+import { storedRecurrenceOf } from './stored-recurrence.js';
 
 /** A record's recurrence as Records core keeps it (GLOSSARY.md, Recurrence). */
 export interface KeptRecurrence {
@@ -23,14 +19,9 @@ export interface RecurrenceColumns {
 }
 
 export function keptRecurrenceOf(columns: RecurrenceColumns): KeptRecurrence | undefined {
-  if (columns.recurrenceRule === null || columns.recurrenceStartsOn === null) return undefined;
-  const rule = parseRecurrenceRule(columns.recurrenceRule);
-  // Written only after the shared schema read it, so anything else is a corrupt row.
-  if (rule === undefined) throw new Error('A stored recurrence rule could not be read');
-  return {
-    recurrence: { rule, startsOn: calendarDateOf(columns.recurrenceStartsOn) },
-    isAutoRenewing: columns.isAutoRenewing ?? undefined,
-  };
+  const recurrence = storedRecurrenceOf(columns);
+  if (recurrence === undefined) return undefined;
+  return { recurrence, isAutoRenewing: columns.isAutoRenewing ?? undefined };
 }
 
 export function recurrenceColumnsOf(kept: KeptRecurrence | undefined): RecurrenceColumns {

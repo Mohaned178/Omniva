@@ -107,12 +107,12 @@ describe('Auto-roll', () => {
 
     const entries = await historyOf(member, recordId);
     expect(entries.map(({ action, actorUserId }) => ({ action, actorUserId }))).toEqual([
-      { action: 'created', actorUserId: expect.any(String) },
+      { action: 'created', actorUserId: expect.any(String) as string },
       { action: 'rolled_forward', actorUserId: null },
     ]);
     expect(entries[1]).toMatchObject({
       occurredAt: '2027-03-16T08:00:00.000Z',
-      automaticChangeId: expect.any(String),
+      automaticChangeId: expect.any(String) as string,
     });
   });
 

@@ -1,5 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { dayOfIso, isoDayOf, isSnoozeAhead } from '@omniva/domain-rules';
+import {
+  dayNumberOf,
+  dayOfIso,
+  isOccurrenceOf,
+  isoDayOf,
+  isSnoozeAhead,
+} from '@omniva/domain-rules';
 import type { ReminderStatus, SetReminderStatusRequest } from '@omniva/schemas';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { Clock } from '../platform/clock/clock.js';
@@ -67,7 +73,10 @@ export class ReminderStatuses {
     });
   }
 
-  /** The Key date as the record has it now, which must fall on the day the user acted on. */
+  /**
+   * The occurrence the user acted on: the Key date's day as the record has it now, or for a
+   * recurring date one of its earlier occurrences, whose reminder stays until it is handled.
+   */
   private async currentOccurrence(
     transaction: DatabaseTransaction,
     workspaceId: string,
@@ -76,9 +85,18 @@ export class ReminderStatuses {
     const keyDate = (await this.keyDates.ofRecord(transaction, workspaceId, recordId)).find(
       (candidate) => candidate.fieldKey === fieldKey,
     );
-    if (keyDate?.date === undefined || isoDayOf(keyDate.date.day) !== date) {
+    const current = keyDate?.date;
+    if (current === undefined) {
       throw new KeyDateNotFound('The record has no such Key date on that day.');
     }
-    return { recordId, fieldKey, occursOn: dateColumnOf(keyDate.date.day) };
+    const day = dayOfIso(date);
+    const isEarlierOccurrence =
+      keyDate?.recurrence !== undefined &&
+      dayNumberOf(day) < dayNumberOf(current.day) &&
+      isOccurrenceOf(keyDate.recurrence, day);
+    if (isoDayOf(current.day) !== date && !isEarlierOccurrence) {
+      throw new KeyDateNotFound('The record has no such Key date on that day.');
+    }
+    return { recordId, fieldKey, occursOn: dateColumnOf(day) };
   }
 }

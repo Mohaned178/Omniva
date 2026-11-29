@@ -32,7 +32,8 @@ export function assertRemindersWithinCycle({
   reminderRules,
 }: RemindersOfRecurrence): void {
   const index = reminderRules.findIndex((rule) => !fitsTheCycle(type, recurrence, rule));
-  if (index >= 0) throw new InvalidInput(`Invalid fields: reminderRules.${String(index)}.daysBefore`);
+  if (index >= 0)
+    throw new InvalidInput(`Invalid fields: reminderRules.${String(index)}.daysBefore`);
 }
 
 function fitsTheCycle(

@@ -88,7 +88,12 @@ function rowOf(keyDate: CollectedKeyDate, record: RecordKeyDates) {
     ({ daysBefore }) => daysBefore,
   );
   if (keyDate.precision === 'missing') {
-    return { fieldKey: keyDate.field, precision: keyDate.precision, date: null, reminderDaysBefore };
+    return {
+      fieldKey: keyDate.field,
+      precision: keyDate.precision,
+      date: null,
+      reminderDaysBefore,
+    };
   }
   const repeats = keyDate.field === type.recurringKeyDateField ? record.recurrence : undefined;
   const passing = passingOfKeyDate(keyDate.field, repeats, record);

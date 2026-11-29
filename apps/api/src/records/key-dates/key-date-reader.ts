@@ -1,9 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { calendarDateOf, type DatedKeyDate } from '@omniva/domain-rules';
+import { calendarDateOf, type DatedKeyDate, type Recurrence } from '@omniva/domain-rules';
 import type { CalendarDate } from '@omniva/schemas';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { dateColumnOf } from '../../platform/database/date-column.js';
 import type { DatabaseTransaction } from '../../platform/database/database-transaction.js';
+import { storedRecurrenceOf } from '../recurrence/stored-recurrence.js';
 
 /** A record's Key date as reminders see it. */
 export interface RemindableKeyDate {
@@ -13,6 +14,8 @@ export interface RemindableKeyDate {
   readonly date: DatedKeyDate | undefined;
   /** When its reminders come, as days before it. */
   readonly reminderDaysBefore: readonly number[];
+  /** How it repeats, when it does; its day is then its next occurrence. */
+  readonly recurrence: Recurrence | undefined;
   readonly record: {
     readonly title: string;
     readonly typeKey: string;
@@ -26,6 +29,8 @@ const REMINDABLE_SELECT = {
   precision: true,
   date: true,
   reminderDaysBefore: true,
+  recurrenceRule: true,
+  recurrenceStartsOn: true,
   record: { select: { title: true, typeKey: true, isArchived: true } },
 } as const satisfies Prisma.KeyDateSelect;
 
@@ -97,6 +102,7 @@ function toRemindable(row: KeyDateRow): RemindableKeyDate {
         ? undefined
         : { precision: row.precision, day: calendarDateOf(row.date) },
     reminderDaysBefore: row.reminderDaysBefore,
+    recurrence: storedRecurrenceOf(row),
     record: row.record,
   };
 }
