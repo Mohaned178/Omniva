@@ -1,3 +1,20 @@
+export { FileIdSchema } from './files/file-id.js';
+export { FileLinkSchema, type FileLink } from './files/file-link.js';
+export {
+  FILE_STATUSES,
+  FileStatusSchema,
+  RecordFilesSchema,
+  StoredFileSchema,
+  type FileStatus,
+  type RecordFiles,
+  type StoredFile,
+} from './files/stored-file.js';
+export {
+  AttachFileRequestSchema,
+  UploadFileQuerySchema,
+  type AttachFileRequest,
+  type UploadFileQuery,
+} from './files/upload-file-query.js';
 export { AutomaticChangeIdSchema } from './automation/automatic-change-id.js';
 export {
   HealthReportSchema,

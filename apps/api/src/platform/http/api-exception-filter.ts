@@ -16,6 +16,8 @@ const STATUS_BY_KIND: Readonly<Record<DomainErrorKind, HttpStatus>> = {
   forbidden: HttpStatus.FORBIDDEN,
   'not-found': HttpStatus.NOT_FOUND,
   conflict: HttpStatus.CONFLICT,
+  'too-large': HttpStatus.PAYLOAD_TOO_LARGE,
+  'length-required': HttpStatus.LENGTH_REQUIRED,
 };
 
 /** Maps every error to the one ApiError shape (CODING_STANDARDS §4). */

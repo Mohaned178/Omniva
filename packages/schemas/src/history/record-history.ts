@@ -14,6 +14,7 @@ export const ACTIVITY_ACTIONS = [
   'undone',
   'linked',
   'unlinked',
+  'file_attached',
 ] as const;
 export type ActivityAction = (typeof ACTIVITY_ACTIONS)[number];
 

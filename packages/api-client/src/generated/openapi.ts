@@ -263,6 +263,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workspaces/{workspaceId}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload a file, whose bytes are the body; it is scanned before it can be opened */
+        post: operations["uploadFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/files/{fileId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One file and where its scan stands */
+        get: operations["getFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/files/{fileId}/download-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A short-lived signed link that saves an available file */
+        get: operations["getFileDownloadLink"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/files/{fileId}/preview-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A short-lived signed link that shows an available image or PDF in the page */
+        get: operations["getFilePreviewLink"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/files/{fileId}/attach": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Attach a file to a record, in place of any record it was attached to */
+        post: operations["attachFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/records/{recordId}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The files attached to a record, newest first */
+        get: operations["listRecordFiles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workspaces/{workspaceId}/overview": {
         parameters: {
             query?: never;
@@ -490,6 +592,33 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /** Format: uuid */
+        FileId: string;
+        FileLink: {
+            /** Format: uri */
+            url: string;
+            expiresInSeconds: number;
+        };
+        /** Format: uuid */
+        RecordId: string;
+        StoredFile: {
+            id: components["schemas"]["FileId"];
+            recordId: components["schemas"]["RecordId"] | null;
+            name: string;
+            mediaType: string;
+            sizeBytes: number;
+            /** @enum {string} */
+            status: "scanning" | "available" | "infected";
+            isPreviewable: boolean;
+            /** Format: date-time */
+            uploadedAt: string;
+        };
+        RecordFiles: {
+            files: components["schemas"]["StoredFile"][];
+        };
+        AttachFileRequest: {
+            recordId: components["schemas"]["RecordId"];
+        };
+        /** Format: uuid */
         AutomaticChangeId: string;
         HealthReport: {
             /** @enum {string} */
@@ -515,7 +644,7 @@ export interface components {
         ActivityEntry: {
             id: string;
             /** @enum {string} */
-            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone" | "linked" | "unlinked";
+            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone" | "linked" | "unlinked" | "file_attached";
             actorUserId: string | null;
             /** Format: date-time */
             occurredAt: string;
@@ -528,7 +657,7 @@ export interface components {
         TimelineEntry: {
             id: string;
             /** @enum {string} */
-            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone" | "linked" | "unlinked";
+            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone" | "linked" | "unlinked" | "file_attached";
             recordId: string;
             recordTitle: string;
             actorUserId: string | null;
@@ -645,8 +774,6 @@ export interface components {
             recurrence?: components["schemas"]["RecordRecurrence"];
             acknowledgeImplausibleDates?: boolean;
         };
-        /** Format: uuid */
-        RecordId: string;
         KeyDateAttentionItem: {
             recordId: components["schemas"]["RecordId"];
             recordTitle: string;
@@ -908,7 +1035,7 @@ export interface components {
             recordId: components["schemas"]["RecordId"];
             recordTitle: string;
             /** @enum {string} */
-            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone" | "linked" | "unlinked";
+            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone" | "linked" | "unlinked" | "file_attached";
             isAutomatic: boolean;
             /** Format: date-time */
             occurredAt: string;
@@ -1681,6 +1808,306 @@ export interface operations {
                 };
             };
             /** @description The workspace does not exist, or the user is not a member of it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    uploadFile: {
+        parameters: {
+            query: {
+                recordId?: string;
+                mediaType: string;
+                name: string;
+            };
+            header?: never;
+            path: {
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /** @description The file’s bytes */
+        requestBody: {
+            content: {
+                "application/json": string;
+            };
+        };
+        responses: {
+            /** @description The file, still being scanned */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoredFile"];
+                };
+            };
+            /** @description Invalid input, or a body that is not the size it said */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The user’s role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /**
+             * @description No such record in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The upload did not say how many bytes it holds */
+            411: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The file is larger than the plan allows */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: components["schemas"]["FileId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoredFile"];
+                };
+            };
+            /**
+             * @description No such file in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getFileDownloadLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: components["schemas"]["FileId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The link */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileLink"];
+                };
+            };
+            /**
+             * @description No such file in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The file is still being scanned, or the scan found malware */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getFilePreviewLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: components["schemas"]["FileId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The link */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileLink"];
+                };
+            };
+            /** @description The file is neither an image nor a PDF */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /**
+             * @description No such file in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The file is still being scanned, or the scan found malware */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    attachFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: components["schemas"]["FileId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttachFileRequest"];
+            };
+        };
+        responses: {
+            /** @description The file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoredFile"];
+                };
+            };
+            /** @description The user’s role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /**
+             * @description No such file or record in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    listRecordFiles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: components["schemas"]["RecordId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The files */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordFiles"];
+                };
+            };
+            /**
+             * @description No such record in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
             404: {
                 headers: {
                     [name: string]: unknown;

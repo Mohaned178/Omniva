@@ -250,14 +250,53 @@ describe('PostgreSQL row-level security, with the application gate bypassed', ()
     await expect(intoTheirWorkspace()).rejects.toThrow(/row-level security/);
   });
 
+  it('shows a transaction only its own workspace’s stored files, and refuses to plant one in another’s', async () => {
+    const stored = (workspaceId: string, objectKey: string) => ({
+      workspaceId,
+      uploadedBy: workspaceId === mine.id ? myUserId : theirUserId,
+      name: 'papers.pdf',
+      mediaType: 'application/pdf',
+      sizeBytes: 1,
+      status: 'scanning' as const,
+      objectKey,
+      uploadedAt: new Date(),
+    });
+    await scoped.$scopedTransaction({ workspaceId: mine.id }, (tx) =>
+      tx.storedFile.create({ data: stored(mine.id, `rls/${mine.id}`) }),
+    );
+    await scoped.$scopedTransaction({ workspaceId: theirs.id }, (tx) =>
+      tx.storedFile.create({ data: stored(theirs.id, `rls/${theirs.id}`) }),
+    );
+
+    const visible = await scoped.$scopedTransaction({ workspaceId: mine.id }, (tx) =>
+      tx.storedFile.findMany({ select: { workspaceId: true } }),
+    );
+    const untouched = await scoped.$scopedTransaction({ workspaceId: mine.id }, (tx) =>
+      tx.storedFile.updateMany({ where: { workspaceId: theirs.id }, data: { name: 'X' } }),
+    );
+    const intrusion = scoped.$scopedTransaction({ workspaceId: mine.id }, (tx) =>
+      tx.storedFile.create({ data: stored(theirs.id, `rls/planted-${theirs.id}`) }),
+    );
+
+    expect(visible).toEqual([{ workspaceId: mine.id }]);
+    expect(untouched.count).toBe(0);
+    await expect(intrusion).rejects.toThrow(/row-level security/);
+  });
+
   it('shows nothing to a query that names no workspace', async () => {
-    const [records, members, workspaces] = await Promise.all([
+    const [records, members, workspaces, storedFiles] = await Promise.all([
       unscoped.record.count(),
       unscoped.member.count(),
       unscoped.workspace.count(),
+      unscoped.storedFile.count(),
     ]);
 
-    expect({ records, members, workspaces }).toEqual({ records: 0, members: 0, workspaces: 0 });
+    expect({ records, members, workspaces, storedFiles }).toEqual({
+      records: 0,
+      members: 0,
+      workspaces: 0,
+      storedFiles: 0,
+    });
   });
 
   it('lets Omniva’s check for due reminders see the due notices of every workspace, and nothing else (ADR 0021)', async () => {

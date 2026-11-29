@@ -7,6 +7,10 @@ export const TEST_DATABASE_URL =
 const TEST_REDIS_URL = process.env.TEST_REDIS_URL ?? 'redis://localhost:56379/1';
 export const MAILPIT_API_URL = process.env.TEST_MAILPIT_API_URL ?? 'http://localhost:58025';
 const TEST_SMTP_URL = process.env.TEST_SMTP_URL ?? 'smtp://localhost:51025';
+const TEST_FILE_STORAGE_URL = process.env.TEST_FILE_STORAGE_URL ?? 'http://localhost:59000';
+/** A bucket of its own, so tests never touch the files of a development database. */
+export const TEST_FILE_BUCKET = process.env.TEST_FILE_BUCKET ?? 'omniva-test';
+const TEST_CLAMAV_PORT = process.env.TEST_CLAMAV_PORT ?? '53310';
 export const TEST_WEB_ORIGIN = 'http://localhost:3000';
 
 /** The worker checks for due reminders this often, so a test needn't wait a real minute. */
@@ -26,6 +30,12 @@ export function testConfig(overrides: Readonly<Record<string, string>> = {}): Ap
     REMINDER_CHECK_INTERVAL_MS: String(TEST_REMINDER_CHECK_INTERVAL_MS),
     AUTH_SECRET: 'seam1-test-secret-not-used-anywhere-else-0123456789',
     EMAIL_EVENTS_SIGNING_KEY: TEST_EMAIL_EVENTS_SIGNING_KEY,
+    FILE_STORAGE_ENDPOINT: TEST_FILE_STORAGE_URL,
+    FILE_STORAGE_BUCKET: TEST_FILE_BUCKET,
+    FILE_STORAGE_ACCESS_KEY_ID: 'omniva',
+    FILE_STORAGE_SECRET_ACCESS_KEY: 'omniva-dev-secret',
+    CLAMAV_HOST: 'localhost',
+    CLAMAV_PORT: TEST_CLAMAV_PORT,
     ...overrides,
   });
 }

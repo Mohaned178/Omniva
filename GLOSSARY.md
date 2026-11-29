@@ -86,6 +86,10 @@ _Avoid_: Asset, possession, thing
 A file together with what it is about, such as an invoice, a contract or a passport.
 _Avoid_: File, attachment, upload
 
+**Stored file**:
+The bytes of one uploaded file, kept apart from the database, attached to one record and scanned for malware before anyone can open it. It is scanning, available or infected; an infected file is thrown away and the user is told. A Document is a record about a file, while any record can have stored files attached.
+_Avoid_: Attachment, blob, upload
+
 **Identity document**:
 A Document that identifies a person and usually expires, such as a passport, ID card or driving licence. Its home module is Documents & Files.
 

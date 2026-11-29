@@ -15,6 +15,9 @@ import type { AppConfig } from '../../../src/platform/config/app-config.js';
 import { Clock } from '../../../src/platform/clock/clock.js';
 import { DatabaseClient } from '../../../src/platform/database/database-client.js';
 import { EmailSender } from '../../../src/platform/email/email-sender.js';
+import { FILE_SCAN_QUEUE, type FileScanJob } from '../../../src/files/scan/file-scan-queue.js';
+import { MalwareScanner } from '../../../src/platform/scanning/malware-scanner.js';
+import { FileStorage } from '../../../src/platform/storage/file-storage.js';
 import { JobQueue } from '../../../src/platform/jobs/job-queue.js';
 import type { RecordChangeNotification } from '../../../src/records/change-notifications/record-change-notification.js';
 import { RECORD_CHANGE_QUEUE } from '../../../src/records/change-notifications/record-change-queue.js';
@@ -43,6 +46,8 @@ export interface HarnessOptions {
   readonly workerModules?: readonly Type[];
   /** Sends the worker's email in place of the real sender, such as one that injects faults. */
   readonly workerEmailSender?: EmailSender;
+  /** Scans files in the worker in place of ClamAV, such as a scanner that breaks. */
+  readonly workerScanner?: MalwareScanner;
   /** Sends the API's own email, such as test notifications, in place of the real sender. */
   readonly apiEmailSender?: EmailSender;
 }
@@ -68,7 +73,10 @@ export class OmnivaHarness {
     private readonly config: AppConfig,
     private readonly apiApp: INestApplication,
     private readonly apiUrl: string,
-    private readonly workerOptions: Pick<HarnessOptions, 'workerModules' | 'workerEmailSender'>,
+    private readonly workerOptions: Pick<
+      HarnessOptions,
+      'workerModules' | 'workerEmailSender' | 'workerScanner'
+    >,
   ) {}
 
   static async start(options: HarnessOptions = {}): Promise<OmnivaHarness> {
@@ -127,6 +135,19 @@ export class OmnivaHarness {
    */
   scopedDatabase(): ScopedDatabase {
     return this.apiApp.get(ScopedDatabase);
+  }
+
+  /** Where uploaded files are kept, for tests that look at the stored bytes themselves. */
+  fileStorage(): FileStorage {
+    return this.apiApp.get(FileStorage);
+  }
+
+  /**
+   * Queues a file's scan again, as when pg-boss delivers a job a second time (it delivers at
+   * least once).
+   */
+  async queueFileScanAgain(job: FileScanJob): Promise<void> {
+    await this.apiApp.get(JobQueue).send(FILE_SCAN_QUEUE, job);
   }
 
   /** The API's own database connection with no scope at all, as a forgetful query would use it. */
@@ -210,7 +231,12 @@ export class OmnivaHarness {
   private async newWorker(emailSender: EmailSender | undefined): Promise<TestingModule> {
     const worker = await compile(
       [WorkerModule.forRoot(this.config), ...(this.workerOptions.workerModules ?? [])],
-      { clock: this.clock, emailSender, alerts: this.alerts },
+      {
+        clock: this.clock,
+        emailSender,
+        alerts: this.alerts,
+        scanner: this.workerOptions.workerScanner,
+      },
     );
     worker.useLogger(false);
     await worker.init();
@@ -238,19 +264,24 @@ interface Overrides {
   readonly clock: Clock;
   readonly emailSender?: EmailSender | undefined;
   readonly alerts?: OperationalAlerts;
+  readonly scanner?: MalwareScanner | undefined;
 }
 
 function compile(
   modules: readonly (DynamicModule | Type)[],
-  { clock, emailSender, alerts }: Overrides,
+  { clock, emailSender, alerts, scanner }: Overrides,
 ): Promise<TestingModule> {
   const withClock = Test.createTestingModule({ imports: [...modules] })
     .overrideProvider(Clock)
     .useValue(clock);
-  const builder =
+  const withAlerts =
     alerts === undefined
       ? withClock
       : withClock.overrideProvider(OperationalAlerts).useValue(alerts);
+  const builder =
+    scanner === undefined
+      ? withAlerts
+      : withAlerts.overrideProvider(MalwareScanner).useValue(scanner);
   return (
     emailSender === undefined
       ? builder

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { CurrentSession } from '@omniva/schemas';
 import { expect } from 'vitest';
+import { PNG_BYTES, scannedFile, uploadedFile } from '../support/files.js';
 import { signedEmailEvent } from '../support/email-events.js';
 import { MailCatcher } from '../support/mail-catcher.js';
 import type { OmnivaHarness } from '../support/omniva-harness.js';
@@ -118,6 +119,66 @@ async function historyOf(user: Visitor, path: VictimsVehicle['params']): Promise
   });
   return data;
 }
+
+interface VictimsFile {
+  readonly params: { readonly workspaceId: string; readonly fileId: string };
+  readonly recordId: string;
+  /** Its name and its record's title, which no response to anyone else may contain. */
+  readonly secrets: readonly string[];
+  /** Fails when the file, its record's files or its record's history are not as the victim left them. */
+  readonly expectUnharmed: () => Promise<void>;
+}
+
+/** Gives the victim a scanned file with a name only they know, attached to their vehicle. */
+async function fileOf({ user, session }: Victim): Promise<VictimsFile> {
+  const workspaceId = session.personalWorkspace.id;
+  const title = `Victim's car with papers ${randomUUID()}`;
+  const name = `victim-papers-${randomUUID()}.png`;
+  const { data: vehicle } = await user.api.POST('/v1/workspaces/{workspaceId}/records', {
+    params: { path: { workspaceId } },
+    body: { typeKey: 'vehicle', title, fields: {} },
+  });
+  if (!vehicle) throw new Error('The victim’s vehicle was not created');
+  const { id: fileId } = await uploadedFile(user, workspaceId, {
+    name,
+    mediaType: 'image/png',
+    bytes: PNG_BYTES,
+    recordId: vehicle.id,
+  });
+  await scannedFile(user, workspaceId, fileId);
+  const params = { workspaceId, fileId };
+  const filesNow = async () =>
+    (
+      await user.api.GET('/v1/workspaces/{workspaceId}/records/{recordId}/files', {
+        params: { path: { workspaceId, recordId: vehicle.id } },
+      })
+    ).data;
+  const filesBefore = await filesNow();
+  const historyParams = { workspaceId, recordId: vehicle.id };
+  const historyBefore = await historyOf(user, historyParams);
+  return {
+    params,
+    recordId: vehicle.id,
+    secrets: [name, title],
+    expectUnharmed: async () => {
+      expect(await filesNow()).toEqual(filesBefore);
+      expect(await historyOf(user, historyParams)).toEqual(historyBefore);
+    },
+  };
+}
+
+/** Aims an endpoint that names one file at the victim's file. */
+const atVictimsFile =
+  (body?: (file: VictimsFile) => unknown): IsolationCase =>
+  async (victim) => {
+    const file = await fileOf(victim);
+    return {
+      params: file.params,
+      secrets: file.secrets,
+      expectUnharmed: file.expectUnharmed,
+      ...(body !== undefined && { body: body(file) }),
+    };
+  };
 
 /** A day no one else's records hold, so finding it in a response gives the victim's away. */
 const VICTIMS_RENEWAL = '2027-03-07';
@@ -522,6 +583,28 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
     return {
       params: { workspaceId: params.workspaceId },
       query: { typeKey: 'insurance_policy' },
+      secrets,
+      expectUnharmed,
+    };
+  },
+
+  // The victim's file, and the name it was uploaded under, stay theirs.
+  getFile: atVictimsFile(),
+  getFileDownloadLink: atVictimsFile(),
+  getFilePreviewLink: atVictimsFile(),
+  attachFile: atVictimsFile(({ recordId }) => ({ recordId })),
+  listRecordFiles: async (victim) => {
+    const { params, recordId, secrets, expectUnharmed } = await fileOf(victim);
+    return { params: { workspaceId: params.workspaceId, recordId }, secrets, expectUnharmed };
+  },
+
+  // Planting a file in the victim's workspace, or on their record, must fail and store nothing.
+  uploadFile: async (victim) => {
+    const { params, recordId, secrets, expectUnharmed } = await fileOf(victim);
+    return {
+      params: { workspaceId: params.workspaceId },
+      query: { name: 'planted.png', mediaType: 'image/png', recordId },
+      bytes: PNG_BYTES,
       secrets,
       expectUnharmed,
     };

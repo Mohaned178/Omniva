@@ -6,6 +6,8 @@ export interface RawRequest {
   readonly params?: Readonly<Record<string, string>>;
   readonly query?: Readonly<Record<string, string>>;
   readonly body?: unknown;
+  /** The body as raw bytes, as an upload sends a file, in place of the JSON `body`. */
+  readonly bytes?: Uint8Array | ReadableStream<Uint8Array>;
 }
 
 /**
@@ -32,7 +34,7 @@ export class Visitor {
   /**
    * Calls any API path without the typed client. Path parameters come from `params`, and any
    * left out get ids that exist nowhere; the query string from `query`; the JSON body is
-   * `body`, or empty where the method takes one.
+   * `body`, or empty where the method takes one; `bytes` are sent as a file's raw body instead.
    */
   async raw(method: string, path: string, request: RawRequest = {}): Promise<Response> {
     const filledPath = path.replace(
@@ -45,8 +47,12 @@ export class Visitor {
     return this.send(
       new Request(url, {
         method: method.toUpperCase(),
-        headers: { 'Content-Type': 'application/json' },
-        ...(hasBody && { body: JSON.stringify(request.body ?? {}) }),
+        headers: {
+          'Content-Type': request.bytes ? 'application/octet-stream' : 'application/json',
+        },
+        ...(hasBody && { body: request.bytes ?? JSON.stringify(request.body ?? {}) }),
+        // A streamed body has no length until it ends, so it goes out in chunks.
+        ...(request.bytes instanceof ReadableStream && { duplex: 'half' }),
       }),
     );
   }

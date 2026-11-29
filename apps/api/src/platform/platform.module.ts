@@ -11,6 +11,10 @@ import { withWorkspaceScoping } from './database/workspace-scoping.js';
 import { EmailSender } from './email/email-sender.js';
 import { SmtpEmailSender } from './email/smtp-email-sender.js';
 import { JobQueue } from './jobs/job-queue.js';
+import { ClamdScanner } from './scanning/clamd-scanner.js';
+import { MalwareScanner } from './scanning/malware-scanner.js';
+import { FileStorage } from './storage/file-storage.js';
+import { S3FileStorage } from './storage/s3-file-storage.js';
 import { PROCESS_ROLE, type ProcessRole } from './process-role.js';
 
 export interface PlatformOptions {
@@ -20,7 +24,7 @@ export interface PlatformOptions {
 
 /**
  * Infrastructure shared by every capability module: config, clock, database, Redis, jobs,
- * email and operational alerts.
+ * email, file storage, malware scanning and operational alerts.
  */
 @Global()
 @Module({})
@@ -42,6 +46,8 @@ export class PlatformModule {
         JobQueue,
         { provide: EmailSender, useClass: SmtpEmailSender },
         { provide: OperationalAlerts, useClass: LoggedOperationalAlerts },
+        { provide: FileStorage, useClass: S3FileStorage },
+        { provide: MalwareScanner, useClass: ClamdScanner },
       ],
       exports: [
         AppConfig,
@@ -52,6 +58,8 @@ export class PlatformModule {
         JobQueue,
         EmailSender,
         OperationalAlerts,
+        FileStorage,
+        MalwareScanner,
       ],
     };
   }

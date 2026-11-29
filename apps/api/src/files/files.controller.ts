@@ -1,0 +1,223 @@
+import { Controller, Get, Header, HttpCode, HttpStatus, Param, Post, Req } from '@nestjs/common';
+import { ApiBody, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import {
+  ApiErrorSchema,
+  AttachFileRequestSchema,
+  FileIdSchema,
+  FileLinkSchema,
+  RecordFilesSchema,
+  RecordIdSchema,
+  StoredFileSchema,
+  UploadFileQuerySchema,
+  type AttachFileRequest,
+  type FileLink,
+  type RecordFiles,
+  type StoredFile,
+  type UploadFileQuery,
+} from '@omniva/schemas';
+import type { Request } from 'express';
+import { CurrentWorkspace } from '../identity/current-workspace.decorator.js';
+import { RequiresRole } from '../identity/requires-role.decorator.js';
+import type { WorkspaceAccess } from '../identity/workspace-access.js';
+import { ApiSchemaParam } from '../platform/http/api-schema-param.js';
+import { ApiZodResponse } from '../platform/http/api-zod-response.js';
+import { ApiZodBody, ZodBody } from '../platform/http/zod-body.js';
+import { ZodQuery } from '../platform/http/zod-query.js';
+import { FileAttachments } from './file-attachments.js';
+import { FileLibrary } from './file-library.js';
+import { FileUploads } from './file-uploads.js';
+
+const FILE_ID_PARAM = 'fileId';
+const RECORD_ID_PARAM = 'recordId';
+
+const FILE_NOT_FOUND_RESPONSE = {
+  status: HttpStatus.NOT_FOUND,
+  description: 'No such file in the workspace',
+  schema: ApiErrorSchema,
+} as const;
+
+const NOT_AVAILABLE_RESPONSE = {
+  status: HttpStatus.CONFLICT,
+  description: 'The file is still being scanned, or the scan found malware',
+  schema: ApiErrorSchema,
+} as const;
+
+function ApiFileIdParam(): MethodDecorator {
+  return ApiSchemaParam(FILE_ID_PARAM, FileIdSchema);
+}
+
+/** The declared `Content-Length`, or undefined when the request declared none. */
+function declaredBytesOf(request: Request): number | undefined {
+  const header = request.headers['content-length'];
+  const bytes = header === undefined ? Number.NaN : Number(header);
+  return Number.isSafeInteger(bytes) && bytes >= 0 ? bytes : undefined;
+}
+
+/** Files in a workspace: uploading, attaching, previewing and downloading them. */
+@ApiTags('files')
+@Controller('workspaces/:workspaceId')
+export class FilesController {
+  constructor(
+    private readonly uploads: FileUploads,
+    private readonly attachments: FileAttachments,
+    private readonly library: FileLibrary,
+  ) {}
+
+  @Post('files')
+  @HttpCode(HttpStatus.CREATED)
+  @RequiresRole('editor')
+  @ApiOperation({
+    operationId: 'uploadFile',
+    summary: 'Upload a file, whose bytes are the body; it is scanned before it can be opened',
+  })
+  @ApiQuery({ name: 'name', required: true, schema: { type: 'string', maxLength: 255 } })
+  @ApiQuery({ name: 'mediaType', required: true, schema: { type: 'string' } })
+  @ApiQuery({
+    name: 'recordId',
+    required: false,
+    schema: { type: 'string', format: 'uuid' },
+  })
+  @ApiBody({
+    required: true,
+    description: 'The file’s bytes',
+    schema: { type: 'string', format: 'binary' },
+  })
+  @ApiZodResponse({
+    status: HttpStatus.CREATED,
+    description: 'The file, still being scanned',
+    schema: StoredFileSchema,
+  })
+  @ApiZodResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Invalid input, or a body that is not the size it said',
+    schema: ApiErrorSchema,
+  })
+  @ApiZodResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'No such record in the workspace',
+    schema: ApiErrorSchema,
+  })
+  @ApiZodResponse({
+    status: HttpStatus.LENGTH_REQUIRED,
+    description: 'The upload did not say how many bytes it holds',
+    schema: ApiErrorSchema,
+  })
+  @ApiZodResponse({
+    status: HttpStatus.PAYLOAD_TOO_LARGE,
+    description: 'The file is larger than the plan allows',
+    schema: ApiErrorSchema,
+  })
+  async uploadFile(
+    @CurrentWorkspace() access: WorkspaceAccess,
+    @ZodQuery(UploadFileQuerySchema) query: UploadFileQuery,
+    @Req() request: Request,
+  ): Promise<StoredFile> {
+    return this.uploads.upload(access, query, {
+      stream: request,
+      declaredBytes: declaredBytesOf(request),
+    });
+  }
+
+  @Get(`files/:${FILE_ID_PARAM}`)
+  @Header('Cache-Control', 'no-store')
+  @RequiresRole('viewer')
+  @ApiOperation({ operationId: 'getFile', summary: 'One file and where its scan stands' })
+  @ApiFileIdParam()
+  @ApiZodResponse({ status: HttpStatus.OK, description: 'The file', schema: StoredFileSchema })
+  @ApiZodResponse(FILE_NOT_FOUND_RESPONSE)
+  async getFile(
+    @CurrentWorkspace() access: WorkspaceAccess,
+    @Param(FILE_ID_PARAM) fileId: string,
+  ): Promise<StoredFile> {
+    return this.library.get(access, fileId);
+  }
+
+  @Get(`files/:${FILE_ID_PARAM}/download-link`)
+  @Header('Cache-Control', 'no-store')
+  @RequiresRole('viewer')
+  @ApiOperation({
+    operationId: 'getFileDownloadLink',
+    summary: 'A short-lived signed link that saves an available file',
+  })
+  @ApiFileIdParam()
+  @ApiZodResponse({ status: HttpStatus.OK, description: 'The link', schema: FileLinkSchema })
+  @ApiZodResponse(FILE_NOT_FOUND_RESPONSE)
+  @ApiZodResponse(NOT_AVAILABLE_RESPONSE)
+  async getFileDownloadLink(
+    @CurrentWorkspace() access: WorkspaceAccess,
+    @Param(FILE_ID_PARAM) fileId: string,
+  ): Promise<FileLink> {
+    return this.library.downloadLink(access, fileId);
+  }
+
+  @Get(`files/:${FILE_ID_PARAM}/preview-link`)
+  @Header('Cache-Control', 'no-store')
+  @RequiresRole('viewer')
+  @ApiOperation({
+    operationId: 'getFilePreviewLink',
+    summary: 'A short-lived signed link that shows an available image or PDF in the page',
+  })
+  @ApiFileIdParam()
+  @ApiZodResponse({ status: HttpStatus.OK, description: 'The link', schema: FileLinkSchema })
+  @ApiZodResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'The file is neither an image nor a PDF',
+    schema: ApiErrorSchema,
+  })
+  @ApiZodResponse(FILE_NOT_FOUND_RESPONSE)
+  @ApiZodResponse(NOT_AVAILABLE_RESPONSE)
+  async getFilePreviewLink(
+    @CurrentWorkspace() access: WorkspaceAccess,
+    @Param(FILE_ID_PARAM) fileId: string,
+  ): Promise<FileLink> {
+    return this.library.previewLink(access, fileId);
+  }
+
+  @Post(`files/:${FILE_ID_PARAM}/attach`)
+  @HttpCode(HttpStatus.OK)
+  @RequiresRole('editor')
+  @ApiOperation({
+    operationId: 'attachFile',
+    summary: 'Attach a file to a record, in place of any record it was attached to',
+  })
+  @ApiFileIdParam()
+  @ApiZodBody(AttachFileRequestSchema)
+  @ApiZodResponse({ status: HttpStatus.OK, description: 'The file', schema: StoredFileSchema })
+  @ApiZodResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'No such file or record in the workspace',
+    schema: ApiErrorSchema,
+  })
+  async attachFile(
+    @CurrentWorkspace() access: WorkspaceAccess,
+    @Param(FILE_ID_PARAM) fileId: string,
+    @ZodBody(AttachFileRequestSchema) body: AttachFileRequest,
+  ): Promise<StoredFile> {
+    return this.attachments.attach(access, fileId, body.recordId);
+  }
+
+  @Get(`records/:${RECORD_ID_PARAM}/files`)
+  @Header('Cache-Control', 'no-store')
+  @RequiresRole('viewer')
+  @ApiOperation({
+    operationId: 'listRecordFiles',
+    summary: 'The files attached to a record, newest first',
+  })
+  @ApiSchemaParam(RECORD_ID_PARAM, RecordIdSchema)
+  @ApiZodResponse({
+    status: HttpStatus.OK,
+    description: 'The files',
+    schema: RecordFilesSchema,
+  })
+  @ApiZodResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'No such record in the workspace',
+    schema: ApiErrorSchema,
+  })
+  async listRecordFiles(
+    @CurrentWorkspace() access: WorkspaceAccess,
+    @Param(RECORD_ID_PARAM) recordId: string,
+  ): Promise<RecordFiles> {
+    return this.library.attachedTo(access, recordId);
+  }
+}

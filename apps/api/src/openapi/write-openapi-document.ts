@@ -17,6 +17,11 @@ const config = loadAppConfig({
   API_PUBLIC_URL: 'http://localhost',
   SMTP_URL: 'smtp://localhost',
   AUTH_SECRET: 'openapi-generation-placeholder-secret-never-used',
+  FILE_STORAGE_ENDPOINT: 'http://localhost',
+  FILE_STORAGE_BUCKET: 'unused',
+  FILE_STORAGE_ACCESS_KEY_ID: 'unused',
+  FILE_STORAGE_SECRET_ACCESS_KEY: 'unused',
+  CLAMAV_HOST: 'localhost',
 });
 const app = await NestFactory.create(ApiModule.forRoot(config), { logger: false });
 configureApi(app, config);
