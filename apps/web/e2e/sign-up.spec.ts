@@ -22,7 +22,7 @@ test.describe('signing up', () => {
 
     await page.goto(await verificationLinkFor(email));
     await expect(page).toHaveURL(/\/app$/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('You’re signed in');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Overview');
     await expect(page.getByText(email)).toBeVisible();
     await expectNoAccessibilityViolations(page);
 

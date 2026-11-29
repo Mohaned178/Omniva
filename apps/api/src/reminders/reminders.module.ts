@@ -24,5 +24,6 @@ import { WorkspaceToday } from './workspace-today.js';
     ReminderStatuses,
     WorkspaceToday,
   ],
+  exports: [AttentionList, WorkspaceToday],
 })
 export class RemindersModule {}

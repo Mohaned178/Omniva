@@ -210,6 +210,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workspaces/{workspaceId}/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What needs attention, a card per area in use, and the latest changes */
+        get: operations["getOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/overview/area-cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Hide or reorder the member’s own area cards */
+        put: operations["setAreaCards"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The Events and Key dates between two days, narrowed by module or Type */
+        get: operations["getCalendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workspaces/{workspaceId}/key-dates/attention": {
         parameters: {
             query?: never;
@@ -639,6 +690,84 @@ export interface components {
         UpdateWorkspaceSettingsRequest: {
             timeZone: components["schemas"]["TimeZone"];
             quietHours: components["schemas"]["QuietHours"] | null;
+        };
+        CalendarEntry: {
+            /** @enum {string} */
+            kind: "event" | "keyDate";
+            recordId: components["schemas"]["RecordId"];
+            recordTitle: string;
+            typeKey: components["schemas"]["TypeKey"];
+            module: components["schemas"]["LifeModule"];
+            fieldKey: components["schemas"]["FieldKey"];
+            /** Format: date */
+            date: string;
+            /** @enum {string} */
+            precision: "exact" | "month";
+            /** Format: date-time */
+            startsAt: string | null;
+            timeZone: string | null;
+        };
+        Calendar: {
+            entries: components["schemas"]["CalendarEntry"][];
+        };
+        OverdueTaskItem: {
+            recordId: components["schemas"]["RecordId"];
+            recordTitle: string;
+            typeKey: components["schemas"]["TypeKey"];
+            fieldKey: components["schemas"]["FieldKey"];
+            /** Format: date */
+            date: string;
+            daysOverdue: number;
+        };
+        ExpiringItem: {
+            recordId: components["schemas"]["RecordId"];
+            recordTitle: string;
+            typeKey: components["schemas"]["TypeKey"];
+            fieldKey: components["schemas"]["FieldKey"];
+            /** Format: date */
+            date: string;
+            daysUntil: number;
+        };
+        OverviewAttention: {
+            upcoming: components["schemas"]["KeyDateAttentionItem"][];
+            overdueTasks: components["schemas"]["OverdueTaskItem"][];
+            expiring: components["schemas"]["ExpiringItem"][];
+            missing: components["schemas"]["MissingKeyDateItem"][];
+        };
+        AreaNextKeyDate: {
+            recordId: components["schemas"]["RecordId"];
+            recordTitle: string;
+            typeKey: components["schemas"]["TypeKey"];
+            fieldKey: components["schemas"]["FieldKey"];
+            /** Format: date */
+            date: string;
+            daysUntil: number;
+        };
+        AreaCard: {
+            module: components["schemas"]["LifeModule"];
+            recordCount: number;
+            isHidden: boolean;
+            nextKeyDate: components["schemas"]["AreaNextKeyDate"] | null;
+        };
+        RecentChange: {
+            recordId: components["schemas"]["RecordId"];
+            recordTitle: string;
+            /** @enum {string} */
+            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone";
+            isAutomatic: boolean;
+            /** Format: date-time */
+            occurredAt: string;
+        };
+        Overview: {
+            attention: components["schemas"]["OverviewAttention"];
+            areas: components["schemas"]["AreaCard"][];
+            recentChanges: components["schemas"]["RecentChange"][];
+        };
+        SetAreaCardsRequest: {
+            areas: {
+                module: components["schemas"]["LifeModule"];
+                isHidden: boolean;
+            }[];
         };
     };
     responses: never;
@@ -1161,6 +1290,126 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TypeList"];
+                };
+            };
+            /** @description The workspace does not exist, or the user is not a member of it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The Overview */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Overview"];
+                };
+            };
+            /** @description The workspace does not exist, or the user is not a member of it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    setAreaCards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetAreaCardsRequest"];
+            };
+        };
+        responses: {
+            /** @description The arrangement now kept */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetAreaCardsRequest"];
+                };
+            };
+            /** @description Invalid input, such as an area named twice */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The workspace does not exist, or the user is not a member of it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getCalendar: {
+        parameters: {
+            query: {
+                typeKey?: string;
+                module?: components["schemas"]["LifeModule"];
+                to: string;
+                from: string;
+            };
+            header?: never;
+            path: {
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The entries */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Calendar"];
+                };
+            };
+            /** @description Invalid input, such as a range that ends before it starts */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
             /** @description The workspace does not exist, or the user is not a member of it */

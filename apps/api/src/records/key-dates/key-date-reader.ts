@@ -5,7 +5,7 @@ import {
   type Recurrence,
   type TimeOfDayIn,
 } from '@omniva/domain-rules';
-import type { CalendarDate } from '@omniva/schemas';
+import type { Block, CalendarDate, LifeModule, LifecycleState } from '@omniva/schemas';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { dateColumnOf } from '../../platform/database/date-column.js';
 import type { DatabaseTransaction } from '../../platform/database/database-transaction.js';
@@ -28,6 +28,9 @@ export interface RemindableKeyDate {
     readonly title: string;
     readonly typeKey: string;
     readonly isArchived: boolean;
+    readonly block: Block;
+    readonly lifecycleState: LifecycleState | null;
+    readonly homeModule: LifeModule;
   };
 }
 
@@ -41,7 +44,16 @@ const REMINDABLE_SELECT = {
   recurrenceStartsOn: true,
   minuteOfDay: true,
   timeZone: true,
-  record: { select: { title: true, typeKey: true, isArchived: true } },
+  record: {
+    select: {
+      title: true,
+      typeKey: true,
+      isArchived: true,
+      block: true,
+      lifecycleState: true,
+      homeModule: true,
+    },
+  },
 } as const satisfies Prisma.KeyDateSelect;
 
 /** Which Key dates the attention list may show. */
@@ -51,6 +63,21 @@ export interface AttentionWindow {
   readonly to: CalendarDate;
   /** Records whose Key dates are wanted wherever they fall, such as those reminded of. */
   readonly alsoOfRecords: readonly string[];
+}
+
+/** Which dated Key dates of records in use a read wants. */
+export interface DatedWindow {
+  /** Dates on or after this day; open-ended before when absent. */
+  readonly from?: CalendarDate;
+  /** Dates on or before this day. */
+  readonly to: CalendarDate;
+  /**
+   * Also the Key dates that repeat and start before `from`, since an occurrence of theirs may
+   * fall in the window though the day they hold now does not.
+   */
+  readonly includeRepeating?: boolean;
+  readonly block?: Block;
+  readonly lifecycleState?: LifecycleState;
 }
 
 type KeyDateRow = Prisma.KeyDateGetPayload<{ select: typeof REMINDABLE_SELECT }>;
@@ -109,6 +136,37 @@ export class KeyDateReader {
           { date: { gte: dateColumnOf(from), lte: dateColumnOf(to) } },
           { recordId: { in: [...alsoOfRecords] } },
         ],
+      },
+      orderBy: [{ date: 'asc' }, { recordId: 'asc' }, { fieldKey: 'asc' }],
+      select: REMINDABLE_SELECT,
+    });
+    return rows.map(toRemindable);
+  }
+
+  /**
+   * The dated Key dates of the workspace's records in use that match the window, soonest
+   * first. Those marked missing have no day, so they are never among them.
+   */
+  async datedWithin(
+    transaction: DatabaseTransaction,
+    workspaceId: string,
+    { from, to, includeRepeating = false, block, lifecycleState }: DatedWindow,
+  ): Promise<readonly RemindableKeyDate[]> {
+    const inWindow = {
+      date: { ...(from !== undefined && { gte: dateColumnOf(from) }), lte: dateColumnOf(to) },
+    };
+    const rows = await transaction.keyDate.findMany({
+      where: {
+        workspaceId,
+        precision: { not: 'missing' },
+        record: {
+          isArchived: false,
+          ...(block !== undefined && { block }),
+          ...(lifecycleState !== undefined && { lifecycleState }),
+        },
+        ...(includeRepeating
+          ? { OR: [inWindow, { recurrenceRule: { not: null }, date: { lte: dateColumnOf(to) } }] }
+          : inWindow),
       },
       orderBy: [{ date: 'asc' }, { recordId: 'asc' }, { fieldKey: 'asc' }],
       select: REMINDABLE_SELECT,

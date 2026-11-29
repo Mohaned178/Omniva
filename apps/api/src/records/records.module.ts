@@ -8,6 +8,7 @@ import { KeyDateCollection } from './key-dates/key-date-collection.js';
 import { KeyDateReader } from './key-dates/key-date-reader.js';
 import { RecordChanges } from './record-changes.js';
 import { RecordLibrary } from './record-library.js';
+import { RecordSummaries } from './record-summaries.js';
 import { RecordsController } from './records.controller.js';
 import { TypeCatalog } from './type-catalog.js';
 import { TypesController } from './types.controller.js';
@@ -25,8 +26,9 @@ import { TypesController } from './types.controller.js';
     RecordChangeLog,
     RecordChanges,
     RecordLibrary,
+    RecordSummaries,
     TypeCatalog,
   ],
-  exports: [AutomaticRecordChanges, KeyDateReader, PersonRecords, TypeCatalog],
+  exports: [AutomaticRecordChanges, KeyDateReader, PersonRecords, RecordSummaries, TypeCatalog],
 })
 export class RecordsModule {}
