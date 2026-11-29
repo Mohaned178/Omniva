@@ -169,6 +169,21 @@ describe('links between records', () => {
     expect(data?.entries.map(({ action }) => action)).toEqual(['created', 'linked', 'unlinked']);
   });
 
+  it('refuses to remove a link through a record it does not join, and keeps it', async () => {
+    const car = await newRecord('vehicle', 'Kept car');
+    const policy = await newRecord('insurance_policy', 'Kept policy');
+    const bystander = await newRecord('task', 'Unrelated task');
+    const created = await link(policy, car, 'covers');
+
+    const removed = await me.api.DELETE(
+      '/v1/workspaces/{workspaceId}/records/{recordId}/links/{linkId}',
+      { params: { path: { workspaceId, recordId: bystander, linkId: created.data?.id ?? '' } } },
+    );
+
+    expect(removed.response.status).toBe(404);
+    expect(await linksOf(car)).toHaveLength(1);
+  });
+
   it('keeps links on an archived record', async () => {
     const car = await newRecord('vehicle', 'Archived car');
     const policy = await newRecord('insurance_policy', 'Archived policy');
