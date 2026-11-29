@@ -319,6 +319,10 @@
         "number": "Enter a number.",
         "date": "Enter a date.",
         "saveFailed": "That didn’t save. Check the details and try again."
+      },
+      "dateTime": {
+        "time": "Time (optional)",
+        "timeZone": "Time zone"
       }
     }
   },
@@ -391,6 +395,306 @@
         "purchasedOn": "Bought on",
         "registrationExpiresOn": "Registration expires",
         "inspectionDueOn": "Next inspection due"
+      }
+    },
+    "document": {
+      "name": "Document",
+      "add": "Add a document",
+      "new": "New document",
+      "fields": {
+        "issuedOn": "Issued on",
+        "expiresOn": "Expires on"
+      }
+    },
+    "passport": {
+      "name": "Passport",
+      "add": "Add a passport",
+      "new": "New passport",
+      "fields": {
+        "documentNumber": "Document number",
+        "issuingCountry": "Issuing country",
+        "issuedOn": "Issued on",
+        "expiresOn": "Expires on"
+      }
+    },
+    "id_card": {
+      "name": "ID card",
+      "add": "Add an ID card",
+      "new": "New ID card",
+      "fields": {
+        "documentNumber": "Document number",
+        "issuingCountry": "Issuing country",
+        "issuedOn": "Issued on",
+        "expiresOn": "Expires on"
+      }
+    },
+    "driving_licence": {
+      "name": "Driving licence",
+      "add": "Add a driving licence",
+      "new": "New driving licence",
+      "fields": {
+        "documentNumber": "Document number",
+        "issuingCountry": "Issuing country",
+        "issuedOn": "Issued on",
+        "expiresOn": "Expires on"
+      }
+    },
+    "residence_permit": {
+      "name": "Residence permit",
+      "add": "Add a residence permit",
+      "new": "New residence permit",
+      "fields": {
+        "documentNumber": "Document number",
+        "issuingCountry": "Issuing country",
+        "issuedOn": "Issued on",
+        "expiresOn": "Expires on"
+      }
+    },
+    "contract": {
+      "name": "Contract",
+      "add": "Add a contract",
+      "new": "New contract",
+      "fields": {
+        "counterparty": "Other party",
+        "signedOn": "Signed on",
+        "endsOn": "Ends on"
+      }
+    },
+    "receipt_or_invoice": {
+      "name": "Receipt or invoice",
+      "add": "Add a receipt or invoice",
+      "new": "New receipt or invoice",
+      "fields": {
+        "issuer": "Issued by",
+        "issuedOn": "Issued on",
+        "amount": "Amount",
+        "currency": "Currency"
+      }
+    },
+    "warranty_document": {
+      "name": "Warranty document",
+      "add": "Add a warranty document",
+      "new": "New warranty document",
+      "fields": {
+        "product": "Product",
+        "issuedOn": "Issued on",
+        "expiresOn": "Expires on"
+      }
+    },
+    "electronics": {
+      "name": "Electronics",
+      "add": "Add an electronic device",
+      "new": "New electronics",
+      "fields": {
+        "brand": "Brand",
+        "model": "Model",
+        "serialNumber": "Serial number",
+        "purchasedOn": "Bought on",
+        "warrantyExpiresOn": "Warranty ends on"
+      }
+    },
+    "appliance": {
+      "name": "Appliance",
+      "add": "Add an appliance",
+      "new": "New appliance",
+      "fields": {
+        "brand": "Brand",
+        "model": "Model",
+        "serialNumber": "Serial number",
+        "purchasedOn": "Bought on",
+        "warrantyExpiresOn": "Warranty ends on"
+      }
+    },
+    "furniture": {
+      "name": "Furniture",
+      "add": "Add a piece of furniture",
+      "new": "New furniture",
+      "fields": {
+        "description": "Description",
+        "room": "Room",
+        "purchasedOn": "Bought on"
+      }
+    },
+    "valuable": {
+      "name": "Valuable",
+      "add": "Add a valuable",
+      "new": "New valuable",
+      "fields": {
+        "description": "Description",
+        "estimatedValue": "Estimated value",
+        "currency": "Currency",
+        "purchasedOn": "Bought on"
+      }
+    },
+    "subscription": {
+      "name": "Subscription",
+      "add": "Add a subscription",
+      "new": "New subscription",
+      "fields": {
+        "provider": "Provider",
+        "cost": "Cost",
+        "currency": "Currency",
+        "startedOn": "Started on",
+        "renewsOn": "Renews on"
+      }
+    },
+    "insurance_policy": {
+      "name": "Insurance policy",
+      "add": "Add an insurance policy",
+      "new": "New insurance policy",
+      "fields": {
+        "insurer": "Insurer",
+        "policyNumber": "Policy number",
+        "cost": "Cost",
+        "currency": "Currency",
+        "startedOn": "Started on",
+        "renewsOn": "Renews on"
+      }
+    },
+    "membership": {
+      "name": "Membership",
+      "add": "Add a membership",
+      "new": "New membership",
+      "fields": {
+        "organisation": "Organisation",
+        "membershipNumber": "Membership number",
+        "cost": "Cost",
+        "currency": "Currency",
+        "startedOn": "Started on",
+        "renewsOn": "Renews on"
+      }
+    },
+    "service_contract": {
+      "name": "Service contract",
+      "add": "Add a service contract",
+      "new": "New service contract",
+      "fields": {
+        "provider": "Provider",
+        "cost": "Cost",
+        "currency": "Currency",
+        "startedOn": "Started on",
+        "renewsOn": "Renews on"
+      }
+    },
+    "free_trial": {
+      "name": "Free trial",
+      "add": "Add a free trial",
+      "new": "New free trial",
+      "fields": {
+        "service": "Service",
+        "startedOn": "Started on",
+        "trialEndsOn": "Trial ends on"
+      }
+    },
+    "cost": {
+      "name": "Cost",
+      "add": "Add a cost",
+      "new": "New cost",
+      "fields": {
+        "amount": "Amount",
+        "currency": "Currency",
+        "spentOn": "Spent on",
+        "category": "Category"
+      }
+    },
+    "loan": {
+      "name": "Loan",
+      "add": "Add a loan",
+      "new": "New loan",
+      "fields": {
+        "lender": "Lender",
+        "amount": "Amount",
+        "monthlyPayment": "Monthly payment",
+        "currency": "Currency",
+        "startedOn": "Started on",
+        "nextPaymentOn": "Next payment on",
+        "endsOn": "Ends on"
+      }
+    },
+    "bill": {
+      "name": "Bill",
+      "add": "Add a bill",
+      "new": "New bill",
+      "fields": {
+        "biller": "Biller",
+        "amount": "Amount",
+        "currency": "Currency",
+        "dueOn": "Due on"
+      }
+    },
+    "property": {
+      "name": "Property",
+      "add": "Add a property",
+      "new": "New property",
+      "fields": {
+        "address": "Address",
+        "areaInSquareMetres": "Area (square metres)",
+        "purchasedOn": "Bought on"
+      }
+    },
+    "rent_or_mortgage": {
+      "name": "Rent or mortgage",
+      "add": "Add rent or a mortgage",
+      "new": "New rent or mortgage",
+      "fields": {
+        "landlordOrLender": "Landlord or lender",
+        "monthlyPayment": "Monthly payment",
+        "currency": "Currency",
+        "startedOn": "Started on",
+        "nextPaymentOn": "Next payment on",
+        "endsOn": "Ends on"
+      }
+    },
+    "utility": {
+      "name": "Utility",
+      "add": "Add a utility",
+      "new": "New utility",
+      "fields": {
+        "provider": "Provider",
+        "accountNumber": "Account number",
+        "amount": "Amount",
+        "currency": "Currency",
+        "nextBillOn": "Next bill on"
+      }
+    },
+    "task": {
+      "name": "Task",
+      "add": "Add a task",
+      "new": "New task",
+      "fields": {
+        "details": "Details",
+        "dueOn": "Due on"
+      }
+    },
+    "trip": {
+      "name": "Trip",
+      "add": "Add a trip",
+      "new": "New trip",
+      "fields": {
+        "destination": "Destination",
+        "startsOn": "Starts on",
+        "endsOn": "Ends on"
+      }
+    },
+    "booking": {
+      "name": "Booking",
+      "add": "Add a booking",
+      "new": "New booking",
+      "fields": {
+        "provider": "Provider",
+        "confirmationNumber": "Confirmation number",
+        "startsAt": "Starts at"
+      }
+    },
+    "person": {
+      "name": "Person",
+      "add": "Add a person",
+      "new": "New person",
+      "fields": {
+        "relationship": "Relationship",
+        "email": "Email",
+        "phone": "Phone",
+        "birthday": "Birthday"
       }
     }
   },

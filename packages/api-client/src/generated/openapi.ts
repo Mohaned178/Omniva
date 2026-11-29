@@ -460,6 +460,7 @@ export interface components {
             key: components["schemas"]["TypeKey"];
             block: components["schemas"]["Block"];
             homeModule: components["schemas"]["LifeModule"];
+            alsoShownIn?: components["schemas"]["LifeModule"][];
             fields: components["schemas"]["FieldDefinition"][];
             keyDateFields: components["schemas"]["FieldKey"][];
             defaultReminderRules: components["schemas"]["ReminderRule"][];

@@ -1673,6 +1673,12 @@
           "homeModule": {
             "$ref": "#/components/schemas/LifeModule"
           },
+          "alsoShownIn": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeModule"
+            }
+          },
           "fields": {
             "type": "array",
             "items": {

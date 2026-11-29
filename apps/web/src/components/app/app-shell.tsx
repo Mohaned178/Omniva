@@ -9,6 +9,7 @@ import { DeliveryProblemNotice } from '@/components/settings/delivery-problem-no
 import { TimeZonePrompt } from '@/components/settings/time-zone-prompt';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
+import { APP_MODULES } from '@/lib/modules';
 import { modulePath, SETTINGS_PATH, SIGN_IN_PATH } from '@/lib/routes';
 import { CURRENT_SESSION_QUERY_KEY, useCurrentSession } from './use-current-session';
 
@@ -59,11 +60,13 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
           <span className="text-lg font-semibold">{app('name')}</span>
           <nav aria-label={t('nav.label')} className="flex-1">
             <ul className="flex flex-wrap gap-4 text-sm">
-              <li>
-                <Link href={modulePath('assets')} className="underline-offset-4 hover:underline">
-                  {modules('assets')}
-                </Link>
-              </li>
+              {APP_MODULES.map((module) => (
+                <li key={module}>
+                  <Link href={modulePath(module)} className="underline-offset-4 hover:underline">
+                    {modules(module)}
+                  </Link>
+                </li>
+              ))}
               <li>
                 <Link href={SETTINGS_PATH} className="underline-offset-4 hover:underline">
                   {t('nav.settings')}

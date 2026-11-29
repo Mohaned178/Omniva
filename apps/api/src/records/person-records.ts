@@ -1,13 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { Clock } from '../platform/clock/clock.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
+import { PERSON_BLOCK, PERSON_HOME_MODULE, PERSON_TYPE_KEY } from './person-type.js';
 import { RecordChangeLog } from './record-change-log.js';
 
-/** Every Person record is built on the Person building block. */
-const PERSON_BLOCK = 'person';
-/** The built-in Person Type; its home module is the People directory (Social & Relationships). */
-const PERSON_TYPE_KEY = 'person';
-const PERSON_HOME_MODULE = 'social';
 /** Me starts with this title; the user may later change it to their name. */
 const ME_TITLE = 'Me';
 

@@ -57,6 +57,7 @@ const TypeDefinitionShape = z.object({
   key: TypeKeySchema,
   block: BlockSchema,
   homeModule: LifeModuleSchema,
+  alsoShownIn: z.array(LifeModuleSchema).optional(),
   fields: z.array(FieldDefinitionSchema),
   keyDateFields: z.array(FieldKeySchema),
   defaultReminderRules: z.array(ReminderRuleSchema),
@@ -80,6 +81,10 @@ function dateFieldsOf({ fields }: Definition): ReadonlySet<string> {
 }
 
 const DEFINITION_CHECKS: readonly DefinitionCheck[] = [
+  ({ alsoShownIn, homeModule }) =>
+    (alsoShownIn ?? []).includes(homeModule)
+      ? [{ path: ['alsoShownIn'], message: 'A record is not also shown where it is at home' }]
+      : [],
   (definition) =>
     definition.dateOrder.flatMap((order, index) =>
       (['earlier', 'later'] as const)
@@ -139,8 +144,9 @@ const DEFINITION_CHECKS: readonly DefinitionCheck[] = [
 
 /**
  * The one definition shape every Type uses, built in or custom (ADR 0007, ADR 0011): its
- * fields, which of them are Key dates, the reminders it sets by default, its home module and
- * the building block it is built on. An Obligation, Task or Event Type may name the Key date
+ * fields, which of them are Key dates, the reminders it sets by default, its home module (and
+ * the other modules that show its records, never holding a copy) and the building block it is
+ * built on. An Obligation, Task or Event Type may name the Key date
  * that repeats (its renewal, due date or start); a Document Type the Key date it expires on.
  */
 export const TypeDefinitionSchema = TypeDefinitionShape.superRefine((definition, context) => {

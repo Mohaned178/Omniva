@@ -51,9 +51,13 @@ export function useKeyDateText() {
     const timed = parseTimedValue(text);
     // A Timed Event keeps its own time zone (GLOSSARY.md, Timed Event), so it is shown in it.
     if (timed !== undefined) {
+      // `timeZoneName` cannot be combined with `dateStyle` or `timeStyle`, so the parts are named.
       return format.dateTime(timed.instant, {
-        dateStyle: 'medium',
-        timeStyle: 'short',
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
         timeZone: timed.timeZone,
         timeZoneName: 'short',
       });

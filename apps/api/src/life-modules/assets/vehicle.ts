@@ -1,11 +1,5 @@
 import type { TypeDefinition } from '@omniva/schemas';
-
-/**
- * How many days ahead of a vehicle's registration expiry or inspection the default reminder
- * comes: "about 30 days before an annual renewal" (spec, D47). The built-in Type packs ticket
- * sets the final values for every Type.
- */
-const ANNUAL_RENEWAL_REMINDER_DAYS = 30;
+import { ANNUAL_RENEWAL_REMINDER_DAYS } from '../reminder-leads.js';
 
 /** A car, motorbike or other vehicle someone owns: an Item, at home in Assets & Possessions. */
 export const VEHICLE: TypeDefinition = {

@@ -23,6 +23,7 @@ import {
   type RecordFormOutput,
   type RecordFormValues,
 } from './record-form-schema';
+import { DateTimeField } from './date-time-field';
 import { FIELD_KIND_INPUTS } from './field-kind-inputs';
 import { recordKeys } from './record-queries';
 import { useTypeWording } from './use-type-wording';
@@ -94,7 +95,7 @@ export function RecordForm({ type, heading, record, cancelPath }: RecordFormProp
         />
         {type.fields.map(({ key, kind }) => {
           const { inputType, inputMode, errorMessage } = FIELD_KIND_INPUTS[kind];
-          // The Key date picker takes calendar dates; a Timed Event's start is kept as written.
+          // The Key date picker takes calendar dates; a start with a time has its own picker.
           if (type.keyDateFields.includes(key) && kind === 'date') {
             return (
               <Controller
@@ -115,6 +116,24 @@ export function RecordForm({ type, heading, record, cancelPath }: RecordFormProp
                         reminder={{ daysBefore: reminder.value, onChange: reminder.onChange }}
                       />
                     )}
+                  />
+                )}
+              />
+            );
+          }
+          if (kind === 'datetime') {
+            return (
+              <Controller
+                key={key}
+                control={control}
+                name={`fields.${key}`}
+                render={({ field }) => (
+                  <DateTimeField
+                    label={wording.fieldLabel(type.key, key)}
+                    value={typeof field.value === 'string' ? field.value : ''}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    error={errors.fields?.[key] ? t(`errors.${errorMessage}`) : undefined}
                   />
                 )}
               />
