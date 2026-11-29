@@ -56,6 +56,8 @@ export {
   type RecurrenceRule,
 } from './recurrence/recurrence-rule.js';
 export { initialLifecycleState } from './records/initial-lifecycle-state.js';
+export { foldedText } from './records/folded-text.js';
+export { normalizedTag, normalizedTags } from './records/normalized-tags.js';
 export {
   URGENT_WITHIN_DAYS,
   noticeToDeliver,

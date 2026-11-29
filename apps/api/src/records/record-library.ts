@@ -1,10 +1,16 @@
 import { Injectable } from '@nestjs/common';
-import type { RecordHistory, RecordListQuery, RecordView } from '@omniva/schemas';
+import { normalizedTag } from '@omniva/domain-rules';
+import type { LifeModule, RecordHistory, RecordListQuery, RecordView } from '@omniva/schemas';
 import { ActivityTimeline } from '../history/activity-timeline.js';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
 import { STORED_RECORD_SELECT, storedRecordOf, toRecordView } from './stored-record.js';
 import { TypeCatalog } from './type-catalog.js';
+
+/** The records a module shows: those at home in it and those of Types it also shows. */
+function recordsShownIn(module: LifeModule, types: TypeCatalog) {
+  return [{ homeModule: module }, { typeKey: { in: [...types.keysShownIn(module)] } }];
+}
 
 /** A member finding records in their workspace. */
 @Injectable()
@@ -17,17 +23,16 @@ export class RecordLibrary {
 
   /**
    * The records the module shows, newest first: those whose home it is and those of Types it
-   * also shows (never copies: one record, listed wherever it is relevant).
+   * also shows (never copies: one record, listed wherever it is relevant). Without a module,
+   * those of every module; with a tag, only the records carrying it.
    */
   async list(access: WorkspaceAccess, query: RecordListQuery): Promise<readonly RecordView[]> {
     const records = await this.database.$scopedTransaction(access, (transaction) =>
       transaction.record.findMany({
         where: {
           workspaceId: access.workspaceId,
-          OR: [
-            { homeModule: query.module },
-            { typeKey: { in: [...this.types.keysShownIn(query.module)] } },
-          ],
+          ...(query.module !== undefined && { OR: recordsShownIn(query.module, this.types) }),
+          ...(query.tag !== undefined && { tags: { has: normalizedTag(query.tag) } }),
           isArchived: query.archived,
         },
         orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],

@@ -203,7 +203,8 @@ export interface paths {
         /** The Types records can be created from */
         get: operations["listTypes"];
         put?: never;
-        post?: never;
+        /** Make a Type of the workspace’s own, in a module or the general area */
+        post: operations["createCustomType"];
         delete?: never;
         options?: never;
         head?: never;
@@ -479,25 +480,17 @@ export interface components {
             email: string;
             password: string;
         };
-        RecordFields: {
-            [key: string]: string | number;
-        };
-        /** @example FREQ=MONTHLY;INTERVAL=1 */
-        RecurrenceRule: string;
-        RecordRecurrence: {
-            rule: components["schemas"]["RecurrenceRule"];
-            isAutoRenewing?: boolean;
-        };
         /** @enum {string} */
         Block: "item" | "document" | "money_record" | "obligation" | "event" | "task" | "person" | "note" | "plan" | "measurement";
         /** @enum {string} */
-        LifeModule: "productivity" | "finance" | "health" | "knowledge" | "career" | "assets" | "social" | "travel" | "home" | "subscriptions" | "documents" | "entertainment";
+        LifeModule: "productivity" | "finance" | "health" | "knowledge" | "career" | "assets" | "social" | "travel" | "home" | "subscriptions" | "documents" | "entertainment" | "general";
         TypeKey: string;
         FieldKey: string;
         FieldDefinition: {
             key: components["schemas"]["FieldKey"];
             /** @enum {string} */
             kind: "text" | "number" | "date" | "datetime";
+            label?: string;
         };
         ReminderRule: {
             keyDateField: components["schemas"]["FieldKey"];
@@ -509,6 +502,7 @@ export interface components {
         };
         TypeDefinition: {
             key: components["schemas"]["TypeKey"];
+            name?: string;
             block: components["schemas"]["Block"];
             homeModule: components["schemas"]["LifeModule"];
             alsoShownIn?: components["schemas"]["LifeModule"][];
@@ -522,11 +516,41 @@ export interface components {
         TypeList: {
             types: components["schemas"]["TypeDefinition"][];
         };
+        CustomField: {
+            label: string;
+            value: string | number;
+        };
+        CustomFields: components["schemas"]["CustomField"][];
+        CustomTypeField: {
+            label: string;
+            /** @enum {string} */
+            kind: "text" | "number" | "date" | "datetime";
+            isKeyDate?: boolean;
+        };
+        CustomTypeRequest: {
+            name: string;
+            /** @enum {string} */
+            block: "item" | "document" | "money_record" | "obligation" | "event" | "task" | "person" | "note" | "plan";
+            homeModule: components["schemas"]["LifeModule"];
+            fields: components["schemas"]["CustomTypeField"][];
+        };
+        RecordTags: string[];
+        RecordFields: {
+            [key: string]: string | number;
+        };
+        /** @example FREQ=MONTHLY;INTERVAL=1 */
+        RecurrenceRule: string;
+        RecordRecurrence: {
+            rule: components["schemas"]["RecurrenceRule"];
+            isAutoRenewing?: boolean;
+        };
         RecordReminderRules: components["schemas"]["ReminderRule"][];
         CreateRecordRequest: {
             typeKey: components["schemas"]["TypeKey"];
             title: string;
             fields: components["schemas"]["RecordFields"];
+            tags?: components["schemas"]["RecordTags"];
+            customFields?: components["schemas"]["CustomFields"];
             reminderRules?: components["schemas"]["RecordReminderRules"];
             recurrence?: components["schemas"]["RecordRecurrence"];
             acknowledgeImplausibleDates?: boolean;
@@ -579,6 +603,8 @@ export interface components {
             lifecycleState: components["schemas"]["LifecycleState"] | null;
             isArchived: boolean;
             fields: components["schemas"]["RecordFields"];
+            tags: components["schemas"]["RecordTags"];
+            customFields: components["schemas"]["CustomFields"];
             reminderRules: components["schemas"]["ReminderRule"][];
             recurrence: components["schemas"]["RecordRecurrence"] | null;
             /** Format: date-time */
@@ -592,6 +618,8 @@ export interface components {
         UpdateRecordRequest: {
             title?: string;
             fields?: components["schemas"]["RecordFields"];
+            tags?: components["schemas"]["RecordTags"];
+            customFields?: components["schemas"]["CustomFields"];
             reminderRules?: components["schemas"]["RecordReminderRules"];
             recurrence?: components["schemas"]["RecordRecurrence"] | null;
             acknowledgeImplausibleDates?: boolean;
@@ -1290,6 +1318,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TypeList"];
+                };
+            };
+            /** @description The workspace does not exist, or the user is not a member of it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    createCustomType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomTypeRequest"];
+            };
+        };
+        responses: {
+            /** @description The new Type */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TypeDefinition"];
+                };
+            };
+            /** @description Invalid input, such as a Key date that is not a date */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The user’s role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
             /** @description The workspace does not exist, or the user is not a member of it */

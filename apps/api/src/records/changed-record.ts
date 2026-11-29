@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
-import { lifecycleAfterNewDate } from '@omniva/domain-rules';
+import { lifecycleAfterNewDate, normalizedTags } from '@omniva/domain-rules';
 import type {
+  CustomFields,
   LifecycleState,
   RecordFields,
   RecordView,
@@ -26,6 +27,8 @@ import { validFields, validReminderRules } from './valid-record-input.js';
 export interface ChangedRecord {
   readonly title: string;
   readonly fields: RecordFields;
+  readonly tags: readonly string[];
+  readonly customFields: CustomFields;
   readonly reminderRules: readonly ReminderRule[];
   readonly recurrence: KeptRecurrence | undefined;
   readonly lifecycleState: LifecycleState | null;
@@ -35,7 +38,8 @@ export interface ChangedRecord {
  * The record once the update is made, checked against its Type: new fields, rules or a
  * recurrence replace the old ones as a whole. Reminders that are still Omniva's defaults follow
  * a changed cycle; the user's own are refused if they no longer fit it. Giving an expired
- * record's renewal a new date brings it back into use (GLOSSARY.md, Expired).
+ * record's renewal a new date brings it back into use (GLOSSARY.md, Expired). Tags and custom
+ * fields, when given, replace the record's own as a whole.
  */
 export function changedRecordOf(
   type: TypeDefinition,
@@ -64,6 +68,8 @@ export function changedRecordOf(
   return {
     title: request.title ?? current.title,
     fields,
+    tags: request.tags === undefined ? current.tags : normalizedTags(request.tags),
+    customFields: request.customFields ?? current.customFields,
     reminderRules,
     recurrence,
     lifecycleState: lifecycleAfterChange(type, stored.lifecycleState, current.fields, fields),
@@ -75,6 +81,8 @@ export function isUnchanged(current: RecordView, stored: StoredRecord, changed: 
   return (
     changed.title === current.title &&
     isDeepStrictEqual(changed.fields, current.fields) &&
+    isDeepStrictEqual(changed.tags, current.tags) &&
+    isDeepStrictEqual(changed.customFields, current.customFields) &&
     isDeepStrictEqual(changed.reminderRules, current.reminderRules) &&
     isDeepStrictEqual(recurrenceColumnsOf(changed.recurrence), {
       recurrenceRule: stored.recurrenceRule,

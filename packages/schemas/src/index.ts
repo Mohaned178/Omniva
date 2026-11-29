@@ -33,6 +33,9 @@ export type {
   LifecycleState,
   MemberRole,
 } from '@omniva/domain-types';
+export { CustomFieldsSchema, type CustomFields } from './records/custom-field.js';
+export { CustomTypeRequestSchema, type CustomTypeRequest } from './records/custom-type-request.js';
+export { RecordTagsSchema } from './records/record-tags.js';
 export {
   CreateRecordRequestSchema,
   type CreateRecordRequest,

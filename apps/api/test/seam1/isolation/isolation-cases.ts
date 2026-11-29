@@ -83,9 +83,17 @@ async function vehicleOf({ user, session }: Victim): Promise<VictimsVehicle> {
   const workspaceId = session.personalWorkspace.id;
   const title = `Victim's car ${randomUUID()}`;
   const registrationNumber = randomUUID();
+  const tag = `vt-${randomUUID()}`;
+  const customValue = randomUUID();
   const { data: vehicle } = await user.api.POST('/v1/workspaces/{workspaceId}/records', {
     params: { path: { workspaceId } },
-    body: { typeKey: 'vehicle', title, fields: { registrationNumber } },
+    body: {
+      typeKey: 'vehicle',
+      title,
+      fields: { registrationNumber },
+      tags: [tag],
+      customFields: [{ label: 'Parking space', value: customValue }],
+    },
   });
   if (!vehicle) throw new Error('The victim’s vehicle was not created');
   const params = { workspaceId, recordId: vehicle.id };
@@ -93,7 +101,7 @@ async function vehicleOf({ user, session }: Victim): Promise<VictimsVehicle> {
 
   return {
     params,
-    secrets: [title, registrationNumber],
+    secrets: [title, registrationNumber, tag, customValue],
     expectUnharmed: async () => {
       const { data } = await user.api.GET('/v1/workspaces/{workspaceId}/records/{recordId}', {
         params: { path: params },
@@ -170,6 +178,39 @@ async function rolledSubscriptionOf({ user, session }: Victim, omniva: OmnivaHar
   };
 }
 
+interface VictimsCustomType {
+  readonly params: { readonly workspaceId: string };
+  /** Its name and labels, which no response to anyone else may contain. */
+  readonly secrets: readonly string[];
+  /** Fails when the workspace's Types are not exactly as the victim left them. */
+  readonly expectUnharmed: () => Promise<void>;
+}
+
+/** Gives the victim a custom Type whose name and field labels only they know. */
+async function customTypeOf({ user, session }: Victim): Promise<VictimsCustomType> {
+  const workspaceId = session.personalWorkspace.id;
+  const name = `Victim's type ${randomUUID()}`;
+  const label = `Victim's field ${randomUUID()}`;
+  await user.api.POST('/v1/workspaces/{workspaceId}/types', {
+    params: { path: { workspaceId } },
+    body: { name, block: 'item', homeModule: 'general', fields: [{ label, kind: 'text' }] },
+  });
+  const typesNow = async () =>
+    (
+      await user.api.GET('/v1/workspaces/{workspaceId}/types', {
+        params: { path: { workspaceId } },
+      })
+    ).data;
+  const typesBefore = await typesNow();
+  return {
+    params: { workspaceId },
+    secrets: [name, label],
+    expectUnharmed: async () => {
+      expect(await typesNow()).toEqual(typesBefore);
+    },
+  };
+}
+
 /** A vehicle whose registration falls on a day only the victim has, so the Overview shows it. */
 async function vehicleOfWithDate({ user, session }: Victim) {
   const workspaceId = session.personalWorkspace.id;
@@ -234,8 +275,14 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
   getWorkspace: ({ session }) =>
     Promise.resolve({ params: { workspaceId: session.personalWorkspace.id } }),
 
-  listTypes: ({ session }) =>
-    Promise.resolve({ params: { workspaceId: session.personalWorkspace.id } }),
+  // The victim's own Types, with their names and field labels, stay theirs.
+  listTypes: customTypeOf,
+
+  // Making a Type in the victim's workspace must fail and leave their Types as they were.
+  createCustomType: async (victim) => ({
+    ...(await customTypeOf(victim)),
+    body: { name: 'Planted', block: 'note', homeModule: 'general', fields: [] },
+  }),
 
   // Planting a record in the victim's workspace must fail and leave their records as they were.
   createRecord: async (victim) => {

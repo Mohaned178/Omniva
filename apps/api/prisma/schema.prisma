@@ -122,6 +122,7 @@ model Workspace {
 
   members            Member[]
   records            Record[]
+  customTypes        CustomType[]
   activityEntries    ActivityEntry[]
   keyDates           KeyDate[]
   reminderNotices    ReminderNotice[]
@@ -169,7 +170,7 @@ enum Block {
   @@map("block")
 }
 
-/// The twelve life areas that give records a home (GLOSSARY.md, Module).
+/// The twelve life areas that give records a home (GLOSSARY.md, Module), and the general fallback area.
 enum LifeModule {
   productivity
   finance
@@ -183,6 +184,7 @@ enum LifeModule {
   subscriptions
   documents
   entertainment
+  general
 
   @@map("life_module")
 }
@@ -219,6 +221,10 @@ model Record {
   lifecycleState     LifecycleState? @map("lifecycle_state")
   isArchived         Boolean         @default(false) @map("is_archived")
   fields             Json            @default("{}")
+  /// Lower-case tags, each once, that find the record in any module.
+  tags               String[]        @default([])
+  /// What the user added beyond the Type's fields: `[{ label, value }]`.
+  customFields       Json            @default("[]") @map("custom_fields")
   /// The record's reminder rules, which start as its Type's defaults: `[{ keyDateField, daysBefore }]`.
   reminderRules      Json            @default("[]") @map("reminder_rules")
   /// The iCalendar rule its Type's repeating Key date repeats by; null when it does not repeat.
@@ -241,7 +247,24 @@ model Record {
 
   @@index([workspaceId])
   @@index([workspaceId, homeModule])
+  @@index([tags], type: Gin)
   @@map("record")
+}
+
+/// A Type a workspace made for itself, stored as data in the shared definition shape (ADR 0011).
+model CustomType {
+  id          String   @id @default(uuid())
+  workspaceId String   @map("workspace_id")
+  /// The key records of the Type carry as their `typeKey`; generated, never chosen.
+  key         String
+  /// A `TypeDefinition`, validated before it is stored.
+  definition  Json
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, key])
+  @@map("custom_type")
 }
 
 // ── History ───────────────────────────────────────────────────────────────────────────────

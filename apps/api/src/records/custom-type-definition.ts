@@ -1,0 +1,39 @@
+import { randomUUID } from 'node:crypto';
+import {
+  TypeDefinitionSchema,
+  type CustomTypeRequest,
+  type FieldDefinition,
+  type TypeDefinition,
+} from '@omniva/schemas';
+
+/** Names the Types users make, so a key can never be one a built-in Type has. */
+const CUSTOM_TYPE_KEY_PREFIX = 'custom_';
+
+/** A new key for a custom Type: random, so it is never guessed and never clashes (§6). */
+export function newCustomTypeKey(): string {
+  return `${CUSTOM_TYPE_KEY_PREFIX}${randomUUID().replaceAll('-', '')}`;
+}
+
+/**
+ * The definition of the custom Type the user asked for, in the one shape every Type uses
+ * (ADR 0011). The user names fields by label; Omniva keys them by position, so a label in any
+ * script stays free of the key rules. The definition sets no default reminders: each record
+ * chooses its own.
+ */
+export function customTypeDefinitionOf(request: CustomTypeRequest, key: string): TypeDefinition {
+  const fields: readonly FieldDefinition[] = request.fields.map(({ label, kind }, index) => ({
+    key: `field${String(index + 1)}`,
+    kind,
+    label,
+  }));
+  return TypeDefinitionSchema.parse({
+    key,
+    name: request.name,
+    block: request.block,
+    homeModule: request.homeModule,
+    fields,
+    keyDateFields: fields.filter((_, index) => request.fields[index]?.isKeyDate).map((f) => f.key),
+    defaultReminderRules: [],
+    dateOrder: [],
+  });
+}
