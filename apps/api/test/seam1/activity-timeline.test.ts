@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { withDatabaseAdmin } from './support/database-admin.js';
 import { OmnivaHarness } from './support/omniva-harness.js';
+import { sharedWorkspaceWith } from './support/shared-workspace.js';
 import { StandInTypesModule } from './support/stand-in-types.module.js';
 import { currentSessionOf, signedInUser } from './support/users.js';
 import type { Visitor } from './support/visitor.js';
@@ -158,6 +159,32 @@ describe('Activity Timeline', () => {
       isUndoable: false,
     });
     expect(after.find(({ action }) => action === 'rolled_forward')?.isUndoable).toBe(false);
+  });
+
+  it('offers the undo of Omniva’s change only to members who may make changes', async () => {
+    const [editorVisitor, viewerVisitor] = await Promise.all([
+      signedInUser(omniva),
+      signedInUser(omniva),
+    ]);
+    const [editorSession, viewerSession] = await Promise.all([
+      currentSessionOf(editorVisitor),
+      currentSessionOf(viewerVisitor),
+    ]);
+    const workspaceId = await sharedWorkspaceWith([
+      { userId: editorSession.user.id, role: 'editor' },
+      { userId: viewerSession.user.id, role: 'viewer' },
+    ]);
+    const editor = { visitor: editorVisitor, workspaceId, userId: editorSession.user.id };
+    const viewer = { visitor: viewerVisitor, workspaceId, userId: viewerSession.user.id };
+    omniva.clock.setTo(HARNESS_START);
+    await subscribe(editor, 'Streaming', '2027-03-15');
+    await itIsNow('2027-03-16T08:00:00Z');
+
+    const rollAs = async (member: Member) =>
+      (await timelineOf(member)).find(({ action }) => action === 'rolled_forward');
+
+    expect(await rollAs(editor)).toMatchObject({ isUndoable: true });
+    expect(await rollAs(viewer)).toMatchObject({ isUndoable: false });
   });
 
   it('keeps no record of what the user only looked at', async () => {

@@ -12,6 +12,7 @@ import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { ApiSchemaParam } from '../platform/http/api-schema-param.js';
 import { ApiZodResponse } from '../platform/http/api-zod-response.js';
 import { AutomaticChangeUndo } from './automatic-change-undo.js';
+import { UNDO_MINIMUM_ROLE } from './undo-minimum-role.js';
 
 const AUTOMATIC_CHANGE_ID_PARAM = 'automaticChangeId';
 
@@ -23,7 +24,7 @@ export class AutomaticChangesController {
 
   @Post('undo')
   @HttpCode(HttpStatus.OK)
-  @RequiresRole('editor')
+  @RequiresRole(UNDO_MINIMUM_ROLE)
   @ApiOperation({
     operationId: 'undoAutomaticChange',
     summary: 'Undo a change Omniva made on its own, such as a renewal it rolled forward',
