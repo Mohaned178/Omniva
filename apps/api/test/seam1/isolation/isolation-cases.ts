@@ -211,6 +211,30 @@ async function customTypeOf({ user, session }: Victim): Promise<VictimsCustomTyp
   };
 }
 
+/** A vehicle whose registration falls on a day only the victim has, so the Overview shows it. */
+async function vehicleOfWithDate({ user, session }: Victim) {
+  const workspaceId = session.personalWorkspace.id;
+  const title = `Victim's dated car ${randomUUID()}`;
+  await user.api.POST('/v1/workspaces/{workspaceId}/records', {
+    params: { path: { workspaceId } },
+    body: { typeKey: 'vehicle', title, fields: { registrationExpiresOn: '2027-06-17' } },
+  });
+  const overview = async () =>
+    (
+      await user.api.GET('/v1/workspaces/{workspaceId}/overview', {
+        params: { path: { workspaceId } },
+      })
+    ).data;
+  const before = await overview();
+  return {
+    params: { workspaceId },
+    secrets: [title, '2027-06-17'],
+    expectUnharmed: async () => {
+      expect(await overview()).toEqual(before);
+    },
+  };
+}
+
 /** Aims an endpoint that names one record at the victim's vehicle. */
 const atVictimsVehicle =
   (body?: unknown): IsolationCase =>
@@ -320,6 +344,44 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
       body: { date, status: 'handled' },
       expectUnharmed: async () => {
         expect(await attention()).toEqual(attentionBefore);
+      },
+    };
+  },
+
+  // The victim's Overview and calendar carry their records' titles and dates.
+  getOverview: async (victim) => {
+    const { params, secrets, expectUnharmed } = await vehicleOfWithDate(victim);
+    return { params: { workspaceId: params.workspaceId }, secrets, expectUnharmed };
+  },
+
+  getCalendar: async (victim) => {
+    const { params, secrets, expectUnharmed } = await vehicleOfWithDate(victim);
+    return {
+      params: { workspaceId: params.workspaceId },
+      query: { from: '2027-01-01', to: '2027-12-31' },
+      secrets,
+      expectUnharmed,
+    };
+  },
+
+  // Arranging the intruder's own cards must never touch the victim's arrangement.
+  setAreaCards: async (victim) => {
+    const { user, session } = victim;
+    const params = { workspaceId: session.personalWorkspace.id };
+    const arranged = { areas: [{ module: 'finance' as const, isHidden: true }] };
+    await user.api.PUT('/v1/workspaces/{workspaceId}/overview/area-cards', {
+      params: { path: params },
+      body: arranged,
+    });
+    return {
+      params,
+      body: { areas: [{ module: 'assets', isHidden: false }] },
+      expectUnharmed: async () => {
+        const { data } = await user.api.PUT('/v1/workspaces/{workspaceId}/overview/area-cards', {
+          params: { path: params },
+          body: arranged,
+        });
+        expect(data).toEqual(arranged);
       },
     };
   },

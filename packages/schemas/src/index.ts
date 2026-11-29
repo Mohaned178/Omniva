@@ -125,3 +125,27 @@ export {
 } from './workspaces/workspace-settings.js';
 export { implausibleDatesIn } from './records/implausible-dates-in.js';
 export type { ImplausibleDate } from '@omniva/domain-rules';
+export {
+  CalendarEntrySchema,
+  CalendarQuerySchema,
+  CalendarSchema,
+  MAX_CALENDAR_DAYS,
+  type Calendar,
+  type CalendarEntry,
+  type CalendarQuery,
+} from './overview/calendar.js';
+export {
+  AreaCardSchema,
+  ExpiringItemSchema,
+  OverdueTaskItemSchema,
+  OverviewSchema,
+  RecentChangeSchema,
+  SetAreaCardsRequestSchema,
+  type AreaCard,
+  type ExpiringItem,
+  type OverdueTaskItem,
+  type Overview,
+  type OverviewAttention,
+  type RecentChange,
+  type SetAreaCardsRequest,
+} from './overview/overview.js';
