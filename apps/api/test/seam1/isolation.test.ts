@@ -3,6 +3,7 @@ import { WORKSPACE_ID_PARAM } from '../../src/identity/requires-role.decorator.j
 import { ISOLATION_CASES, type Victim } from './isolation/isolation-cases.js';
 import { apiOperations, type ApiOperation } from './support/api-operations.js';
 import { OmnivaHarness } from './support/omniva-harness.js';
+import { StandInTypesModule } from './support/stand-in-types.module.js';
 import { currentSessionOf, signedInUser } from './support/users.js';
 
 const WORKSPACE_PLACEHOLDER = `{${WORKSPACE_ID_PARAM}}`;
@@ -16,7 +17,7 @@ describe('isolation between workspaces', () => {
   let omniva: OmnivaHarness;
   let operations: readonly ApiOperation[];
   beforeAll(async () => {
-    omniva = await OmnivaHarness.start();
+    omniva = await OmnivaHarness.start({ apiModules: [StandInTypesModule] });
     operations = apiOperations(omniva.openApiDocument());
   });
   afterAll(async () => {
@@ -45,7 +46,7 @@ describe('isolation between workspaces', () => {
       const isolationCase = ISOLATION_CASES[operationId];
       if (!operation || !isolationCase) throw new Error(`No endpoint is called ${operationId}`);
       const [victim, intruder] = await Promise.all([newVictim(omniva), signedInUser(omniva)]);
-      const target = await isolationCase(victim);
+      const target = await isolationCase(victim, omniva);
       const secrets = [...secretsOf(victim), ...(target.secrets ?? [])];
 
       const aimedAtVictim = await intruder.raw(operation.method, operation.path, target);

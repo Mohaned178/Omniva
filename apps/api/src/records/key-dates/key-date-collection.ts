@@ -83,7 +83,7 @@ export class KeyDateCollection {
 }
 
 function rowOf(keyDate: CollectedKeyDate, record: RecordKeyDates) {
-  const { type, reminderRules } = record;
+  const { reminderRules } = record;
   const reminderDaysBefore = reminderRulesFor(reminderRules, keyDate.field).map(
     ({ daysBefore }) => daysBefore,
   );
