@@ -28,10 +28,11 @@ model User {
   createdAt     DateTime @map("created_at")
   updatedAt     DateTime @map("updated_at")
 
-  sessions         Session[]
-  credentials      UserCredential[]
-  memberships      Member[]
-  deliveryProblems DeliveryProblem[]
+  sessions          Session[]
+  credentials       UserCredential[]
+  memberships       Member[]
+  deliveryProblems  DeliveryProblem[]
+  overviewAreaCards OverviewAreaCard[]
 
   @@map("user")
 }
@@ -127,6 +128,7 @@ model Workspace {
   reminderDeliveries ReminderDelivery[]
   reminderHandlings  ReminderHandling[]
   automaticChanges   AutomaticChange[]
+  overviewAreaCards  OverviewAreaCard[]
 
   @@map("workspace")
 }
@@ -474,4 +476,23 @@ model DeliveryProblem {
 
   @@unique([userId, address], map: "delivery_problem_once")
   @@map("delivery_problem")
+}
+
+// ── Overview ──────────────────────────────────────────────────────────────────────────────
+
+/// How one user arranged an area's card on their Overview of a workspace: where it sits and
+/// whether it is hidden. A choice of the user's own, so another member's Overview is unaffected.
+model OverviewAreaCard {
+  workspaceId String     @map("workspace_id")
+  userId      String     @map("user_id")
+  module      LifeModule
+  /// From first to last; counts from zero.
+  position    Int        @db.SmallInt
+  isHidden    Boolean    @map("is_hidden")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([workspaceId, userId, module])
+  @@map("overview_area_card")
 }

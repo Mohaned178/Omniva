@@ -44,4 +44,28 @@ export class ActivityTimeline {
     });
     return entries.map((entry) => ({ ...entry, occurredAt: entry.occurredAt.toISOString() }));
   }
+
+  /** The workspace's latest changes to records still there, newest first. */
+  async latest(
+    transaction: DatabaseTransaction,
+    workspaceId: string,
+    limit: number,
+  ): Promise<readonly WorkspaceChange[]> {
+    const entries = await transaction.activityEntry.findMany({
+      where: { workspaceId, recordId: { not: null } },
+      orderBy: [{ occurredAt: 'desc' }, { recordedAt: 'desc' }],
+      take: limit,
+      select: { recordId: true, action: true, actorUserId: true, occurredAt: true },
+    });
+    return entries.flatMap(({ recordId, ...entry }) => (recordId === null ? [] : [{ recordId, ...entry }]));
+  }
+}
+
+/** A change to a record somewhere in the workspace. */
+export interface WorkspaceChange {
+  readonly recordId: string;
+  readonly action: ActivityAction;
+  /** The user who made it; null when Omniva made it. */
+  readonly actorUserId: string | null;
+  readonly occurredAt: Date;
 }

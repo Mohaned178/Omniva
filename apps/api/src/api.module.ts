@@ -7,6 +7,7 @@ import { NotificationsModule } from './notifications/notifications.module.js';
 import type { AppConfig } from './platform/config/app-config.js';
 import { PlatformModule } from './platform/platform.module.js';
 import { RecordsModule } from './records/records.module.js';
+import { OverviewModule } from './overview/overview.module.js';
 import { RemindersModule } from './reminders/reminders.module.js';
 
 /** The HTTP API process. */
@@ -20,6 +21,7 @@ export class ApiModule {
         IdentityModule,
         HealthModule,
         RecordsModule,
+        OverviewModule,
         RemindersModule,
         LifeModulesModule,
         NotificationsModule,
