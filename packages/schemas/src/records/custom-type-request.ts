@@ -1,6 +1,6 @@
 import { BLOCKS } from '@omniva/domain-types';
+import { foldedText } from '@omniva/domain-rules';
 import { z } from 'zod';
-import { labelKeyOf } from './custom-field.js';
 import { LifeModuleSchema } from './life-module.js';
 import { FIELD_KINDS, LabelSchema, TypeNameSchema } from './type-definition.js';
 
@@ -44,7 +44,7 @@ export const CustomTypeRequestSchema = z
         });
       }
       const first = fields.findIndex(
-        (other) => labelKeyOf(other.label) === labelKeyOf(field.label),
+        (other) => foldedText(other.label) === foldedText(field.label),
       );
       if (first !== index) {
         context.addIssue({

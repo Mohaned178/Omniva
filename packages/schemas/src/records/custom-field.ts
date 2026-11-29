@@ -1,3 +1,4 @@
+import { foldedText } from '@omniva/domain-rules';
 import { z } from 'zod';
 import { LabelSchema } from './type-definition.js';
 
@@ -17,17 +18,12 @@ export const CustomFieldSchema = z
   .meta({ id: 'CustomField' });
 export type CustomField = z.infer<typeof CustomFieldSchema>;
 
-/** The key two labels are compared by: "Spare keys" and " spare  KEYS" are one label. */
-export function labelKeyOf(label: string): string {
-  return label.trim().replace(/\s+/gu, ' ').toLowerCase();
-}
-
 /** A record's custom fields, each label once; given on a change, they replace the old ones. */
 export const CustomFieldsSchema = CustomFieldSchema.array()
   .max(MAX_CUSTOM_FIELDS)
   .superRefine((fields, context) => {
     for (const [index, { label }] of fields.entries()) {
-      const first = fields.findIndex((other) => labelKeyOf(other.label) === labelKeyOf(label));
+      const first = fields.findIndex((other) => foldedText(other.label) === foldedText(label));
       if (first !== index) {
         context.addIssue({
           code: 'custom',

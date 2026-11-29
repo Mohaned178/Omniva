@@ -1,11 +1,11 @@
-/**
- * A record's tags as Omniva keeps them: trimmed, with runs of spaces made one, in lower case,
- * and each given once, so filtering by a tag finds every record carrying it however it was
- * typed.
- */
+import { foldedText } from './folded-text.js';
+
+/** The tag as Omniva keeps it, so a filter finds it however it was typed; empty if blank. */
+export function normalizedTag(tag: string): string {
+  return foldedText(tag);
+}
+
+/** A record's tags as Omniva keeps them, each given once, in the order given. */
 export function normalizedTags(tags: readonly string[]): readonly string[] {
-  const normalized = tags
-    .map((tag) => tag.trim().replace(/\s+/gu, ' ').toLowerCase())
-    .filter((tag) => tag !== '');
-  return [...new Set(normalized)];
+  return [...new Set(tags.map(normalizedTag).filter((tag) => tag !== ''))];
 }

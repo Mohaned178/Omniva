@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { normalizedTags } from '@omniva/domain-rules';
+import { normalizedTag } from '@omniva/domain-rules';
 import type { LifeModule, RecordHistory, RecordListQuery, RecordView } from '@omniva/schemas';
 import { ActivityTimeline } from '../history/activity-timeline.js';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
@@ -8,7 +8,7 @@ import { STORED_RECORD_SELECT, storedRecordOf, toRecordView } from './stored-rec
 import { TypeCatalog } from './type-catalog.js';
 
 /** The records a module shows: those at home in it and those of Types it also shows. */
-function modulesShowing(module: LifeModule, types: TypeCatalog) {
+function recordsShownIn(module: LifeModule, types: TypeCatalog) {
   return [{ homeModule: module }, { typeKey: { in: [...types.keysShownIn(module)] } }];
 }
 
@@ -31,8 +31,8 @@ export class RecordLibrary {
       transaction.record.findMany({
         where: {
           workspaceId: access.workspaceId,
-          ...(query.module !== undefined && { OR: modulesShowing(query.module, this.types) }),
-          ...(query.tag !== undefined && { tags: { has: normalizedTags([query.tag])[0] ?? '' } }),
+          ...(query.module !== undefined && { OR: recordsShownIn(query.module, this.types) }),
+          ...(query.tag !== undefined && { tags: { has: normalizedTag(query.tag) } }),
           isArchived: query.archived,
         },
         orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
