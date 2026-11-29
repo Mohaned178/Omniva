@@ -1,7 +1,7 @@
 import type { CalendarDate } from '@omniva/domain-types';
 import { addCalendarDays } from '../calendar/add-calendar-days.js';
 import { dayNumberOf } from '../calendar/day-number.js';
-import { daysInMonth } from '../calendar/days-in-month.js';
+import { lastDayOf } from '../key-dates/last-day-of.js';
 
 /** A Key date that has a day: an exact day, or the first of the month for a month-only date. */
 export interface DatedKeyDate {
@@ -50,7 +50,7 @@ export function outstandingDueNotices({
   handling = OPEN,
 }: DueNoticeSources): readonly DueNotice[] {
   if (handling.status === 'handled') return [];
-  const lapsesOn = latestDayOf(keyDate);
+  const lapsesOn = lastDayOf(keyDate);
   // With nothing delivered yet the minimum is Infinity, so every rule is still to come.
   const closestDelivered = Math.min(...deliveredDaysBefore);
   return [...new Set(daysBefore)]
@@ -68,18 +68,4 @@ export function outstandingDueNotices({
 function heldBackBy(handling: ReminderHandling, remindOn: CalendarDate): CalendarDate {
   if (handling.status !== 'snoozed') return remindOn;
   return dayNumberOf(handling.until) > dayNumberOf(remindOn) ? handling.until : remindOn;
-}
-
-/** The last day the Key date may fall on: the day itself, or a month-only date's month end. */
-function latestDayOf({ precision, day }: DatedKeyDate): CalendarDate {
-  switch (precision) {
-    case 'exact':
-      return day;
-    case 'month':
-      return { ...day, day: daysInMonth(day.year, day.month) };
-    default: {
-      const unknownPrecision: never = precision;
-      throw new Error(`Unknown precision ${String(unknownPrecision)}`);
-    }
-  }
 }
