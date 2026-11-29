@@ -1,7 +1,18 @@
 import { z } from 'zod';
 
-/** What happened to a record, as the Activity Timeline tells it. */
-export const ACTIVITY_ACTIONS = ['created', 'updated', 'archived', 'unarchived'] as const;
+/**
+ * What happened to a record, as the Activity Timeline tells it. Omniva itself rolls renewals
+ * forward and expires records (GLOSSARY.md, Automatic change); the user can undo either.
+ */
+export const ACTIVITY_ACTIONS = [
+  'created',
+  'updated',
+  'archived',
+  'unarchived',
+  'rolled_forward',
+  'expired',
+  'undone',
+] as const;
 export type ActivityAction = (typeof ACTIVITY_ACTIONS)[number];
 
 /**

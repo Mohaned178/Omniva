@@ -1220,7 +1220,10 @@
               "created",
               "updated",
               "archived",
-              "unarchived"
+              "unarchived",
+              "rolled_forward",
+              "expired",
+              "undone"
             ]
           },
           "actorUserId": {
@@ -1390,6 +1393,26 @@
           ]
         }
       },
+      "RecurrenceRule": {
+        "type": "string",
+        "maxLength": 64,
+        "example": "FREQ=MONTHLY;INTERVAL=1"
+      },
+      "RecordRecurrence": {
+        "type": "object",
+        "properties": {
+          "rule": {
+            "$ref": "#/components/schemas/RecurrenceRule"
+          },
+          "isAutoRenewing": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "rule"
+        ],
+        "additionalProperties": false
+      },
       "Block": {
         "type": "string",
         "enum": [
@@ -1443,7 +1466,8 @@
             "enum": [
               "text",
               "number",
-              "date"
+              "date",
+              "datetime"
             ]
           }
         },
@@ -1522,6 +1546,20 @@
             "items": {
               "$ref": "#/components/schemas/DateOrder"
             }
+          },
+          "recurringKeyDateField": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FieldKey"
+              }
+            ]
+          },
+          "expiryKeyDateField": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FieldKey"
+              }
+            ]
           }
         },
         "required": [
@@ -1575,6 +1613,13 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/RecordReminderRules"
+              }
+            ]
+          },
+          "recurrence": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecordRecurrence"
               }
             ]
           },
@@ -1746,6 +1791,14 @@
               "$ref": "#/components/schemas/ReminderRule"
             }
           },
+          "recurrence": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecordRecurrence"
+              }
+            ]
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time",
@@ -1766,6 +1819,7 @@
           "isArchived",
           "fields",
           "reminderRules",
+          "recurrence",
           "createdAt",
           "updatedAt"
         ],
@@ -1805,6 +1859,14 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/RecordReminderRules"
+              }
+            ]
+          },
+          "recurrence": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecordRecurrence"
               }
             ]
           },

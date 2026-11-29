@@ -1,4 +1,9 @@
-import { findImplausibleDates, parseDateValue, type ImplausibleDate } from '@omniva/domain-rules';
+import {
+  findImplausibleDates,
+  parseDateValue,
+  parseTimedValue,
+  type ImplausibleDate,
+} from '@omniva/domain-rules';
 import type { CalendarDate, DateValue } from '@omniva/domain-types';
 import type { RecordFields } from './record-fields.js';
 import type { TypeDefinition } from './type-definition.js';
@@ -35,6 +40,9 @@ export function implausibleDatesIn({
   );
 }
 
+/** A Timed Event's start is judged by its day in its own time zone. */
 function dateValueOf(text: string | number | undefined): DateValue | undefined {
-  return typeof text === 'string' ? parseDateValue(text) : undefined;
+  if (typeof text !== 'string') return undefined;
+  const timed = parseTimedValue(text);
+  return timed === undefined ? parseDateValue(text) : { precision: 'exact', date: timed.date };
 }

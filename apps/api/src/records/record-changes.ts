@@ -6,6 +6,7 @@ import {
   reminderRulesSchemaFor,
   type ActivityAction,
   type CreateRecordRequest,
+  type LifecycleState,
   type RecordFields,
   type RecordView,
   type ReminderRule,
@@ -21,6 +22,16 @@ import { UnknownType } from './errors/unknown-type.js';
 import { assertPlausibleDates } from './key-dates/plausible-dates.js';
 import { KeyDateCollection } from './key-dates/key-date-collection.js';
 import { RecordChangeLog } from './record-change-log.js';
+import {
+  keptRecurrenceOf,
+  recurrenceColumnsOf,
+  type KeptRecurrence,
+} from './recurrence/kept-recurrence.js';
+import { recurrenceForChange } from './recurrence/recurrence-for-change.js';
+import {
+  assertRemindersWithinCycle,
+  defaultRemindersWithinCycle,
+} from './recurrence/reminders-within-cycle.js';
 import {
   STORED_RECORD_SELECT,
   storedRecordOf,
@@ -47,12 +58,14 @@ export class RecordChanges {
   async create(access: WorkspaceAccess, request: CreateRecordRequest): Promise<RecordView> {
     const type = this.typeCalled(request.typeKey);
     const fields = validFields(type, request.fields);
+    const recurrence = recurrenceForChange({ type, fields, requested: request.recurrence });
     // Omniva sets the Type's default reminders on a new record unless the user chose their own
     // (spec D23, D47).
     const reminderRules =
       request.reminderRules === undefined
-        ? type.defaultReminderRules
+        ? defaultRemindersWithinCycle({ type, recurrence, reminderRules: type.defaultReminderRules })
         : validReminderRules(type, request.reminderRules);
+    assertRemindersWithinCycle({ type, recurrence, reminderRules });
     const now = this.clock.now();
     if (request.acknowledgeImplausibleDates !== true) {
       assertPlausibleDates({ type, fields, today: calendarDateOf(now) });
@@ -68,27 +81,23 @@ export class RecordChanges {
           lifecycleState: initialLifecycleState(type.block) ?? null,
           fields,
           reminderRules,
+          ...recurrenceColumnsOf(recurrence),
           createdAt: now,
           updatedAt: now,
         },
         select: STORED_RECORD_SELECT,
       });
-      await this.keyDates.keepInStepWith(transaction, {
-        workspaceId: access.workspaceId,
-        recordId: record.id,
-        type,
-        fields,
-        reminderRules,
-      });
+      await this.keepKeyDatesInStep(transaction, access, record, type, now);
       await this.noteChange(transaction, access, record, 'created');
       return toRecordView(record);
     });
   }
 
   /**
-   * Changes a record's title, fields or reminder rules; new fields or rules replace the old
-   * ones as a whole. An edit that leaves everything as it was is not a change, so nothing is
-   * noted.
+   * Changes a record's title, fields, reminder rules or recurrence; new fields or rules replace
+   * the old ones as a whole. Giving an expired record's renewal a new date brings it back into
+   * use (GLOSSARY.md, Expired). An edit that leaves everything as it was is not a change, so
+   * nothing is noted.
    */
   async update(
     access: WorkspaceAccess,
@@ -96,19 +105,33 @@ export class RecordChanges {
     request: UpdateRecordRequest,
   ): Promise<RecordView> {
     return this.database.$scopedTransaction(access, async (transaction) => {
-      const current = toRecordView(await storedRecordOf(transaction, access, recordId));
+      const stored = await storedRecordOf(transaction, access, recordId);
+      const current = toRecordView(stored);
       const type = this.typeCalled(current.typeKey);
       const title = request.title ?? current.title;
       const fields =
         request.fields === undefined ? current.fields : validFields(type, request.fields);
+      const recurrence = recurrenceForChange({
+        type,
+        fields,
+        requested: request.recurrence,
+        current: { recurrence: keptRecurrenceOf(stored), fields: current.fields },
+      });
       const reminderRules =
         request.reminderRules === undefined
           ? current.reminderRules
           : validReminderRules(type, request.reminderRules);
+      assertRemindersWithinCycle({ type, recurrence, reminderRules });
+      const lifecycleState = lifecycleAfterChange(type, stored.lifecycleState, {
+        before: current.fields,
+        after: fields,
+      });
       if (
         title === current.title &&
         isDeepStrictEqual(fields, current.fields) &&
-        isDeepStrictEqual(reminderRules, current.reminderRules)
+        isDeepStrictEqual(reminderRules, current.reminderRules) &&
+        isSameRecurrence(stored, recurrence) &&
+        lifecycleState === stored.lifecycleState
       ) {
         return current;
       }
@@ -123,16 +146,17 @@ export class RecordChanges {
       }
       const record = await transaction.record.update({
         where: { id: recordId },
-        data: { title, fields, reminderRules, updatedAt: now },
+        data: {
+          title,
+          fields,
+          reminderRules,
+          lifecycleState,
+          ...recurrenceColumnsOf(recurrence),
+          updatedAt: now,
+        },
         select: STORED_RECORD_SELECT,
       });
-      await this.keyDates.keepInStepWith(transaction, {
-        workspaceId: access.workspaceId,
-        recordId,
-        type,
-        fields,
-        reminderRules,
-      });
+      await this.keepKeyDatesInStep(transaction, access, record, type, now);
       await this.noteChange(transaction, access, record, 'updated');
       return toRecordView(record);
     });
@@ -160,13 +184,38 @@ export class RecordChanges {
     return this.database.$scopedTransaction(access, async (transaction) => {
       const existing = await storedRecordOf(transaction, access, recordId);
       if (existing.isArchived === isArchived) return toRecordView(existing);
+      const now = this.clock.now();
       const record = await transaction.record.update({
         where: { id: recordId },
-        data: { isArchived, updatedAt: this.clock.now() },
+        data: { isArchived, updatedAt: now },
         select: STORED_RECORD_SELECT,
       });
+      // Omniva leaves an archived record's dates alone, and takes them up again once it is back.
+      const type = this.typeCalled(record.typeKey);
+      await this.keepKeyDatesInStep(transaction, access, record, type, now);
       await this.noteChange(transaction, access, record, action);
       return toRecordView(record);
+    });
+  }
+
+  private async keepKeyDatesInStep(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    record: StoredRecord,
+    type: TypeDefinition,
+    now: Date,
+  ): Promise<void> {
+    const view = toRecordView(record);
+    await this.keyDates.keepInStepWith(transaction, {
+      workspaceId: access.workspaceId,
+      recordId: record.id,
+      type,
+      fields: view.fields,
+      reminderRules: view.reminderRules,
+      lifecycleState: record.lifecycleState,
+      isArchived: record.isArchived,
+      recurrence: keptRecurrenceOf(record),
+      now,
     });
   }
 
@@ -191,6 +240,30 @@ export class RecordChanges {
     if (!type) throw new UnknownType('No Type has this key.');
     return type;
   }
+}
+
+/**
+ * The lifecycle state once the fields change: an expired record whose renewal or expiry the
+ * user has given a new date is in use again, valid or active as its block starts.
+ */
+function lifecycleAfterChange(
+  type: TypeDefinition,
+  state: LifecycleState | null,
+  { before, after }: { readonly before: RecordFields; readonly after: RecordFields },
+): LifecycleState | null {
+  const renewal = type.expiryKeyDateField ?? type.recurringKeyDateField;
+  if (state !== 'expired' || renewal === undefined || before[renewal] === after[renewal]) {
+    return state;
+  }
+  return initialLifecycleState(type.block) ?? null;
+}
+
+function isSameRecurrence(stored: StoredRecord, recurrence: KeptRecurrence | undefined): boolean {
+  return isDeepStrictEqual(recurrenceColumnsOf(recurrence), {
+    recurrenceRule: stored.recurrenceRule,
+    recurrenceStartsOn: stored.recurrenceStartsOn,
+    isAutoRenewing: stored.isAutoRenewing,
+  });
 }
 
 /** The fields, validated against the record's Type definition (ADR 0011). */

@@ -352,7 +352,7 @@ export interface components {
         };
         ActivityEntry: {
             /** @enum {string} */
-            action: "created" | "updated" | "archived" | "unarchived";
+            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone";
             actorUserId: string | null;
             /** Format: date-time */
             occurredAt: string;
@@ -393,6 +393,12 @@ export interface components {
         RecordFields: {
             [key: string]: string | number;
         };
+        /** @example FREQ=MONTHLY;INTERVAL=1 */
+        RecurrenceRule: string;
+        RecordRecurrence: {
+            rule: components["schemas"]["RecurrenceRule"];
+            isAutoRenewing?: boolean;
+        };
         /** @enum {string} */
         Block: "item" | "document" | "money_record" | "obligation" | "event" | "task" | "person" | "note" | "plan" | "measurement";
         /** @enum {string} */
@@ -402,7 +408,7 @@ export interface components {
         FieldDefinition: {
             key: components["schemas"]["FieldKey"];
             /** @enum {string} */
-            kind: "text" | "number" | "date";
+            kind: "text" | "number" | "date" | "datetime";
         };
         ReminderRule: {
             keyDateField: components["schemas"]["FieldKey"];
@@ -420,6 +426,8 @@ export interface components {
             keyDateFields: components["schemas"]["FieldKey"][];
             defaultReminderRules: components["schemas"]["ReminderRule"][];
             dateOrder: components["schemas"]["DateOrder"][];
+            recurringKeyDateField?: components["schemas"]["FieldKey"];
+            expiryKeyDateField?: components["schemas"]["FieldKey"];
         };
         TypeList: {
             types: components["schemas"]["TypeDefinition"][];
@@ -430,6 +438,7 @@ export interface components {
             title: string;
             fields: components["schemas"]["RecordFields"];
             reminderRules?: components["schemas"]["RecordReminderRules"];
+            recurrence?: components["schemas"]["RecordRecurrence"];
             acknowledgeImplausibleDates?: boolean;
         };
         /** Format: uuid */
@@ -468,6 +477,7 @@ export interface components {
             isArchived: boolean;
             fields: components["schemas"]["RecordFields"];
             reminderRules: components["schemas"]["ReminderRule"][];
+            recurrence: components["schemas"]["RecordRecurrence"] | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -480,6 +490,7 @@ export interface components {
             title?: string;
             fields?: components["schemas"]["RecordFields"];
             reminderRules?: components["schemas"]["RecordReminderRules"];
+            recurrence?: components["schemas"]["RecordRecurrence"] | null;
             acknowledgeImplausibleDates?: boolean;
         };
         EmailDelivery: {

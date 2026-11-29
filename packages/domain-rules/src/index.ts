@@ -49,6 +49,7 @@ export {
   type DayWindow,
   type Recurrence,
 } from './recurrence/occurrences.js';
+export { RECURRING_BLOCKS } from './recurrence/recurring-blocks.js';
 export {
   MAX_RECURRENCE_INTERVAL,
   RECURRENCE_FREQUENCIES,
