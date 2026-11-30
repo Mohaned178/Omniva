@@ -37,6 +37,19 @@ export class RedisClient implements OnModuleInit, OnModuleDestroy {
     this.connection.disconnect();
   }
 
+  /** The text kept under the key, or undefined when there is none; rejects while Redis is away. */
+  async getText(key: string): Promise<string | undefined> {
+    return (await this.connection.get(key)) ?? undefined;
+  }
+
+  /**
+   * Keeps text under the key for `secondsToLive` seconds. Every key expires (ADR 0020), so
+   * there is no way to keep one for good.
+   */
+  async setText(key: string, text: string, secondsToLive: number): Promise<void> {
+    await this.connection.set(key, text, 'EX', secondsToLive);
+  }
+
   /** Resolves when Redis answers within a second; rejects otherwise. */
   async ping(): Promise<void> {
     await Promise.race([this.connection.ping(), rejectAfter(PING_TIMEOUT_MS)]);

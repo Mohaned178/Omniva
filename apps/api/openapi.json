@@ -2113,6 +2113,122 @@
         "x-omniva-minimum-role": "editor"
       }
     },
+    "/v1/workspaces/{workspaceId}/records/{recordId}/projected-money": {
+      "get": {
+        "operationId": "getProjectedMoney",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The projected Money records, soonest first; none for a record with no cycles to cost",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectedMoney"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The Money records an Obligation projects for each cycle in the thirteen months ahead",
+        "tags": [
+          "costs"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/records/{recordId}/cost-of-ownership": {
+      "get": {
+        "operationId": "getCostOfOwnership",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The cost of ownership",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostOfOwnership"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "What a record costs, stating what it includes and which parts are projected",
+        "tags": [
+          "costs"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      }
+    },
     "/v1/workspaces/{workspaceId}/documents": {
       "get": {
         "operationId": "listDocuments",
@@ -3163,6 +3279,41 @@
         ],
         "additionalProperties": false
       },
+      "MoneyField": {
+        "type": "object",
+        "properties": {
+          "amountField": {
+            "$ref": "#/components/schemas/FieldKey"
+          },
+          "currencyField": {
+            "$ref": "#/components/schemas/FieldKey"
+          }
+        },
+        "required": [
+          "amountField",
+          "currencyField"
+        ],
+        "additionalProperties": false
+      },
+      "CycleCost": {
+        "type": "object",
+        "properties": {
+          "amountField": {
+            "$ref": "#/components/schemas/FieldKey"
+          },
+          "endsOnField": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FieldKey"
+              }
+            ]
+          }
+        },
+        "required": [
+          "amountField"
+        ],
+        "additionalProperties": false
+      },
       "TypeDefinition": {
         "type": "object",
         "properties": {
@@ -3224,6 +3375,19 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/FieldKey"
+              }
+            ]
+          },
+          "moneyFields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyField"
+            }
+          },
+          "cycleCost": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CycleCost"
               }
             ]
           }
@@ -3355,6 +3519,11 @@
           "fields"
         ],
         "additionalProperties": false
+      },
+      "CurrencyCode": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$",
+        "example": "EUR"
       },
       "RecordFields": {
         "type": "object",
@@ -4232,11 +4401,21 @@
                 "$ref": "#/components/schemas/QuietHours"
               }
             ]
+          },
+          "mainCurrency": {
+            "nullable": true,
+            "description": "The currency totals are shown in; null until the user chooses one, and nothing is converted until then",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CurrencyCode"
+              }
+            ]
           }
         },
         "required": [
           "timeZone",
-          "quietHours"
+          "quietHours",
+          "mainCurrency"
         ],
         "additionalProperties": false
       },
@@ -4251,6 +4430,13 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/QuietHours"
+              }
+            ]
+          },
+          "mainCurrency": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CurrencyCode"
               }
             ]
           }
@@ -4607,6 +4793,208 @@
         },
         "required": [
           "areas"
+        ],
+        "additionalProperties": false
+      },
+      "MoneyAmount": {
+        "type": "object",
+        "properties": {
+          "minorUnits": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "currency": {
+            "$ref": "#/components/schemas/CurrencyCode"
+          }
+        },
+        "required": [
+          "minorUnits",
+          "currency"
+        ],
+        "additionalProperties": false
+      },
+      "AppliedExchangeRate": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "$ref": "#/components/schemas/CurrencyCode"
+          },
+          "to": {
+            "$ref": "#/components/schemas/CurrencyCode"
+          },
+          "rate": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "description": "Units of `to` for one whole unit of `from`"
+          },
+          "publishedOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "rate",
+          "publishedOn",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "MoneySubtotal": {
+        "type": "object",
+        "properties": {
+          "converted": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyAmount"
+              }
+            ]
+          },
+          "unconverted": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyAmount"
+            }
+          }
+        },
+        "required": [
+          "converted",
+          "unconverted"
+        ],
+        "additionalProperties": false
+      },
+      "IncludedCost": {
+        "type": "object",
+        "properties": {
+          "recordId": {
+            "$ref": "#/components/schemas/RecordId"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "recorded",
+              "projected"
+            ]
+          },
+          "parts": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "recordId",
+          "title",
+          "kind",
+          "parts"
+        ],
+        "additionalProperties": false
+      },
+      "CostOfOwnership": {
+        "type": "object",
+        "properties": {
+          "mainCurrency": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CurrencyCode"
+              }
+            ]
+          },
+          "recorded": {
+            "$ref": "#/components/schemas/MoneySubtotal"
+          },
+          "projected": {
+            "$ref": "#/components/schemas/MoneySubtotal"
+          },
+          "total": {
+            "$ref": "#/components/schemas/MoneySubtotal"
+          },
+          "isApproximate": {
+            "type": "boolean"
+          },
+          "conversions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AppliedExchangeRate"
+            }
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IncludedCost"
+            }
+          },
+          "projectedFrom": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "description": "The first day projected cycles are counted from"
+          },
+          "projectedUntil": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "description": "The day projected cycles stop at, not included"
+          }
+        },
+        "required": [
+          "mainCurrency",
+          "recorded",
+          "projected",
+          "total",
+          "isApproximate",
+          "conversions",
+          "included",
+          "projectedFrom",
+          "projectedUntil"
+        ],
+        "additionalProperties": false
+      },
+      "ProjectedMoneyRecord": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/MoneyAmount"
+          }
+        },
+        "required": [
+          "on",
+          "amount"
+        ],
+        "additionalProperties": false
+      },
+      "ProjectedMoney": {
+        "type": "object",
+        "properties": {
+          "projected": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectedMoneyRecord"
+            }
+          }
+        },
+        "required": [
+          "projected"
         ],
         "additionalProperties": false
       }

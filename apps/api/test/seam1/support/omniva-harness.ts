@@ -6,6 +6,7 @@ import { Test, type TestingModule } from '@nestjs/testing';
 import { createApiClient, type ApiClient } from '@omniva/api-client';
 import type { OpenAPIObject } from '@nestjs/swagger';
 import { ApiModule } from '../../../src/api.module.js';
+import { ExchangeRateRefreshJob } from '../../../src/life-modules/finance/exchange-rate-refresh-job.js';
 import { PassedDateCheck } from '../../../src/automation/passed-date-check.js';
 import { configureApi } from '../../../src/configure-api.js';
 import { buildOpenApiDocument } from '../../../src/openapi/build-openapi-document.js';
@@ -18,6 +19,9 @@ import { EmailSender } from '../../../src/platform/email/email-sender.js';
 import { FILE_SCAN_QUEUE, type FileScanJob } from '../../../src/files/scan/file-scan-queue.js';
 import { MalwareScanner } from '../../../src/platform/scanning/malware-scanner.js';
 import { FileStorage } from '../../../src/platform/storage/file-storage.js';
+import { ExchangeRateSource } from '../../../src/platform/rates/exchange-rate-source.js';
+import { Redis } from 'ioredis';
+import { ScriptedExchangeRates } from './scripted-exchange-rates.js';
 import { JobQueue } from '../../../src/platform/jobs/job-queue.js';
 import type { RecordChangeNotification } from '../../../src/records/change-notifications/record-change-notification.js';
 import { RECORD_CHANGE_QUEUE } from '../../../src/records/change-notifications/record-change-queue.js';
@@ -50,6 +54,8 @@ export interface HarnessOptions {
   readonly workerScanner?: MalwareScanner;
   /** Sends the API's own email, such as test notifications, in place of the real sender. */
   readonly apiEmailSender?: EmailSender;
+  /** The provider of exchange rates the worker fetches from; by default one that is down. */
+  readonly exchangeRates?: ScriptedExchangeRates;
 }
 
 /** A further worker process, as during a deploy when the old and new workers overlap. */
@@ -77,16 +83,19 @@ export class OmnivaHarness {
       HarnessOptions,
       'workerModules' | 'workerEmailSender' | 'workerScanner'
     >,
+    private readonly exchangeRates: ScriptedExchangeRates,
   ) {}
 
   static async start(options: HarnessOptions = {}): Promise<OmnivaHarness> {
     const clock = new ControllableClock(HARNESS_START);
     const config = testConfig(options.environment);
+    const exchangeRates = options.exchangeRates ?? new ScriptedExchangeRates();
 
     const apiApp = (
       await compile([ApiModule.forRoot(config), ...(options.apiModules ?? [])], {
         clock,
         emailSender: options.apiEmailSender,
+        exchangeRates,
       })
     ).createNestApplication({ logger: false });
     configureApi(apiApp, config);
@@ -101,6 +110,7 @@ export class OmnivaHarness {
       apiApp,
       apiUrl,
       options,
+      exchangeRates,
     );
     await harness.startWorker();
     await harness.mail.clear();
@@ -193,6 +203,26 @@ export class OmnivaHarness {
     await this.worker.get(PassedDateCheck, { strict: false }).runNow();
   }
 
+  /**
+   * Runs the refresh of the cached exchange rates in the worker now, and waits for it; it
+   * rejects when the provider cannot be reached, as the job would, to be retried.
+   */
+  async exchangeRatesRefreshed(): Promise<void> {
+    if (!this.worker) throw new Error('The worker is not running');
+    await this.worker.get(ExchangeRateRefreshJob, { strict: false }).refresh();
+  }
+
+  /** What Redis holds of the exchange rates, and for how many seconds more it will. */
+  async cachedExchangeRates(): Promise<{ text: string; secondsToLive: number }> {
+    const redis = new Redis(this.config.redisUrl);
+    try {
+      const key = 'exchange-rates:v1';
+      return { text: (await redis.get(key)) ?? '', secondsToLive: await redis.ttl(key) };
+    } finally {
+      redis.disconnect();
+    }
+  }
+
   /** Runs the daily reconciliation of the reminder schedule in the worker now, and waits for it. */
   async scheduleReconciled(): Promise<void> {
     if (!this.worker) throw new Error('The worker is not running');
@@ -236,6 +266,7 @@ export class OmnivaHarness {
         emailSender,
         alerts: this.alerts,
         scanner: this.workerOptions.workerScanner,
+        exchangeRates: this.exchangeRates,
       },
     );
     worker.useLogger(false);
@@ -265,15 +296,18 @@ interface Overrides {
   readonly emailSender?: EmailSender | undefined;
   readonly alerts?: OperationalAlerts;
   readonly scanner?: MalwareScanner | undefined;
+  readonly exchangeRates: ExchangeRateSource;
 }
 
 function compile(
   modules: readonly (DynamicModule | Type)[],
-  { clock, emailSender, alerts, scanner }: Overrides,
+  { clock, emailSender, alerts, scanner, exchangeRates }: Overrides,
 ): Promise<TestingModule> {
   const withClock = Test.createTestingModule({ imports: [...modules] })
     .overrideProvider(Clock)
-    .useValue(clock);
+    .useValue(clock)
+    .overrideProvider(ExchangeRateSource)
+    .useValue(exchangeRates);
   const withAlerts =
     alerts === undefined
       ? withClock

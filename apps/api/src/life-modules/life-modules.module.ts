@@ -9,6 +9,8 @@ import { DocumentLibrary } from './documents/document-library.js';
 import { DocumentsController } from './documents/documents.controller.js';
 import { DOCUMENTS_CONNECTION_SUGGESTIONS } from './documents/documents-connection-suggestions.js';
 import { DOCUMENTS_PACK } from './documents/documents-pack.js';
+import { CostLibrary } from './finance/cost-library.js';
+import { CostsController } from './finance/costs.controller.js';
 import { FINANCE_CONNECTION_SUGGESTIONS } from './finance/finance-connection-suggestions.js';
 import { FINANCE_PACK } from './finance/finance-pack.js';
 import { HOME_CONNECTION_SUGGESTIONS } from './home/home-connection-suggestions.js';
@@ -46,8 +48,8 @@ const BUILT_IN_CONNECTION_SUGGESTIONS = [
  */
 @Module({
   imports: [RecordsModule, WorkspacesModule],
-  controllers: [DocumentsController],
-  providers: [DocumentLibrary],
+  controllers: [CostsController, DocumentsController],
+  providers: [CostLibrary, DocumentLibrary],
 })
 export class LifeModulesModule implements OnModuleInit {
   constructor(

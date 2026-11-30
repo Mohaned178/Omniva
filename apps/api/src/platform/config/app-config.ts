@@ -9,6 +9,8 @@ const DEFAULT_REMINDER_CHECK_INTERVAL_MS = 60_000;
 /** Better Auth signs tokens with this secret; shorter secrets are too easy to guess. */
 const MIN_AUTH_SECRET_LENGTH = 32;
 const DEFAULT_CLAMAV_PORT = 3310;
+/** Frankfurter's open, keyless API of published exchange rates (GLOSSARY.md, Exchange rate). */
+const DEFAULT_EXCHANGE_RATES_URL = 'https://api.frankfurter.dev/v2/rates';
 /** MinIO ignores the region and R2 wants `auto`; the S3 client only needs some value. */
 const DEFAULT_FILE_STORAGE_REGION = 'auto';
 
@@ -58,6 +60,8 @@ const EnvironmentSchema = z
     /** The ClamAV daemon the worker scans uploaded files with. */
     CLAMAV_HOST: z.string().min(1),
     CLAMAV_PORT: z.coerce.number().int().min(1).max(65_535).default(DEFAULT_CLAMAV_PORT),
+    /** Where the worker fetches published exchange rates from; the rates are not personal data. */
+    EXCHANGE_RATES_URL: z.url().default(DEFAULT_EXCHANGE_RATES_URL),
   })
   // A deployment shares the session cookie across subdomains, and that cookie must be Secure
   // (spec, D3): refuse to start rather than hand out sessions over plain http.
@@ -83,6 +87,7 @@ export abstract class AppConfig {
   abstract readonly emailEventsSigningKey: string | undefined;
   abstract readonly fileStorage: FileStorageConfig;
   abstract readonly clamav: { readonly host: string; readonly port: number };
+  abstract readonly exchangeRatesUrl: string;
 }
 
 /** Where uploaded files are kept, and the credentials the API and worker reach it with. */
@@ -122,5 +127,6 @@ export function loadAppConfig(
       secretAccessKey: parsed.FILE_STORAGE_SECRET_ACCESS_KEY,
     },
     clamav: { host: parsed.CLAMAV_HOST, port: parsed.CLAMAV_PORT },
+    exchangeRatesUrl: parsed.EXCHANGE_RATES_URL,
   };
 }

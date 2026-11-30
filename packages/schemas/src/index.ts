@@ -214,3 +214,17 @@ export {
   type RecentChange,
   type SetAreaCardsRequest,
 } from './overview/overview.js';
+export {
+  AppliedExchangeRateSchema,
+  CostOfOwnershipSchema,
+  IncludedCostSchema,
+  MoneySubtotalSchema,
+  type CostOfOwnership,
+} from './insights/cost-of-ownership.js';
+export { MoneyAmountSchema, type MoneyAmount } from './money/money-amount.js';
+export {
+  ProjectedMoneyRecordSchema,
+  ProjectedMoneySchema,
+  type ProjectedMoney,
+  type ProjectedMoneyRecord,
+} from './money/projected-money.js';
