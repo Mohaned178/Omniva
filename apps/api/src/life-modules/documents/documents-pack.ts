@@ -30,6 +30,7 @@ function identityDocument(key: string): TypeDefinition {
       { key: 'issuingCountry', kind: 'text' },
     ]),
     alsoShownIn: ['social'],
+    hasHolder: true,
   };
 }
 

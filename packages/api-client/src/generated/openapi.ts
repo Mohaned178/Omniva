@@ -726,6 +726,7 @@ export interface components {
             block: components["schemas"]["Block"];
             homeModule: components["schemas"]["LifeModule"];
             alsoShownIn?: components["schemas"]["LifeModule"][];
+            hasHolder?: boolean;
             fields: components["schemas"]["FieldDefinition"][];
             keyDateFields: components["schemas"]["FieldKey"][];
             defaultReminderRules: components["schemas"]["ReminderRule"][];
@@ -1501,6 +1502,15 @@ export interface operations {
              *     The workspace does not exist, or the user is not a member of it
              */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The record is Me, which cannot be archived */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

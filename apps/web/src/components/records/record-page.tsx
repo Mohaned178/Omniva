@@ -21,6 +21,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ButtonLink } from '@/components/ui/button-link';
 import { FormAlert } from '@/components/ui/form-alert';
+import { HolderSection } from '@/components/people/holder-section';
 import { RecordLinksSection } from '@/components/links/record-links-section';
 import { api } from '@/lib/api';
 import { editRecordPath } from '@/lib/routes';
@@ -52,8 +53,12 @@ function RecordPageContent({
   readonly hasUnmadeLinks: boolean;
 }) {
   const t = useTranslations('records');
+  const tPeople = useTranslations('people');
   const wording = useTypeWording();
   const archive = useArchiveToggle(record);
+  const { data: session } = useCurrentSession();
+  const isMe = record.id === session?.personalWorkspace.mePersonId;
+  const hasHolder = useTypes().data?.find(({ key }) => key === record.typeKey)?.hasHolder === true;
   const state = record.lifecycleState === null ? null : t(`lifecycle.${record.lifecycleState}`);
   const typeName = wording.typeName(record.typeKey);
 
@@ -71,19 +76,23 @@ function RecordPageContent({
           <ButtonLink href={editRecordPath(record.id)} variant="outline">
             {t('page.edit')}
           </ButtonLink>
-          <Button
-            variant="outline"
-            onClick={() => {
-              archive.mutate();
-            }}
-            disabled={archive.isPending}
-          >
-            {record.isArchived ? t('page.unarchive') : t('page.archive')}
-          </Button>
+          {isMe ? null : (
+            <Button
+              variant="outline"
+              onClick={() => {
+                archive.mutate();
+              }}
+              disabled={archive.isPending}
+            >
+              {record.isArchived ? t('page.unarchive') : t('page.archive')}
+            </Button>
+          )}
         </div>
+        {isMe ? <p className="text-muted-foreground">{tPeople('meNote')}</p> : null}
         {archive.isError ? <FormAlert>{t('page.actionFailed')}</FormAlert> : null}
       </header>
       <RecordDetails record={record} />
+      {hasHolder ? <HolderSection recordId={record.id} /> : null}
       <RecordLinksSection recordId={record.id} hasUnmadeLinks={hasUnmadeLinks} />
       <RecordFiles recordId={record.id} />
       <RecordHistoryList record={record} />

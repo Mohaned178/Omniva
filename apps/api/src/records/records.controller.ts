@@ -160,6 +160,11 @@ export class RecordsController {
   @ApiRecordIdParam()
   @ApiZodResponse({ status: HttpStatus.OK, description: 'The record', schema: RecordSchema })
   @ApiZodResponse(RECORD_NOT_FOUND_RESPONSE)
+  @ApiZodResponse({
+    status: HttpStatus.CONFLICT,
+    description: 'The record is Me, which cannot be archived',
+    schema: ApiErrorSchema,
+  })
   async archiveRecord(
     @CurrentWorkspace() access: WorkspaceAccess,
     @Param(RECORD_ID_PARAM) recordId: string,
