@@ -611,6 +611,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "The record is Me, which cannot be archived",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         },
         "summary": "Put a record away, keeping its fields, links and history",
@@ -3022,6 +3032,9 @@
             "items": {
               "$ref": "#/components/schemas/LifeModule"
             }
+          },
+          "hasHolder": {
+            "type": "boolean"
           },
           "fields": {
             "type": "array",

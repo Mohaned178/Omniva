@@ -956,5 +956,15 @@
       "candidate": "{type} · {relationship} this record"
     },
     "removeShort": "Remove"
+  },
+  "people": {
+    "holder": {
+      "heading": "Holder",
+      "none": "No holder set.",
+      "choose": "Whose is it?",
+      "noOne": "No one",
+      "failed": "That didn’t work. Try again in a moment."
+    },
+    "meNote": "This is you. Me stays in your People."
   }
 }

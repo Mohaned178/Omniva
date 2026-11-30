@@ -14,6 +14,7 @@ import type { DatabaseTransaction } from '../platform/database/database-transact
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
 import { changedRecordOf, isUnchanged } from './changed-record.js';
 import { fieldChangesOf } from './record-field-changes.js';
+import { MeCannotBeArchived } from './errors/me-cannot-be-archived.js';
 import { UnknownType } from './errors/unknown-type.js';
 import { assertPlausibleDates } from './key-dates/plausible-dates.js';
 import { KeyDateCollection } from './key-dates/key-date-collection.js';
@@ -160,6 +161,7 @@ export class RecordChanges {
     return this.database.$scopedTransaction(access, async (transaction) => {
       const existing = await storedRecordOf(transaction, access, recordId);
       if (existing.isArchived === isArchived) return toRecordView(existing);
+      if (isArchived) await this.assertNotMe(transaction, recordId);
       const record = await transaction.record.update({
         where: { id: recordId },
         data: { isArchived, updatedAt: this.clock.now() },
@@ -169,6 +171,15 @@ export class RecordChanges {
       await this.noteChange(transaction, access, record, action);
       return toRecordView(record);
     });
+  }
+
+  /** Me is a member's own Person record; it cannot be put away. */
+  private async assertNotMe(transaction: DatabaseTransaction, recordId: string): Promise<void> {
+    const member = await transaction.member.findFirst({
+      where: { personRecordId: recordId },
+      select: { id: true },
+    });
+    if (member) throw new MeCannotBeArchived('Me cannot be archived.');
   }
 
   /**

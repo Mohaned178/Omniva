@@ -73,6 +73,8 @@ const TypeDefinitionShape = z.object({
   block: BlockSchema,
   homeModule: LifeModuleSchema,
   alsoShownIn: z.array(LifeModuleSchema).optional(),
+  /** The Type's records have a Holder: the one Person they involve (GLOSSARY.md, Holder). */
+  hasHolder: z.boolean().optional(),
   fields: z.array(FieldDefinitionSchema),
   keyDateFields: z.array(FieldKeySchema),
   defaultReminderRules: z.array(ReminderRuleSchema),
