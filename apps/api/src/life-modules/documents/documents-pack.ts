@@ -62,6 +62,8 @@ const RECEIPT_OR_INVOICE: TypeDefinition = {
     { key: 'amount', kind: 'number' },
     { key: 'currency', kind: 'text' },
   ],
+  // What a receipt shows, kept as written; the Cost it is evidence of is what counts.
+  moneyFields: [{ amountField: 'amount', currencyField: 'currency' }],
   keyDateFields: [],
   defaultReminderRules: [],
   dateOrder: [],

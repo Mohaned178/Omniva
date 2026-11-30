@@ -138,15 +138,20 @@ export {
   type RecordList,
   type RecordView,
 } from './records/record.js';
+export { CurrencyCodeSchema, isKnownCurrency, type CurrencyCode } from './money/currency-code.js';
 export {
+  CycleCostSchema,
   FieldKeySchema,
   MAX_REMINDER_DAYS_BEFORE,
+  MoneyFieldSchema,
   ReminderRuleSchema,
   TypeDefinitionSchema,
   TypeListSchema,
+  type CycleCost,
   type DateOrder,
   type FieldDefinition,
   type FieldKind,
+  type MoneyField,
   type ReminderRule,
   type TypeDefinition,
   type TypeList,

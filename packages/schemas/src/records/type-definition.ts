@@ -66,6 +66,25 @@ const MAX_TYPE_NAME_LENGTH = 60;
 /** What the user calls a custom Type, such as "Bicycle". */
 export const TypeNameSchema = z.string().trim().min(1).max(MAX_TYPE_NAME_LENGTH);
 
+/**
+ * A number field that holds an amount of money in whole minor units, and the text field beside
+ * it that holds its ISO 4217 currency (GLOSSARY.md, Money record).
+ */
+export const MoneyFieldSchema = z
+  .object({ amountField: FieldKeySchema, currencyField: FieldKeySchema })
+  .meta({ id: 'MoneyField' });
+export type MoneyField = z.infer<typeof MoneyFieldSchema>;
+
+/**
+ * What one cycle of an Obligation costs: one of its money fields, and the date field that
+ * holds the last day it runs when it has one, such as a loan's final payment. Each cycle
+ * projects a Money record (ADR 0003).
+ */
+export const CycleCostSchema = z
+  .object({ amountField: FieldKeySchema, endsOnField: FieldKeySchema.optional() })
+  .meta({ id: 'CycleCost' });
+export type CycleCost = z.infer<typeof CycleCostSchema>;
+
 const TypeDefinitionShape = z.object({
   key: TypeKeySchema,
   /** Set on a custom Type, named by the user; a built-in Type is named by the translation files. */
@@ -81,6 +100,10 @@ const TypeDefinitionShape = z.object({
   dateOrder: z.array(DateOrderSchema),
   recurringKeyDateField: FieldKeySchema.optional(),
   expiryKeyDateField: FieldKeySchema.optional(),
+  /** The fields that hold money; any other number is just a number. */
+  moneyFields: z.array(MoneyFieldSchema).optional(),
+  /** Set on an Obligation Type whose cycles each cost something. */
+  cycleCost: CycleCostSchema.optional(),
 });
 type Definition = z.infer<typeof TypeDefinitionShape>;
 
@@ -95,6 +118,10 @@ type DefinitionCheck = (definition: Definition) => readonly DefinitionIssue[];
 
 function dateFieldsOf({ fields }: Definition): ReadonlySet<string> {
   return new Set(fields.filter(({ kind }) => DATE_KINDS.includes(kind)).map(({ key }) => key));
+}
+
+function kindOf(fields: Definition['fields'], key: string): FieldKind | undefined {
+  return fields.find((field) => field.key === key)?.kind;
 }
 
 const DEFINITION_CHECKS: readonly DefinitionCheck[] = [
@@ -150,6 +177,50 @@ const DEFINITION_CHECKS: readonly DefinitionCheck[] = [
       ...(block === 'document'
         ? []
         : [{ path, message: 'Only a Document expires on a date of its own' }]),
+    ];
+  },
+  ({ fields, moneyFields }) =>
+    (moneyFields ?? []).flatMap(({ amountField, currencyField }, index) => [
+      ...(kindOf(fields, amountField) === 'number'
+        ? []
+        : [
+            {
+              path: ['moneyFields', index, 'amountField'],
+              message: 'A money amount must be one of the Type’s number fields',
+            },
+          ]),
+      ...(kindOf(fields, currencyField) === 'text'
+        ? []
+        : [
+            {
+              path: ['moneyFields', index, 'currencyField'],
+              message: 'A currency must be one of the Type’s text fields',
+            },
+          ]),
+    ]),
+  ({ cycleCost, moneyFields, block, recurringKeyDateField, fields }) => {
+    if (cycleCost === undefined) return [];
+    const path = ['cycleCost'];
+    return [
+      ...((moneyFields ?? []).some(({ amountField }) => amountField === cycleCost.amountField)
+        ? []
+        : [
+            {
+              path: [...path, 'amountField'],
+              message: 'A cycle’s cost must be one of the Type’s money fields',
+            },
+          ]),
+      ...(block === 'obligation' && recurringKeyDateField !== undefined
+        ? []
+        : [{ path, message: 'Only an Obligation with a date that repeats has cycles to cost' }]),
+      ...(cycleCost.endsOnField === undefined || kindOf(fields, cycleCost.endsOnField) === 'date'
+        ? []
+        : [
+            {
+              path: [...path, 'endsOnField'],
+              message: 'The day a cycle’s cost ends must be one of the Type’s date fields',
+            },
+          ]),
     ];
   },
   ({ defaultReminderRules, keyDateFields }) =>

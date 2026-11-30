@@ -47,6 +47,7 @@ const VALUABLE: TypeDefinition = {
     { key: 'currency', kind: 'text' },
     { key: 'purchasedOn', kind: 'date' },
   ],
+  moneyFields: [{ amountField: 'estimatedValue', currencyField: 'currency' }],
   keyDateFields: [],
   defaultReminderRules: [],
   dateOrder: [],
