@@ -610,6 +610,21 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
     };
   },
 
+  // The victim's documents, smart views and packs of files stay theirs.
+  listDocuments: async (victim) => {
+    const workspaceId = victim.session.personalWorkspace.id;
+    const title = `Victim's passport ${randomUUID()}`;
+    await victim.user.api.POST('/v1/workspaces/{workspaceId}/records', {
+      params: { path: { workspaceId } },
+      body: { typeKey: 'passport', title, fields: {} },
+    });
+    return { params: { workspaceId }, query: { view: 'without_link' }, secrets: [title] };
+  },
+  downloadRecordDocumentPack: async (victim) => {
+    const { params, recordId, secrets, expectUnharmed } = await fileOf(victim);
+    return { params: { workspaceId: params.workspaceId, recordId }, secrets, expectUnharmed };
+  },
+
   // The victim's Activity Timeline names their records, which no one else may see.
   getActivityTimeline: async (victim) => {
     const { params, secrets } = await vehicleOf(victim);

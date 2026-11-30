@@ -90,6 +90,14 @@ _Avoid_: File, attachment, upload
 The bytes of one uploaded file, kept apart from the database, attached to one record and scanned for malware before anyone can open it. It is scanning, available or infected; an infected file is thrown away and the user is told. A Document is a record about a file, while any record can have stored files attached.
 _Avoid_: Attachment, blob, upload
 
+**Smart view**:
+A saved question over Documents that answers by what they are, never by where they were put: expiring soon (valid, with an expiry within the next 90 days), without a link (connected to no record, a Holder not counting as a connection) and recently added. Omniva has no folder tree.
+_Avoid_: Folder, filter, collection
+
+**Document pack**:
+The available stored files of one record and of the Documents linked to it, downloaded together as one ZIP: a claim pack from an Item, a trip pack from a Plan.
+_Avoid_: Bundle, export
+
 **Identity document**:
 A Document that identifies a person and usually expires, such as a passport, ID card or driving licence. Its home module is Documents & Files.
 

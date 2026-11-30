@@ -332,6 +332,15 @@
       }
     }
   },
+  "documents": {
+    "views": {
+      "label": "Smart views",
+      "all": "All documents",
+      "expiring_soon": "Expiring soon",
+      "without_link": "Without a link",
+      "recently_added": "Recently added"
+    }
+  },
   "files": {
     "heading": "Files",
     "empty": "No files yet.",
@@ -353,6 +362,7 @@
     "previewTitle": "Preview of {name}",
     "download": "Download",
     "downloadOf": "Download {name}",
+    "downloadAll": "Download all files as a ZIP",
     "errors": {
       "tooLarge": "That file is too large to upload.",
       "uploadFailed": "The file couldn’t be uploaded. Try again.",
