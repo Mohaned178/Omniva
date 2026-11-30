@@ -38,26 +38,36 @@ export class UploadRefused extends Error {
 }
 
 /**
- * Uploads a file to a record. The file's bytes are the request body, so the typed client, which
- * speaks JSON, is not used.
+ * Uploads a file into the workspace, attached to the record when one is given. The file's
+ * bytes are the request body, so the typed client, which speaks JSON, is not used.
  */
+export async function uploadFile(
+  workspaceId: string,
+  file: File,
+  recordId?: string,
+): Promise<StoredFile> {
+  const query = new URLSearchParams({
+    name: file.name,
+    mediaType: file.type === '' ? 'application/octet-stream' : file.type,
+    ...(recordId !== undefined && { recordId }),
+  });
+  const response = await fetch(`${API_URL}/v1/workspaces/${workspaceId}/files?${query}`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/octet-stream' },
+    body: file,
+  });
+  if (!response.ok) throw new UploadRefused(response.status === PAYLOAD_TOO_LARGE);
+  return (await response.json()) as StoredFile;
+}
+
+/** Uploads a file to a record. */
 export function useUploadFile(recordId: string) {
   const workspaceId = useWorkspaceId();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (file: File): Promise<void> => {
-      const query = new URLSearchParams({
-        name: file.name,
-        mediaType: file.type === '' ? 'application/octet-stream' : file.type,
-        recordId,
-      });
-      const response = await fetch(`${API_URL}/v1/workspaces/${workspaceId}/files?${query}`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/octet-stream' },
-        body: file,
-      });
-      if (!response.ok) throw new UploadRefused(response.status === PAYLOAD_TOO_LARGE);
+      await uploadFile(workspaceId, file, recordId);
     },
     onSuccess: () =>
       Promise.all([

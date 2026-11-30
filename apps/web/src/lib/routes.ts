@@ -12,6 +12,20 @@ export const CALENDAR_PATH = '/app/calendar';
 /** The Activity Timeline of changes in the workspace. */
 export const ACTIVITY_PATH = '/app/activity';
 
+/** Quick add: where the user captures text, a photo or a file in a moment. */
+export const CAPTURE_PATH = '/app/capture';
+
+/** The Inbox: the captures waiting to be sorted. */
+export const INBOX_PATH = '/app/inbox';
+
+/** The search parameter that tells a new record's page which Capture it sorts. */
+export const SORTED_CAPTURE_PARAM = 'capture';
+
+/** A new record of a Type, made by sorting a Capture. */
+export function newRecordFromCapturePath(typeKey: string, captureId: string): string {
+  return `${newRecordPath(typeKey)}?${SORTED_CAPTURE_PARAM}=${encodeURIComponent(captureId)}`;
+}
+
 /** When the user is notified, and whether their email gets through. */
 export const SETTINGS_PATH = '/app/settings';
 
