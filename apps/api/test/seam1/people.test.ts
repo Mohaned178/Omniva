@@ -30,7 +30,7 @@ describe('people and holders', () => {
     return data.id;
   }
 
-  function link(fromId: string, toId: string, relationship: 'involves' | 'covers') {
+  function link(fromId: string, toId: string, relationship: 'involves') {
     return user.api.POST('/v1/workspaces/{workspaceId}/records/{recordId}/links', {
       params: { path: { workspaceId, recordId: fromId } },
       body: { toRecordId: toId, relationship },
@@ -106,13 +106,13 @@ describe('people and holders', () => {
   });
 
   it('lets other records involve several people', async () => {
-    const trip = await newRecord('vehicle', 'Shared car');
+    const car = await newRecord('vehicle', 'Shared car');
     const a = await newRecord('person', 'A');
     const b = await newRecord('person', 'B');
 
-    await link(trip, a, 'involves');
-    await link(trip, b, 'involves');
+    await link(car, a, 'involves');
+    await link(car, b, 'involves');
 
-    expect(await linksOf(trip)).toHaveLength(2);
+    expect(await linksOf(car)).toHaveLength(2);
   });
 });
