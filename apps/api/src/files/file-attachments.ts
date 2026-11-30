@@ -24,7 +24,7 @@ export class FileAttachments {
       await this.records.noteFileAttached(transaction, access, recordId);
       const attached = await transaction.storedFile.update({
         where: { id: fileId },
-        data: { recordId },
+        data: { recordId, captureId: null },
         select: STORED_FILE_SELECT,
       });
       return toStoredFile(attached);

@@ -360,6 +360,61 @@ const atVictimsVehicle =
     return { params, secrets, expectUnharmed, ...(body !== undefined && { body }) };
   };
 
+interface VictimsCapture {
+  readonly params: { readonly workspaceId: string; readonly captureId: string };
+  readonly vehicleId: string;
+  readonly fileId: string;
+  /** Its text, file name and likely record's title, which no response to anyone else may contain. */
+  readonly secrets: readonly string[];
+  /** Fails when the victim's Inbox, or their records, are not as they left them. */
+  readonly expectUnharmed: () => Promise<void>;
+}
+
+/** Gives the victim a capture of secret text and a secretly named file, pointing at their car. */
+async function captureOf({ user, session }: Victim): Promise<VictimsCapture> {
+  const workspaceId = session.personalWorkspace.id;
+  const title = `Victim's likely car ${randomUUID()}`;
+  const text = `Victim's secret note ${randomUUID()}`;
+  const name = `victim-receipt-${randomUUID()}.png`;
+  const { data: vehicle } = await user.api.POST('/v1/workspaces/{workspaceId}/records', {
+    params: { path: { workspaceId } },
+    body: { typeKey: 'vehicle', title, fields: {} },
+  });
+  if (!vehicle) throw new Error('The victim’s vehicle was not created');
+  const { id: fileId } = await uploadedFile(user, workspaceId, {
+    name,
+    mediaType: 'image/png',
+    bytes: PNG_BYTES,
+  });
+  const { data: capture } = await user.api.POST('/v1/workspaces/{workspaceId}/captures', {
+    params: { path: { workspaceId } },
+    body: { text, fileIds: [fileId], hintRecordId: vehicle.id, dateHint: '2027-05-23' },
+  });
+  if (!capture) throw new Error('The victim’s capture was not made');
+  const stateNow = async () => ({
+    inbox: (
+      await user.api.GET('/v1/workspaces/{workspaceId}/captures', {
+        params: { path: { workspaceId } },
+      })
+    ).data,
+    records: (
+      await user.api.GET('/v1/workspaces/{workspaceId}/records', {
+        params: { path: { workspaceId } },
+      })
+    ).data,
+  });
+  const before = await stateNow();
+  return {
+    params: { workspaceId, captureId: capture.id },
+    vehicleId: vehicle.id,
+    fileId,
+    secrets: [title, text, name],
+    expectUnharmed: async () => {
+      expect(await stateNow()).toEqual(before);
+    },
+  };
+}
+
 /**
  * The isolation test of every API endpoint, by operationId (ADR 0018). The isolation suite
  * fails while any endpoint lacks one, so a new endpoint cannot ship without it. Each case
@@ -605,6 +660,39 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
       params: { workspaceId: params.workspaceId },
       query: { name: 'planted.png', mediaType: 'image/png', recordId },
       bytes: PNG_BYTES,
+      secrets,
+      expectUnharmed,
+    };
+  },
+
+  // The victim's Inbox, its text, files and likely records stay theirs.
+  getInbox: async (victim) => {
+    const { params, secrets, expectUnharmed } = await captureOf(victim);
+    return { params: { workspaceId: params.workspaceId }, secrets, expectUnharmed };
+  },
+  getCapture: async (victim) => {
+    const { params, secrets, expectUnharmed } = await captureOf(victim);
+    return { params, secrets, expectUnharmed };
+  },
+
+  // Capturing into the victim's workspace, or capturing their file or record as one's own, must
+  // fail and add nothing to their Inbox.
+  createCapture: async (victim) => {
+    const { params, vehicleId, fileId, secrets, expectUnharmed } = await captureOf(victim);
+    return {
+      params: { workspaceId: params.workspaceId },
+      body: { text: 'Planted by an intruder', fileIds: [fileId], hintRecordId: vehicleId },
+      secrets,
+      expectUnharmed,
+    };
+  },
+
+  // Sorting the victim's capture must fail and leave it in their Inbox, with no record made.
+  sortCapture: async (victim) => {
+    const { params, secrets, expectUnharmed } = await captureOf(victim);
+    return {
+      params,
+      body: { typeKey: 'vehicle', title: 'Sorted by an intruder', fields: {} },
       secrets,
       expectUnharmed,
     };

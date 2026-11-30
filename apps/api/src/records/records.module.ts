@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { HistoryModule } from '../history/history.module.js';
 import { AutomaticRecordChanges } from './automatic-record-changes.js';
 import { RecordChangeAnnouncer } from './change-notifications/record-change-announcer.js';
+import { CaptureRecords } from './capture-records.js';
 import { PersonRecords } from './person-records.js';
 import { RecordChangeLog } from './record-change-log.js';
 import { KeyDateCollection } from './key-dates/key-date-collection.js';
@@ -25,6 +26,7 @@ import { WorkspaceTypes } from './workspace-types.js';
   controllers: [RecordsController, LinksController, TypesController],
   providers: [
     AutomaticRecordChanges,
+    CaptureRecords,
     ConnectionSuggestionRules,
     ConnectionSuggestions,
     KeyDateCollection,
@@ -42,6 +44,7 @@ import { WorkspaceTypes } from './workspace-types.js';
   ],
   exports: [
     AutomaticRecordChanges,
+    CaptureRecords,
     ConnectionSuggestionRules,
     KeyDateReader,
     PersonRecords,

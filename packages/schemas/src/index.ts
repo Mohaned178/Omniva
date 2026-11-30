@@ -1,3 +1,14 @@
+export {
+  CaptureIdSchema,
+  CaptureSchema,
+  CreateCaptureRequestSchema,
+  DateHintSchema,
+  InboxSchema,
+  type Capture,
+  type CreateCaptureRequest,
+  type DateHint,
+  type Inbox,
+} from './capture/capture.js';
 export { FileIdSchema } from './files/file-id.js';
 export { FileLinkSchema, type FileLink } from './files/file-link.js';
 export {

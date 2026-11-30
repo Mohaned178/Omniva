@@ -55,24 +55,34 @@ export class RecordLinks {
     recordId: string,
     { toRecordId, relationship }: CreateLinkRequest,
   ): Promise<LinkView> {
+    return this.database.$scopedTransaction(access, (transaction) =>
+      this.createWithin(transaction, access, recordId, { toRecordId, relationship }),
+    );
+  }
+
+  /** Makes the link inside the caller's transaction, so it commits or fails with the caller's work. */
+  async createWithin(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    recordId: string,
+    { toRecordId, relationship }: CreateLinkRequest,
+  ): Promise<LinkView> {
     if (toRecordId === recordId) throw new LinkToItself('A record cannot be linked to itself.');
-    return this.database.$scopedTransaction(access, async (transaction) => {
-      // Both ends are looked up in the workspace, so a record elsewhere is simply not found.
-      await storedRecordOf(transaction, access, recordId);
-      await storedRecordOf(transaction, access, toRecordId);
-      const ends = { workspaceId: access.workspaceId, fromRecordId: recordId, toRecordId };
-      const made = await transaction.link.createManyAndReturn({
-        data: [{ ...ends, relationship }],
-        skipDuplicates: true,
-        select: { id: true },
-      });
-      const link = await transaction.link.findFirstOrThrow({
-        where: { ...ends, relationship },
-        select: LINK_SELECT,
-      });
-      if (made.length > 0) await this.note(transaction, access, 'linked', link);
-      return viewFrom(link, recordId);
+    // Both ends are looked up in the workspace, so a record elsewhere is simply not found.
+    await storedRecordOf(transaction, access, recordId);
+    await storedRecordOf(transaction, access, toRecordId);
+    const ends = { workspaceId: access.workspaceId, fromRecordId: recordId, toRecordId };
+    const made = await transaction.link.createManyAndReturn({
+      data: [{ ...ends, relationship }],
+      skipDuplicates: true,
+      select: { id: true },
     });
+    const link = await transaction.link.findFirstOrThrow({
+      where: { ...ends, relationship },
+      select: LINK_SELECT,
+    });
+    if (made.length > 0) await this.note(transaction, access, 'linked', link);
+    return viewFrom(link, recordId);
   }
 
   /** Removes a link of the record; both of its records stop showing it. */

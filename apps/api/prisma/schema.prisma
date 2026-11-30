@@ -132,6 +132,7 @@ model Workspace {
   overviewAreaCards  OverviewAreaCard[]
   links              Link[]
   storedFiles        StoredFile[]
+  captures           Capture[]
 
   @@map("workspace")
 }
@@ -249,6 +250,8 @@ model Record {
   linksFrom          Link[]             @relation("LinkFrom")
   linksTo            Link[]             @relation("LinkTo")
   storedFiles        StoredFile[]
+  capturesHinted     Capture[]          @relation("CaptureHint")
+  capturesSorted     Capture[]          @relation("CaptureSorted")
 
   /// The target of the composite keys that keep a Link inside one workspace.
   @@unique([workspaceId, id])
@@ -592,6 +595,9 @@ model StoredFile {
   workspaceId String     @map("workspace_id")
   /// The record the file is attached to; null while it is attached to none.
   recordId    String?    @map("record_id")
+  /// The Capture the file waits in, until that Capture is sorted; null once it is attached to a
+  /// record, or while it is attached to none. A file is never both.
+  captureId   String?    @map("capture_id")
   /// The user who uploaded it.
   uploadedBy  String     @map("uploaded_by")
   name        String
@@ -608,7 +614,40 @@ model StoredFile {
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   record    Record?   @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  capture   Capture?  @relation(fields: [captureId], references: [id], onDelete: Cascade)
 
   @@index([workspaceId, recordId])
+  @@index([captureId])
   @@map("stored_file")
+}
+
+// ── Capture & Ingestion ───────────────────────────────────────────────────────────────────
+
+/// Raw input waiting in the Inbox until the user sorts it into a record (ADR 0005). It is not
+/// a record: nothing derives a reminder, calendar entry or total from it, and the hints are
+/// only hints. Once sorted it stays, saying which record it became.
+model Capture {
+  id           String    @id @default(uuid())
+  workspaceId  String    @map("workspace_id")
+  /// The user who captured it.
+  capturedBy   String    @map("captured_by")
+  /// What they typed; null for a capture that is only files.
+  text         String?
+  /// The record they said it likely belongs with; null when they gave none, or once it is gone.
+  hintRecordId String?   @map("hint_record_id")
+  /// The date they said it likely concerns, as `YYYY-MM-DD` or `YYYY-MM`. Never a Key date.
+  dateHint     String?   @map("date_hint")
+  capturedAt   DateTime  @map("captured_at")
+  /// Set when the capture was sorted; it then leaves the Inbox.
+  sortedAt     DateTime? @map("sorted_at")
+  /// The record the capture became; null while unsorted, or once that record is deleted.
+  sortedRecordId String? @map("sorted_record_id")
+
+  workspace    Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  hintRecord   Record?      @relation("CaptureHint", fields: [hintRecordId], references: [id], onDelete: SetNull)
+  sortedRecord Record?      @relation("CaptureSorted", fields: [sortedRecordId], references: [id], onDelete: SetNull)
+  files        StoredFile[]
+
+  @@index([workspaceId, sortedAt, capturedAt])
+  @@map("capture")
 }
