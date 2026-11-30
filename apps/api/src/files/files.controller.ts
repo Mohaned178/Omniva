@@ -287,7 +287,7 @@ export class FilesController {
     @Param(RECORD_ID_PARAM) recordId: string,
     @Res({ passthrough: true }) response: Response,
   ): Promise<StreamableFile> {
-    const { zip } = await this.packs.of(access, recordId);
+    const zip = await this.packs.of(access, recordId);
     response.attachment(DOCUMENT_PACK_FILE_NAME);
     return new StreamableFile(zip, { type: ZIP_MEDIA_TYPE });
   }

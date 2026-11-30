@@ -1,5 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { addCalendarDays, dayNumberOf, lastDayOf, normalizedTag } from '@omniva/domain-rules';
+import {
+  addCalendarDays,
+  EXPIRING_SOON_DAYS,
+  isExpiringSoon,
+  normalizedTag,
+} from '@omniva/domain-rules';
 import type { CalendarDate, DocumentListQuery, RecordView } from '@omniva/schemas';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
@@ -10,9 +15,6 @@ import { TypeCatalog } from './type-catalog.js';
 
 /** How many documents the "recently added" view shows. */
 export const RECENTLY_ADDED_LIMIT = 20;
-
-/** How soon a valid document's expiry must fall for the "expiring soon" view to show it. */
-export const EXPIRING_SOON_DAYS = 90;
 
 /**
  * Records core's interface for the Documents module: finding the records whose block is
@@ -70,10 +72,8 @@ export class DocumentRecords {
       lifecycleState: 'valid',
     });
     // A date that has passed belongs to the expired, even where the worker has yet to say so.
-    const notYetPassed = dates.filter(
-      ({ date }) => date !== undefined && dayNumberOf(lastDayOf(date)) >= dayNumberOf(today),
-    );
-    return [...new Set(notYetPassed.map(({ recordId }) => recordId))];
+    const soon = dates.filter(({ date }) => date !== undefined && isExpiringSoon(today, date));
+    return [...new Set(soon.map(({ recordId }) => recordId))];
   }
 
   /**
@@ -98,5 +98,6 @@ export class DocumentRecords {
 
 function inOrderOf(ids: readonly string[], views: readonly RecordView[]): readonly RecordView[] {
   const position = new Map(ids.map((id, index) => [id, index]));
-  return [...views].sort((a, b) => (position.get(a.id) ?? 0) - (position.get(b.id) ?? 0));
+  const indexOf = ({ id }: RecordView): number => position.get(id) ?? ids.length;
+  return [...views].sort((a, b) => indexOf(a) - indexOf(b));
 }

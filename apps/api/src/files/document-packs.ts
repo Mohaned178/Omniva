@@ -4,12 +4,7 @@ import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
 import { FileStorage } from '../platform/storage/file-storage.js';
 import { RecordFileAttachments } from '../records/record-file-attachments.js';
-import { entryNamesOf } from './document-pack-names.js';
-
-/** A Document pack ready to save. */
-export interface DocumentPack {
-  readonly zip: Uint8Array;
-}
+import { withEntryNames } from './document-pack-names.js';
 
 /**
  * A member downloading the files of a record, and of the Documents linked to it, together as
@@ -24,7 +19,7 @@ export class DocumentPacks {
   ) {}
 
   /** Only files the scan cleared are in it; one still scanning or found infected is left out. */
-  async of(access: WorkspaceAccess, recordId: string): Promise<DocumentPack> {
+  async of(access: WorkspaceAccess, recordId: string): Promise<Uint8Array> {
     const files = await this.database.$scopedTransaction(access, async (transaction) => {
       const recordIds = await this.records.packRecordIds(transaction, access, recordId);
       return transaction.storedFile.findMany({
@@ -37,12 +32,11 @@ export class DocumentPacks {
         select: { name: true, objectKey: true },
       });
     });
-    const names = entryNamesOf(files.map(({ name }) => name));
     const entries: Record<string, Uint8Array> = {};
-    for (const [index, { objectKey }] of files.entries()) {
-      entries[names[index] ?? objectKey] = await bytesOf(await this.storage.read(objectKey));
+    for (const { entryName, objectKey } of withEntryNames(files)) {
+      entries[entryName] = await bytesOf(await this.storage.read(objectKey));
     }
-    return { zip: zipSync(entries, { level: 0 }) };
+    return zipSync(entries, { level: 0 });
   }
 }
 

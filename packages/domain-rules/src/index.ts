@@ -19,7 +19,7 @@ export {
   type DateOrder,
   type ImplausibleDate,
 } from './key-dates/find-implausible-dates.js';
-export { lastDayOf } from './key-dates/last-day-of.js';
+export { EXPIRING_SOON_DAYS, isExpiringSoon } from './key-dates/is-expiring-soon.js';
 export { keyDateValueOf } from './key-dates/key-date-value-of.js';
 export {
   outcomeOfPassing,
