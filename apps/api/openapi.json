@@ -1577,6 +1577,65 @@
         "x-omniva-minimum-role": "viewer"
       }
     },
+    "/v1/workspaces/{workspaceId}/records/{recordId}/files.zip": {
+      "get": {
+        "operationId": "downloadRecordDocumentPack",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The ZIP of every available file",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The files of a record and of the Documents linked to it, as one ZIP",
+        "tags": [
+          "files"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      }
+    },
     "/v1/workspaces/{workspaceId}/overview": {
       "get": {
         "operationId": "getOverview",
@@ -2054,6 +2113,91 @@
         "x-omniva-minimum-role": "editor"
       }
     },
+    "/v1/workspaces/{workspaceId}/documents": {
+      "get": {
+        "operationId": "listDocuments",
+        "parameters": [
+          {
+            "name": "tag",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "typeKey",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "view",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "expiring_soon",
+                "without_link",
+                "recently_added"
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The documents",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input, such as a view that does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The documents in use, by smart view, Type or tag; there is no folder tree",
+        "tags": [
+          "documents"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      }
+    },
     "/v1/email-delivery": {
       "get": {
         "operationId": "getEmailDelivery",
@@ -2399,6 +2543,20 @@
   "servers": [],
   "components": {
     "schemas": {
+      "TypeKey": {
+        "type": "string",
+        "maxLength": 64,
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "RecordTags": {
+        "maxItems": 20,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        }
+      },
       "FileId": {
         "type": "string",
         "format": "uuid",
@@ -2939,11 +3097,6 @@
           "general"
         ]
       },
-      "TypeKey": {
-        "type": "string",
-        "maxLength": 64,
-        "pattern": "^[a-z][a-z0-9_]*$"
-      },
       "FieldKey": {
         "type": "string",
         "maxLength": 64,
@@ -3202,15 +3355,6 @@
           "fields"
         ],
         "additionalProperties": false
-      },
-      "RecordTags": {
-        "maxItems": 20,
-        "type": "array",
-        "items": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 40
-        }
       },
       "RecordFields": {
         "type": "object",

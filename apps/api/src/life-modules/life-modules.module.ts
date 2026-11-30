@@ -1,9 +1,12 @@
 import { Module, type OnModuleInit } from '@nestjs/common';
 import { ConnectionSuggestionRules } from '../records/links/connection-suggestion-rules.js';
 import { RecordsModule } from '../records/records.module.js';
+import { WorkspacesModule } from '../workspaces/workspaces.module.js';
 import { TypeCatalog } from '../records/type-catalog.js';
 import { ASSETS_CONNECTION_SUGGESTIONS } from './assets/assets-connection-suggestions.js';
 import { ASSETS_PACK } from './assets/assets-pack.js';
+import { DocumentLibrary } from './documents/document-library.js';
+import { DocumentsController } from './documents/documents.controller.js';
 import { DOCUMENTS_CONNECTION_SUGGESTIONS } from './documents/documents-connection-suggestions.js';
 import { DOCUMENTS_PACK } from './documents/documents-pack.js';
 import { FINANCE_CONNECTION_SUGGESTIONS } from './finance/finance-connection-suggestions.js';
@@ -41,7 +44,11 @@ const BUILT_IN_CONNECTION_SUGGESTIONS = [
  * Life modules (ADR 0006, ADR 0007): packs of Type definitions on the shared Records core,
  * not subsystems with storage of their own. Each pack plugs its Types into Records core.
  */
-@Module({ imports: [RecordsModule] })
+@Module({
+  imports: [RecordsModule, WorkspacesModule],
+  controllers: [DocumentsController],
+  providers: [DocumentLibrary],
+})
 export class LifeModulesModule implements OnModuleInit {
   constructor(
     private readonly types: TypeCatalog,

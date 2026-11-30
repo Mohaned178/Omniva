@@ -1,5 +1,24 @@
-import { Controller, Get, Header, HttpCode, HttpStatus, Param, Post, Req } from '@nestjs/common';
-import { ApiBody, ApiConsumes, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import {
+  Controller,
+  Get,
+  Header,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Req,
+  Res,
+  StreamableFile,
+} from '@nestjs/common';
+import {
+  ApiBody,
+  ApiConsumes,
+  ApiOperation,
+  ApiProduces,
+  ApiQuery,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import {
   ApiErrorSchema,
   AttachFileRequestSchema,
@@ -15,7 +34,7 @@ import {
   type StoredFile,
   type UploadFileQuery,
 } from '@omniva/schemas';
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 import { CurrentWorkspace } from '../identity/current-workspace.decorator.js';
 import { RequiresRole } from '../identity/requires-role.decorator.js';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
@@ -24,6 +43,7 @@ import { ApiZodResponse } from '../platform/http/api-zod-response.js';
 import { ApiZodBody, ZodBody } from '../platform/http/zod-body.js';
 import { ZodQuery } from '../platform/http/zod-query.js';
 import { UploadNotRawBytes } from './errors/upload-not-raw-bytes.js';
+import { DocumentPacks } from './document-packs.js';
 import { FileAttachments } from './file-attachments.js';
 import { FileLibrary } from './file-library.js';
 import { FileUploads, type UploadBody } from './file-uploads.js';
@@ -32,6 +52,9 @@ const FILE_ID_PARAM = 'fileId';
 /** The one body an upload is sent as: the file's bytes, whatever kind of file it is. */
 const RAW_BYTES_MEDIA_TYPE = 'application/octet-stream';
 const RECORD_ID_PARAM = 'recordId';
+const ZIP_MEDIA_TYPE = 'application/zip';
+/** What a pack is saved as: a record's title is the user's content, so it is not put in a header. */
+const DOCUMENT_PACK_FILE_NAME = 'documents.zip';
 
 const FILE_NOT_FOUND_RESPONSE = {
   status: HttpStatus.NOT_FOUND,
@@ -76,6 +99,7 @@ export class FilesController {
     private readonly uploads: FileUploads,
     private readonly attachments: FileAttachments,
     private readonly library: FileLibrary,
+    private readonly packs: DocumentPacks,
   ) {}
 
   @Post('files')
@@ -237,5 +261,34 @@ export class FilesController {
     @Param(RECORD_ID_PARAM) recordId: string,
   ): Promise<RecordFiles> {
     return this.library.attachedTo(access, recordId);
+  }
+
+  @Get(`records/:${RECORD_ID_PARAM}/files.zip`)
+  @Header('Cache-Control', 'no-store')
+  @RequiresRole('viewer')
+  @ApiOperation({
+    operationId: 'downloadRecordDocumentPack',
+    summary: 'The files of a record and of the Documents linked to it, as one ZIP',
+  })
+  @ApiSchemaParam(RECORD_ID_PARAM, RecordIdSchema)
+  @ApiProduces(ZIP_MEDIA_TYPE)
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'The ZIP of every available file',
+    content: { [ZIP_MEDIA_TYPE]: { schema: { type: 'string', format: 'binary' } } },
+  })
+  @ApiZodResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'No such record in the workspace',
+    schema: ApiErrorSchema,
+  })
+  async downloadRecordDocumentPack(
+    @CurrentWorkspace() access: WorkspaceAccess,
+    @Param(RECORD_ID_PARAM) recordId: string,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<StreamableFile> {
+    const zip = await this.packs.of(access, recordId);
+    response.attachment(DOCUMENT_PACK_FILE_NAME);
+    return new StreamableFile(zip, { type: ZIP_MEDIA_TYPE });
   }
 }
