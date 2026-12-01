@@ -25,7 +25,11 @@ describe('Workspace settings', () => {
 
     const { data } = await visitor.api.GET('/v1/workspaces/{workspaceId}/settings', { params });
 
-    expect(data).toEqual({ timeZone: null, quietHours: { startsAt: '22:00', endsAt: '07:00' } });
+    expect(data).toEqual({
+      timeZone: null,
+      quietHours: { startsAt: '22:00', endsAt: '07:00' },
+      mainCurrency: null,
+    });
   });
 
   it('keeps the time zone and quiet hours the user chooses, or none at all', async () => {
@@ -44,9 +48,39 @@ describe('Workspace settings', () => {
       body: { timeZone: 'Asia/Tokyo', quietHours: null },
     });
 
-    expect(saved).toEqual(chosen);
-    expect(read).toEqual(chosen);
-    expect(noQuietHours).toEqual({ timeZone: 'Asia/Tokyo', quietHours: null });
+    expect(saved).toEqual({ ...chosen, mainCurrency: null });
+    expect(read).toEqual({ ...chosen, mainCurrency: null });
+    expect(noQuietHours).toEqual({ timeZone: 'Asia/Tokyo', quietHours: null, mainCurrency: null });
+  });
+
+  it('keeps the main currency the user chooses, and leaves it alone when other settings change', async () => {
+    const { visitor, params } = await newUser();
+
+    const { data: chosen } = await visitor.api.PUT('/v1/workspaces/{workspaceId}/settings', {
+      params,
+      body: { timeZone: 'Europe/Berlin', quietHours: null, mainCurrency: 'EUR' },
+    });
+    const { data: afterOtherChange } = await visitor.api.PUT(
+      '/v1/workspaces/{workspaceId}/settings',
+      {
+        params,
+        body: { timeZone: 'Asia/Tokyo', quietHours: null },
+      },
+    );
+
+    expect(chosen?.mainCurrency).toBe('EUR');
+    expect(afterOtherChange?.mainCurrency).toBe('EUR');
+  });
+
+  it('refuses a main currency that is not an ISO 4217 code', async () => {
+    const { visitor, params } = await newUser();
+
+    const { response } = await visitor.api.PUT('/v1/workspaces/{workspaceId}/settings', {
+      params,
+      body: { timeZone: 'UTC', quietHours: null, mainCurrency: 'euro' },
+    });
+
+    expect(response.status).toBe(400);
   });
 
   it.each([

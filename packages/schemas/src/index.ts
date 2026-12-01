@@ -138,15 +138,20 @@ export {
   type RecordList,
   type RecordView,
 } from './records/record.js';
+export { CurrencyCodeSchema, isKnownCurrency, type CurrencyCode } from './money/currency-code.js';
 export {
+  CycleCostSchema,
   FieldKeySchema,
   MAX_REMINDER_DAYS_BEFORE,
+  MoneyFieldSchema,
   ReminderRuleSchema,
   TypeDefinitionSchema,
   TypeListSchema,
+  type CycleCost,
   type DateOrder,
   type FieldDefinition,
   type FieldKind,
+  type MoneyField,
   type ReminderRule,
   type TypeDefinition,
   type TypeList,
@@ -209,3 +214,19 @@ export {
   type RecentChange,
   type SetAreaCardsRequest,
 } from './overview/overview.js';
+export {
+  AppliedExchangeRateSchema,
+  CostOfOwnershipSchema,
+  IncludedCostSchema,
+  MoneySubtotalSchema,
+  type CostOfOwnership,
+} from './insights/cost-of-ownership.js';
+export { MoneyAmountSchema, type MoneyAmount } from './money/money-amount.js';
+export {
+  ProjectedMoneyRecordSchema,
+  ProjectedMoneySchema,
+  type ProjectedMoney,
+  type ProjectedMoneyRecord,
+} from './money/projected-money.js';
+export { isCurrencyField } from './records/is-currency-field.js';
+export { moneyFieldOf } from './records/money-field-of.js';

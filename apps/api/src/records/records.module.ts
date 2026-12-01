@@ -3,6 +3,7 @@ import { HistoryModule } from '../history/history.module.js';
 import { AutomaticRecordChanges } from './automatic-record-changes.js';
 import { RecordChangeAnnouncer } from './change-notifications/record-change-announcer.js';
 import { DocumentRecords } from './document-records.js';
+import { MoneyRecords } from './money-records.js';
 import { PersonRecords } from './person-records.js';
 import { RecordChangeLog } from './record-change-log.js';
 import { KeyDateCollection } from './key-dates/key-date-collection.js';
@@ -31,6 +32,7 @@ import { WorkspaceTypes } from './workspace-types.js';
     DocumentRecords,
     KeyDateCollection,
     KeyDateReader,
+    MoneyRecords,
     PersonRecords,
     RecordChangeAnnouncer,
     RecordChangeLog,
@@ -47,6 +49,7 @@ import { WorkspaceTypes } from './workspace-types.js';
     ConnectionSuggestionRules,
     DocumentRecords,
     KeyDateReader,
+    MoneyRecords,
     PersonRecords,
     RecordFileAttachments,
     RecordSummaries,

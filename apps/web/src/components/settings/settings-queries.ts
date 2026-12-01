@@ -32,10 +32,14 @@ export function useSaveWorkspaceSettings() {
   const workspaceId = useWorkspaceId();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (body: UpdateWorkspaceSettingsRequest): Promise<WorkspaceSettings> => {
+    mutationFn: async ({
+      mainCurrency,
+      ...settings
+    }: UpdateWorkspaceSettingsRequest): Promise<WorkspaceSettings> => {
       const { data } = await api.PUT('/v1/workspaces/{workspaceId}/settings', {
         params: { path: { workspaceId } },
-        body,
+        // Named only when chosen, so saving the other settings leaves the currency alone.
+        body: { ...settings, ...(mainCurrency !== undefined && { mainCurrency }) },
       });
       if (!data) throw new Error('The settings could not be saved');
       return data;

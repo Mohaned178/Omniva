@@ -12,6 +12,7 @@ const COST: TypeDefinition = {
     { key: 'spentOn', kind: 'date' },
     { key: 'category', kind: 'text' },
   ],
+  moneyFields: [{ amountField: 'amount', currencyField: 'currency' }],
   keyDateFields: [],
   defaultReminderRules: [],
   dateOrder: [],
@@ -31,6 +32,12 @@ const LOAN: TypeDefinition = {
     { key: 'nextPaymentOn', kind: 'date' },
     { key: 'endsOn', kind: 'date' },
   ],
+  // The principal is money owed, not a cost: only each payment counts towards what the loan costs.
+  moneyFields: [
+    { amountField: 'amount', currencyField: 'currency' },
+    { amountField: 'monthlyPayment', currencyField: 'currency' },
+  ],
+  cycleCost: { amountField: 'monthlyPayment', endsOnField: 'endsOn' },
   keyDateFields: ['nextPaymentOn', 'endsOn'],
   recurringKeyDateField: 'nextPaymentOn',
   defaultReminderRules: [
@@ -50,6 +57,8 @@ const BILL: TypeDefinition = {
     { key: 'currency', kind: 'text' },
     { key: 'dueOn', kind: 'date' },
   ],
+  moneyFields: [{ amountField: 'amount', currencyField: 'currency' }],
+  cycleCost: { amountField: 'amount' },
   keyDateFields: ['dueOn'],
   recurringKeyDateField: 'dueOn',
   defaultReminderRules: [{ keyDateField: 'dueOn', daysBefore: PAYMENT_REMINDER_DAYS }],

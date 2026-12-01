@@ -3,10 +3,10 @@ import type { UpdateWorkspaceSettingsRequest, WorkspaceSettings } from '@omniva/
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
 import {
-  NOTIFICATION_TIME_COLUMNS,
-  storedNotificationTimesIn,
+  WORKSPACE_SETTING_COLUMNS,
   storedQuietHoursOf,
-  type StoredNotificationTimes,
+  storedSettingsIn,
+  type StoredWorkspaceSettings,
 } from './stored-notification-times.js';
 import { minutesOf, timeOfDayOf } from './time-of-day.js';
 
@@ -22,14 +22,14 @@ export class WorkspaceSettingsStore {
   async read(access: WorkspaceAccess): Promise<WorkspaceSettings> {
     return settingsOf(
       await this.database.$scopedTransaction(access, (tx) =>
-        storedNotificationTimesIn(tx, access.workspaceId),
+        storedSettingsIn(tx, access.workspaceId),
       ),
     );
   }
 
   async update(
     access: WorkspaceAccess,
-    { timeZone, quietHours }: UpdateWorkspaceSettingsRequest,
+    { timeZone, quietHours, mainCurrency }: UpdateWorkspaceSettingsRequest,
   ): Promise<WorkspaceSettings> {
     const stored = await this.database.$scopedTransaction(access, (tx) =>
       tx.workspace.update({
@@ -38,15 +38,16 @@ export class WorkspaceSettingsStore {
           timeZone,
           quietHoursStartsAt: quietHours === null ? null : minutesOf(quietHours.startsAt),
           quietHoursEndsAt: quietHours === null ? null : minutesOf(quietHours.endsAt),
+          ...(mainCurrency !== undefined && { mainCurrency }),
         },
-        select: NOTIFICATION_TIME_COLUMNS,
+        select: WORKSPACE_SETTING_COLUMNS,
       }),
     );
     return settingsOf(stored);
   }
 }
 
-function settingsOf(stored: StoredNotificationTimes): WorkspaceSettings {
+function settingsOf(stored: StoredWorkspaceSettings): WorkspaceSettings {
   const quietHours = storedQuietHoursOf(stored);
   return {
     timeZone: stored.timeZone,
@@ -54,5 +55,6 @@ function settingsOf(stored: StoredNotificationTimes): WorkspaceSettings {
       quietHours === undefined
         ? null
         : { startsAt: timeOfDayOf(quietHours.startsAt), endsAt: timeOfDayOf(quietHours.endsAt) },
+    mainCurrency: stored.mainCurrency,
   };
 }

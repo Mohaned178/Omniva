@@ -11,6 +11,9 @@ import { withWorkspaceScoping } from './database/workspace-scoping.js';
 import { EmailSender } from './email/email-sender.js';
 import { SmtpEmailSender } from './email/smtp-email-sender.js';
 import { JobQueue } from './jobs/job-queue.js';
+import { ExchangeRateCache } from './rates/exchange-rate-cache.js';
+import { ExchangeRateSource } from './rates/exchange-rate-source.js';
+import { FrankfurterExchangeRateSource } from './rates/frankfurter-exchange-rate-source.js';
 import { ClamdScanner } from './scanning/clamd-scanner.js';
 import { MalwareScanner } from './scanning/malware-scanner.js';
 import { FileStorage } from './storage/file-storage.js';
@@ -48,6 +51,8 @@ export class PlatformModule {
         { provide: OperationalAlerts, useClass: LoggedOperationalAlerts },
         { provide: FileStorage, useClass: S3FileStorage },
         { provide: MalwareScanner, useClass: ClamdScanner },
+        { provide: ExchangeRateSource, useClass: FrankfurterExchangeRateSource },
+        ExchangeRateCache,
       ],
       exports: [
         AppConfig,
@@ -60,6 +65,8 @@ export class PlatformModule {
         OperationalAlerts,
         FileStorage,
         MalwareScanner,
+        ExchangeRateSource,
+        ExchangeRateCache,
       ],
     };
   }

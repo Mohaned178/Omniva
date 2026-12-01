@@ -19,6 +19,8 @@ function renewingObligation(key: string, extraFields: TypeDefinition['fields']):
       { key: 'startedOn', kind: 'date' },
       { key: 'renewsOn', kind: 'date' },
     ],
+    moneyFields: [{ amountField: 'cost', currencyField: 'currency' }],
+    cycleCost: { amountField: 'cost' },
     keyDateFields: ['renewsOn'],
     recurringKeyDateField: 'renewsOn',
     defaultReminderRules: [{ keyDateField: 'renewsOn', daysBefore: ANNUAL_RENEWAL_REMINDER_DAYS }],

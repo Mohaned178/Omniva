@@ -15,6 +15,8 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { useCurrentSession } from '@/components/app/use-current-session';
 import { useWorkspaceId } from '@/components/app/use-workspace-id';
+import { RecordCosts } from '@/components/costs/record-costs';
+import { useAmountText } from '@/components/costs/use-amount-text';
 import { RecordFiles } from '@/components/files/record-files';
 import { useKeyDateText, useKeyDateWords } from '@/components/key-dates/use-key-date-words';
 import { Badge } from '@/components/ui/badge';
@@ -92,6 +94,7 @@ function RecordPageContent({
         {archive.isError ? <FormAlert>{t('page.actionFailed')}</FormAlert> : null}
       </header>
       <RecordDetails record={record} />
+      <RecordCosts recordId={record.id} />
       {hasHolder ? <HolderSection recordId={record.id} /> : null}
       <RecordLinksSection recordId={record.id} hasUnmadeLinks={hasUnmadeLinks} />
       <RecordFiles recordId={record.id} />
@@ -208,6 +211,8 @@ function RecordFieldDetails({
   const t = useTranslations('records');
   const wording = useTypeWording();
   const formatValue = useFieldValueFormat();
+  const amountText = useAmountText();
+  const type = useTypes().data?.find(({ key }) => key === record.typeKey);
 
   return (
     <section aria-labelledby="record-details" className="space-y-3">
@@ -221,7 +226,10 @@ function RecordFieldDetails({
           {filled.map(({ key, kind }) => (
             <div key={key} className="contents">
               <dt className="text-muted-foreground">{wording.fieldLabel(record.typeKey, key)}</dt>
-              <dd>{formatValue(kind, record.fields[key] ?? '')}</dd>
+              <dd>
+                {amountText(type, record.fields, key, record.fields[key] ?? '') ??
+                  formatValue(kind, record.fields[key] ?? '')}
+              </dd>
             </div>
           ))}
         </dl>
@@ -267,6 +275,7 @@ function useChangeWording(record: RecordView) {
   const wording = useTypeWording();
   const type = useTypes().data?.find(({ key }) => key === record.typeKey);
   const formatValue = useFieldValueFormat();
+  const amountText = useAmountText();
   const dateText = useKeyDateText();
 
   function labelOf(field: string): string {
@@ -284,6 +293,8 @@ function useChangeWording(record: RecordView) {
     if (type?.keyDateFields.includes(key) === true && typeof value === 'string') {
       return dateText(value);
     }
+    const amount = amountText(type, record.fields, key, value);
+    if (amount !== undefined) return amount;
     const kind = type?.fields.find((definition) => definition.key === key)?.kind;
     return kind === undefined ? String(value) : formatValue(kind, value);
   }

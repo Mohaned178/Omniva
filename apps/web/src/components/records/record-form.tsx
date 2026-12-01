@@ -1,7 +1,13 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { implausibleDatesIn, type RecordView, type TypeDefinition } from '@omniva/schemas';
+import {
+  implausibleDatesIn,
+  isCurrencyField,
+  moneyFieldOf,
+  type RecordView,
+  type TypeDefinition,
+} from '@omniva/schemas';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -146,14 +152,19 @@ export function RecordForm({ type, heading, record, cancelPath }: RecordFormProp
               />
             );
           }
+          // An amount is typed as a person writes it, so it is text with a decimal keyboard.
+          const isAmount = moneyFieldOf(type, key) !== undefined;
+          const message = fieldErrorKey(type, key, errorMessage);
           return (
             <FormField
               key={key}
               label={wording.fieldLabel(type.key, key)}
-              type={inputType}
+              type={isAmount ? 'text' : inputType}
               autoComplete="off"
-              {...(inputMode !== undefined && { inputMode })}
-              error={errors.fields?.[key] ? t(`errors.${errorMessage}`) : undefined}
+              {...(isAmount
+                ? { inputMode: 'decimal' as const }
+                : inputMode !== undefined && { inputMode })}
+              error={errors.fields?.[key] ? t(`errors.${message}`) : undefined}
               {...register(`fields.${key}`)}
             />
           );
@@ -239,4 +250,15 @@ function useSaveRecord(type: TypeDefinition, record: RecordView | undefined) {
     router.push(made.every(Boolean) ? recordPath(data.id) : recordPathWithUnmadeLinks(data.id));
     return true;
   };
+}
+
+/** Which of the form's error messages a field's problem is told in. */
+function fieldErrorKey(
+  type: TypeDefinition,
+  key: string,
+  ofKind: 'tooLong' | 'number' | 'date',
+): 'amount' | 'currency' | 'tooLong' | 'number' | 'date' {
+  if (moneyFieldOf(type, key) !== undefined) return 'amount';
+  if (isCurrencyField(type, key)) return 'currency';
+  return ofKind;
 }

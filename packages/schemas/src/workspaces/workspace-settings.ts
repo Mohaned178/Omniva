@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CurrencyCodeSchema } from '../money/currency-code.js';
 
 /** A time on a 24-hour clock, such as "07:00" or "22:30". */
 export const TimeOfDaySchema = z
@@ -70,12 +71,22 @@ export const WorkspaceSettingsSchema = z
       'Null until the user chooses one; until then days are counted in UTC',
     ),
     quietHours: QuietHoursSchema.nullable().describe('Null when the user keeps no quiet hours'),
+    mainCurrency: CurrencyCodeSchema.nullable().describe(
+      'The currency totals are shown in; null until the user chooses one, and nothing is converted until then',
+    ),
   })
   .meta({ id: 'WorkspaceSettings' });
 export type WorkspaceSettings = z.infer<typeof WorkspaceSettingsSchema>;
 
-/** The settings the user chooses, all of them at once. A time zone, once chosen, stays one. */
+/**
+ * The settings the user chooses. A time zone, once chosen, stays one; the main currency is left
+ * as it is when the request does not name one.
+ */
 export const UpdateWorkspaceSettingsRequestSchema = z
-  .object({ timeZone: TimeZoneSchema, quietHours: QuietHoursSchema.nullable() })
+  .object({
+    timeZone: TimeZoneSchema,
+    quietHours: QuietHoursSchema.nullable(),
+    mainCurrency: CurrencyCodeSchema.optional(),
+  })
   .meta({ id: 'UpdateWorkspaceSettingsRequest' });
 export type UpdateWorkspaceSettingsRequest = z.infer<typeof UpdateWorkspaceSettingsRequestSchema>;

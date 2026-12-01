@@ -501,6 +501,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workspaces/{workspaceId}/records/{recordId}/projected-money": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The Money records an Obligation projects for each cycle in the thirteen months ahead */
+        get: operations["getProjectedMoney"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/records/{recordId}/cost-of-ownership": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a record costs, stating what it includes and which parts are projected */
+        get: operations["getCostOfOwnership"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workspaces/{workspaceId}/documents": {
         parameters: {
             query?: never;
@@ -755,6 +789,14 @@ export interface components {
             earlier: components["schemas"]["FieldKey"];
             later: components["schemas"]["FieldKey"];
         };
+        MoneyField: {
+            amountField: components["schemas"]["FieldKey"];
+            currencyField: components["schemas"]["FieldKey"];
+        };
+        CycleCost: {
+            amountField: components["schemas"]["FieldKey"];
+            endsOnField?: components["schemas"]["FieldKey"];
+        };
         TypeDefinition: {
             key: components["schemas"]["TypeKey"];
             name?: string;
@@ -768,6 +810,8 @@ export interface components {
             dateOrder: components["schemas"]["DateOrder"][];
             recurringKeyDateField?: components["schemas"]["FieldKey"];
             expiryKeyDateField?: components["schemas"]["FieldKey"];
+            moneyFields?: components["schemas"]["MoneyField"][];
+            cycleCost?: components["schemas"]["CycleCost"];
         };
         TypeList: {
             types: components["schemas"]["TypeDefinition"][];
@@ -790,6 +834,8 @@ export interface components {
             homeModule: components["schemas"]["LifeModule"];
             fields: components["schemas"]["CustomTypeField"][];
         };
+        /** @example EUR */
+        CurrencyCode: string;
         RecordFields: {
             [key: string]: string | number;
         };
@@ -1004,10 +1050,13 @@ export interface components {
             timeZone: components["schemas"]["TimeZone"] | null;
             /** @description Null when the user keeps no quiet hours */
             quietHours: components["schemas"]["QuietHours"] | null;
+            /** @description The currency totals are shown in; null until the user chooses one, and nothing is converted until then */
+            mainCurrency: components["schemas"]["CurrencyCode"] | null;
         };
         UpdateWorkspaceSettingsRequest: {
             timeZone: components["schemas"]["TimeZone"];
             quietHours: components["schemas"]["QuietHours"] | null;
+            mainCurrency?: components["schemas"]["CurrencyCode"];
         };
         CalendarEntry: {
             /** @enum {string} */
@@ -1086,6 +1135,57 @@ export interface components {
                 module: components["schemas"]["LifeModule"];
                 isHidden: boolean;
             }[];
+        };
+        MoneyAmount: {
+            minorUnits: number;
+            currency: components["schemas"]["CurrencyCode"];
+        };
+        AppliedExchangeRate: {
+            from: components["schemas"]["CurrencyCode"];
+            to: components["schemas"]["CurrencyCode"];
+            /** @description Units of `to` for one whole unit of `from` */
+            rate: number;
+            /** Format: date */
+            publishedOn: string;
+            source: string;
+        };
+        MoneySubtotal: {
+            converted: components["schemas"]["MoneyAmount"] | null;
+            unconverted: components["schemas"]["MoneyAmount"][];
+        };
+        IncludedCost: {
+            recordId: components["schemas"]["RecordId"];
+            title: string;
+            /** @enum {string} */
+            kind: "recorded" | "projected";
+            parts: number;
+        };
+        CostOfOwnership: {
+            mainCurrency: components["schemas"]["CurrencyCode"] | null;
+            recorded: components["schemas"]["MoneySubtotal"];
+            projected: components["schemas"]["MoneySubtotal"];
+            total: components["schemas"]["MoneySubtotal"];
+            isApproximate: boolean;
+            conversions: components["schemas"]["AppliedExchangeRate"][];
+            included: components["schemas"]["IncludedCost"][];
+            /**
+             * Format: date
+             * @description The first day projected cycles are counted from
+             */
+            projectedFrom: string;
+            /**
+             * Format: date
+             * @description The day projected cycles stop at, not included
+             */
+            projectedUntil: string;
+        };
+        ProjectedMoneyRecord: {
+            /** Format: date */
+            on: string;
+            amount: components["schemas"]["MoneyAmount"];
+        };
+        ProjectedMoney: {
+            projected: components["schemas"]["ProjectedMoneyRecord"][];
         };
     };
     responses: never;
@@ -2483,6 +2583,78 @@ export interface operations {
             };
             /**
              * @description The record has no such Key date on that day, or there is no such record
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getProjectedMoney: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: components["schemas"]["RecordId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The projected Money records, soonest first; none for a record with no cycles to cost */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectedMoney"];
+                };
+            };
+            /**
+             * @description No such record in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getCostOfOwnership: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: components["schemas"]["RecordId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The cost of ownership */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostOfOwnership"];
+                };
+            };
+            /**
+             * @description No such record in the workspace
              *
              *     The workspace does not exist, or the user is not a member of it
              */

@@ -80,3 +80,24 @@ export {
   type LocalStart,
   type TimedValue,
 } from './timed/timed-value.js';
+export { convertMoney, type ConvertedMoney, type ExchangeRate } from './money/convert-money.js';
+export {
+  costOfOwnership,
+  type CostOfOwnership,
+  type CostOfOwnershipInput,
+  type CostPart,
+  type IncludedSource,
+  type Subtotal,
+} from './money/cost-of-ownership.js';
+export { minorUnitDigits } from './money/minor-unit-digits.js';
+export type { Money } from './money/money.js';
+export {
+  projectedCharges,
+  type ChargingObligation,
+  type ProjectedCharge,
+} from './money/projected-charges.js';
+export { sumMoney } from './money/sum-money.js';
+export { crossRate, type PublishedRates } from './money/cross-rate.js';
+export { lastDayOf } from './key-dates/last-day-of.js';
+export { amountTextOf } from './money/amount-text-of.js';
+export { minorUnitsOfAmountText } from './money/minor-units-of-amount-text.js';

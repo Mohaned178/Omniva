@@ -296,6 +296,14 @@ _Avoid_: Safe, locker, secure folder
 A fact Omniva derives from records and shows in context, such as a cost of ownership or a yearly total. It always states what it includes.
 _Avoid_: Analytics, report, stat
 
+**Cost of ownership**:
+An Insight on a record: what it costs, summed from the Money records and Obligations that cost it. It names what it includes, labels the projected parts, and is marked approximate when any part was converted.
+_Avoid_: Total cost, TCO, expenses
+
+**Exchange rate**:
+The rate an amount is converted at into the main currency, kept with the date it was published and where it came from. Any amount converted with one is approximate.
+_Avoid_: FX rate, conversion rate
+
 ## People and access
 
 **User**:

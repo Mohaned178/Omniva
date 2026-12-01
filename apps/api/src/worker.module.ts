@@ -1,5 +1,6 @@
 import { type DynamicModule, Module } from '@nestjs/common';
 import { AutomationWorkerModule } from './automation/automation-worker.module.js';
+import { FinanceWorkerModule } from './life-modules/finance/finance-worker.module.js';
 import { FilesWorkerModule } from './files/files-worker.module.js';
 import { HealthProbeWorkerModule } from './health/health-probe-worker.module.js';
 import { IdentityWorkerModule } from './identity/identity-worker.module.js';
@@ -22,6 +23,7 @@ export class WorkerModule {
         FilesWorkerModule,
         RemindersWorkerModule,
         AutomationWorkerModule,
+        FinanceWorkerModule,
       ],
     };
   }

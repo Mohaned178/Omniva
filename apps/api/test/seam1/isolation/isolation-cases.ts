@@ -31,6 +31,8 @@ type IsolationCase = (victim: Victim, omniva: OmnivaHarness) => Promise<Target>;
 const INTRUDERS_PASSWORD = 'an intruder chose this password';
 /** A time zone few would choose, so finding it in a response gives the victim's settings away. */
 const VICTIMS_TIME_ZONE = 'Pacific/Chatham';
+/** A currency few would choose, so finding it in a response gives the victim's settings away. */
+const VICTIMS_MAIN_CURRENCY = 'ISK';
 
 /** The victim's workspace settings, made their own, and a check that they stay so. */
 async function settingsOf({ user, session }: Victim) {
@@ -38,6 +40,7 @@ async function settingsOf({ user, session }: Victim) {
   const chosen = {
     timeZone: VICTIMS_TIME_ZONE,
     quietHours: { startsAt: '21:17', endsAt: '05:43' },
+    mainCurrency: VICTIMS_MAIN_CURRENCY,
   };
   await user.api.PUT('/v1/workspaces/{workspaceId}/settings', {
     params: { path: params },
@@ -45,7 +48,7 @@ async function settingsOf({ user, session }: Victim) {
   });
   return {
     params,
-    secrets: [VICTIMS_TIME_ZONE, '21:17'],
+    secrets: [VICTIMS_TIME_ZONE, '21:17', VICTIMS_MAIN_CURRENCY],
     expectUnharmed: async () => {
       const { data } = await user.api.GET('/v1/workspaces/{workspaceId}/settings', {
         params: { path: params },
@@ -110,6 +113,53 @@ async function vehicleOf({ user, session }: Victim): Promise<VictimsVehicle> {
       expect(data).toEqual(vehicle);
       expect(await historyOf(user, params)).toEqual(historyBefore);
     },
+  };
+}
+
+/** A car with a purchase and a loan costing it, whose titles and amounts only the victim knows. */
+async function costlyCarOf({ user, session }: Victim) {
+  const workspaceId = session.personalWorkspace.id;
+  const unique = randomUUID();
+  const titles = {
+    car: `Victim's car ${unique}`,
+    purchase: `Purchase ${unique}`,
+    loan: `Loan ${unique}`,
+  };
+  const create = async (
+    typeKey: string,
+    title: string,
+    fields: Record<string, string | number>,
+  ) => {
+    const { data } = await user.api.POST('/v1/workspaces/{workspaceId}/records', {
+      params: { path: { workspaceId } },
+      body: {
+        typeKey,
+        title,
+        fields,
+        ...(typeKey === 'loan' && { recurrence: { rule: 'FREQ=MONTHLY', isAutoRenewing: true } }),
+      },
+    });
+    if (!data) throw new Error('The victim’s record was not created');
+    return data.id;
+  };
+  const carId = await create('vehicle', titles.car, {});
+  const purchase = await create('cost', titles.purchase, { amount: 7_654_321, currency: 'EUR' });
+  const loanId = await create('loan', titles.loan, {
+    monthlyPayment: 1_234_567,
+    currency: 'EUR',
+    nextPaymentOn: '2027-04-01',
+  });
+  for (const from of [purchase, loanId]) {
+    await user.api.POST('/v1/workspaces/{workspaceId}/records/{recordId}/links', {
+      params: { path: { workspaceId, recordId: from } },
+      body: { toRecordId: carId, relationship: 'costs' },
+    });
+  }
+  return {
+    workspaceId,
+    carId,
+    loanId,
+    secrets: [...Object.values(titles), '7654321', '1234567'],
   };
 }
 
@@ -608,6 +658,16 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
       secrets,
       expectUnharmed,
     };
+  },
+
+  // What the victim's loan projects, and what their car costs, stay theirs.
+  getProjectedMoney: async (victim) => {
+    const { loanId, workspaceId, secrets } = await costlyCarOf(victim);
+    return { params: { workspaceId, recordId: loanId }, secrets };
+  },
+  getCostOfOwnership: async (victim) => {
+    const { carId, workspaceId, secrets } = await costlyCarOf(victim);
+    return { params: { workspaceId, recordId: carId }, secrets };
   },
 
   // The victim's documents, smart views and packs of files stay theirs.

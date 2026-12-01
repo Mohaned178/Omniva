@@ -324,7 +324,9 @@
         "tooLong": "That’s too long.",
         "number": "Enter a number.",
         "date": "Enter a date.",
-        "saveFailed": "That didn’t save. Check the details and try again."
+        "saveFailed": "That didn’t save. Check the details and try again.",
+        "amount": "Enter an amount such as 12.50, with no more decimals than the currency has.",
+        "currency": "Enter a currency code such as EUR."
       },
       "dateTime": {
         "time": "Time (optional)",
@@ -758,7 +760,10 @@
       "saved": "Settings saved.",
       "failed": "Your settings couldn’t be saved. Try again in a moment.",
       "loadFailed": "Your settings couldn’t be loaded. Try again in a moment.",
-      "invalidQuietHours": "Quiet hours must end at another time than they start, and last sixteen hours at most."
+      "invalidQuietHours": "Quiet hours must end at another time than they start, and last sixteen hours at most.",
+      "mainCurrency": "Main currency",
+      "mainCurrencyHint": "Totals are shown in this currency. Amounts in other currencies are converted at a published rate and marked as approximate.",
+      "mainCurrencyNotChosen": "Not chosen yet"
     },
     "email": {
       "heading": "Email",
@@ -976,5 +981,26 @@
       "failed": "That didn’t work. Try again in a moment."
     },
     "meNote": "This is you. Me stays in your People."
+  },
+  "costs": {
+    "projected": {
+      "heading": "Upcoming costs",
+      "note": "Worked out from how often this repeats. These are estimates, not payments, and nothing here needs confirming.",
+      "line": "{date}: {amount}"
+    },
+    "ownership": {
+      "heading": "What it has cost",
+      "total": "Total: {amount}",
+      "approximateTotal": "About {amount} in total",
+      "recordedPart": "Entered: {amount}",
+      "projectedPart": "Upcoming, projected: {amount}",
+      "unconverted": "Amounts in different currencies, shown as they are: {amounts}",
+      "noMainCurrency": "Choose a main currency in Settings to see one total.",
+      "includes": "Includes",
+      "includedProjected": "{title}: {count, plural, one {# projected payment} other {# projected payments}}",
+      "window": "Projected payments are those from {from} up to {until}.",
+      "conversion": "Converted from {from} to {to} at {rate}, published {date} by {source}.",
+      "partialTotal": "{amount}, not counting {amounts}, which can’t be converted without a published rate"
+    }
   }
 }
