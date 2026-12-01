@@ -5,6 +5,7 @@ import { CaptureModule } from './capture/capture.module.js';
 import { FilesModule } from './files/files.module.js';
 import { HealthModule } from './health/health.module.js';
 import { IdentityModule } from './identity/identity.module.js';
+import { InsightsModule } from './insights/insights.module.js';
 import { LifeModulesModule } from './life-modules/life-modules.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import type { AppConfig } from './platform/config/app-config.js';
@@ -30,6 +31,7 @@ export class ApiModule {
         ActivityModule,
         RemindersModule,
         LifeModulesModule,
+        InsightsModule,
         NotificationsModule,
         AutomationModule,
       ],

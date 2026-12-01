@@ -19,6 +19,7 @@ export {
   type DateOrder,
   type ImplausibleDate,
 } from './key-dates/find-implausible-dates.js';
+export { EXPIRING_SOON_DAYS, isExpiringSoon } from './key-dates/is-expiring-soon.js';
 export { keyDateValueOf } from './key-dates/key-date-value-of.js';
 export {
   outcomeOfPassing,
@@ -79,3 +80,48 @@ export {
   type LocalStart,
   type TimedValue,
 } from './timed/timed-value.js';
+export { convertMoney, type ConvertedMoney, type ExchangeRate } from './money/convert-money.js';
+export {
+  costOfOwnership,
+  type CostOfOwnership,
+  type CostOfOwnershipInput,
+  type CostPart,
+  type IncludedSource,
+} from './money/cost-of-ownership.js';
+export { type Subtotal } from './money/subtotal-in-main-currency.js';
+export { minorUnitDigits } from './money/minor-unit-digits.js';
+export type { Money } from './money/money.js';
+export {
+  projectedCharges,
+  type ChargingObligation,
+  type ProjectedCharge,
+} from './money/projected-charges.js';
+export { sumMoney } from './money/sum-money.js';
+export { monthlyCostOf, yearlyCostOf } from './money/recurring-cost.js';
+export {
+  recurringTotals,
+  type Commitment,
+  type RecurringTotals,
+  type RecurringTotalsInput,
+} from './money/recurring-totals.js';
+export {
+  priceHistory,
+  type PriceEdit,
+  type PriceHistory,
+  type PriceSince,
+  type YearOnYearChange,
+} from './money/price-history.js';
+export {
+  lifecycleAfterCancellationStep,
+  type CancellationStep,
+} from './records/cancellation-step.js';
+export { crossRate, type PublishedRates } from './money/cross-rate.js';
+export { lastDayOf } from './key-dates/last-day-of.js';
+export { amountTextOf } from './money/amount-text-of.js';
+export { minorUnitsOfAmountText } from './money/minor-units-of-amount-text.js';
+export { COVERS, LOCATED_AT, type CoverLink } from './connections/cover-link.js';
+export { isCoverInForce } from './connections/is-cover-in-force.js';
+export { overlappingCover } from './connections/overlapping-cover.js';
+export { possiblyCoveredBy, type PossibleCover } from './connections/possibly-covered-by.js';
+export { lifecycleAfterDisposal } from './assets/disposal-step.js';
+export { warrantyStatusOf, type WarrantyStatus } from './assets/warranty-status.js';

@@ -17,6 +17,7 @@ import {
   CAPTURE_PATH,
   INBOX_PATH,
   modulePath,
+  RECURRING_PATH,
   SETTINGS_PATH,
   SIGN_IN_PATH,
 } from '@/lib/routes';
@@ -96,6 +97,11 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link href={RECURRING_PATH} className="underline-offset-4 hover:underline">
+                  {t('nav.recurring')}
+                </Link>
+              </li>
               <li>
                 <Link href={ACTIVITY_PATH} className="underline-offset-4 hover:underline">
                   {t('nav.activity')}

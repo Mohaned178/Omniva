@@ -8,11 +8,11 @@ const PNG_BYTES = Buffer.from(
   'base64',
 );
 
-const PHONE_PROJECT = 'phone';
+const PHONE_MAX_WIDTH = 500;
 
 test.describe('capture and the Inbox on a phone', () => {
   test.skip(
-    ({}, testInfo) => testInfo.project.name !== PHONE_PROJECT,
+    ({ viewport }) => (viewport?.width ?? Infinity) > PHONE_MAX_WIDTH,
     'These journeys are the phone-viewport ones (spec, Seam 3)',
   );
 

@@ -16,9 +16,13 @@ function renewingObligation(key: string, extraFields: TypeDefinition['fields']):
       ...extraFields,
       { key: 'cost', kind: 'number' },
       { key: 'currency', kind: 'text' },
+      // What the user knows about stopping it, shown when they start a cancellation (spec H3 105).
+      { key: 'howToCancel', kind: 'text' },
       { key: 'startedOn', kind: 'date' },
       { key: 'renewsOn', kind: 'date' },
     ],
+    moneyFields: [{ amountField: 'cost', currencyField: 'currency' }],
+    cycleCost: { amountField: 'cost' },
     keyDateFields: ['renewsOn'],
     recurringKeyDateField: 'renewsOn',
     defaultReminderRules: [{ keyDateField: 'renewsOn', daysBefore: ANNUAL_RENEWAL_REMINDER_DAYS }],
@@ -34,6 +38,8 @@ const FREE_TRIAL: TypeDefinition = {
   alsoShownIn: ['finance'],
   fields: [
     { key: 'service', kind: 'text' },
+    // A trial is cancelled the same way, before it turns into a charge (spec H3 105).
+    { key: 'howToCancel', kind: 'text' },
     { key: 'startedOn', kind: 'date' },
     { key: 'trialEndsOn', kind: 'date' },
   ],

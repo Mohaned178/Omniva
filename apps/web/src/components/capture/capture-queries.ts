@@ -52,7 +52,13 @@ export function useCreateCapture() {
     mutationFn: async (body: CreateCaptureRequest): Promise<Capture> => {
       const { data } = await api.POST('/v1/workspaces/{workspaceId}/captures', {
         params: { path: { workspaceId } },
-        body,
+        // Only what the user gave is sent, as the generated client's body has no `undefined`.
+        body: {
+          ...(body.text !== undefined && { text: body.text }),
+          ...(body.fileIds !== undefined && { fileIds: body.fileIds }),
+          ...(body.hintRecordId !== undefined && { hintRecordId: body.hintRecordId }),
+          ...(body.dateHint !== undefined && { dateHint: body.dateHint }),
+        },
       });
       if (!data) throw new Error('The capture could not be saved');
       return data;

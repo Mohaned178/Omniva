@@ -30,7 +30,7 @@ describe('capture and the Inbox', () => {
 
   async function captured(body: Record<string, unknown>) {
     const response = await capture(body);
-    if (response.status !== 201) throw new Error(`The capture was refused: ${response.status}`);
+    if (response.status !== 201) throw new Error(`The capture was refused: ${String(response.status)}`);
     return (await response.json()) as {
       id: string;
       text: string | null;

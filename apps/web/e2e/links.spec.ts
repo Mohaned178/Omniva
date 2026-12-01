@@ -21,7 +21,9 @@ test.describe('links between records', () => {
     await page.getByLabel('Name').fill('Car insurance');
     await expect(page.getByRole('heading', { name: 'Connect it?' })).toBeVisible();
     await expect(page.getByText('Is this insurance for your car?')).toBeVisible();
-    await expect(page.getByText(/Why Omniva asks:/)).toBeVisible();
+    await expect(
+      page.getByText(/Why Omniva asks: insurance policies often cover a vehicle/),
+    ).toBeVisible();
     // Omniva suggests; the user decides, so nothing is ticked beforehand.
     await expect(page.getByRole('checkbox', { name: /Family car/ })).not.toBeChecked();
     await expectNoAccessibilityViolations(page);
@@ -29,13 +31,15 @@ test.describe('links between records', () => {
     await page.getByRole('button', { name: 'Save' }).click();
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Car insurance');
-    const policyLinks = page.getByRole('list').filter({ hasText: 'Family car' });
+    // An Item's page also groups what is linked to it, so these look in the Links section.
+    const linksSection = page.getByRole('region', { name: 'Links', exact: true });
+    const policyLinks = linksSection.getByRole('list').filter({ hasText: 'Family car' });
     await expect(policyLinks.getByRole('listitem')).toHaveText([/covers\s*Family car/]);
     await expectNoAccessibilityViolations(page);
 
     await policyLinks.getByRole('link', { name: 'Family car' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Family car');
-    const carLinks = page.getByRole('list').filter({ hasText: 'Car insurance' });
+    const carLinks = linksSection.getByRole('list').filter({ hasText: 'Car insurance' });
     await expect(carLinks.getByRole('listitem')).toHaveText([/covered by\s*Car insurance/]);
     await expectNoAccessibilityViolations(page);
 
@@ -88,9 +92,12 @@ test.describe('links between records', () => {
     await page.getByLabel('Record', { exact: true }).selectOption({ label: 'Old car (Vehicle)' });
     await page.getByRole('button', { name: 'Add link' }).click();
 
-    await expect(page.getByRole('listitem').filter({ hasText: 'Old car' })).toHaveText(
-      /replaces\s*Old car/,
-    );
+    await expect(
+      page
+        .getByRole('region', { name: 'Links', exact: true })
+        .getByRole('listitem')
+        .filter({ hasText: 'Old car' }),
+    ).toHaveText(/replaces\s*Old car/);
     await expectNoAccessibilityViolations(page);
   });
 });

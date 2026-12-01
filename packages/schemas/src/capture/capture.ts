@@ -27,7 +27,7 @@ export const CreateCaptureRequestSchema = z
     dateHint: DateHintSchema.optional(),
   })
   .refine(({ text, fileIds }) => text !== undefined || (fileIds?.length ?? 0) > 0, {
-    message: 'A capture needs some text or a file.',
+    error: 'A capture needs some text or a file.',
   })
   .meta({ id: 'CreateCaptureRequest' });
 export type CreateCaptureRequest = z.infer<typeof CreateCaptureRequestSchema>;

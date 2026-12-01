@@ -246,7 +246,8 @@
       "calendar": "Calendar",
       "capture": "Quick add",
       "inbox": "Inbox",
-      "activity": "Activity"
+      "activity": "Activity",
+      "recurring": "Recurring"
     }
   },
   "capture": {
@@ -364,12 +365,23 @@
         "tooLong": "That’s too long.",
         "number": "Enter a number.",
         "date": "Enter a date.",
-        "saveFailed": "That didn’t save. Check the details and try again."
+        "saveFailed": "That didn’t save. Check the details and try again.",
+        "amount": "Enter an amount such as 12.50, with no more decimals than the currency has.",
+        "currency": "Enter a currency code such as EUR."
       },
       "dateTime": {
         "time": "Time (optional)",
         "timeZone": "Time zone"
       }
+    }
+  },
+  "documents": {
+    "views": {
+      "label": "Smart views",
+      "all": "All documents",
+      "expiring_soon": "Expiring soon",
+      "without_link": "Without a link",
+      "recently_added": "Recently added"
     }
   },
   "files": {
@@ -393,6 +405,7 @@
     "previewTitle": "Preview of {name}",
     "download": "Download",
     "downloadOf": "Download {name}",
+    "downloadAll": "Download all files as a ZIP",
     "errors": {
       "tooLarge": "That file is too large to upload.",
       "uploadFailed": "The file couldn’t be uploaded. Try again.",
@@ -466,8 +479,33 @@
         "year": "Year",
         "registrationNumber": "Registration number",
         "purchasedOn": "Bought on",
+        "purchasePrice": "Price paid",
+        "currency": "Currency",
         "registrationExpiresOn": "Registration expires",
-        "inspectionDueOn": "Next inspection due"
+        "inspectionDueOn": "Next inspection due",
+        "serviceDueOn": "Next service due",
+        "warrantyExpiresOn": "Warranty ends on"
+      }
+    },
+    "maintenance": {
+      "name": "Maintenance",
+      "add": "Log maintenance",
+      "new": "New maintenance",
+      "fields": {
+        "kind": "Kind of work",
+        "doneOn": "Done on",
+        "details": "Details"
+      }
+    },
+    "disposal": {
+      "name": "Disposal",
+      "add": "Dispose of an item",
+      "new": "New disposal",
+      "fields": {
+        "how": "How it left",
+        "disposedOn": "Disposed of on",
+        "salePrice": "Sale price",
+        "currency": "Currency"
       }
     },
     "document": {
@@ -607,6 +645,7 @@
         "provider": "Provider",
         "cost": "Cost",
         "currency": "Currency",
+        "howToCancel": "How to cancel",
         "startedOn": "Started on",
         "renewsOn": "Renews on"
       }
@@ -620,6 +659,7 @@
         "policyNumber": "Policy number",
         "cost": "Cost",
         "currency": "Currency",
+        "howToCancel": "How to cancel",
         "startedOn": "Started on",
         "renewsOn": "Renews on"
       }
@@ -633,6 +673,7 @@
         "membershipNumber": "Membership number",
         "cost": "Cost",
         "currency": "Currency",
+        "howToCancel": "How to cancel",
         "startedOn": "Started on",
         "renewsOn": "Renews on"
       }
@@ -645,6 +686,7 @@
         "provider": "Provider",
         "cost": "Cost",
         "currency": "Currency",
+        "howToCancel": "How to cancel",
         "startedOn": "Started on",
         "renewsOn": "Renews on"
       }
@@ -655,6 +697,7 @@
       "new": "New free trial",
       "fields": {
         "service": "Service",
+        "howToCancel": "How to cancel",
         "startedOn": "Started on",
         "trialEndsOn": "Trial ends on"
       }
@@ -788,7 +831,10 @@
       "saved": "Settings saved.",
       "failed": "Your settings couldn’t be saved. Try again in a moment.",
       "loadFailed": "Your settings couldn’t be loaded. Try again in a moment.",
-      "invalidQuietHours": "Quiet hours must end at another time than they start, and last sixteen hours at most."
+      "invalidQuietHours": "Quiet hours must end at another time than they start, and last sixteen hours at most.",
+      "mainCurrency": "Main currency",
+      "mainCurrencyHint": "Totals are shown in this currency. Amounts in other currencies are converted at a published rate and marked as approximate.",
+      "mainCurrencyNotChosen": "Not chosen yet"
     },
     "email": {
       "heading": "Email",
@@ -896,6 +942,94 @@
     "keyDate": "Key date",
     "monthOnly": "(sometime this month)"
   },
+  "assets": {
+    "warranty": {
+      "heading": "Warranty",
+      "underUntil": "Under warranty until {date}",
+      "endedOn": "The warranty ended on {date}",
+      "notRecorded": "No warranty date is recorded yet.",
+      "endedWithItem": "The warranty ended with the item.",
+      "loadFailed": "The warranty can’t be shown right now."
+    },
+    "connections": {
+      "heading": "Everything about this item",
+      "documents": "Documents",
+      "policies": "Policies and cover",
+      "loans": "Loans",
+      "commitments": "Other things it keeps you committed to",
+      "people": "People involved",
+      "replaces": "Replaces",
+      "replacedBy": "Replaced by",
+      "empty": "Nothing is linked to this item yet. Link its documents, its policy, its loan and the people involved below."
+    },
+    "upkeep": {
+      "heading": "Maintenance and repairs",
+      "empty": "No work is logged for this item yet.",
+      "kinds": {
+        "maintenance": "maintenance",
+        "repair": "repair"
+      },
+      "logHeading": "Log work done",
+      "title": "What was done",
+      "kind": "Kind of work",
+      "doneOn": "Done on",
+      "details": "Details (optional)",
+      "cost": "Cost (optional)",
+      "costHint": "The amount as you would write it, such as 145.00",
+      "currency": "Currency",
+      "currencyHint": "A currency code such as EUR. Needed when there is a cost.",
+      "invalid": "Check this and try again.",
+      "save": "Log work",
+      "saving": "Logging…",
+      "failed": "The work could not be logged. Try again in a moment."
+    },
+    "claims": {
+      "heading": "Claims",
+      "intro": "Omniva keeps track of a claim for you. It does not file one.",
+      "empty": "No claims are being tracked for this item.",
+      "followUp": "Follow up on {date}",
+      "done": "Done",
+      "newHeading": "Track a claim",
+      "title": "What the claim is for",
+      "reference": "Reference number (optional)",
+      "notes": "Notes (optional)",
+      "followUpOn": "Follow up on (optional)",
+      "invalid": "Give the claim a name.",
+      "save": "Track claim",
+      "saving": "Saving…",
+      "failed": "The claim could not be saved. Try again in a moment."
+    },
+    "disposal": {
+      "heading": "Disposing of this item",
+      "intro": "Sold it, given it away or thrown it out? Say so here. Omniva will then ask about what is linked to it, and ends nothing until you confirm.",
+      "how": "What happened to it",
+      "methods": {
+        "sold": "Sold",
+        "given_away": "Given away",
+        "discarded": "Thrown away"
+      },
+      "price": "Sale price (optional)",
+      "priceHint": "The amount as you would write it, such as 8500.00",
+      "currency": "Currency",
+      "currencyHint": "A currency code such as EUR. Needed when there is a price.",
+      "disposedOn": "On (optional)",
+      "invalid": "Check this and try again.",
+      "save": "Mark as disposed of",
+      "saving": "Saving…",
+      "failed": "That did not work. Try again in a moment.",
+      "sold": "Sold on {date}",
+      "soldFor": "Sold on {date} for {amount}",
+      "given_away": "Given away on {date}",
+      "discarded": "Thrown away on {date}",
+      "stopped": "Its own dates and its warranty reminders have stopped.",
+      "askHeading": "Is anything still running for it?",
+      "askNote": "Omniva can’t cancel anything for you, so it asks. Until you say one has ended, it and its reminders carry on as before.",
+      "ask": "Has “{title}” really ended?",
+      "confirm": "Yes, it has ended",
+      "confirmLabel": "Yes, it has ended: {title}",
+      "nothingLeft": "Nothing else is waiting on this item."
+    }
+  },
   "links": {
     "heading": "Links",
     "empty": "Nothing is linked to this yet.",
@@ -988,13 +1122,175 @@
           "question": "Is this property covered by a policy you already have?",
           "reason": "properties are usually covered by an insurance policy."
         },
+        "rent-or-mortgage-costs-property": {
+          "question": "Is this the rent or mortgage of one of your properties?",
+          "reason": "rent and mortgage payments are for the home they pay for."
+        },
+        "utility-costs-property": {
+          "question": "Is this a utility of one of your properties?",
+          "reason": "electricity, water and internet are billed for a home."
+        },
         "cost-costs-item": {
           "question": "Is this a cost of one of these?",
           "reason": "costs usually belong to something you own."
+        },
+        "insurance-covers-item": {
+          "question": "Does this insurance cover anything else you own?",
+          "reason": "insurance policies often cover electronics, appliances, furniture or valuables."
+        },
+        "insurance-covers-person": {
+          "question": "Does this insurance cover you or someone in your People?",
+          "reason": "insurance policies often cover a person, such as health or life cover."
+        },
+        "person-covered-by-insurance": {
+          "question": "Is this person covered by a policy you already have?",
+          "reason": "people are often covered by an insurance policy."
         }
       },
       "candidate": "{type} · {relationship} this record"
     },
     "removeShort": "Remove"
+  },
+  "people": {
+    "holder": {
+      "heading": "Holder",
+      "none": "No holder set.",
+      "choose": "Whose is it?",
+      "noOne": "No one",
+      "failed": "That didn’t work. Try again in a moment."
+    },
+    "meNote": "This is you. Me stays in your People."
+  },
+  "costs": {
+    "projected": {
+      "heading": "Upcoming costs",
+      "note": "Worked out from how often this repeats. These are estimates, not payments, and nothing here needs confirming.",
+      "line": "{date}: {amount}"
+    },
+    "ownership": {
+      "heading": "What it has cost",
+      "total": "Total: {amount}",
+      "approximateTotal": "About {amount} in total",
+      "recordedPart": "Entered: {amount}",
+      "projectedPart": "Upcoming, projected: {amount}",
+      "unconverted": "Amounts in different currencies, shown as they are: {amounts}",
+      "noMainCurrency": "Choose a main currency in Settings to see one total.",
+      "includes": "Includes",
+      "includedProjected": "{title}: {count, plural, one {# projected payment} other {# projected payments}}",
+      "window": "Projected payments are those from {from} up to {until}.",
+      "conversion": "Converted from {from} to {to} at {rate}, published {date} by {source}.",
+      "partialTotal": "{amount}, not counting {amounts}, which can’t be converted without a published rate"
+    }
+  },
+  "coverage": {
+    "possible": {
+      "heading": "Possibly covered",
+      "note": "Omniva can’t see what a policy includes, so this is a question to check, not an answer.",
+      "line": "<policy>{policyTitle}</policy> covers <property>{propertyTitle}</property>, where this is located. Check your policy."
+    },
+    "overlapping": {
+      "heading": "Overlapping cover",
+      "note": "Each of these policies covers this directly, so you may be paying twice. Check what each one includes before you change either."
+    }
+  },
+  "recurring": {
+    "title": "Recurring",
+    "heading": "Recurring",
+    "intro": "Everything you are committed to on a cycle, in one place. Omniva counts only what has a price and a cycle, and says what it left out.",
+    "loading": "Loading…",
+    "unavailable": "Your recurring commitments can’t be shown right now. Try again in a moment.",
+    "empty": "Nothing recurring yet. Tick what you pay for in the checklist below, or add a subscription from its area.",
+    "cycle": {
+      "words": "{frequency, select, daily {{interval, plural, one {every day} other {every # days}}} weekly {{interval, plural, one {every week} other {every # weeks}}} monthly {{interval, plural, one {every month} other {every # months}}} yearly {{interval, plural, one {every year} other {every # years}}} other {every cycle}}"
+    },
+    "totals": {
+      "heading": "Totals",
+      "monthly": "Every month",
+      "yearly": "Every year",
+      "counting": "Counting {count, plural, one {# commitment} other {# commitments}}.",
+      "leftOut": "{count, plural, one {# commitment is left out until it has a price and a cycle.} other {# commitments are left out until they have a price and a cycle.}}",
+      "approximate": "About {amount}",
+      "approximateNote": "These totals are approximate: amounts in other currencies are converted at a published rate.",
+      "partial": "{amount}, not counting {amounts}, which can’t be converted without a published rate",
+      "nothingCounted": "Nothing counted yet",
+      "noMainCurrency": "Choose a main currency in <settings>Settings</settings> to see one total.",
+      "unconverted": "Amounts in different currencies, shown as they are: {amounts}",
+      "conversion": "Converted from {from} to {to} at {rate}, published {date} by {source}."
+    },
+    "byArea": {
+      "heading": "By area",
+      "line": "{area}: {monthly} every month, {yearly} every year"
+    },
+    "timeline": {
+      "heading": "Renewals",
+      "noDate": "No renewal date yet",
+      "noPrice": "No price yet",
+      "amountPerCycle": "{amount} {cycle}",
+      "renews": "Renews {date}",
+      "ending": "Ending",
+      "notCounted": "Not counted yet: add a price and how often it renews."
+    },
+    "checklist": {
+      "heading": "What are you paying for?",
+      "intro": "Tick what you pay for. Omniva adds each one as a subscription with just a name; you add the price later.",
+      "toggle": "Choose from the checklist",
+      "unavailable": "The checklist can’t be shown right now. Try again in a moment.",
+      "add": "Add selected",
+      "adding": "Adding…",
+      "added": "Added: {names}.",
+      "alreadyThere": "You already had: {names}.",
+      "nothingAdded": "Nothing new was added.",
+      "failed": "Those could not be added. Try again in a moment.",
+      "categories": {
+        "streaming": "Streaming",
+        "music": "Music",
+        "cloud_storage": "Cloud storage",
+        "software": "Software",
+        "gaming": "Gaming",
+        "news_and_reading": "News and reading",
+        "fitness_and_wellbeing": "Fitness and wellbeing",
+        "shopping_and_delivery": "Shopping and delivery"
+      }
+    },
+    "price": {
+      "heading": "Price history",
+      "repeats": "Repeats {cycle}.",
+      "none": "No price recorded yet.",
+      "since": "From {date}: {amount}",
+      "up": "Up {percent} on a year ago",
+      "down": "Down {percent} on a year ago",
+      "same": "No change on a year ago",
+      "loadFailed": "The price history can’t be shown right now. Try again in a moment.",
+      "newPrice": "New price",
+      "newPriceHint": "Written in {currency}, as you would write it.",
+      "save": "Save new price",
+      "saving": "Saving…",
+      "invalid": "Enter an amount such as 12.50, with no more decimals than the currency has.",
+      "failed": "That price didn’t save. Try again in a moment.",
+      "needsPrice": "Add a price and currency by editing this record, then you can record changes to it."
+    },
+    "cancel": {
+      "heading": "Cancel this",
+      "intro": "Omniva makes you a task to cancel it and keeps it here as ending until you tell it that it has ended.",
+      "start": "Start cancelling",
+      "starting": "Starting…",
+      "howTo": "How to cancel",
+      "noNotes": "You haven’t written down how to cancel. Add it by editing this record.",
+      "task": "Open the task to cancel it",
+      "endingNote": "You’re cancelling this. Omniva marks it ended only when you say it has.",
+      "confirm": "Yes, it has ended",
+      "withdraw": "Keep it",
+      "ended": "This has ended.",
+      "failed": "That didn’t work. Try again in a moment."
+    },
+    "cycleField": {
+      "label": "How often it renews",
+      "none": "Not set",
+      "hint": "Needs an exact renewal date.",
+      "autoRenewing": "Renews automatically",
+      "autoRenewingHint": "Leave this off if you have to renew it yourself.",
+      "needsDate": "Add the exact renewal date so Omniva can work out the cycle.",
+      "reminderTooEarly": "That reminder would come before the previous renewal. Choose a shorter one."
+    }
   }
 }

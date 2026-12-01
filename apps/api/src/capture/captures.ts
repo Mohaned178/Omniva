@@ -52,7 +52,7 @@ export class Captures {
         orderBy: [{ capturedAt: 'desc' }, { id: 'asc' }],
         select: STORED_CAPTURE_SELECT,
       });
-      return { captures: await this.shown(transaction, access, captures) };
+      return { captures: [...(await this.shown(transaction, access, captures))] };
     });
   }
 

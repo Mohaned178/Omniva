@@ -611,6 +611,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "The record is Me, which cannot be archived",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         },
         "summary": "Put a record away, keeping its fields, links and history",
@@ -1567,6 +1577,351 @@
         "x-omniva-minimum-role": "viewer"
       }
     },
+    "/v1/workspaces/{workspaceId}/records/{recordId}/files.zip": {
+      "get": {
+        "operationId": "downloadRecordDocumentPack",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The ZIP of every available file",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The files of a record and of the Documents linked to it, as one ZIP",
+        "tags": [
+          "files"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/captures": {
+      "post": {
+        "operationId": "createCapture",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCaptureRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The capture",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Capture"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input, such as a capture with neither text nor a file",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such file or likely record in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A file is already attached to a record or waiting in a capture",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Capture text or uploaded files into the Inbox, with optional hints",
+        "tags": [
+          "capture"
+        ],
+        "x-omniva-minimum-role": "editor"
+      },
+      "get": {
+        "operationId": "getInbox",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The Inbox",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Inbox"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The captures waiting to be sorted, newest first",
+        "tags": [
+          "capture"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/captures/{captureId}": {
+      "get": {
+        "operationId": "getCapture",
+        "parameters": [
+          {
+            "name": "captureId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/CaptureId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The capture",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Capture"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such capture in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "One capture still waiting in the Inbox",
+        "tags": [
+          "capture"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/captures/{captureId}/sort": {
+      "post": {
+        "operationId": "sortCapture",
+        "parameters": [
+          {
+            "name": "captureId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/CaptureId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRecordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input, such as a field the Type does not have",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such capture in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The capture has already been sorted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sort a capture into a new record of a Type: its files move onto the record, and the likely record is linked",
+        "tags": [
+          "capture"
+        ],
+        "x-omniva-minimum-role": "editor"
+      }
+    },
     "/v1/workspaces/{workspaceId}/overview": {
       "get": {
         "operationId": "getOverview",
@@ -2044,6 +2399,1201 @@
         "x-omniva-minimum-role": "editor"
       }
     },
+    "/v1/workspaces/{workspaceId}/records/{recordId}/cancellation": {
+      "post": {
+        "operationId": "startCancellation",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "How to cancel, the Task made and the Obligation, now ending",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancellationStarted"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The record is not in a state this applies to",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Mark an Obligation ending, make a Task to cancel it and show how to cancel from the notes on it",
+        "tags": [
+          "subscriptions"
+        ],
+        "x-omniva-minimum-role": "editor"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/records/{recordId}/cancellation/confirm": {
+      "post": {
+        "operationId": "confirmCancellation",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The Obligation, now ended",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The record is not in a state this applies to",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "End an ending Obligation, because the user confirmed it has really ended",
+        "tags": [
+          "subscriptions"
+        ],
+        "x-omniva-minimum-role": "editor"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/records/{recordId}/cancellation/withdraw": {
+      "post": {
+        "operationId": "withdrawCancellation",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The Obligation, active again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The record is not in a state this applies to",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Put an ending Obligation back in use, because the user decided to keep it",
+        "tags": [
+          "subscriptions"
+        ],
+        "x-omniva-minimum-role": "editor"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/records/{recordId}/projected-money": {
+      "get": {
+        "operationId": "getProjectedMoney",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The projected Money records, soonest first; none for a record with no cycles to cost",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectedMoney"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The Money records an Obligation projects for each cycle in the thirteen months ahead",
+        "tags": [
+          "costs"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/records/{recordId}/cost-of-ownership": {
+      "get": {
+        "operationId": "getCostOfOwnership",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The cost of ownership",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostOfOwnership"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "What a record costs, stating what it includes and which parts are projected",
+        "tags": [
+          "costs"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/records/{recordId}/disposal": {
+      "post": {
+        "operationId": "disposeOfItem",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisposeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The Item, now disposed, what was said and the Obligations still to ask about",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Disposed"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record in the workspace, or the Obligation is not linked to the Item\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The record is not an Item, or not in a state this applies to",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Mark an Item sold, given away or discarded, and list the linked Obligations to ask about",
+        "tags": [
+          "assets"
+        ],
+        "x-omniva-minimum-role": "editor"
+      },
+      "get": {
+        "operationId": "getDisposal",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The disposal, null while the Item is owned, and the Obligations not yet ended",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisposalState"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record in the workspace, or the Obligation is not linked to the Item\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The record is not an Item, or not in a state this applies to",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "What was said when an Item was disposed of, and the Obligations still to ask about",
+        "tags": [
+          "assets"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/records/{recordId}/disposal/obligations/{obligationId}/ended": {
+      "post": {
+        "operationId": "confirmObligationEnded",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "obligationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The Obligation, now ended",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record in the workspace, or the Obligation is not linked to the Item\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The record is not an Item, or not in a state this applies to",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "End an Obligation linked to a disposed Item, because the user confirmed it has ended",
+        "tags": [
+          "assets"
+        ],
+        "x-omniva-minimum-role": "editor"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/documents": {
+      "get": {
+        "operationId": "listDocuments",
+        "parameters": [
+          {
+            "name": "tag",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "typeKey",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "view",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "expiring_soon",
+                "without_link",
+                "recently_added"
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The documents",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input, such as a view that does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The documents in use, by smart view, Type or tag; there is no folder tree",
+        "tags": [
+          "documents"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/records/{recordId}/price-history": {
+      "get": {
+        "operationId": "getPriceHistory",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The price history; empty for a record with no price",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceHistory"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The prices an Obligation has had, oldest first, and the change since a year ago",
+        "tags": [
+          "subscriptions"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/recurring": {
+      "get": {
+        "operationId": "getRecurring",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The commitments and what they add up to",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecurringView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Everything the user is committed to across modules, with monthly and yearly totals and renewals soonest first",
+        "tags": [
+          "subscriptions"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/subscriptions/checklist": {
+      "get": {
+        "operationId": "getSubscriptionChecklist",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The categories, each with the names of its services",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Checklist"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Common categories and named services to add many subscriptions at once; no prices",
+        "tags": [
+          "subscriptions"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      },
+      "post": {
+        "operationId": "addSubscriptionsFromChecklist",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddFromChecklistRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The subscriptions made, and the names of those the user already had",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddedFromChecklist"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A service that is not on the checklist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Add a subscription, with a name and no price yet, for each service ticked",
+        "tags": [
+          "subscriptions"
+        ],
+        "x-omniva-minimum-role": "editor"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/records/{recordId}/maintenance": {
+      "post": {
+        "operationId": "logMaintenance",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogMaintenanceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The work logged, and the Money record that costs the Item when it had a cost",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceLogged"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The record is not an Item, or the one named as doing the work is not a Person",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Log work done to an Item as an Event that maintains it, with what it cost",
+        "tags": [
+          "assets"
+        ],
+        "x-omniva-minimum-role": "editor"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/records/{recordId}/claims": {
+      "post": {
+        "operationId": "trackClaim",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrackClaimRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The Task that tracks the claim, linked to the Item",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The record is not an Item, or the one named as doing the work is not a Person",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Track a warranty or insurance claim for an Item as a Task with notes and a follow-up date",
+        "tags": [
+          "assets"
+        ],
+        "x-omniva-minimum-role": "editor"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/records/{recordId}/warranty": {
+      "get": {
+        "operationId": "getWarrantyStatus",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Under warranty until a day, past it, not recorded, or ended with the Item",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarrantyStatus"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Whether an Item is under warranty today, from the day its warranty ends",
+        "tags": [
+          "assets"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/records/{recordId}/coverage": {
+      "get": {
+        "operationId": "getCoverage",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The Inferred connections of cover, empty when there is nothing to say",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Coverage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "What may cover an item through where it is located, and policies that overlap on it",
+        "tags": [
+          "insights"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      }
+    },
     "/v1/email-delivery": {
       "get": {
         "operationId": "getEmailDelivery",
@@ -2394,26 +3944,6 @@
         "format": "uuid",
         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
       },
-      "FileLink": {
-        "type": "object",
-        "properties": {
-          "url": {
-            "type": "string",
-            "format": "uri"
-          },
-          "expiresInSeconds": {
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": true,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "url",
-          "expiresInSeconds"
-        ],
-        "additionalProperties": false
-      },
       "RecordId": {
         "type": "string",
         "format": "uuid",
@@ -2493,6 +4023,253 @@
         },
         "required": [
           "files"
+        ],
+        "additionalProperties": false
+      },
+      "Relationship": {
+        "type": "string",
+        "enum": [
+          "attached_to",
+          "costs",
+          "covers",
+          "maintains",
+          "located_at",
+          "replaces",
+          "involves",
+          "part_of",
+          "related_to"
+        ]
+      },
+      "TypeKey": {
+        "type": "string",
+        "maxLength": 64,
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "LinkedRecord": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/RecordId"
+          },
+          "title": {
+            "type": "string"
+          },
+          "typeKey": {
+            "$ref": "#/components/schemas/TypeKey"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "typeKey"
+        ],
+        "additionalProperties": false
+      },
+      "Link": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "relationship": {
+            "$ref": "#/components/schemas/Relationship"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "outgoing",
+              "incoming"
+            ]
+          },
+          "record": {
+            "$ref": "#/components/schemas/LinkedRecord"
+          }
+        },
+        "required": [
+          "id",
+          "relationship",
+          "direction",
+          "record"
+        ],
+        "additionalProperties": false
+      },
+      "RecordLinks": {
+        "type": "object",
+        "properties": {
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Link"
+            }
+          }
+        },
+        "required": [
+          "links"
+        ],
+        "additionalProperties": false
+      },
+      "CreateLinkRequest": {
+        "type": "object",
+        "properties": {
+          "toRecordId": {
+            "$ref": "#/components/schemas/RecordId"
+          },
+          "relationship": {
+            "$ref": "#/components/schemas/Relationship"
+          }
+        },
+        "required": [
+          "toRecordId",
+          "relationship"
+        ],
+        "additionalProperties": false
+      },
+      "LinkId": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
+      "CaptureId": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
+      "DateHint": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+          }
+        ]
+      },
+      "CreateCaptureRequest": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          },
+          "fileIds": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FileId"
+            }
+          },
+          "hintRecordId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecordId"
+              }
+            ]
+          },
+          "dateHint": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DateHint"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "Capture": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/CaptureId"
+          },
+          "text": {
+            "nullable": true,
+            "type": "string"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoredFile"
+            }
+          },
+          "hintRecord": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LinkedRecord"
+              }
+            ]
+          },
+          "dateHint": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DateHint"
+              }
+            ]
+          },
+          "capturedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "files",
+          "hintRecord",
+          "dateHint",
+          "capturedAt"
+        ],
+        "additionalProperties": false
+      },
+      "Inbox": {
+        "type": "object",
+        "properties": {
+          "captures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Capture"
+            }
+          }
+        },
+        "required": [
+          "captures"
+        ],
+        "additionalProperties": false
+      },
+      "RecordTags": {
+        "maxItems": 20,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        }
+      },
+      "FileLink": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "expiresInSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "url",
+          "expiresInSeconds"
         ],
         "additionalProperties": false
       },
@@ -2929,11 +4706,6 @@
           "general"
         ]
       },
-      "TypeKey": {
-        "type": "string",
-        "maxLength": 64,
-        "pattern": "^[a-z][a-z0-9_]*$"
-      },
       "FieldKey": {
         "type": "string",
         "maxLength": 64,
@@ -3000,6 +4772,41 @@
         ],
         "additionalProperties": false
       },
+      "MoneyField": {
+        "type": "object",
+        "properties": {
+          "amountField": {
+            "$ref": "#/components/schemas/FieldKey"
+          },
+          "currencyField": {
+            "$ref": "#/components/schemas/FieldKey"
+          }
+        },
+        "required": [
+          "amountField",
+          "currencyField"
+        ],
+        "additionalProperties": false
+      },
+      "CycleCost": {
+        "type": "object",
+        "properties": {
+          "amountField": {
+            "$ref": "#/components/schemas/FieldKey"
+          },
+          "endsOnField": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FieldKey"
+              }
+            ]
+          }
+        },
+        "required": [
+          "amountField"
+        ],
+        "additionalProperties": false
+      },
       "TypeDefinition": {
         "type": "object",
         "properties": {
@@ -3022,6 +4829,12 @@
             "items": {
               "$ref": "#/components/schemas/LifeModule"
             }
+          },
+          "hasHolder": {
+            "type": "boolean"
+          },
+          "isMadeByOmniva": {
+            "type": "boolean"
           },
           "fields": {
             "type": "array",
@@ -3058,6 +4871,19 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/FieldKey"
+              }
+            ]
+          },
+          "moneyFields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyField"
+            }
+          },
+          "cycleCost": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CycleCost"
               }
             ]
           }
@@ -3190,14 +5016,10 @@
         ],
         "additionalProperties": false
       },
-      "RecordTags": {
-        "maxItems": 20,
-        "type": "array",
-        "items": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 40
-        }
+      "CurrencyCode": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$",
+        "example": "EUR"
       },
       "RecordFields": {
         "type": "object",
@@ -3391,106 +5213,6 @@
           "missing"
         ],
         "additionalProperties": false
-      },
-      "Relationship": {
-        "type": "string",
-        "enum": [
-          "attached_to",
-          "costs",
-          "covers",
-          "maintains",
-          "located_at",
-          "replaces",
-          "involves",
-          "part_of",
-          "related_to"
-        ]
-      },
-      "LinkedRecord": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "$ref": "#/components/schemas/RecordId"
-          },
-          "title": {
-            "type": "string"
-          },
-          "typeKey": {
-            "$ref": "#/components/schemas/TypeKey"
-          }
-        },
-        "required": [
-          "id",
-          "title",
-          "typeKey"
-        ],
-        "additionalProperties": false
-      },
-      "Link": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "relationship": {
-            "$ref": "#/components/schemas/Relationship"
-          },
-          "direction": {
-            "type": "string",
-            "enum": [
-              "outgoing",
-              "incoming"
-            ]
-          },
-          "record": {
-            "$ref": "#/components/schemas/LinkedRecord"
-          }
-        },
-        "required": [
-          "id",
-          "relationship",
-          "direction",
-          "record"
-        ],
-        "additionalProperties": false
-      },
-      "RecordLinks": {
-        "type": "object",
-        "properties": {
-          "links": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Link"
-            }
-          }
-        },
-        "required": [
-          "links"
-        ],
-        "additionalProperties": false
-      },
-      "CreateLinkRequest": {
-        "type": "object",
-        "properties": {
-          "toRecordId": {
-            "$ref": "#/components/schemas/RecordId"
-          },
-          "relationship": {
-            "$ref": "#/components/schemas/Relationship"
-          }
-        },
-        "required": [
-          "toRecordId",
-          "relationship"
-        ],
-        "additionalProperties": false
-      },
-      "LinkId": {
-        "type": "string",
-        "format": "uuid",
-        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
       },
       "ConnectionSuggestionsQuery": {
         "type": "object",
@@ -4075,11 +5797,21 @@
                 "$ref": "#/components/schemas/QuietHours"
               }
             ]
+          },
+          "mainCurrency": {
+            "nullable": true,
+            "description": "The currency totals are shown in; null until the user chooses one, and nothing is converted until then",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CurrencyCode"
+              }
+            ]
           }
         },
         "required": [
           "timeZone",
-          "quietHours"
+          "quietHours",
+          "mainCurrency"
         ],
         "additionalProperties": false
       },
@@ -4094,6 +5826,13 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/QuietHours"
+              }
+            ]
+          },
+          "mainCurrency": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CurrencyCode"
               }
             ]
           }
@@ -4452,6 +6191,923 @@
           "areas"
         ],
         "additionalProperties": false
+      },
+      "MoneyAmount": {
+        "type": "object",
+        "properties": {
+          "minorUnits": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "currency": {
+            "$ref": "#/components/schemas/CurrencyCode"
+          }
+        },
+        "required": [
+          "minorUnits",
+          "currency"
+        ],
+        "additionalProperties": false
+      },
+      "AppliedExchangeRate": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "$ref": "#/components/schemas/CurrencyCode"
+          },
+          "to": {
+            "$ref": "#/components/schemas/CurrencyCode"
+          },
+          "rate": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "description": "Units of `to` for one whole unit of `from`"
+          },
+          "publishedOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "rate",
+          "publishedOn",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "MoneySubtotal": {
+        "type": "object",
+        "properties": {
+          "converted": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyAmount"
+              }
+            ]
+          },
+          "unconverted": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyAmount"
+            }
+          }
+        },
+        "required": [
+          "converted",
+          "unconverted"
+        ],
+        "additionalProperties": false
+      },
+      "IncludedCost": {
+        "type": "object",
+        "properties": {
+          "recordId": {
+            "$ref": "#/components/schemas/RecordId"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "recorded",
+              "projected"
+            ]
+          },
+          "parts": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "recordId",
+          "title",
+          "kind",
+          "parts"
+        ],
+        "additionalProperties": false
+      },
+      "CostOfOwnership": {
+        "type": "object",
+        "properties": {
+          "mainCurrency": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CurrencyCode"
+              }
+            ]
+          },
+          "recorded": {
+            "$ref": "#/components/schemas/MoneySubtotal"
+          },
+          "projected": {
+            "$ref": "#/components/schemas/MoneySubtotal"
+          },
+          "total": {
+            "$ref": "#/components/schemas/MoneySubtotal"
+          },
+          "isApproximate": {
+            "type": "boolean"
+          },
+          "conversions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AppliedExchangeRate"
+            }
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IncludedCost"
+            }
+          },
+          "projectedFrom": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "description": "The first day projected cycles are counted from"
+          },
+          "projectedUntil": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "description": "The day projected cycles stop at, not included"
+          }
+        },
+        "required": [
+          "mainCurrency",
+          "recorded",
+          "projected",
+          "total",
+          "isApproximate",
+          "conversions",
+          "included",
+          "projectedFrom",
+          "projectedUntil"
+        ],
+        "additionalProperties": false
+      },
+      "CoverRecord": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/RecordId"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "PossibleCover": {
+        "type": "object",
+        "properties": {
+          "policy": {
+            "$ref": "#/components/schemas/CoverRecord"
+          },
+          "property": {
+            "$ref": "#/components/schemas/CoverRecord"
+          }
+        },
+        "required": [
+          "policy",
+          "property"
+        ],
+        "additionalProperties": false
+      },
+      "Coverage": {
+        "type": "object",
+        "properties": {
+          "possiblyCoveredBy": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PossibleCover"
+            }
+          },
+          "overlappingCover": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CoverRecord"
+            }
+          }
+        },
+        "required": [
+          "possiblyCoveredBy",
+          "overlappingCover"
+        ],
+        "additionalProperties": false
+      },
+      "ProjectedMoneyRecord": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/MoneyAmount"
+          }
+        },
+        "required": [
+          "on",
+          "amount"
+        ],
+        "additionalProperties": false
+      },
+      "ProjectedMoney": {
+        "type": "object",
+        "properties": {
+          "projected": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectedMoneyRecord"
+            }
+          }
+        },
+        "required": [
+          "projected"
+        ],
+        "additionalProperties": false
+      },
+      "CancellationStarted": {
+        "type": "object",
+        "properties": {
+          "howToCancel": {
+            "nullable": true,
+            "type": "string"
+          },
+          "task": {
+            "$ref": "#/components/schemas/Record"
+          },
+          "record": {
+            "$ref": "#/components/schemas/Record"
+          }
+        },
+        "required": [
+          "howToCancel",
+          "task",
+          "record"
+        ],
+        "additionalProperties": false
+      },
+      "ChecklistCategory": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "services": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "key",
+          "services"
+        ],
+        "additionalProperties": false
+      },
+      "Checklist": {
+        "type": "object",
+        "properties": {
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChecklistCategory"
+            }
+          }
+        },
+        "required": [
+          "categories"
+        ],
+        "additionalProperties": false
+      },
+      "AddFromChecklistRequest": {
+        "type": "object",
+        "properties": {
+          "services": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "categoryKey": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "categoryKey",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "services"
+        ],
+        "additionalProperties": false
+      },
+      "AddedFromChecklist": {
+        "type": "object",
+        "properties": {
+          "added": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Record"
+            }
+          },
+          "alreadyThere": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "added",
+          "alreadyThere"
+        ],
+        "additionalProperties": false
+      },
+      "PriceSince": {
+        "type": "object",
+        "properties": {
+          "since": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/MoneyAmount"
+          }
+        },
+        "required": [
+          "since",
+          "amount"
+        ],
+        "additionalProperties": false
+      },
+      "YearOnYearChange": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "$ref": "#/components/schemas/MoneyAmount"
+          },
+          "to": {
+            "$ref": "#/components/schemas/MoneyAmount"
+          },
+          "percent": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "percent"
+        ],
+        "additionalProperties": false
+      },
+      "PriceHistory": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CurrencyCode"
+              }
+            ]
+          },
+          "prices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriceSince"
+            }
+          },
+          "yearOnYear": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/YearOnYearChange"
+              }
+            ]
+          }
+        },
+        "required": [
+          "currency",
+          "prices",
+          "yearOnYear"
+        ],
+        "additionalProperties": false
+      },
+      "RecurringCycle": {
+        "type": "object",
+        "properties": {
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly",
+              "yearly"
+            ]
+          },
+          "interval": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "frequency",
+          "interval"
+        ],
+        "additionalProperties": false
+      },
+      "RecurringItem": {
+        "type": "object",
+        "properties": {
+          "recordId": {
+            "$ref": "#/components/schemas/RecordId"
+          },
+          "title": {
+            "type": "string"
+          },
+          "typeKey": {
+            "$ref": "#/components/schemas/TypeKey"
+          },
+          "homeModule": {
+            "$ref": "#/components/schemas/LifeModule"
+          },
+          "lifecycleState": {
+            "type": "string",
+            "enum": [
+              "active",
+              "ending"
+            ]
+          },
+          "price": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyAmount"
+              }
+            ]
+          },
+          "cycle": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecurringCycle"
+              }
+            ]
+          },
+          "nextRenewalOn": {
+            "nullable": true,
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "monthly": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyAmount"
+              }
+            ]
+          },
+          "yearly": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyAmount"
+              }
+            ]
+          },
+          "isCounted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "recordId",
+          "title",
+          "typeKey",
+          "homeModule",
+          "lifecycleState",
+          "price",
+          "cycle",
+          "nextRenewalOn",
+          "monthly",
+          "yearly",
+          "isCounted"
+        ],
+        "additionalProperties": false
+      },
+      "RecurringAreaTotals": {
+        "type": "object",
+        "properties": {
+          "homeModule": {
+            "$ref": "#/components/schemas/LifeModule"
+          },
+          "monthly": {
+            "$ref": "#/components/schemas/MoneySubtotal"
+          },
+          "yearly": {
+            "$ref": "#/components/schemas/MoneySubtotal"
+          }
+        },
+        "required": [
+          "homeModule",
+          "monthly",
+          "yearly"
+        ],
+        "additionalProperties": false
+      },
+      "RecurringView": {
+        "type": "object",
+        "properties": {
+          "mainCurrency": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CurrencyCode"
+              }
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecurringItem"
+            }
+          },
+          "monthly": {
+            "$ref": "#/components/schemas/MoneySubtotal"
+          },
+          "yearly": {
+            "$ref": "#/components/schemas/MoneySubtotal"
+          },
+          "byArea": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecurringAreaTotals"
+            }
+          },
+          "isApproximate": {
+            "type": "boolean"
+          },
+          "conversions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AppliedExchangeRate"
+            }
+          }
+        },
+        "required": [
+          "mainCurrency",
+          "items",
+          "monthly",
+          "yearly",
+          "byArea",
+          "isApproximate",
+          "conversions"
+        ],
+        "additionalProperties": false
+      },
+      "TrackClaimRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "referenceNumber": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "notes": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          },
+          "followUpOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "DisposalMethod": {
+        "type": "string",
+        "enum": [
+          "sold",
+          "given_away",
+          "discarded"
+        ]
+      },
+      "DisposeRequest": {
+        "type": "object",
+        "properties": {
+          "how": {
+            "$ref": "#/components/schemas/DisposalMethod"
+          },
+          "disposedOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "salePrice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyAmount"
+              }
+            ]
+          }
+        },
+        "required": [
+          "how"
+        ],
+        "additionalProperties": false
+      },
+      "Disposal": {
+        "type": "object",
+        "properties": {
+          "how": {
+            "$ref": "#/components/schemas/DisposalMethod"
+          },
+          "disposedOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "salePrice": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyAmount"
+              }
+            ]
+          }
+        },
+        "required": [
+          "how",
+          "disposedOn",
+          "salePrice"
+        ],
+        "additionalProperties": false
+      },
+      "ObligationToAskAbout": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/RecordId"
+          },
+          "title": {
+            "type": "string"
+          },
+          "typeKey": {
+            "$ref": "#/components/schemas/TypeKey"
+          },
+          "lifecycleState": {
+            "$ref": "#/components/schemas/LifecycleState"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "typeKey",
+          "lifecycleState"
+        ],
+        "additionalProperties": false
+      },
+      "DisposalState": {
+        "type": "object",
+        "properties": {
+          "disposal": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Disposal"
+              }
+            ]
+          },
+          "toAskAbout": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ObligationToAskAbout"
+            }
+          }
+        },
+        "required": [
+          "disposal",
+          "toAskAbout"
+        ],
+        "additionalProperties": false
+      },
+      "Disposed": {
+        "type": "object",
+        "properties": {
+          "record": {
+            "$ref": "#/components/schemas/Record"
+          },
+          "disposal": {
+            "$ref": "#/components/schemas/Disposal"
+          },
+          "toAskAbout": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ObligationToAskAbout"
+            }
+          }
+        },
+        "required": [
+          "record",
+          "disposal",
+          "toAskAbout"
+        ],
+        "additionalProperties": false
+      },
+      "MaintenanceKind": {
+        "type": "string",
+        "enum": [
+          "maintenance",
+          "repair"
+        ]
+      },
+      "LogMaintenanceRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "kind": {
+            "$ref": "#/components/schemas/MaintenanceKind"
+          },
+          "doneOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "details": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          },
+          "cost": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyAmount"
+              }
+            ]
+          },
+          "doneById": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecordId"
+              }
+            ]
+          }
+        },
+        "required": [
+          "title",
+          "kind",
+          "doneOn"
+        ],
+        "additionalProperties": false
+      },
+      "MaintenanceLogged": {
+        "type": "object",
+        "properties": {
+          "maintenance": {
+            "$ref": "#/components/schemas/Record"
+          },
+          "cost": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Record"
+              }
+            ]
+          }
+        },
+        "required": [
+          "maintenance",
+          "cost"
+        ],
+        "additionalProperties": false
+      },
+      "WarrantyStatus": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "under_warranty"
+                ]
+              },
+              "endsOn": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "endsOn"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "past_warranty"
+                ]
+              },
+              "endsOn": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "endsOn"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "not_recorded"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ended_with_item"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        ]
       }
     }
   }

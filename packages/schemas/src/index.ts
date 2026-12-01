@@ -9,6 +9,13 @@ export {
   type DateHint,
   type Inbox,
 } from './capture/capture.js';
+export {
+  DOCUMENT_VIEWS,
+  DocumentListQuerySchema,
+  DocumentViewSchema,
+  type DocumentListQuery,
+  type DocumentView,
+} from './documents/document-list-query.js';
 export { FileIdSchema } from './files/file-id.js';
 export { FileLinkSchema, type FileLink } from './files/file-link.js';
 export {
@@ -142,15 +149,20 @@ export {
   type RecordList,
   type RecordView,
 } from './records/record.js';
+export { CurrencyCodeSchema, isKnownCurrency, type CurrencyCode } from './money/currency-code.js';
 export {
+  CycleCostSchema,
   FieldKeySchema,
   MAX_REMINDER_DAYS_BEFORE,
+  MoneyFieldSchema,
   ReminderRuleSchema,
   TypeDefinitionSchema,
   TypeListSchema,
+  type CycleCost,
   type DateOrder,
   type FieldDefinition,
   type FieldKind,
+  type MoneyField,
   type ReminderRule,
   type TypeDefinition,
   type TypeList,
@@ -213,3 +225,80 @@ export {
   type RecentChange,
   type SetAreaCardsRequest,
 } from './overview/overview.js';
+export {
+  AppliedExchangeRateSchema,
+  CostOfOwnershipSchema,
+  IncludedCostSchema,
+  MoneySubtotalSchema,
+  type CostOfOwnership,
+} from './insights/cost-of-ownership.js';
+export {
+  CoverRecordSchema,
+  CoverageSchema,
+  PossibleCoverSchema,
+  type Coverage,
+} from './insights/coverage.js';
+export { MoneyAmountSchema, type MoneyAmount } from './money/money-amount.js';
+export {
+  ProjectedMoneyRecordSchema,
+  ProjectedMoneySchema,
+  type ProjectedMoney,
+  type ProjectedMoneyRecord,
+} from './money/projected-money.js';
+export { isCurrencyField } from './records/is-currency-field.js';
+export { moneyFieldOf } from './records/money-field-of.js';
+export {
+  CancellationStartedSchema,
+  type CancellationStarted,
+} from './subscriptions/cancellation.js';
+export {
+  AddedFromChecklistSchema,
+  AddFromChecklistRequestSchema,
+  ChecklistCategorySchema,
+  ChecklistSchema,
+  MAX_CHECKLIST_SERVICES,
+  type AddedFromChecklist,
+  type AddFromChecklistRequest,
+  type Checklist,
+} from './subscriptions/checklist.js';
+export {
+  PriceHistorySchema,
+  PriceSinceSchema,
+  YearOnYearChangeSchema,
+  type PriceHistory,
+} from './subscriptions/price-history.js';
+export {
+  RecurringAreaTotalsSchema,
+  RecurringCycleSchema,
+  RecurringItemSchema,
+  RecurringViewSchema,
+  type RecurringItem,
+  type RecurringView,
+} from './subscriptions/recurring-view.js';
+export { MAX_RECORD_TITLE_LENGTH } from './records/record-title.js';
+export { TrackClaimRequestSchema, type TrackClaimRequest } from './assets/claim.js';
+export {
+  DISPOSAL_METHODS,
+  DisposalMethodSchema,
+  DisposalSchema,
+  DisposalStateSchema,
+  DisposeRequestSchema,
+  DisposedSchema,
+  ObligationToAskAboutSchema,
+  type Disposal,
+  type DisposalMethod,
+  type DisposalState,
+  type Disposed,
+  type DisposeRequest,
+  type ObligationToAskAbout,
+} from './assets/disposal.js';
+export {
+  LogMaintenanceRequestSchema,
+  MAINTENANCE_KINDS,
+  MaintenanceKindSchema,
+  MaintenanceLoggedSchema,
+  type LogMaintenanceRequest,
+  type MaintenanceKind,
+  type MaintenanceLogged,
+} from './assets/maintenance.js';
+export { WarrantyStatusSchema, type WarrantyStatus } from './assets/warranty-status.js';

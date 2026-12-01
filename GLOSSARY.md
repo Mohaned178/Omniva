@@ -24,9 +24,29 @@ _Avoid_: Status (too vague), stage
 The lifecycle state of an Item that is no longer owned: sold, given away or discarded.
 _Avoid_: Deleted, removed, archived
 
+**Disposal**:
+What the user does to an Item that is no longer theirs: they say whether it was sold, given away or discarded, with the sale price if it was sold, and it becomes Disposed. Omniva then asks about each Obligation linked to the Item ("Have you cancelled the insurance?") and marks it ended only when the user confirms; until then the Obligation and its reminders stay as they were. The Item's own Key dates and the reminders of its warranty end with it.
+_Avoid_: Closing, write-off, deletion
+
+**Warranty status**:
+Whether an Item is under warranty today, read from the date its warranty ends: under warranty until that date, past it, not recorded, or ended with the Item once it is Disposed.
+_Avoid_: Guarantee status, coverage
+
+**Maintenance**:
+A service or repair done to an Item, logged as an Event that maintains it, with what it cost as a Money record that costs the Item and the Person who did it, if the user says so. A repair that is still to be done is a Task that maintains the Item.
+_Avoid_: Service record, repair ticket
+
+**Claim**:
+A request to a warranty or an insurer, tracked as a Task linked to the Item it is about, with the user's notes (such as the reference number) and a follow-up date. Omniva prepares and tracks a claim; it never files one.
+_Avoid_: Case, ticket, claim record
+
 **Ending**:
 The lifecycle state of an Obligation whose cancellation is pending until the user confirms it has really ended.
 _Avoid_: Cancelled, closing
+
+**Cancellation**:
+What the user starts on an Obligation to stop it: Omniva shows how to cancel from the user's own notes on the record, creates a Task to do it and marks the Obligation Ending. It becomes ended only when the user confirms it; the user can also withdraw it, and the Obligation is active again.
+_Avoid_: Unsubscribe, termination
 
 **Expired**:
 The lifecycle state of a Document or Obligation whose action-required renewal date has passed, until the user enters the new date. Omniva does not claim it has ended.
@@ -89,6 +109,14 @@ _Avoid_: File, attachment, upload
 **Stored file**:
 The bytes of one uploaded file, kept apart from the database, attached to one record and scanned for malware before anyone can open it. It is scanning, available or infected; an infected file is thrown away and the user is told. A Document is a record about a file, while any record can have stored files attached.
 _Avoid_: Attachment, blob, upload
+
+**Smart view**:
+A saved question over Documents that answers by what they are, never by where they were put: expiring soon (valid, with an expiry within the next 90 days), without a link (connected to no record, a Holder not counting as a connection) and recently added. Omniva has no folder tree.
+_Avoid_: Folder, filter, collection
+
+**Document pack**:
+The available stored files of one record and of the Documents linked to it, downloaded together as one ZIP: a claim pack from an Item, a trip pack from a Plan.
+_Avoid_: Bundle, export
 
 **Identity document**:
 A Document that identifies a person and usually expires, such as a passport, ID card or driving licence. Its home module is Documents & Files.
@@ -287,6 +315,26 @@ _Avoid_: Safe, locker, secure folder
 **Insight**:
 A fact Omniva derives from records and shows in context, such as a cost of ownership or a yearly total. It always states what it includes.
 _Avoid_: Analytics, report, stat
+
+**Cost of ownership**:
+An Insight on a record: what it costs, summed from the Money records and Obligations that cost it. It names what it includes, labels the projected parts, and is marked approximate when any part was converted.
+_Avoid_: Total cost, TCO, expenses
+
+**All recurring**:
+The view of every Obligation in use across modules (subscriptions, insurance, rent or mortgage, utilities, loans, memberships) with monthly and yearly totals and a timeline of renewals. Each commitment counts at its current price, as often as its cycle repeats, until it is ended; one with no price or cycle yet is listed and said not to be counted. A Free trial is not in it, having an end and no cycle.
+_Avoid_: Subscriptions overview, bills list
+
+**Price history**:
+The prices an Obligation has had, oldest first, starting from the price it was first recorded at, read from the record's own history, so each is dated by the day the user recorded it, not the day it took effect. Its year-on-year change compares today's price with the one a year ago, in the same currency; a price that was only first set is not a change.
+_Avoid_: Price log, price update
+
+**Checklist**:
+The common categories and named services Omniva offers so many subscriptions can be added at once. It holds names only, never prices; each service ticked becomes a Subscription with no price yet.
+_Avoid_: Catalogue, template
+
+**Exchange rate**:
+The rate an amount is converted at into the main currency, kept with the date it was published and where it came from. Any amount converted with one is approximate.
+_Avoid_: FX rate, conversion rate
 
 ## People and access
 

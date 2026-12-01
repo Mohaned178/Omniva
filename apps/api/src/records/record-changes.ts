@@ -4,6 +4,7 @@ import type {
   ActivityAction,
   CreateRecordRequest,
   FieldChange,
+  LifecycleState,
   RecordView,
   TypeDefinition,
   UpdateRecordRequest,
@@ -14,9 +15,12 @@ import type { DatabaseTransaction } from '../platform/database/database-transact
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
 import { changedRecordOf, isUnchanged } from './changed-record.js';
 import { fieldChangesOf } from './record-field-changes.js';
+import { LifecycleChangeRefused } from './errors/lifecycle-change-refused.js';
+import { MeCannotBeArchived } from './errors/me-cannot-be-archived.js';
 import { UnknownType } from './errors/unknown-type.js';
 import { assertPlausibleDates } from './key-dates/plausible-dates.js';
 import { KeyDateCollection } from './key-dates/key-date-collection.js';
+import { lockRecord } from './lock-record.js';
 import { RecordChangeLog } from './record-change-log.js';
 import { keptRecurrenceOf, recurrenceColumnsOf } from './recurrence/kept-recurrence.js';
 import { recurrenceForChange } from './recurrence/recurrence-for-change.js';
@@ -50,12 +54,12 @@ export class RecordChanges {
   /** Creates a record of a Type; it lives in the Type's home module from the start. */
   async create(access: WorkspaceAccess, request: CreateRecordRequest): Promise<RecordView> {
     return this.database.$scopedTransaction(access, (transaction) =>
-      this.createWithin(transaction, access, request),
+      this.createIn(transaction, access, request),
     );
   }
 
-  /** Creates the record inside the caller's transaction, so it commits or fails with the caller's work. */
-  async createWithin(
+  /** As `create`, inside the caller's transaction, so it is saved with what else the caller does. */
+  async createIn(
     transaction: DatabaseTransaction,
     access: WorkspaceAccess,
     request: CreateRecordRequest,
@@ -98,6 +102,56 @@ export class RecordChanges {
     });
     await this.noteChange(transaction, access, record, 'created');
     return toRecordView(record);
+  }
+
+  /**
+   * Moves a record to the lifecycle state `decide` picks for the one it is in, as the member's
+   * own change, inside the caller's transaction. The record is locked first, so two changes
+   * never cross; `decide` returning nothing means the change does not apply, which is refused,
+   * and returning the state it is in leaves it as it is.
+   */
+  async changeLifecycleState(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    recordId: string,
+    decide: (current: LifecycleState | null) => LifecycleState | undefined,
+  ): Promise<RecordView> {
+    await lockRecord(transaction, access.workspaceId, recordId);
+    const stored = await storedRecordOf(transaction, access, recordId);
+    const to = decide(stored.lifecycleState);
+    if (to === undefined)
+      throw new LifecycleChangeRefused('The record is not in a state this applies to.');
+    // Staying where it is changes nothing, so nothing is noted.
+    if (to === stored.lifecycleState) return toRecordView(stored);
+    const record = await transaction.record.update({
+      where: { id: recordId },
+      data: { lifecycleState: to, updatedAt: this.clock.now() },
+      select: STORED_RECORD_SELECT,
+    });
+    await this.noteChange(transaction, access, record, 'updated', [
+      { field: 'lifecycleState', before: stored.lifecycleState, after: to },
+    ]);
+    return toRecordView(record);
+  }
+
+  /**
+   * Takes away the record's reminder rules, as the member's own change inside the caller's
+   * transaction, so none of its Key dates remind any more. A record without any is left as it is.
+   */
+  async stopRemindersIn(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    recordId: string,
+  ): Promise<void> {
+    await lockRecord(transaction, access.workspaceId, recordId);
+    const stored = await storedRecordOf(transaction, access, recordId);
+    if (toRecordView(stored).reminderRules.length === 0) return;
+    const record = await transaction.record.update({
+      where: { id: recordId },
+      data: { reminderRules: [], updatedAt: this.clock.now() },
+      select: STORED_RECORD_SELECT,
+    });
+    await this.noteChange(transaction, access, record, 'updated');
   }
 
   /**
@@ -169,6 +223,7 @@ export class RecordChanges {
     return this.database.$scopedTransaction(access, async (transaction) => {
       const existing = await storedRecordOf(transaction, access, recordId);
       if (existing.isArchived === isArchived) return toRecordView(existing);
+      if (isArchived) await this.assertNotMe(transaction, recordId);
       const record = await transaction.record.update({
         where: { id: recordId },
         data: { isArchived, updatedAt: this.clock.now() },
@@ -178,6 +233,15 @@ export class RecordChanges {
       await this.noteChange(transaction, access, record, action);
       return toRecordView(record);
     });
+  }
+
+  /** Me is a member's own Person record; it cannot be put away. */
+  private async assertNotMe(transaction: DatabaseTransaction, recordId: string): Promise<void> {
+    const member = await transaction.member.findFirst({
+      where: { personRecordId: recordId },
+      select: { id: true },
+    });
+    if (member) throw new MeCannotBeArchived('Me cannot be archived.');
   }
 
   /**

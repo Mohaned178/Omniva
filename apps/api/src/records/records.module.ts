@@ -3,6 +3,9 @@ import { HistoryModule } from '../history/history.module.js';
 import { AutomaticRecordChanges } from './automatic-record-changes.js';
 import { RecordChangeAnnouncer } from './change-notifications/record-change-announcer.js';
 import { CaptureRecords } from './capture-records.js';
+import { CoverRecords } from './cover-records.js';
+import { DocumentRecords } from './document-records.js';
+import { MoneyRecords } from './money-records.js';
 import { PersonRecords } from './person-records.js';
 import { RecordChangeLog } from './record-change-log.js';
 import { KeyDateCollection } from './key-dates/key-date-collection.js';
@@ -14,6 +17,7 @@ import { RecordLinks } from './links/record-links.js';
 import { RecordChanges } from './record-changes.js';
 import { RecordFileAttachments } from './record-file-attachments.js';
 import { RecordLibrary } from './record-library.js';
+import { RecordLookup } from './record-lookup.js';
 import { RecordSummaries } from './record-summaries.js';
 import { RecordsController } from './records.controller.js';
 import { TypeCatalog } from './type-catalog.js';
@@ -29,8 +33,11 @@ import { WorkspaceTypes } from './workspace-types.js';
     CaptureRecords,
     ConnectionSuggestionRules,
     ConnectionSuggestions,
+    CoverRecords,
+    DocumentRecords,
     KeyDateCollection,
     KeyDateReader,
+    MoneyRecords,
     PersonRecords,
     RecordChangeAnnouncer,
     RecordChangeLog,
@@ -38,6 +45,7 @@ import { WorkspaceTypes } from './workspace-types.js';
     RecordFileAttachments,
     RecordLibrary,
     RecordLinks,
+    RecordLookup,
     RecordSummaries,
     TypeCatalog,
     WorkspaceTypes,
@@ -46,9 +54,16 @@ import { WorkspaceTypes } from './workspace-types.js';
     AutomaticRecordChanges,
     CaptureRecords,
     ConnectionSuggestionRules,
+    CoverRecords,
+    DocumentRecords,
     KeyDateReader,
+    MoneyRecords,
     PersonRecords,
+    RecordChanges,
     RecordFileAttachments,
+    RecordLibrary,
+    RecordLinks,
+    RecordLookup,
     RecordSummaries,
     TypeCatalog,
   ],

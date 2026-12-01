@@ -252,7 +252,7 @@ describe('links between records', () => {
       });
     });
 
-    it('suggests nothing when no record fits, and leaves archived records out', async () => {
+    it('suggests no car when none fits, and leaves archived records out', async () => {
       const owner = await signedInUser(omniva);
       const ws = (await currentSessionOf(owner)).personalWorkspace.id;
       const { data: before } = await owner.api.GET(
@@ -268,8 +268,10 @@ describe('links between records', () => {
         { params: { path: { workspaceId: ws }, query: { typeKey: 'insurance_policy' } } },
       );
 
-      expect(before?.suggestions).toEqual([]);
-      expect(after?.suggestions).toEqual([]);
+      const carsIn = (list: typeof before) =>
+        list?.suggestions.find(({ ruleId }) => ruleId === 'insurance-covers-vehicle');
+      expect(carsIn(before)).toBeUndefined();
+      expect(carsIn(after)).toBeUndefined();
     });
 
     it('creates no link by itself', async () => {

@@ -119,6 +119,8 @@ model Workspace {
   /// Quiet hours, as minutes after local midnight; both null when the user keeps none.
   quietHoursStartsAt  Int?          @default(1320) @map("quiet_hours_starts_at") @db.SmallInt
   quietHoursEndsAt    Int?          @default(420) @map("quiet_hours_ends_at") @db.SmallInt
+  /// The ISO 4217 currency its totals are shown in; null until the user chooses one.
+  mainCurrency        String?       @map("main_currency")
 
   members            Member[]
   records            Record[]

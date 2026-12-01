@@ -1,5 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import type { CreateLinkRequest, LinkView, RecordLinks as RecordLinksView } from '@omniva/schemas';
+import type {
+  Block,
+  CreateLinkRequest,
+  LifecycleState,
+  LinkView,
+  RecordLinks as RecordLinksView,
+} from '@omniva/schemas';
 import type { Prisma } from '../../generated/prisma/client.js';
 import type { WorkspaceAccess } from '../../identity/workspace-access.js';
 import { Clock } from '../../platform/clock/clock.js';
@@ -7,7 +13,9 @@ import type { DatabaseTransaction } from '../../platform/database/database-trans
 import { ScopedDatabase } from '../../platform/database/scoped-database.js';
 import { LinkNotFound } from '../errors/link-not-found.js';
 import { LinkToItself } from '../errors/link-to-itself.js';
+import { PERSON_TYPE_KEY } from '../person-type.js';
 import { RecordChangeLog } from '../record-change-log.js';
+import { TypeCatalog } from '../type-catalog.js';
 import { storedRecordOf } from '../stored-record.js';
 import { LINKED_RECORD_SELECT } from './linked-record-select.js';
 
@@ -21,6 +29,20 @@ const LINK_SELECT = {
 
 type StoredLink = Prisma.LinkGetPayload<{ select: typeof LINK_SELECT }>;
 
+/** A record linked to another, with the state it is in. */
+export interface LinkedRecordInState {
+  readonly id: string;
+  readonly title: string;
+  readonly typeKey: string;
+  readonly lifecycleState: LifecycleState | null;
+}
+
+const LINKED_IN_STATE_SELECT = {
+  ...LINKED_RECORD_SELECT,
+  block: true,
+  lifecycleState: true,
+} as const satisfies Prisma.RecordSelect;
+
 /** A member linking records of their workspace, and seeing every link from either side. */
 @Injectable()
 export class RecordLinks {
@@ -28,22 +50,61 @@ export class RecordLinks {
     private readonly database: ScopedDatabase,
     private readonly changeLog: RecordChangeLog,
     private readonly clock: Clock,
+    private readonly catalog: TypeCatalog,
   ) {}
 
   /** Every link of the record, whichever end it is, oldest first. */
   async list(access: WorkspaceAccess, recordId: string): Promise<RecordLinksView> {
-    return this.database.$scopedTransaction(access, async (transaction) => {
-      await storedRecordOf(transaction, access, recordId);
-      const links = await transaction.link.findMany({
-        where: {
-          workspaceId: access.workspaceId,
-          OR: [{ fromRecordId: recordId }, { toRecordId: recordId }],
-        },
-        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-        select: LINK_SELECT,
-      });
-      return { links: links.map((link) => viewFrom(link, recordId)) };
+    return this.database.$scopedTransaction(access, (transaction) =>
+      this.listIn(transaction, access, recordId),
+    );
+  }
+
+  /** As `list`, inside the caller's transaction. */
+  async listIn(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    recordId: string,
+  ): Promise<RecordLinksView> {
+    await storedRecordOf(transaction, access, recordId);
+    const links = await transaction.link.findMany({
+      where: {
+        workspaceId: access.workspaceId,
+        OR: [{ fromRecordId: recordId }, { toRecordId: recordId }],
+      },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      select: LINK_SELECT,
     });
+    return { links: links.map((link) => viewFrom(link, recordId)) };
+  }
+
+  /** The records of one building block linked to the record, whichever end they are, once each. */
+  async linkedOfBlockIn(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    recordId: string,
+    block: Block,
+  ): Promise<readonly LinkedRecordInState[]> {
+    await storedRecordOf(transaction, access, recordId);
+    const links = await transaction.link.findMany({
+      where: {
+        workspaceId: access.workspaceId,
+        OR: [
+          { fromRecordId: recordId, to: { block } },
+          { toRecordId: recordId, from: { block } },
+        ],
+      },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      select: {
+        fromRecordId: true,
+        from: { select: LINKED_IN_STATE_SELECT },
+        to: { select: LINKED_IN_STATE_SELECT },
+      },
+    });
+    const others = links.map((link) => (link.fromRecordId === recordId ? link.to : link.from));
+    return others
+      .filter(({ id }, index) => others.findIndex((other) => other.id === id) === index)
+      .map(({ id, title, typeKey, lifecycleState }) => ({ id, title, typeKey, lifecycleState }));
   }
 
   /**
@@ -53,15 +114,15 @@ export class RecordLinks {
   async create(
     access: WorkspaceAccess,
     recordId: string,
-    { toRecordId, relationship }: CreateLinkRequest,
+    request: CreateLinkRequest,
   ): Promise<LinkView> {
     return this.database.$scopedTransaction(access, (transaction) =>
-      this.createWithin(transaction, access, recordId, { toRecordId, relationship }),
+      this.createIn(transaction, access, recordId, request),
     );
   }
 
-  /** Makes the link inside the caller's transaction, so it commits or fails with the caller's work. */
-  async createWithin(
+  /** As `create`, inside the caller's transaction, so it is saved with what else the caller does. */
+  async createIn(
     transaction: DatabaseTransaction,
     access: WorkspaceAccess,
     recordId: string,
@@ -69,8 +130,11 @@ export class RecordLinks {
   ): Promise<LinkView> {
     if (toRecordId === recordId) throw new LinkToItself('A record cannot be linked to itself.');
     // Both ends are looked up in the workspace, so a record elsewhere is simply not found.
-    await storedRecordOf(transaction, access, recordId);
-    await storedRecordOf(transaction, access, toRecordId);
+    const from = await storedRecordOf(transaction, access, recordId);
+    const to = await storedRecordOf(transaction, access, toRecordId);
+    if (this.isHolderChange(from.typeKey, to.typeKey, relationship)) {
+      await this.releaseOtherHolders(transaction, access, recordId, toRecordId);
+    }
     const ends = { workspaceId: access.workspaceId, fromRecordId: recordId, toRecordId };
     const made = await transaction.link.createManyAndReturn({
       data: [{ ...ends, relationship }],
@@ -83,6 +147,38 @@ export class RecordLinks {
     });
     if (made.length > 0) await this.note(transaction, access, 'linked', link);
     return viewFrom(link, recordId);
+  }
+
+  /** Setting the Holder of an Identity document: it involves one Person (GLOSSARY.md, Holder). */
+  private isHolderChange(fromTypeKey: string, toTypeKey: string, relationship: string): boolean {
+    return (
+      relationship === 'involves' &&
+      toTypeKey === PERSON_TYPE_KEY &&
+      this.catalog.find(fromTypeKey)?.hasHolder === true
+    );
+  }
+
+  /** A new Holder replaces the old: the record's other `involves` links to a Person go. */
+  private async releaseOtherHolders(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    recordId: string,
+    holderId: string,
+  ): Promise<void> {
+    const others = await transaction.link.findMany({
+      where: {
+        workspaceId: access.workspaceId,
+        fromRecordId: recordId,
+        relationship: 'involves',
+        toRecordId: { not: holderId },
+        to: { typeKey: PERSON_TYPE_KEY },
+      },
+      select: LINK_SELECT,
+    });
+    for (const old of others) {
+      await transaction.link.delete({ where: { id: old.id } });
+      await this.note(transaction, access, 'unlinked', old);
+    }
   }
 
   /** Removes a link of the record; both of its records stop showing it. */

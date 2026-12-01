@@ -31,6 +31,8 @@ type IsolationCase = (victim: Victim, omniva: OmnivaHarness) => Promise<Target>;
 const INTRUDERS_PASSWORD = 'an intruder chose this password';
 /** A time zone few would choose, so finding it in a response gives the victim's settings away. */
 const VICTIMS_TIME_ZONE = 'Pacific/Chatham';
+/** A currency few would choose, so finding it in a response gives the victim's settings away. */
+const VICTIMS_MAIN_CURRENCY = 'ISK';
 
 /** The victim's workspace settings, made their own, and a check that they stay so. */
 async function settingsOf({ user, session }: Victim) {
@@ -38,6 +40,7 @@ async function settingsOf({ user, session }: Victim) {
   const chosen = {
     timeZone: VICTIMS_TIME_ZONE,
     quietHours: { startsAt: '21:17', endsAt: '05:43' },
+    mainCurrency: VICTIMS_MAIN_CURRENCY,
   };
   await user.api.PUT('/v1/workspaces/{workspaceId}/settings', {
     params: { path: params },
@@ -45,7 +48,7 @@ async function settingsOf({ user, session }: Victim) {
   });
   return {
     params,
-    secrets: [VICTIMS_TIME_ZONE, '21:17'],
+    secrets: [VICTIMS_TIME_ZONE, '21:17', VICTIMS_MAIN_CURRENCY],
     expectUnharmed: async () => {
       const { data } = await user.api.GET('/v1/workspaces/{workspaceId}/settings', {
         params: { path: params },
@@ -112,6 +115,99 @@ async function vehicleOf({ user, session }: Victim): Promise<VictimsVehicle> {
     },
   };
 }
+
+/** A car with a purchase and a loan costing it, whose titles and amounts only the victim knows. */
+async function costlyCarOf({ user, session }: Victim) {
+  const workspaceId = session.personalWorkspace.id;
+  const unique = randomUUID();
+  const titles = {
+    car: `Victim's car ${unique}`,
+    purchase: `Purchase ${unique}`,
+    loan: `Loan ${unique}`,
+  };
+  const create = async (
+    typeKey: string,
+    title: string,
+    fields: Record<string, string | number>,
+  ) => {
+    const { data } = await user.api.POST('/v1/workspaces/{workspaceId}/records', {
+      params: { path: { workspaceId } },
+      body: {
+        typeKey,
+        title,
+        fields,
+        ...(typeKey === 'loan' && { recurrence: { rule: 'FREQ=MONTHLY', isAutoRenewing: true } }),
+      },
+    });
+    if (!data) throw new Error('The victim’s record was not created');
+    return data.id;
+  };
+  const carId = await create('vehicle', titles.car, {});
+  const purchase = await create('cost', titles.purchase, { amount: 7_654_321, currency: 'EUR' });
+  const loanId = await create('loan', titles.loan, {
+    monthlyPayment: 1_234_567,
+    currency: 'EUR',
+    nextPaymentOn: '2027-04-01',
+  });
+  for (const from of [purchase, loanId]) {
+    await user.api.POST('/v1/workspaces/{workspaceId}/records/{recordId}/links', {
+      params: { path: { workspaceId, recordId: from } },
+      body: { toRecordId: carId, relationship: 'costs' },
+    });
+  }
+  return {
+    workspaceId,
+    carId,
+    loanId,
+    secrets: [...Object.values(titles), '7654321', '1234567'],
+  };
+}
+
+interface VictimsSubscription {
+  readonly params: { readonly workspaceId: string; readonly recordId: string };
+  /** Its content, which no response to anyone else may contain. */
+  readonly secrets: readonly string[];
+  /** Fails when the subscription is no longer active, or a Task was made for it. */
+  readonly expectUnharmed: () => Promise<void>;
+}
+
+/** Gives the victim a subscription with a title, price and cancellation notes only they know. */
+async function subscriptionOf({ user, session }: Victim): Promise<VictimsSubscription> {
+  const workspaceId = session.personalWorkspace.id;
+  const title = `Victim's streaming ${randomUUID()}`;
+  const howToCancel = `Cancel by phone ${randomUUID()}`;
+  const { data: subscription } = await user.api.POST('/v1/workspaces/{workspaceId}/records', {
+    params: { path: { workspaceId } },
+    body: {
+      typeKey: 'subscription',
+      title,
+      fields: { cost: 7_654_321, currency: 'EUR', renewsOn: '2027-04-01', howToCancel },
+      recurrence: { rule: 'FREQ=MONTHLY', isAutoRenewing: true },
+    },
+  });
+  if (!subscription) throw new Error('The victim’s subscription was not created');
+  const params = { workspaceId, recordId: subscription.id };
+  return {
+    params,
+    secrets: [title, howToCancel, '7654321'],
+    expectUnharmed: async () => {
+      const { data } = await user.api.GET('/v1/workspaces/{workspaceId}/records/{recordId}', {
+        params: { path: params },
+      });
+      expect(data?.lifecycleState).toBe('active');
+      const { data: tasks } = await user.api.GET('/v1/workspaces/{workspaceId}/records', {
+        params: { path: { workspaceId }, query: { module: 'productivity' } },
+      });
+      expect(tasks?.records.filter(({ typeKey }) => typeKey === 'task')).toEqual([]);
+    },
+  };
+}
+
+/** Aims an endpoint that names one record at the victim's subscription. */
+const atVictimsSubscription: IsolationCase = async (victim) => {
+  const { params, secrets, expectUnharmed } = await subscriptionOf(victim);
+  return { params, secrets, expectUnharmed };
+};
 
 async function historyOf(user: Visitor, path: VictimsVehicle['params']): Promise<unknown> {
   const { data } = await user.api.GET('/v1/workspaces/{workspaceId}/records/{recordId}/history', {
@@ -348,6 +444,53 @@ async function linkedCarOf({ user, session }: Victim): Promise<VictimsLink> {
     secrets: [carTitle, policyTitle],
     expectUnharmed: async () => {
       expect(await linksNow()).toEqual(linksBefore);
+    },
+  };
+}
+
+interface VictimsDisposedCar {
+  readonly params: {
+    readonly workspaceId: string;
+    readonly recordId: string;
+    readonly obligationId: string;
+  };
+  /** Their titles, which no response to anyone else may contain. */
+  readonly secrets: readonly string[];
+  /** Fails when the insurance the victim is still to be asked about was ended by anyone else. */
+  readonly expectUnharmed: () => Promise<void>;
+}
+
+/** Gives the victim a sold car, and the policy covering it that they have yet to say has ended. */
+async function disposedCarOf({ user, session }: Victim): Promise<VictimsDisposedCar> {
+  const workspaceId = session.personalWorkspace.id;
+  const carTitle = `Victim's sold car ${randomUUID()}`;
+  const policyTitle = `Victim's car policy ${randomUUID()}`;
+  const create = async (typeKey: string, title: string) => {
+    const { data } = await user.api.POST('/v1/workspaces/{workspaceId}/records', {
+      params: { path: { workspaceId } },
+      body: { typeKey, title, fields: {} },
+    });
+    if (!data) throw new Error(`The victim’s ${typeKey} was not created`);
+    return data.id;
+  };
+  const recordId = await create('vehicle', carTitle);
+  const obligationId = await create('insurance_policy', policyTitle);
+  await user.api.POST('/v1/workspaces/{workspaceId}/records/{recordId}/links', {
+    params: { path: { workspaceId, recordId: obligationId } },
+    body: { toRecordId: recordId, relationship: 'covers' },
+  });
+  await user.api.POST('/v1/workspaces/{workspaceId}/records/{recordId}/disposal', {
+    params: { path: { workspaceId, recordId } },
+    body: { how: 'sold', salePrice: { minorUnits: 7_654_321, currency: 'EUR' } },
+  });
+  return {
+    params: { workspaceId, recordId, obligationId },
+    secrets: [carTitle, policyTitle, '7654321'],
+    expectUnharmed: async () => {
+      const { data } = await user.api.GET('/v1/workspaces/{workspaceId}/records/{recordId}', {
+        params: { path: { workspaceId, recordId: obligationId } },
+      });
+      expect(data?.lifecycleState).toBe('active');
     },
   };
 }
@@ -696,6 +839,103 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
       secrets,
       expectUnharmed,
     };
+  },
+
+  // What the victim's loan projects, and what their car costs, stay theirs.
+  getProjectedMoney: async (victim) => {
+    const { loanId, workspaceId, secrets } = await costlyCarOf(victim);
+    return { params: { workspaceId, recordId: loanId }, secrets };
+  },
+  getCostOfOwnership: async (victim) => {
+    const { carId, workspaceId, secrets } = await costlyCarOf(victim);
+    return { params: { workspaceId, recordId: carId }, secrets };
+  },
+
+  // What covers the victim's things, and the titles of their policies and property, stay theirs.
+  getCoverage: async ({ user, session }) => {
+    const workspaceId = session.personalWorkspace.id;
+    const unique = randomUUID();
+    const create = async (typeKey: string, title: string) => {
+      const { data } = await user.api.POST('/v1/workspaces/{workspaceId}/records', {
+        params: { path: { workspaceId } },
+        body: { typeKey, title, fields: {} },
+      });
+      if (!data) throw new Error('The victim’s record was not created');
+      return data.id;
+    };
+    const titles = {
+      flat: `Victim's flat ${unique}`,
+      policy: `Victim's policy ${unique}`,
+      washer: `Victim's washer ${unique}`,
+    };
+    const flat = await create('property', titles.flat);
+    const policy = await create('insurance_policy', titles.policy);
+    const washer = await create('appliance', titles.washer);
+    for (const [fromId, toId, relationship] of [
+      [policy, flat, 'covers'],
+      [washer, flat, 'located_at'],
+    ] as const) {
+      await user.api.POST('/v1/workspaces/{workspaceId}/records/{recordId}/links', {
+        params: { path: { workspaceId, recordId: fromId } },
+        body: { toRecordId: toId, relationship },
+      });
+    }
+    return { params: { workspaceId, recordId: washer }, secrets: Object.values(titles) };
+  },
+
+  // What the victim is committed to, what it costs and how to cancel it stay theirs, and no one
+  // else can start, confirm or withdraw a cancellation or add subscriptions to their workspace.
+  getRecurring: async (victim) => {
+    const { params, secrets } = await subscriptionOf(victim);
+    return { params: { workspaceId: params.workspaceId }, secrets };
+  },
+  getSubscriptionChecklist: (victim) =>
+    Promise.resolve({ params: { workspaceId: victim.session.personalWorkspace.id } }),
+  addSubscriptionsFromChecklist: (victim) => {
+    const workspaceId = victim.session.personalWorkspace.id;
+    return Promise.resolve({
+      params: { workspaceId },
+      body: { services: [{ categoryKey: 'streaming', name: 'Netflix' }] },
+      expectUnharmed: async () => {
+        const { data } = await victim.user.api.GET('/v1/workspaces/{workspaceId}/recurring', {
+          params: { path: { workspaceId } },
+        });
+        expect(data?.items).toEqual([]);
+      },
+    });
+  },
+  getPriceHistory: atVictimsSubscription,
+  startCancellation: atVictimsSubscription,
+  confirmCancellation: atVictimsSubscription,
+  withdrawCancellation: atVictimsSubscription,
+
+  // An item's warranty, upkeep, claims and disposal stay its owner's: no one else can read them,
+  // log work on the item, track a claim for it, dispose of it or say its policy has ended.
+  getWarrantyStatus: atVictimsVehicle(),
+  logMaintenance: atVictimsVehicle({
+    title: 'Planted repair',
+    kind: 'repair',
+    doneOn: '2027-01-01',
+    cost: { minorUnits: 100, currency: 'EUR' },
+  }),
+  trackClaim: atVictimsVehicle({ title: 'Planted claim', followUpOn: '2027-04-01' }),
+  disposeOfItem: atVictimsVehicle({ how: 'sold' }),
+  getDisposal: atVictimsVehicle(),
+  confirmObligationEnded: disposedCarOf,
+
+  // The victim's documents, smart views and packs of files stay theirs.
+  listDocuments: async (victim) => {
+    const workspaceId = victim.session.personalWorkspace.id;
+    const title = `Victim's passport ${randomUUID()}`;
+    await victim.user.api.POST('/v1/workspaces/{workspaceId}/records', {
+      params: { path: { workspaceId } },
+      body: { typeKey: 'passport', title, fields: {} },
+    });
+    return { params: { workspaceId }, query: { view: 'without_link' }, secrets: [title] };
+  },
+  downloadRecordDocumentPack: async (victim) => {
+    const { params, recordId, secrets, expectUnharmed } = await fileOf(victim);
+    return { params: { workspaceId: params.workspaceId, recordId }, secrets, expectUnharmed };
   },
 
   // The victim's Activity Timeline names their records, which no one else may see.

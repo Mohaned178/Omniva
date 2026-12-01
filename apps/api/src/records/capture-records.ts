@@ -48,7 +48,7 @@ export class CaptureRecords {
     access: WorkspaceAccess,
     request: CreateRecordRequest,
   ): Promise<RecordView> {
-    return this.changes.createWithin(transaction, access, request);
+    return this.changes.createIn(transaction, access, request);
   }
 
   async link(
@@ -60,7 +60,7 @@ export class CaptureRecords {
       readonly relationship: Relationship;
     },
   ): Promise<void> {
-    await this.links.createWithin(transaction, access, link.fromRecordId, {
+    await this.links.createIn(transaction, access, link.fromRecordId, {
       toRecordId: link.toRecordId,
       relationship: link.relationship,
     });

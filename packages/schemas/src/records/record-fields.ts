@@ -1,5 +1,8 @@
 import { parseDateValue, parseTimedValue } from '@omniva/domain-rules';
 import { z } from 'zod';
+import { CurrencyCodeSchema } from '../money/currency-code.js';
+import { isCurrencyField } from './is-currency-field.js';
+import { moneyFieldOf } from './money-field-of.js';
 import type { FieldKind, TypeDefinition } from './type-definition.js';
 
 const MAX_TEXT_FIELD_LENGTH = 500;
@@ -38,7 +41,12 @@ const KEY_DATE_SCHEMAS: Readonly<Record<'date' | 'datetime', z.ZodType<string>>>
     .refine((text) => parseDateValue(text) !== undefined || parseTimedValue(text) !== undefined),
 };
 
+/** Money is counted in whole minor units, so the sum of any two amounts stays exact. */
+const MONEY_AMOUNT_SCHEMA = z.int();
+
 function schemaOf(definition: TypeDefinition, key: string, kind: FieldKind) {
+  if (moneyFieldOf(definition, key) !== undefined) return MONEY_AMOUNT_SCHEMA;
+  if (isCurrencyField(definition, key)) return CurrencyCodeSchema;
   if (definition.keyDateFields.includes(key) && (kind === 'date' || kind === 'datetime')) {
     return KEY_DATE_SCHEMAS[kind];
   }
@@ -54,9 +62,21 @@ export function recordFieldsSchemaFor(
   definition: TypeDefinition,
 ): z.ZodType<RecordFields, RecordFields> {
   // The shape is only known at run time, so the inferred type is widened to the fields' own.
-  return z.strictObject(
-    Object.fromEntries(
-      definition.fields.map(({ key, kind }) => [key, schemaOf(definition, key, kind).optional()]),
-    ),
-  ) as z.ZodType<RecordFields, RecordFields>;
+  return z
+    .strictObject(
+      Object.fromEntries(
+        definition.fields.map(({ key, kind }) => [key, schemaOf(definition, key, kind).optional()]),
+      ),
+    )
+    .superRefine((fields, context) => {
+      for (const { amountField, currencyField } of definition.moneyFields ?? []) {
+        if (fields[amountField] !== undefined && fields[currencyField] === undefined) {
+          context.addIssue({
+            code: 'custom',
+            path: [currencyField],
+            message: 'An amount of money needs its currency',
+          });
+        }
+      }
+    }) as unknown as z.ZodType<RecordFields, RecordFields>;
 }

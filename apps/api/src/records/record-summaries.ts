@@ -33,6 +33,19 @@ export class RecordSummaries {
     }));
   }
 
+  /** The titles of the records of a Type in use, which the archive has not put away. */
+  async titlesOfType(
+    transaction: DatabaseTransaction,
+    workspaceId: string,
+    typeKey: string,
+  ): Promise<readonly string[]> {
+    const records = await transaction.record.findMany({
+      where: { workspaceId, typeKey, isArchived: false },
+      select: { title: true },
+    });
+    return records.map(({ title }) => title);
+  }
+
   /**
    * The titles of the records asked for, by id, leaving out a member's own Person record: the
    * user did not make it, so it is not among the changes they made.

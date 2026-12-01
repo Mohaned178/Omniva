@@ -29,6 +29,8 @@ const RENT_OR_MORTGAGE: TypeDefinition = {
     { key: 'nextPaymentOn', kind: 'date' },
     { key: 'endsOn', kind: 'date' },
   ],
+  moneyFields: [{ amountField: 'monthlyPayment', currencyField: 'currency' }],
+  cycleCost: { amountField: 'monthlyPayment', endsOnField: 'endsOn' },
   keyDateFields: ['nextPaymentOn', 'endsOn'],
   recurringKeyDateField: 'nextPaymentOn',
   defaultReminderRules: [
@@ -51,6 +53,8 @@ const UTILITY: TypeDefinition = {
     { key: 'currency', kind: 'text' },
     { key: 'nextBillOn', kind: 'date' },
   ],
+  moneyFields: [{ amountField: 'amount', currencyField: 'currency' }],
+  cycleCost: { amountField: 'amount' },
   keyDateFields: ['nextBillOn'],
   recurringKeyDateField: 'nextBillOn',
   defaultReminderRules: [{ keyDateField: 'nextBillOn', daysBefore: PAYMENT_REMINDER_DAYS }],
