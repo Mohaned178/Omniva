@@ -1130,7 +1130,7 @@ export interface components {
             /** Format: email */
             address: string;
             /** @enum {string} */
-            status: "account" | "verified" | "pending";
+            status: "sign-in" | "verified" | "pending";
         };
         EmailForwarding: {
             /** Format: email */

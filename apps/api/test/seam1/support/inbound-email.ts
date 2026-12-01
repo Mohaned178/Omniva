@@ -12,8 +12,10 @@ export interface InboundAttachment {
 export interface InboundEmail {
   /** The forwarding address it was sent to. */
   readonly to: string;
-  /** The address that forwarded it, as the mail servers saw it. */
+  /** The address that forwarded it: its From header, and by default who sent it to Omniva. */
   readonly from: string;
+  /** Who sent it to Omniva, as the mail servers saw it, when that is not the From header. */
+  readonly envelopeSender?: string;
   readonly subject?: string;
   readonly body?: string;
   /** Its own id; a fresh one unless a test delivers the same email twice. */
@@ -50,7 +52,7 @@ export function signedInboundEmail(
       .update(timestamp + token)
       .digest('hex'),
     recipient: email.to,
-    sender: email.from,
+    sender: email.envelopeSender ?? email.from,
     from: email.from,
     subject: email.subject ?? '',
     'body-plain': email.body ?? '',

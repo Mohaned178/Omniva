@@ -11,15 +11,14 @@ export const ForwardingSenderIdSchema = z.uuid().meta({ id: 'ForwardingSenderId'
 const SenderAddressSchema = z.email().max(MAX_ADDRESS_LENGTH);
 
 /**
- * Where a sender stands: the address the user signed up with (always accepted), an address they
+ * Where a sender stands: the address the user signs in with (always accepted), an address they
  * added and confirmed, or one still waiting for its link to be followed.
  */
-export const ForwardingSenderStatusSchema = z.enum(['account', 'verified', 'pending']);
-export type ForwardingSenderStatus = z.infer<typeof ForwardingSenderStatusSchema>;
+const ForwardingSenderStatusSchema = z.enum(['sign-in', 'verified', 'pending']);
 
 export const ForwardingSenderSchema = z
   .object({
-    /** Null for the account's own address, which cannot be removed. */
+    /** Null for the address the user signs in with, which cannot be removed. */
     id: ForwardingSenderIdSchema.nullable(),
     address: z.email(),
     status: ForwardingSenderStatusSchema,

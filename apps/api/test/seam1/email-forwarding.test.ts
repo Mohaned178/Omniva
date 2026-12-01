@@ -53,12 +53,12 @@ describe('Email forwarding', () => {
   });
 
   describe('the senders it accepts', () => {
-    it('accepts the address the user signed up with from the start', async () => {
+    it('accepts the address the user signs in with from the start', async () => {
       const user = await signedInUser(omniva);
-      const { user: account } = await currentSessionOf(user);
+      const { user: signedIn } = await currentSessionOf(user);
 
       expect(await sendersOf(user)).toEqual([
-        { id: null, address: account.email, status: 'account' },
+        { id: null, address: signedIn.email, status: 'sign-in' },
       ]);
     });
 

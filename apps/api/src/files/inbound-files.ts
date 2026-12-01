@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { Readable } from 'node:stream';
 import { Injectable } from '@nestjs/common';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
@@ -7,6 +6,7 @@ import type { DatabaseTransaction } from '../platform/database/database-transact
 import { JobQueue } from '../platform/jobs/job-queue.js';
 import { FileStorage } from '../platform/storage/file-storage.js';
 import { fileSizeLimitBytes } from './file-size-limit.js';
+import { newObjectKey } from './new-object-key.js';
 import { FILE_SCAN_QUEUE, type FileScanJob } from './scan/file-scan-queue.js';
 
 const MAX_FILE_NAME_LENGTH = 255;
@@ -14,14 +14,14 @@ const NAMELESS_ATTACHMENT = 'attachment';
 const UNKNOWN_MEDIA_TYPE = 'application/octet-stream';
 
 /** A file that arrived with an email, as the provider handed it over. */
-export interface ReceivedAttachment {
+export interface EmailAttachment {
   readonly name: string;
   readonly mediaType: string;
   readonly content: Buffer;
 }
 
 /** An attachment whose bytes are in storage and which no file row refers to yet. */
-export interface StoredAttachment {
+export interface StoredEmailAttachment {
   readonly objectKey: string;
   readonly name: string;
   readonly mediaType: string;
@@ -48,8 +48,8 @@ export class InboundFiles {
   }
 
   /** Puts the bytes in storage under a random key, apart from the database. */
-  async store(workspaceId: string, attachment: ReceivedAttachment): Promise<StoredAttachment> {
-    const objectKey = `workspaces/${workspaceId}/${randomUUID()}`;
+  async store(workspaceId: string, attachment: EmailAttachment): Promise<StoredEmailAttachment> {
+    const objectKey = newObjectKey(workspaceId);
     const sizeBytes = attachment.content.length;
     await this.storage.put(objectKey, Readable.from(attachment.content), sizeBytes);
     return {
@@ -68,7 +68,7 @@ export class InboundFiles {
     transaction: DatabaseTransaction,
     access: WorkspaceAccess,
     captureId: string,
-    attachments: readonly StoredAttachment[],
+    attachments: readonly StoredEmailAttachment[],
   ): Promise<void> {
     for (const attachment of attachments) {
       const file = await transaction.storedFile.create({
@@ -91,7 +91,7 @@ export class InboundFiles {
   }
 
   /** Removes bytes no file refers to, as when the Capture could not be saved. */
-  async discard(attachments: readonly StoredAttachment[]): Promise<void> {
+  async discard(attachments: readonly StoredEmailAttachment[]): Promise<void> {
     await Promise.all(
       attachments.map(({ objectKey }) => this.storage.remove(objectKey).catch(() => undefined)),
     );

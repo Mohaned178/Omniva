@@ -11,7 +11,7 @@ import { AnyFilesInterceptor } from '@nestjs/platform-express';
 import { ApiConsumes, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ApiErrorSchema, InboundEmailSchema, type InboundEmail } from '@omniva/schemas';
 import { fileSizeLimitBytes } from '../../files/file-size-limit.js';
-import type { ReceivedAttachment } from '../../files/inbound-files.js';
+import type { EmailAttachment } from '../../files/inbound-files.js';
 import { ProviderWebhook } from '../../identity/provider-webhook.decorator.js';
 import { ApiZodResponse } from '../../platform/http/api-zod-response.js';
 import { ApiZodBody, ZodBody } from '../../platform/http/zod-body.js';
@@ -79,7 +79,7 @@ export class EmailIntakeController {
   }
 }
 
-function attachmentsIn(parts: readonly UploadedPart[]): ReceivedAttachment[] {
+function attachmentsIn(parts: readonly UploadedPart[]): EmailAttachment[] {
   return parts
     .filter(({ fieldname }) => fieldname.startsWith(ATTACHMENT_FIELD_PREFIX))
     .map((part) => ({

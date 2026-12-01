@@ -68,3 +68,4 @@ CREATE TABLE "rate_limit_window" (
 
     CONSTRAINT "rate_limit_window_pkey" PRIMARY KEY ("key", "window_start")
 );
+CREATE INDEX "rate_limit_window_window_start_idx" ON "rate_limit_window"("window_start");

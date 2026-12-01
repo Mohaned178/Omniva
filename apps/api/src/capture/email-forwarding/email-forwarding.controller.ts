@@ -17,8 +17,7 @@ import { CurrentUser } from '../../identity/current-user.decorator.js';
 import { ApiSchemaParam } from '../../platform/http/api-schema-param.js';
 import { ApiZodResponse } from '../../platform/http/api-zod-response.js';
 import { ApiZodBody, ZodBody } from '../../platform/http/zod-body.js';
-import { ForwardingAddresses } from './forwarding-addresses.js';
-import { ForwardingSenders } from './forwarding-senders.js';
+import { ForwardingSettings } from './forwarding-settings.js';
 
 const SENDER_ID_PARAM = 'senderId';
 
@@ -29,10 +28,7 @@ const SENDER_ID_PARAM = 'senderId';
 @ApiTags('capture')
 @Controller('email-forwarding')
 export class EmailForwardingController {
-  constructor(
-    private readonly addresses: ForwardingAddresses,
-    private readonly senders: ForwardingSenders,
-  ) {}
+  constructor(private readonly settings: ForwardingSettings) {}
 
   @Get()
   @Header('Cache-Control', 'no-store')
@@ -46,11 +42,7 @@ export class EmailForwardingController {
     schema: EmailForwardingSchema,
   })
   async getEmailForwarding(@CurrentUser() user: SignedInUser): Promise<EmailForwarding> {
-    const [forwardingAddress, senders] = await Promise.all([
-      this.addresses.of(user.userId),
-      this.senders.of(user),
-    ]);
-    return { forwardingAddress, senders };
+    return this.settings.of(user);
   }
 
   @Post('address')
@@ -65,7 +57,7 @@ export class EmailForwardingController {
     schema: ForwardingAddressSchema,
   })
   async changeForwardingAddress(@CurrentUser() user: SignedInUser): Promise<ForwardingAddress> {
-    return { forwardingAddress: await this.addresses.change(user.userId) };
+    return this.settings.replaceAddress(user);
   }
 
   @Post('senders')
@@ -89,8 +81,7 @@ export class EmailForwardingController {
     @CurrentUser() user: SignedInUser,
     @ZodBody(AddForwardingSenderRequestSchema) body: AddForwardingSenderRequest,
   ): Promise<EmailForwarding> {
-    const senders = await this.senders.add(user, body.address);
-    return { forwardingAddress: await this.addresses.of(user.userId), senders };
+    return this.settings.addSender(user, body.address);
   }
 
   @Post('senders/verify')
@@ -110,7 +101,7 @@ export class EmailForwardingController {
     @CurrentUser() user: SignedInUser,
     @ZodBody(VerifyForwardingSenderRequestSchema) body: VerifyForwardingSenderRequest,
   ): Promise<void> {
-    await this.senders.verify(user.userId, body.token);
+    await this.settings.verifySender(user, body.token);
   }
 
   @Delete(`senders/:${SENDER_ID_PARAM}`)
@@ -130,6 +121,6 @@ export class EmailForwardingController {
     @CurrentUser() user: SignedInUser,
     @Param(SENDER_ID_PARAM) senderId: string,
   ): Promise<void> {
-    await this.senders.remove(user.userId, senderId);
+    await this.settings.removeSender(user, senderId);
   }
 }

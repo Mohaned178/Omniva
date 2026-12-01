@@ -53,8 +53,8 @@ const EnvironmentSchema = z
      * (Mailgun's webhook signing key). Unset, the intake webhook refuses every email.
      */
     EMAIL_INTAKE_SIGNING_KEY: z.string().min(1).optional(),
-    /** The domain the provider receives forwarded email for. */
-    EMAIL_INTAKE_DOMAIN: z.string().min(1).default(DEFAULT_EMAIL_INTAKE_DOMAIN),
+    /** The domain the provider receives forwarded email for; required wherever sessions are shared. */
+    EMAIL_INTAKE_DOMAIN: z.string().min(1).optional(),
     /** The S3-compatible object storage uploaded files live in: MinIO locally, R2 in production. */
     FILE_STORAGE_ENDPOINT: z.url(),
     /**
@@ -78,6 +78,16 @@ const EnvironmentSchema = z
     ({ COOKIE_DOMAIN, API_PUBLIC_URL }) =>
       COOKIE_DOMAIN === undefined || new URL(API_PUBLIC_URL).protocol === 'https:',
     { path: ['API_PUBLIC_URL'], error: 'must be https when COOKIE_DOMAIN is set' },
+  )
+  // Forwarding addresses are made at this domain; the local default would hand out addresses
+  // no mail provider delivers.
+  .refine(
+    ({ COOKIE_DOMAIN, EMAIL_INTAKE_DOMAIN }) =>
+      COOKIE_DOMAIN === undefined || EMAIL_INTAKE_DOMAIN !== undefined,
+    {
+      path: ['EMAIL_INTAKE_DOMAIN'],
+      error: 'must be set when COOKIE_DOMAIN is set',
+    },
   );
 
 /** Settings read once from the environment at start-up. Also the DI token for them. */
@@ -130,7 +140,7 @@ export function loadAppConfig(
     cookieDomain: parsed.COOKIE_DOMAIN,
     emailEventsSigningKey: parsed.EMAIL_EVENTS_SIGNING_KEY,
     emailIntakeSigningKey: parsed.EMAIL_INTAKE_SIGNING_KEY,
-    emailIntakeDomain: parsed.EMAIL_INTAKE_DOMAIN.toLowerCase(),
+    emailIntakeDomain: (parsed.EMAIL_INTAKE_DOMAIN ?? DEFAULT_EMAIL_INTAKE_DOMAIN).toLowerCase(),
     fileStorage: {
       endpoint: parsed.FILE_STORAGE_ENDPOINT,
       publicEndpoint: parsed.FILE_STORAGE_PUBLIC_ENDPOINT ?? parsed.FILE_STORAGE_ENDPOINT,

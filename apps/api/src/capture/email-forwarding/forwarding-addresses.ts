@@ -21,7 +21,7 @@ export class ForwardingAddresses {
   ) {}
 
   /** The user's address; they get one the first time they ask. */
-  async of(userId: string): Promise<string> {
+  async forwardingAddressOf(userId: string): Promise<string> {
     const stored = await this.database.$scopedTransaction({ userId }, (tx) =>
       tx.forwardingAddress.upsert({
         where: { userId },
@@ -34,7 +34,7 @@ export class ForwardingAddresses {
   }
 
   /** Replaces the user's address with a new one; the old one stops working at once. */
-  async change(userId: string): Promise<string> {
+  async replace(userId: string): Promise<string> {
     const token = newToken();
     await this.database.$scopedTransaction({ userId }, (tx) =>
       tx.forwardingAddress.upsert({
@@ -47,7 +47,7 @@ export class ForwardingAddresses {
   }
 
   /** The user whose forwarding address this is, if any; a mistyped one belongs to no one. */
-  async ownerOf(address: string): Promise<string | undefined> {
+  async userOf(address: string): Promise<string | undefined> {
     const token = this.tokenOf(address);
     if (token === undefined) return undefined;
     const found = await this.database.$scopedTransaction({ task: 'email-intake.find' }, (tx) =>

@@ -1,6 +1,8 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { Injectable, type OnApplicationBootstrap } from '@nestjs/common';
 import type { ForwardingSender } from '@omniva/schemas';
+import type { SignedInUser } from '../../identity/authentication.js';
+import { UserEmailAddresses } from '../../identity/user-email-addresses.js';
 import { Clock } from '../../platform/clock/clock.js';
 import { AppConfig } from '../../platform/config/app-config.js';
 import { ScopedDatabase } from '../../platform/database/scoped-database.js';
@@ -27,11 +29,6 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
  */
 const SENDER_REQUESTS: RateLimit = { name: 'forwarding-sender', limit: 10, windowSeconds: 86_400 };
 
-interface AccountUser {
-  readonly userId: string;
-  readonly email: string;
-}
-
 /** The senders whose mail a user's forwarding address accepts (GLOSSARY.md, Verified sender). */
 @Injectable()
 export class ForwardingSenders implements OnApplicationBootstrap {
@@ -41,14 +38,15 @@ export class ForwardingSenders implements OnApplicationBootstrap {
     private readonly limiter: RateLimiter,
     private readonly clock: Clock,
     private readonly config: AppConfig,
+    private readonly userEmails: UserEmailAddresses,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
     await declareSenderVerificationQueue(this.jobs);
   }
 
-  /** The address the user signed up with, then the ones they added, oldest first. */
-  async of(user: AccountUser): Promise<ForwardingSender[]> {
+  /** The address the user signs in with, then the ones they added, oldest first. */
+  async sendersOf(user: SignedInUser): Promise<ForwardingSender[]> {
     const added = await this.database.$scopedTransaction({ userId: user.userId }, (tx) =>
       tx.forwardingSender.findMany({
         where: { userId: user.userId },
@@ -57,7 +55,7 @@ export class ForwardingSenders implements OnApplicationBootstrap {
       }),
     );
     return [
-      { id: null, address: user.email, status: 'account' },
+      { id: null, address: user.email, status: 'sign-in' },
       ...added.map(({ id, address, verifiedAt }) => ({
         id,
         address,
@@ -69,14 +67,14 @@ export class ForwardingSenders implements OnApplicationBootstrap {
   /**
    * Starts verifying an address: saves it as waiting and queues the email with its link, in one
    * transaction. Asking again for a waiting address sends a fresh link and ends the old one;
-   * the address the user signed up with, or one already verified, needs nothing.
+   * the address the user signs in with, or one already verified, needs nothing.
    */
-  async add(user: AccountUser, address: string): Promise<ForwardingSender[]> {
+  async add(user: SignedInUser, address: string): Promise<ForwardingSender[]> {
     const normalized = address.trim().toLowerCase();
     if (normalized !== user.email.toLowerCase()) {
       await this.requestVerification(user.userId, normalized);
     }
-    return this.of(user);
+    return this.sendersOf(user);
   }
 
   /** Confirms the address the link was sent to, for the user who follows it signed in. */
@@ -84,7 +82,7 @@ export class ForwardingSenders implements OnApplicationBootstrap {
     const now = this.clock.now();
     await this.database.$scopedTransaction({ userId }, async (tx) => {
       const sender = await tx.forwardingSender.findUnique({
-        where: { verificationHash: hashOf(token) },
+        where: { verificationHash: hashOfLinkToken(token) },
         select: { id: true, requestedAt: true },
       });
       const oldestValid = now.getTime() - LINK_VALID_DAYS * MS_PER_DAY;
@@ -107,17 +105,20 @@ export class ForwardingSenders implements OnApplicationBootstrap {
   }
 
   /**
-   * Whether the user has verified this address, besides the one they signed up with. Asked by
-   * the email intake, which acts for no user yet and may only read verified senders (ADR 0021).
+   * Whether mail from this address (lower case) is accepted for the user: the address they
+   * sign in with always is, any other only once verified. Asked by the email intake, which acts
+   * for no user yet and may only read verified senders (ADR 0021).
    */
-  async hasVerified(userId: string, address: string): Promise<boolean> {
-    const found = await this.database.$scopedTransaction({ task: 'email-intake.find' }, (tx) =>
+  async accepts(userId: string, sender: string): Promise<boolean> {
+    const signInAddress = await this.userEmails.addressOf(userId);
+    if (signInAddress?.toLowerCase() === sender) return true;
+    const verified = await this.database.$scopedTransaction({ task: 'email-intake.find' }, (tx) =>
       tx.forwardingSender.findFirst({
-        where: { userId, address: address.toLowerCase(), verifiedAt: { not: null } },
+        where: { userId, address: sender, verifiedAt: { not: null } },
         select: { id: true },
       }),
     );
-    return found !== null;
+    return verified !== null;
   }
 
   private async requestVerification(userId: string, address: string): Promise<void> {
@@ -132,7 +133,7 @@ export class ForwardingSenders implements OnApplicationBootstrap {
       });
       if (existing?.verifiedAt) return;
       const requestedAt = this.clock.now();
-      const verificationHash = hashOf(token);
+      const verificationHash = hashOfLinkToken(token);
       await tx.forwardingSender.upsert({
         where: { userId_address: { userId, address } },
         create: { userId, address, verificationHash, requestedAt },
@@ -146,7 +147,11 @@ export class ForwardingSenders implements OnApplicationBootstrap {
   }
 }
 
-/** Only the hash of a link's token is kept, so the table cannot be used to verify anything. */
-function hashOf(token: string): string {
+/**
+ * The table keeps only this hash of a link's token, so it cannot be used to verify anything.
+ * The queued email necessarily carries the link itself until it is sent, and the job is deleted
+ * within the hour, as for sign-up verification emails.
+ */
+function hashOfLinkToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
 }

@@ -13,6 +13,7 @@ import { EmailIntakeController } from './email-forwarding/email-intake.controlle
 import { EmailIntakeRateGuard } from './email-forwarding/email-intake-rate.guard.js';
 import { ForwardingAddresses } from './email-forwarding/forwarding-addresses.js';
 import { ForwardingSenders } from './email-forwarding/forwarding-senders.js';
+import { ForwardingSettings } from './email-forwarding/forwarding-settings.js';
 
 /**
  * Capture & Ingestion: raw input waiting in the Inbox until it is sorted (ADR 0005, ADR 0006),
@@ -29,6 +30,7 @@ import { ForwardingSenders } from './email-forwarding/forwarding-senders.js';
     EmailIntakeRateGuard,
     ForwardingAddresses,
     ForwardingSenders,
+    ForwardingSettings,
   ],
 })
 export class CaptureModule {}

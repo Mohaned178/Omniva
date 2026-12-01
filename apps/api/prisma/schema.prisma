@@ -569,6 +569,7 @@ model RateLimitWindow {
   hits        Int
 
   @@id([key, windowStart])
+  @@index([windowStart])
   @@map("rate_limit_window")
 }
 

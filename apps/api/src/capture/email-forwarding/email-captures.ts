@@ -2,13 +2,13 @@ import { Injectable } from '@nestjs/common';
 import { MAX_FILES_PER_CAPTURE } from '@omniva/schemas';
 import {
   InboundFiles,
-  type ReceivedAttachment,
-  type StoredAttachment,
+  type EmailAttachment,
+  type StoredEmailAttachment,
 } from '../../files/inbound-files.js';
 import type { WorkspaceAccess } from '../../identity/workspace-access.js';
 import { Clock } from '../../platform/clock/clock.js';
 import { ScopedDatabase } from '../../platform/database/scoped-database.js';
-import { captureTextOf } from './inbound-email-fields.js';
+import { captureTextOf } from './capture-text.js';
 
 /** A forwarded email, once Omniva has decided to accept it. */
 export interface ForwardedEmail {
@@ -18,7 +18,7 @@ export interface ForwardedEmail {
   readonly body: string;
   /** Its own id, when it carries one. */
   readonly messageId: string | undefined;
-  readonly attachments: readonly ReceivedAttachment[];
+  readonly attachments: readonly EmailAttachment[];
 }
 
 /** PostgreSQL's unique violation, as Prisma reports it. */
@@ -44,7 +44,7 @@ export class EmailCaptures {
   async capture(access: WorkspaceAccess, email: ForwardedEmail): Promise<void> {
     if (await this.isAlreadyCaptured(access, email.messageId)) return;
     const { kept, notKept } = this.partition(email.attachments);
-    const stored: StoredAttachment[] = [];
+    const stored: StoredEmailAttachment[] = [];
     try {
       for (const attachment of kept)
         stored.push(await this.files.store(access.workspaceId, attachment));
@@ -59,7 +59,7 @@ export class EmailCaptures {
   private async save(
     access: WorkspaceAccess,
     email: ForwardedEmail,
-    stored: readonly StoredAttachment[],
+    stored: readonly StoredEmailAttachment[],
     notKept: readonly string[],
   ): Promise<void> {
     await this.database.$scopedTransaction(access, async (transaction) => {
@@ -94,8 +94,8 @@ export class EmailCaptures {
   }
 
   /** The attachments a Capture can hold, and the names of those it cannot. */
-  private partition(attachments: readonly ReceivedAttachment[]): {
-    readonly kept: readonly ReceivedAttachment[];
+  private partition(attachments: readonly EmailAttachment[]): {
+    readonly kept: readonly EmailAttachment[];
     readonly notKept: readonly string[];
   } {
     const fits = attachments.filter(({ content }) => this.files.isAllowedSize(content.length));

@@ -4652,7 +4652,7 @@
           "status": {
             "type": "string",
             "enum": [
-              "account",
+              "sign-in",
               "verified",
               "pending"
             ]
