@@ -1,6 +1,8 @@
 import { parseDateValue, parseTimedValue } from '@omniva/domain-rules';
 import { z } from 'zod';
 import { CurrencyCodeSchema } from '../money/currency-code.js';
+import { isCurrencyField } from './is-currency-field.js';
+import { moneyFieldOf } from './money-field-of.js';
 import type { FieldKind, TypeDefinition } from './type-definition.js';
 
 const MAX_TEXT_FIELD_LENGTH = 500;
@@ -43,9 +45,8 @@ const KEY_DATE_SCHEMAS: Readonly<Record<'date' | 'datetime', z.ZodType<string>>>
 const MONEY_AMOUNT_SCHEMA = z.int();
 
 function schemaOf(definition: TypeDefinition, key: string, kind: FieldKind) {
-  const moneyFields = definition.moneyFields ?? [];
-  if (moneyFields.some(({ amountField }) => amountField === key)) return MONEY_AMOUNT_SCHEMA;
-  if (moneyFields.some(({ currencyField }) => currencyField === key)) return CurrencyCodeSchema;
+  if (moneyFieldOf(definition, key) !== undefined) return MONEY_AMOUNT_SCHEMA;
+  if (isCurrencyField(definition, key)) return CurrencyCodeSchema;
   if (definition.keyDateFields.includes(key) && (kind === 'date' || kind === 'datetime')) {
     return KEY_DATE_SCHEMAS[kind];
   }

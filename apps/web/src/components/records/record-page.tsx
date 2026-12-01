@@ -16,7 +16,7 @@ import { useId } from 'react';
 import { useCurrentSession } from '@/components/app/use-current-session';
 import { useWorkspaceId } from '@/components/app/use-workspace-id';
 import { RecordCosts } from '@/components/costs/record-costs';
-import { useAmountText } from '@/components/costs/use-money-format';
+import { useAmountText } from '@/components/costs/use-amount-text';
 import { RecordFiles } from '@/components/files/record-files';
 import { useKeyDateText, useKeyDateWords } from '@/components/key-dates/use-key-date-words';
 import { Badge } from '@/components/ui/badge';

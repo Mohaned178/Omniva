@@ -80,7 +80,15 @@ function Totals({ cost }: { readonly cost: CostOfOwnership }) {
         <p className="text-muted-foreground">{t('noMainCurrency')}</p>
       ) : (
         <p className="text-lg font-medium">
-          {t(cost.isApproximate ? 'approximateTotal' : 'total', { amount: text(total.converted) })}
+          {total.unconverted.length > 0
+            ? // A total that leaves amounts out must not read as the whole.
+              t('partialTotal', {
+                amount: text(total.converted),
+                amounts: total.unconverted.map(text).join(', '),
+              })
+            : t(cost.isApproximate ? 'approximateTotal' : 'total', {
+                amount: text(total.converted),
+              })}
         </p>
       )}
       {recorded.converted === null ? null : (
@@ -89,9 +97,9 @@ function Totals({ cost }: { readonly cost: CostOfOwnership }) {
       {projected.converted === null || projected.converted.minorUnits === 0 ? null : (
         <p>{t('projectedPart', { amount: text(projected.converted) })}</p>
       )}
-      {total.unconverted.length === 0 ? null : (
+      {total.converted === null && total.unconverted.length > 0 ? (
         <p>{t('unconverted', { amounts: total.unconverted.map(text).join(', ') })}</p>
-      )}
+      ) : null}
     </div>
   );
 }

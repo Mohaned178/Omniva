@@ -48,8 +48,9 @@ export class MoneyRecords {
   }
 
   /**
-   * The records in use that cost the record: those with a *costs* link to it, whichever end
-   * the user linked from. A record put away in the archive no longer counts.
+   * The records in use that cost the record: those with a *costs* link to it, the cost being
+   * the end linked from (a purchase *costs* the car, not the other way round). A record put
+   * away in the archive no longer counts.
    */
   async costing(
     transaction: DatabaseTransaction,

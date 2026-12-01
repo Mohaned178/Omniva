@@ -1,6 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { amountTextOf, minorUnitsOfAmountText } from './amount-text.js';
+import { amountTextOf } from './amount-text-of.js';
+import { minorUnitsOfAmountText } from './minor-units-of-amount-text.js';
 
 describe('writing an amount as a person does', () => {
   it('writes minor units as a decimal in the currency’s own digits', () => {

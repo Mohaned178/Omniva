@@ -19,6 +19,7 @@ import { EmailSender } from '../../../src/platform/email/email-sender.js';
 import { FILE_SCAN_QUEUE, type FileScanJob } from '../../../src/files/scan/file-scan-queue.js';
 import { MalwareScanner } from '../../../src/platform/scanning/malware-scanner.js';
 import { FileStorage } from '../../../src/platform/storage/file-storage.js';
+import { EXCHANGE_RATES_CACHE_KEY } from '../../../src/platform/rates/exchange-rates-cache-key.js';
 import { ExchangeRateSource } from '../../../src/platform/rates/exchange-rate-source.js';
 import { Redis } from 'ioredis';
 import { ScriptedExchangeRates } from './scripted-exchange-rates.js';
@@ -216,7 +217,7 @@ export class OmnivaHarness {
   async cachedExchangeRates(): Promise<{ text: string; secondsToLive: number }> {
     const redis = new Redis(this.config.redisUrl);
     try {
-      const key = 'exchange-rates:v1';
+      const key = EXCHANGE_RATES_CACHE_KEY;
       return { text: (await redis.get(key)) ?? '', secondsToLive: await redis.ttl(key) };
     } finally {
       redis.disconnect();

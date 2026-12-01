@@ -1,12 +1,9 @@
 import { useLocale } from 'next-intl';
 
-export interface OfferedCurrency {
-  readonly code: string;
-  readonly name: string;
-}
-
 /** Every currency the platform knows, by code, named in the given language. */
-export function currenciesOffered(locale: string): readonly OfferedCurrency[] {
+function currenciesNamedIn(
+  locale: string,
+): readonly { readonly code: string; readonly name: string }[] {
   const names = new Intl.DisplayNames(locale, { type: 'currency' });
   return Intl.supportedValuesOf('currency').map((code) => ({
     code,
@@ -15,6 +12,9 @@ export function currenciesOffered(locale: string): readonly OfferedCurrency[] {
 }
 
 /** The currencies a form offers, named in the user's language. */
-export function useCurrenciesOffered(): readonly OfferedCurrency[] {
-  return currenciesOffered(useLocale());
+export function useCurrenciesOffered(): readonly {
+  readonly code: string;
+  readonly name: string;
+}[] {
+  return currenciesNamedIn(useLocale());
 }

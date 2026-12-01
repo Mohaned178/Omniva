@@ -3,15 +3,6 @@ import { minorUnitDigits } from './minor-unit-digits.js';
 /** A decimal with an optional sign and, when it has a point, digits after it. */
 const AMOUNT_TEXT = /^(-?)(\d+)(?:\.(\d+))?$/;
 
-/** An amount in minor units written as a person writes it: `489.50`, or `1000` for the yen. */
-export function amountTextOf(minorUnits: number, currency: string): string {
-  const digits = minorUnitDigits(currency);
-  const sign = minorUnits < 0 ? '-' : '';
-  const absolute = String(Math.abs(minorUnits)).padStart(digits + 1, '0');
-  if (digits === 0) return `${sign}${absolute}`;
-  return `${sign}${absolute.slice(0, -digits)}.${absolute.slice(-digits)}`;
-}
-
 /**
  * The minor units an amount written as a person writes it comes to, worked out from the digits
  * and never through a fraction, so nothing is lost. Undefined for text that is not an amount,

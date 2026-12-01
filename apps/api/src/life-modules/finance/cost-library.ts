@@ -19,7 +19,8 @@ import { MoneyRecords, type MoneyRecord } from '../../records/money-records.js';
 import { TypeCatalog } from '../../records/type-catalog.js';
 import { WorkspaceMainCurrency } from '../../workspaces/workspace-main-currency.js';
 import { WorkspaceNotificationTimes } from '../../workspaces/workspace-notification-times.js';
-import { projectedChargesOf, projectedPartsOf, recordedPartsOf } from './cost-parts.js';
+import { projectedChargesOf } from './projected-charges-of.js';
+import { recordedPartsOf } from './recorded-parts-of.js';
 
 /** A member seeing what things cost: the money Obligations project, and what a record costs. */
 @Injectable()
@@ -88,7 +89,9 @@ export class CostLibrary {
     if (type === undefined) return [];
     return [
       ...recordedPartsOf(record, type),
-      ...projectedPartsOf(record, projectedChargesOf(record, type, window)),
+      ...projectedChargesOf(record, type, window).map(
+        ({ on, money }): CostPart => ({ kind: 'projected', recordId: record.id, on, money }),
+      ),
     ];
   }
 

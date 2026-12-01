@@ -994,12 +994,13 @@
       "approximateTotal": "About {amount} in total",
       "recordedPart": "Entered: {amount}",
       "projectedPart": "Upcoming, projected: {amount}",
-      "unconverted": "Not converted, because no rate is known: {amounts}",
+      "unconverted": "Amounts in different currencies, shown as they are: {amounts}",
       "noMainCurrency": "Choose a main currency in Settings to see one total.",
       "includes": "Includes",
       "includedProjected": "{title}: {count, plural, one {# projected payment} other {# projected payments}}",
       "window": "Projected payments are those from {from} up to {until}.",
-      "conversion": "Converted from {from} to {to} at {rate}, published {date} by {source}."
+      "conversion": "Converted from {from} to {to} at {rate}, published {date} by {source}.",
+      "partialTotal": "{amount}, not counting {amounts}, which can’t be converted without a published rate"
     }
   }
 }

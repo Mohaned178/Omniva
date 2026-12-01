@@ -228,3 +228,5 @@ export {
   type ProjectedMoney,
   type ProjectedMoneyRecord,
 } from './money/projected-money.js';
+export { isCurrencyField } from './records/is-currency-field.js';
+export { moneyFieldOf } from './records/money-field-of.js';

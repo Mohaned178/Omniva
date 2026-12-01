@@ -99,4 +99,5 @@ export {
 export { sumMoney } from './money/sum-money.js';
 export { crossRate, type PublishedRates } from './money/cross-rate.js';
 export { lastDayOf } from './key-dates/last-day-of.js';
-export { amountTextOf, minorUnitsOfAmountText } from './money/amount-text.js';
+export { amountTextOf } from './money/amount-text-of.js';
+export { minorUnitsOfAmountText } from './money/minor-units-of-amount-text.js';
