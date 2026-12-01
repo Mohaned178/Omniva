@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { Block, RecordView } from '@omniva/schemas';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
+import { lockRecord } from './lock-record.js';
 import { keptRecurrenceOf, type KeptRecurrence } from './recurrence/kept-recurrence.js';
 import { storedRecordOf, toRecordView } from './stored-record.js';
 
@@ -20,6 +21,16 @@ export interface LookedUpRecord {
  */
 @Injectable()
 export class RecordLookup {
+  /** As `inTransaction`, once any change in progress on the record has finished and held until the caller commits. */
+  async lockedInTransaction(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    recordId: string,
+  ): Promise<LookedUpRecord> {
+    await lockRecord(transaction, access.workspaceId, recordId);
+    return this.inTransaction(transaction, access, recordId);
+  }
+
   async inTransaction(
     transaction: DatabaseTransaction,
     access: WorkspaceAccess,

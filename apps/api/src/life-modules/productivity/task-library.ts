@@ -10,7 +10,6 @@ import type { RecordView } from '@omniva/schemas';
 import type { WorkspaceAccess } from '../../identity/workspace-access.js';
 import type { DatabaseTransaction } from '../../platform/database/database-transaction.js';
 import { ScopedDatabase } from '../../platform/database/scoped-database.js';
-import { lockRecord } from '../../records/lock-record.js';
 import { RecordChanges } from '../../records/record-changes.js';
 import { RecordLookup, type LookedUpRecord } from '../../records/record-lookup.js';
 import { WorkspaceToday } from '../../reminders/workspace-today.js';
@@ -37,7 +36,6 @@ export class TaskLibrary {
   async markDone(access: WorkspaceAccess, taskId: string): Promise<RecordView> {
     const today = await this.workspaceToday.of(access.workspaceId);
     return this.database.$scopedTransaction(access, async (transaction) => {
-      await lockRecord(transaction, access.workspaceId, taskId);
       const { record, recurrence } = await this.taskIn(transaction, access, taskId);
       const dueValue = record.fields[TASK_DUE_FIELD];
       const due = typeof dueValue === 'string' ? keyDateValueOf(dueValue) : undefined;
@@ -75,7 +73,7 @@ export class TaskLibrary {
     access: WorkspaceAccess,
     taskId: string,
   ): Promise<LookedUpRecord> {
-    const found = await this.lookup.inTransaction(transaction, access, taskId);
+    const found = await this.lookup.lockedInTransaction(transaction, access, taskId);
     if (found.block !== TASK_BLOCK) throw new NotATask('Only a Task can be done or open.');
     return found;
   }
