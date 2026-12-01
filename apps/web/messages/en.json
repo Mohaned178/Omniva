@@ -632,6 +632,7 @@
       "new": "New free trial",
       "fields": {
         "service": "Service",
+        "howToCancel": "How to cancel",
         "startedOn": "Started on",
         "trialEndsOn": "Trial ends on"
       }
