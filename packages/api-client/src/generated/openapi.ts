@@ -655,6 +655,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workspaces/{workspaceId}/records/{recordId}/coverage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What may cover an item through where it is located, and policies that overlap on it */
+        get: operations["getCoverage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/email-delivery": {
         parameters: {
             query?: never;
@@ -1281,6 +1298,18 @@ export interface components {
              * @description The day projected cycles stop at, not included
              */
             projectedUntil: string;
+        };
+        CoverRecord: {
+            id: components["schemas"]["RecordId"];
+            title: string;
+        };
+        PossibleCover: {
+            policy: components["schemas"]["CoverRecord"];
+            property: components["schemas"]["CoverRecord"];
+        };
+        Coverage: {
+            possiblyCoveredBy: components["schemas"]["PossibleCover"][];
+            overlappingCover: components["schemas"]["CoverRecord"][];
         };
         ProjectedMoneyRecord: {
             /** Format: date */
@@ -3189,6 +3218,42 @@ export interface operations {
                 };
             };
             /** @description The workspace does not exist, or the user is not a member of it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getCoverage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: components["schemas"]["RecordId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The Inferred connections of cover, empty when there is nothing to say */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Coverage"];
+                };
+            };
+            /**
+             * @description No such record in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
             404: {
                 headers: {
                     [name: string]: unknown;

@@ -119,3 +119,7 @@ export { crossRate, type PublishedRates } from './money/cross-rate.js';
 export { lastDayOf } from './key-dates/last-day-of.js';
 export { amountTextOf } from './money/amount-text-of.js';
 export { minorUnitsOfAmountText } from './money/minor-units-of-amount-text.js';
+export { COVERS, LOCATED_AT, type CoverLink } from './connections/cover-link.js';
+export { isCoverInForce } from './connections/is-cover-in-force.js';
+export { overlappingCover } from './connections/overlapping-cover.js';
+export { possiblyCoveredBy, type PossibleCover } from './connections/possibly-covered-by.js';

@@ -2772,6 +2772,64 @@
         "x-omniva-minimum-role": "editor"
       }
     },
+    "/v1/workspaces/{workspaceId}/records/{recordId}/coverage": {
+      "get": {
+        "operationId": "getCoverage",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The Inferred connections of cover, empty when there is nothing to say",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Coverage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "What may cover an item through where it is located, and policies that overlap on it",
+        "tags": [
+          "insights"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      }
+    },
     "/v1/email-delivery": {
       "get": {
         "operationId": "getEmailDelivery",
@@ -5420,6 +5478,62 @@
           "included",
           "projectedFrom",
           "projectedUntil"
+        ],
+        "additionalProperties": false
+      },
+      "CoverRecord": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/RecordId"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "PossibleCover": {
+        "type": "object",
+        "properties": {
+          "policy": {
+            "$ref": "#/components/schemas/CoverRecord"
+          },
+          "property": {
+            "$ref": "#/components/schemas/CoverRecord"
+          }
+        },
+        "required": [
+          "policy",
+          "property"
+        ],
+        "additionalProperties": false
+      },
+      "Coverage": {
+        "type": "object",
+        "properties": {
+          "possiblyCoveredBy": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PossibleCover"
+            }
+          },
+          "overlappingCover": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CoverRecord"
+            }
+          }
+        },
+        "required": [
+          "possiblyCoveredBy",
+          "overlappingCover"
         ],
         "additionalProperties": false
       },
