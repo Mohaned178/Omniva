@@ -4,8 +4,8 @@ import { StoredFileSchema } from '../files/stored-file.js';
 import { LinkedRecordSchema } from '../records/link.js';
 import { RecordIdSchema } from '../records/record-id.js';
 
-const MAX_CAPTURE_TEXT_LENGTH = 5000;
-const MAX_FILES_PER_CAPTURE = 10;
+export const MAX_CAPTURE_TEXT_LENGTH = 5000;
+export const MAX_FILES_PER_CAPTURE = 10;
 
 export const CaptureIdSchema = z.uuid().meta({ id: 'CaptureId' });
 
@@ -42,6 +42,8 @@ export const CaptureSchema = z
     hintRecord: LinkedRecordSchema.nullable(),
     dateHint: DateHintSchema.nullable(),
     capturedAt: z.iso.datetime(),
+    /** Who forwarded it and its subject, for a Capture that arrived as a forwarded email. */
+    email: z.object({ sender: z.string(), subject: z.string() }).nullable(),
   })
   .meta({ id: 'Capture' });
 export type Capture = z.infer<typeof CaptureSchema>;

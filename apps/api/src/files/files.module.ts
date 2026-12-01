@@ -5,6 +5,7 @@ import { DocumentPacks } from './document-packs.js';
 import { FileAttachments } from './file-attachments.js';
 import { FileLibrary } from './file-library.js';
 import { FileUploads } from './file-uploads.js';
+import { InboundFiles } from './inbound-files.js';
 import { FileScanDeclaration } from './scan/file-scan-declaration.js';
 import { FilesController } from './files.controller.js';
 
@@ -19,7 +20,8 @@ import { FilesController } from './files.controller.js';
     FileLibrary,
     FileScanDeclaration,
     FileUploads,
+    InboundFiles,
   ],
-  exports: [CaptureFiles],
+  exports: [CaptureFiles, InboundFiles],
 })
 export class FilesModule {}

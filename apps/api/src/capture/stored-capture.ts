@@ -8,6 +8,8 @@ export const STORED_CAPTURE_SELECT = {
   hintRecordId: true,
   dateHint: true,
   capturedAt: true,
+  emailSender: true,
+  emailSubject: true,
 } as const satisfies Prisma.CaptureSelect;
 
 export type StoredCapture = Prisma.CaptureGetPayload<{ select: typeof STORED_CAPTURE_SELECT }>;
@@ -25,5 +27,9 @@ export function toCapture(
     hintRecord: hintRecord ?? null,
     dateHint: DateHintSchema.nullable().parse(capture.dateHint),
     capturedAt: capture.capturedAt.toISOString(),
+    email:
+      capture.emailSender === null
+        ? null
+        : { sender: capture.emailSender, subject: capture.emailSubject ?? '' },
   };
 }

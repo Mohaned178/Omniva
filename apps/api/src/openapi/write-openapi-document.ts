@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { writeFile } from 'node:fs/promises';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ApiModule } from '../api.module.js';
 import { configureApi } from '../configure-api.js';
 import { loadAppConfig } from '../platform/config/app-config.js';
@@ -23,6 +24,8 @@ const config = loadAppConfig({
   FILE_STORAGE_SECRET_ACCESS_KEY: 'unused',
   CLAMAV_HOST: 'localhost',
 });
-const app = await NestFactory.create(ApiModule.forRoot(config), { logger: false });
+const app = await NestFactory.create<NestExpressApplication>(ApiModule.forRoot(config), {
+  logger: false,
+});
 configureApi(app, config);
 await writeFile(OUTPUT_FILE, `${JSON.stringify(buildOpenApiDocument(app), null, 2)}\n`);

@@ -50,6 +50,18 @@ export class RedisClient implements OnModuleInit, OnModuleDestroy {
     await this.connection.set(key, text, 'EX', secondsToLive);
   }
 
+  /**
+   * Counts one more under the key and says how many there now are, atomically, so two API
+   * instances never both see the same count. The key expires `secondsToLive` seconds after
+   * its last count (ADR 0020).
+   */
+  async countUp(key: string, secondsToLive: number): Promise<number> {
+    const results = await this.connection.multi().incr(key).expire(key, secondsToLive).exec();
+    const count = results?.[0]?.[1];
+    if (typeof count !== 'number') throw new Error('Redis did not count');
+    return count;
+  }
+
   /** Resolves when Redis answers within a second; rejects otherwise. */
   async ping(): Promise<void> {
     await Promise.race([this.connection.ping(), rejectAfter(PING_TIMEOUT_MS)]);

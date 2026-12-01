@@ -9,7 +9,14 @@ const ANOTHER_SITE = 'https://another-site.example';
  * The only endpoints a visitor may use without a session (spec, D3), and the providers'
  * webhooks, which prove their sender by signature instead.
  */
-const PUBLIC_OPERATIONS = ['getHealth', 'signUp', 'verifyEmail', 'signIn', 'receiveEmailEvent'];
+const PUBLIC_OPERATIONS = [
+  'getHealth',
+  'signUp',
+  'verifyEmail',
+  'signIn',
+  'receiveEmailEvent',
+  'receiveInboundEmail',
+];
 
 describe('access to the API', () => {
   let omniva: OmnivaHarness;

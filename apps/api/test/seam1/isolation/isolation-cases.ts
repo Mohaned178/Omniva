@@ -3,6 +3,7 @@ import type { CurrentSession } from '@omniva/schemas';
 import { expect } from 'vitest';
 import { PNG_BYTES, scannedFile, uploadedFile } from '../support/files.js';
 import { signedEmailEvent } from '../support/email-events.js';
+import { signedInboundEmail } from '../support/inbound-email.js';
 import { MailCatcher } from '../support/mail-catcher.js';
 import type { OmnivaHarness } from '../support/omniva-harness.js';
 import type { RawRequest, Visitor } from '../support/visitor.js';
@@ -65,6 +66,33 @@ const deliveryUnharmed =
     const { data } = await user.api.GET('/v1/email-delivery');
     expect(data?.problem).toBeNull();
   };
+
+/** The victim's forwarding address and senders, which no one else may see or change. */
+async function victimsForwarding({ user }: Victim) {
+  const { data: before } = await user.api.GET('/v1/email-forwarding');
+  if (!before) throw new Error('The victim has no forwarding address');
+  const [token] = before.forwardingAddress.split('@');
+  return { before, address: before.forwardingAddress, secrets: [token ?? ''] };
+}
+
+/** The victim's forwarding address and senders are exactly as they were. */
+const forwardingUnchanged =
+  ({ user }: Victim, before: Awaited<ReturnType<typeof victimsForwarding>>['before']) =>
+  async (): Promise<void> => {
+    const { data } = await user.api.GET('/v1/email-forwarding');
+    expect(data).toEqual(before);
+  };
+
+/** The victim has added a sender and not yet followed the link Omniva emailed to it. */
+async function victimsPendingSender(victim: Victim, omniva: OmnivaHarness) {
+  const address = `victims-work-${randomUUID()}@work.example.test`;
+  await victim.user.api.POST('/v1/email-forwarding/senders', { body: { address } });
+  const { text } = await omniva.mail.waitForMessageTo(address);
+  const token = /\/verify-sender\?token=(\S+)/.exec(text)?.[1] ?? '';
+  const { before, secrets } = await victimsForwarding(victim);
+  const sender = before.senders.find((candidate) => candidate.address === address);
+  return { before, secrets: [...secrets, address, token], token, senderId: sender?.id ?? '' };
+}
 
 /** The victim's session survived: they are still signed in as themselves. */
 const stillSignedIn =
@@ -782,6 +810,66 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
       ),
       expectUnharmed: deliveryUnharmed(victim),
     }),
+
+  // A user's forwarding address and senders are their own; the intruder only ever sees theirs.
+  getEmailForwarding: async (victim) => {
+    const { before, secrets } = await victimsForwarding(victim);
+    return { secrets, expectUnharmed: forwardingUnchanged(victim, before) };
+  },
+
+  // Changing the address changes the caller's own, never the victim's.
+  changeForwardingAddress: async (victim) => {
+    const { before, secrets } = await victimsForwarding(victim);
+    return { secrets, expectUnharmed: forwardingUnchanged(victim, before) };
+  },
+
+  // A sender the intruder adds lands in the intruder's own list and nowhere in the victim's.
+  addForwardingSender: async (victim) => {
+    const { before, secrets } = await victimsForwarding(victim);
+    return {
+      body: { address: `intruder-work-${randomUUID()}@work.example.test` },
+      secrets,
+      expectUnharmed: forwardingUnchanged(victim, before),
+    };
+  },
+
+  // A verification link sent to the victim's sender must not verify anything for the intruder,
+  // and the victim's sender stays waiting for its owner to follow it.
+  verifyForwardingSender: async (victim, omniva) => {
+    const { before, secrets, token } = await victimsPendingSender(victim, omniva);
+    return { body: { token }, secrets, expectUnharmed: forwardingUnchanged(victim, before) };
+  },
+
+  // Removing the victim's sender by its id must fail and leave it in place.
+  removeForwardingSender: async (victim, omniva) => {
+    const { before, secrets, senderId } = await victimsPendingSender(victim, omniva);
+    return {
+      params: { senderId },
+      secrets,
+      expectUnharmed: forwardingUnchanged(victim, before),
+    };
+  },
+
+  // An email forged without the provider's key, from the victim's own address and to the
+  // victim's forwarding address, must not reach the victim's Inbox.
+  receiveInboundEmail: async (victim) => {
+    const { before, secrets, address } = await victimsForwarding(victim);
+    const forged = signedInboundEmail(
+      { to: address, from: victim.session.user.email, subject: 'Planted by an intruder' },
+      { key: 'an intruder does not have the provider’s key' },
+    );
+    return {
+      body: forged.fields,
+      secrets,
+      expectUnharmed: async () => {
+        await forwardingUnchanged(victim, before)();
+        const { data } = await victim.user.api.GET('/v1/workspaces/{workspaceId}/captures', {
+          params: { path: { workspaceId: victim.session.personalWorkspace.id } },
+        });
+        expect(data?.captures).toEqual([]);
+      },
+    };
+  },
 
   // The days the victim's dates fall on stay theirs.
   listRecordOccurrences: async (victim, omniva) => {

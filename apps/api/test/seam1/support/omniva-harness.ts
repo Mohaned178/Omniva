@@ -1,7 +1,7 @@
-import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { DynamicModule, INestApplication, Type } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { createApiClient, type ApiClient } from '@omniva/api-client';
 import type { OpenAPIObject } from '@nestjs/swagger';
@@ -31,6 +31,7 @@ import { ReminderReconciliation } from '../../../src/reminders/reminder-reconcil
 import { ScopedDatabase } from '../../../src/platform/database/scoped-database.js';
 import { WorkerModule } from '../../../src/worker.module.js';
 import { ControllableClock } from './controllable-clock.js';
+import { inboundRequestBody, type InboundPost } from './inbound-email.js';
 import { withDatabaseAdmin } from './database-admin.js';
 import { MailCatcher } from './mail-catcher.js';
 import { RecordingAlerts } from './recording-alerts.js';
@@ -98,10 +99,10 @@ export class OmnivaHarness {
         emailSender: options.apiEmailSender,
         exchangeRates,
       })
-    ).createNestApplication({ logger: false });
+    ).createNestApplication<NestExpressApplication>({ logger: false });
     configureApi(apiApp, config);
     await apiApp.listen(0, '127.0.0.1');
-    const { port } = (apiApp.getHttpServer() as Server).address() as AddressInfo;
+    const { port } = apiApp.getHttpServer().address() as AddressInfo;
 
     const apiUrl = `http://127.0.0.1:${String(port)}`;
     const harness = new OmnivaHarness(
@@ -132,6 +133,14 @@ export class OmnivaHarness {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
+    });
+  }
+
+  /** Posts an email to the intake webhook as the mail provider would. */
+  async postInboundEmail(post: InboundPost): Promise<Response> {
+    return fetch(new URL('/v1/email-intake', this.apiUrl), {
+      method: 'POST',
+      ...inboundRequestBody(post),
     });
   }
 

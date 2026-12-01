@@ -4,11 +4,28 @@ export {
   CreateCaptureRequestSchema,
   DateHintSchema,
   InboxSchema,
+  MAX_CAPTURE_TEXT_LENGTH,
+  MAX_FILES_PER_CAPTURE,
   type Capture,
   type CreateCaptureRequest,
   type DateHint,
   type Inbox,
 } from './capture/capture.js';
+export {
+  AddForwardingSenderRequestSchema,
+  EmailForwardingSchema,
+  ForwardingAddressSchema,
+  ForwardingSenderIdSchema,
+  ForwardingSenderSchema,
+  InboundEmailSchema,
+  VerifyForwardingSenderRequestSchema,
+  type AddForwardingSenderRequest,
+  type EmailForwarding,
+  type ForwardingAddress,
+  type ForwardingSender,
+  type InboundEmail,
+  type VerifyForwardingSenderRequest,
+} from './capture/email-forwarding.js';
 export {
   DOCUMENT_VIEWS,
   DocumentListQuerySchema,

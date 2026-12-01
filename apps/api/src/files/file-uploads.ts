@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import type { StoredFile, UploadFileQuery } from '@omniva/schemas';
-import { randomUUID } from 'node:crypto';
 import { pipeline, type Readable } from 'node:stream';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { Clock } from '../platform/clock/clock.js';
@@ -13,6 +12,7 @@ import { FileTooLarge } from './errors/file-too-large.js';
 import { UploadIncomplete } from './errors/upload-incomplete.js';
 import { ExactlyBytes } from './exactly-bytes.js';
 import { fileSizeLimitBytes } from './file-size-limit.js';
+import { newObjectKey } from './new-object-key.js';
 import { FILE_SCAN_QUEUE, type FileScanJob } from './scan/file-scan-queue.js';
 import { STORED_FILE_SELECT, toStoredFile } from './stored-file.js';
 
@@ -46,7 +46,7 @@ export class FileUploads {
   ): Promise<StoredFile> {
     const sizeBytes = checkedSize(body.declaredBytes);
     if (query.recordId !== undefined) await this.requireRecord(access, query.recordId);
-    const objectKey = `workspaces/${access.workspaceId}/${randomUUID()}`;
+    const objectKey = newObjectKey(access.workspaceId);
     await this.store(objectKey, body.stream, sizeBytes);
     try {
       return await this.save(access, query, { objectKey, sizeBytes });
