@@ -209,7 +209,6 @@ const atVictimsSubscription: IsolationCase = async (victim) => {
   return { params, secrets, expectUnharmed };
 };
 
-
 async function historyOf(user: Visitor, path: VictimsVehicle['params']): Promise<unknown> {
   const { data } = await user.api.GET('/v1/workspaces/{workspaceId}/records/{recordId}/history', {
     params: { path },
@@ -725,9 +724,9 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
   },
   getSubscriptionChecklist: (victim) =>
     Promise.resolve({ params: { workspaceId: victim.session.personalWorkspace.id } }),
-  addSubscriptionsFromChecklist: async (victim) => {
+  addSubscriptionsFromChecklist: (victim) => {
     const workspaceId = victim.session.personalWorkspace.id;
-    return {
+    return Promise.resolve({
       params: { workspaceId },
       body: { services: [{ categoryKey: 'streaming', name: 'Netflix' }] },
       expectUnharmed: async () => {
@@ -736,7 +735,7 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
         });
         expect(data?.items).toEqual([]);
       },
-    };
+    });
   },
   getPriceHistory: atVictimsSubscription,
   startCancellation: atVictimsSubscription,

@@ -25,6 +25,7 @@ import { ButtonLink } from '@/components/ui/button-link';
 import { FormAlert } from '@/components/ui/form-alert';
 import { HolderSection } from '@/components/people/holder-section';
 import { RecordLinksSection } from '@/components/links/record-links-section';
+import { RecordRecurring } from '@/components/recurring/record-recurring';
 import { api } from '@/lib/api';
 import { editRecordPath } from '@/lib/routes';
 import { QueryStatus } from './query-status';
@@ -95,6 +96,7 @@ function RecordPageContent({
       </header>
       <RecordDetails record={record} />
       <RecordCosts recordId={record.id} />
+      <RecordRecurring record={record} />
       {hasHolder ? <HolderSection recordId={record.id} /> : null}
       <RecordLinksSection recordId={record.id} hasUnmadeLinks={hasUnmadeLinks} />
       <RecordFiles recordId={record.id} />

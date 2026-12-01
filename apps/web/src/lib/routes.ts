@@ -12,6 +12,9 @@ export const CALENDAR_PATH = '/app/calendar';
 /** The Activity Timeline of changes in the workspace. */
 export const ACTIVITY_PATH = '/app/activity';
 
+/** Everything the user is committed to on a cycle, with what it comes to. */
+export const RECURRING_PATH = '/app/recurring';
+
 /** When the user is notified, and whether their email gets through. */
 export const SETTINGS_PATH = '/app/settings';
 

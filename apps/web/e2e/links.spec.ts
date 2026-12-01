@@ -21,7 +21,9 @@ test.describe('links between records', () => {
     await page.getByLabel('Name').fill('Car insurance');
     await expect(page.getByRole('heading', { name: 'Connect it?' })).toBeVisible();
     await expect(page.getByText('Is this insurance for your car?')).toBeVisible();
-    await expect(page.getByText(/Why Omniva asks:/)).toBeVisible();
+    await expect(
+      page.getByText(/Why Omniva asks: insurance policies often cover a vehicle/),
+    ).toBeVisible();
     // Omniva suggests; the user decides, so nothing is ticked beforehand.
     await expect(page.getByRole('checkbox', { name: /Family car/ })).not.toBeChecked();
     await expectNoAccessibilityViolations(page);
