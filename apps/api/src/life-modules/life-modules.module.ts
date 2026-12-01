@@ -1,6 +1,7 @@
 import { Module, type OnModuleInit } from '@nestjs/common';
 import { ConnectionSuggestionRules } from '../records/links/connection-suggestion-rules.js';
 import { RecordsModule } from '../records/records.module.js';
+import { RemindersModule } from '../reminders/reminders.module.js';
 import { WorkspacesModule } from '../workspaces/workspaces.module.js';
 import { TypeCatalog } from '../records/type-catalog.js';
 import { ASSETS_CONNECTION_SUGGESTIONS } from './assets/assets-connection-suggestions.js';
@@ -25,6 +26,8 @@ import { MainCurrencyRates } from './finance/main-currency-rates.js';
 import { HOME_CONNECTION_SUGGESTIONS } from './home/home-connection-suggestions.js';
 import { HOME_PACK } from './home/home-pack.js';
 import { PRODUCTIVITY_PACK } from './productivity/productivity-pack.js';
+import { TaskLibrary } from './productivity/task-library.js';
+import { TasksController } from './productivity/tasks.controller.js';
 import { SOCIAL_PACK } from './social/social-pack.js';
 import { CancellationController } from './subscriptions/cancellation.controller.js';
 import { CancellationLibrary } from './subscriptions/cancellation-library.js';
@@ -63,7 +66,7 @@ const BUILT_IN_CONNECTION_SUGGESTIONS = [
  * not subsystems with storage of their own. Each pack plugs its Types into Records core.
  */
 @Module({
-  imports: [RecordsModule, WorkspacesModule],
+  imports: [RecordsModule, RemindersModule, WorkspacesModule],
   controllers: [
     CancellationController,
     CostsController,
@@ -71,6 +74,7 @@ const BUILT_IN_CONNECTION_SUGGESTIONS = [
     DocumentsController,
     PriceHistoryController,
     SubscriptionsController,
+    TasksController,
     UpkeepController,
     WarrantyController,
   ],
@@ -86,6 +90,7 @@ const BUILT_IN_CONNECTION_SUGGESTIONS = [
     MainCurrencyRates,
     PriceHistoryLibrary,
     RecurringLibrary,
+    TaskLibrary,
     WarrantyLibrary,
   ],
 })

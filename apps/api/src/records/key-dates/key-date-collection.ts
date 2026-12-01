@@ -54,7 +54,8 @@ export class KeyDateCollection {
   async keepInStepWith(transaction: DatabaseTransaction, record: RecordKeyDates): Promise<void> {
     const { workspaceId, recordId, type, fields } = record;
     await transaction.keyDate.deleteMany({ where: { recordId, workspaceId } });
-    // An Item that is disposed of, or an Obligation that has ended, has nothing left to remind of.
+    // An Item that is disposed of, an Obligation that has ended or a Task that is done has nothing
+    // left to remind of.
     if (hasNoKeyDatesLeft(record.lifecycleState)) return;
     const keyDates = collectKeyDates(type.keyDateFields, fields);
     if (keyDates.length === 0) return;
@@ -88,7 +89,7 @@ export class KeyDateCollection {
 
 /** The states a record is past reminding in: its Key dates are kept only while it is in use. */
 function hasNoKeyDatesLeft(state: LifecycleState | null): boolean {
-  return state === 'disposed' || state === 'ended';
+  return state === 'disposed' || state === 'ended' || state === 'done';
 }
 
 function rowOf(keyDate: CollectedKeyDate, record: RecordKeyDates) {
