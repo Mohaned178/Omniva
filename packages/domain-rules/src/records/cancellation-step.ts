@@ -1,7 +1,7 @@
 import type { LifecycleState } from '@omniva/domain-types';
 
 /** What the user does in a cancellation (GLOSSARY.md, Cancellation). */
-export type CancellationStep = 'start' | 'confirm' | 'withdraw';
+export type CancellationStep = 'start' | 'confirm' | 'withdraw' | 'end';
 
 /**
  * The state a cancellation step takes an Obligation to, or nothing when the step does not apply
@@ -19,6 +19,11 @@ export function lifecycleAfterCancellationStep(
       return state === 'ending' ? 'ended' : undefined;
     case 'withdraw':
       return state === 'ending' ? 'active' : undefined;
+    // The user says it has ended with no cancellation started here, as when asked on disposal.
+    case 'end':
+      return state === 'active' || state === 'ending' || state === 'expired' || state === 'ended'
+        ? 'ended'
+        : undefined;
     default: {
       const unknownStep: never = step;
       throw new Error(`Unknown cancellation step: ${String(unknownStep)}`);

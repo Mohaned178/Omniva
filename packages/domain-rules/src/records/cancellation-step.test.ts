@@ -39,3 +39,21 @@ describe('where a cancellation takes an Obligation', () => {
     expect(lifecycleAfterCancellationStep('open', 'confirm')).toBeUndefined();
   });
 });
+
+describe('where the user saying an Obligation has ended takes it', () => {
+  it.each(['active', 'ending', 'expired'] as const)(
+    'ends %s, because the user confirmed it, without a cancellation started first',
+    (state) => {
+      expect(lifecycleAfterCancellationStep(state, 'end')).toBe('ended');
+    },
+  );
+
+  it('leaves an ended Obligation ended, so confirming twice is safe', () => {
+    expect(lifecycleAfterCancellationStep('ended', 'end')).toBe('ended');
+  });
+
+  it('is nothing for records that have no such states', () => {
+    expect(lifecycleAfterCancellationStep(null, 'end')).toBeUndefined();
+    expect(lifecycleAfterCancellationStep('owned', 'end')).toBeUndefined();
+  });
+});
