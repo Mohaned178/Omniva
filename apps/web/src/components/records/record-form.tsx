@@ -23,6 +23,7 @@ import { useCreateLink } from '@/components/links/link-queries';
 import { api } from '@/lib/api';
 import { recordPath, recordPathWithUnmadeLinks } from '@/lib/routes';
 import {
+  isCurrencyField,
   recordFormSchemaFor,
   recordFormValuesOf,
   type RecordFormOutput,
@@ -146,14 +147,24 @@ export function RecordForm({ type, heading, record, cancelPath }: RecordFormProp
               />
             );
           }
+          // An amount is typed as a person writes it, so it is text with a decimal keyboard.
+          const isAmount =
+            type.moneyFields?.some(({ amountField }) => amountField === key) === true;
+          const message = isAmount
+            ? 'amount'
+            : isCurrencyField(type, key)
+              ? 'currency'
+              : errorMessage;
           return (
             <FormField
               key={key}
               label={wording.fieldLabel(type.key, key)}
-              type={inputType}
+              type={isAmount ? 'text' : inputType}
               autoComplete="off"
-              {...(inputMode !== undefined && { inputMode })}
-              error={errors.fields?.[key] ? t(`errors.${errorMessage}`) : undefined}
+              {...(isAmount
+                ? { inputMode: 'decimal' as const }
+                : inputMode !== undefined && { inputMode })}
+              error={errors.fields?.[key] ? t(`errors.${message}`) : undefined}
               {...register(`fields.${key}`)}
             />
           );

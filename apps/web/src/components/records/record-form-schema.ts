@@ -1,4 +1,6 @@
+import { amountTextOf, minorUnitsOfAmountText } from '@omniva/domain-rules';
 import {
+  isKnownCurrency,
   recordFieldsSchemaFor,
   reminderRulesFor,
   reminderRulesSchemaFor,
@@ -52,9 +54,23 @@ function toRecordFields(type: TypeDefinition, inputs: RecordFormValues['fields']
   const fields: Record<string, string | number> = {};
   for (const { key, kind } of type.fields) {
     const text = inputs[key]?.trim() ?? '';
-    if (text !== '') fields[key] = FIELD_KIND_INPUTS[kind].fromInput(text);
+    if (text === '') continue;
+    const money = type.moneyFields?.find(({ amountField }) => amountField === key);
+    if (money !== undefined) {
+      // An amount is written in the currency's major units and kept in its minor units.
+      const currency = (inputs[money.currencyField] ?? '').trim().toUpperCase();
+      fields[key] =
+        (isKnownCurrency(currency) ? minorUnitsOfAmountText(text, currency) : undefined) ??
+        FIELD_KIND_INPUTS[kind].fromInput(text);
+    } else if (isCurrencyField(type, key)) fields[key] = text.toUpperCase();
+    else fields[key] = FIELD_KIND_INPUTS[kind].fromInput(text);
   }
   return fields;
+}
+
+/** Whether the field holds the currency of one of the Type's amounts. */
+export function isCurrencyField(type: TypeDefinition, key: string): boolean {
+  return type.moneyFields?.some(({ currencyField }) => currencyField === key) === true;
 }
 
 /**
@@ -76,8 +92,26 @@ export function recordFormValuesOf(
   return {
     title: record.title,
     fields: Object.fromEntries(
-      Object.entries(record.fields).map(([key, value]) => [key, String(value)]),
+      Object.entries(record.fields).map(([key, value]) => [
+        key,
+        inputTextOf(type, record, key, value),
+      ]),
     ),
     reminders,
   };
+}
+
+/** What an input starts with: an amount in the currency's major units, anything else as it is. */
+function inputTextOf(
+  type: TypeDefinition,
+  record: RecordView,
+  key: string,
+  value: string | number,
+): string {
+  const money = type.moneyFields?.find(({ amountField }) => amountField === key);
+  const currency = money === undefined ? undefined : record.fields[money.currencyField];
+  if (typeof value === 'number' && typeof currency === 'string' && isKnownCurrency(currency)) {
+    return amountTextOf(value, currency);
+  }
+  return String(value);
 }
