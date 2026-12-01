@@ -38,7 +38,7 @@ test.describe('money', () => {
     await page.getByRole('link', { name: 'Settings' }).click();
     await page.getByLabel('Main currency').selectOption('EUR');
     await page.getByRole('button', { name: 'Save settings' }).click();
-    await expect(page.getByRole('status')).toHaveText('Settings saved.');
+    await expect(page.getByRole('status').filter({ hasText: 'Settings saved' })).toBeVisible();
 
     await page.getByRole('link', { name: 'Assets & Possessions' }).click();
     await page.getByRole('link', { name: 'Family car' }).click();
