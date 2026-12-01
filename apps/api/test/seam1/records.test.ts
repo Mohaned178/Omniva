@@ -242,17 +242,30 @@ describe('a Vehicle record', () => {
         { key: 'year', kind: 'number' },
         { key: 'registrationNumber', kind: 'text' },
         { key: 'purchasedOn', kind: 'date' },
+        { key: 'purchasePrice', kind: 'number' },
+        { key: 'currency', kind: 'text' },
         { key: 'registrationExpiresOn', kind: 'date' },
         { key: 'inspectionDueOn', kind: 'date' },
+        { key: 'serviceDueOn', kind: 'date' },
+        { key: 'warrantyExpiresOn', kind: 'date' },
       ],
-      keyDateFields: ['registrationExpiresOn', 'inspectionDueOn'],
+      moneyFields: [{ amountField: 'purchasePrice', currencyField: 'currency' }],
+      keyDateFields: [
+        'registrationExpiresOn',
+        'inspectionDueOn',
+        'serviceDueOn',
+        'warrantyExpiresOn',
+      ],
       defaultReminderRules: [
         { keyDateField: 'registrationExpiresOn', daysBefore: 30 },
         { keyDateField: 'inspectionDueOn', daysBefore: 30 },
+        { keyDateField: 'serviceDueOn', daysBefore: 30 },
+        { keyDateField: 'warrantyExpiresOn', daysBefore: 30 },
       ],
       dateOrder: [
         { earlier: 'purchasedOn', later: 'registrationExpiresOn' },
         { earlier: 'purchasedOn', later: 'inspectionDueOn' },
+        { earlier: 'purchasedOn', later: 'warrantyExpiresOn' },
       ],
     });
   });

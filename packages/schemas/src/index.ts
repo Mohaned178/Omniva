@@ -265,3 +265,29 @@ export {
   type RecurringView,
 } from './subscriptions/recurring-view.js';
 export { MAX_RECORD_TITLE_LENGTH } from './records/record-title.js';
+export { TrackClaimRequestSchema, type TrackClaimRequest } from './assets/claim.js';
+export {
+  DISPOSAL_METHODS,
+  DisposalMethodSchema,
+  DisposalSchema,
+  DisposalStateSchema,
+  DisposeRequestSchema,
+  DisposedSchema,
+  ObligationToAskAboutSchema,
+  type Disposal,
+  type DisposalMethod,
+  type DisposalState,
+  type Disposed,
+  type DisposeRequest,
+  type ObligationToAskAbout,
+} from './assets/disposal.js';
+export {
+  LogMaintenanceRequestSchema,
+  MAINTENANCE_KINDS,
+  MaintenanceKindSchema,
+  MaintenanceLoggedSchema,
+  type LogMaintenanceRequest,
+  type MaintenanceKind,
+  type MaintenanceLogged,
+} from './assets/maintenance.js';
+export { WarrantyStatusSchema, type WarrantyStatus } from './assets/warranty-status.js';

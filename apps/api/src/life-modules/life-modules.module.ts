@@ -5,6 +5,14 @@ import { WorkspacesModule } from '../workspaces/workspaces.module.js';
 import { TypeCatalog } from '../records/type-catalog.js';
 import { ASSETS_CONNECTION_SUGGESTIONS } from './assets/assets-connection-suggestions.js';
 import { ASSETS_PACK } from './assets/assets-pack.js';
+import { ClaimLibrary } from './assets/claim-library.js';
+import { DisposalController } from './assets/disposal.controller.js';
+import { DisposalLibrary } from './assets/disposal-library.js';
+import { ItemRecords } from './assets/item-records.js';
+import { MaintenanceLibrary } from './assets/maintenance-library.js';
+import { UpkeepController } from './assets/upkeep.controller.js';
+import { WarrantyController } from './assets/warranty.controller.js';
+import { WarrantyLibrary } from './assets/warranty-library.js';
 import { DocumentLibrary } from './documents/document-library.js';
 import { DocumentsController } from './documents/documents.controller.js';
 import { DOCUMENTS_CONNECTION_SUGGESTIONS } from './documents/documents-connection-suggestions.js';
@@ -59,18 +67,26 @@ const BUILT_IN_CONNECTION_SUGGESTIONS = [
   controllers: [
     CancellationController,
     CostsController,
+    DisposalController,
     DocumentsController,
     PriceHistoryController,
     SubscriptionsController,
+    UpkeepController,
+    WarrantyController,
   ],
   providers: [
     CancellationLibrary,
     ChecklistLibrary,
+    ClaimLibrary,
     CostLibrary,
+    DisposalLibrary,
     DocumentLibrary,
+    ItemRecords,
+    MaintenanceLibrary,
     MainCurrencyRates,
     PriceHistoryLibrary,
     RecurringLibrary,
+    WarrantyLibrary,
   ],
 })
 export class LifeModulesModule implements OnModuleInit {

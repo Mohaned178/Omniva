@@ -16,6 +16,7 @@ import { RecordLinks } from './links/record-links.js';
 import { RecordChanges } from './record-changes.js';
 import { RecordFileAttachments } from './record-file-attachments.js';
 import { RecordLibrary } from './record-library.js';
+import { RecordLookup } from './record-lookup.js';
 import { RecordSummaries } from './record-summaries.js';
 import { RecordsController } from './records.controller.js';
 import { TypeCatalog } from './type-catalog.js';
@@ -42,6 +43,7 @@ import { WorkspaceTypes } from './workspace-types.js';
     RecordFileAttachments,
     RecordLibrary,
     RecordLinks,
+    RecordLookup,
     RecordSummaries,
     TypeCatalog,
     WorkspaceTypes,
@@ -58,6 +60,7 @@ import { WorkspaceTypes } from './workspace-types.js';
     RecordFileAttachments,
     RecordLibrary,
     RecordLinks,
+    RecordLookup,
     RecordSummaries,
     TypeCatalog,
   ],

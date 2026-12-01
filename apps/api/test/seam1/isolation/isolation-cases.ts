@@ -448,6 +448,53 @@ async function linkedCarOf({ user, session }: Victim): Promise<VictimsLink> {
   };
 }
 
+interface VictimsDisposedCar {
+  readonly params: {
+    readonly workspaceId: string;
+    readonly recordId: string;
+    readonly obligationId: string;
+  };
+  /** Their titles, which no response to anyone else may contain. */
+  readonly secrets: readonly string[];
+  /** Fails when the insurance the victim is still to be asked about was ended by anyone else. */
+  readonly expectUnharmed: () => Promise<void>;
+}
+
+/** Gives the victim a sold car, and the policy covering it that they have yet to say has ended. */
+async function disposedCarOf({ user, session }: Victim): Promise<VictimsDisposedCar> {
+  const workspaceId = session.personalWorkspace.id;
+  const carTitle = `Victim's sold car ${randomUUID()}`;
+  const policyTitle = `Victim's car policy ${randomUUID()}`;
+  const create = async (typeKey: string, title: string) => {
+    const { data } = await user.api.POST('/v1/workspaces/{workspaceId}/records', {
+      params: { path: { workspaceId } },
+      body: { typeKey, title, fields: {} },
+    });
+    if (!data) throw new Error(`The victim’s ${typeKey} was not created`);
+    return data.id;
+  };
+  const recordId = await create('vehicle', carTitle);
+  const obligationId = await create('insurance_policy', policyTitle);
+  await user.api.POST('/v1/workspaces/{workspaceId}/records/{recordId}/links', {
+    params: { path: { workspaceId, recordId: obligationId } },
+    body: { toRecordId: recordId, relationship: 'covers' },
+  });
+  await user.api.POST('/v1/workspaces/{workspaceId}/records/{recordId}/disposal', {
+    params: { path: { workspaceId, recordId } },
+    body: { how: 'sold', salePrice: { minorUnits: 7_654_321, currency: 'EUR' } },
+  });
+  return {
+    params: { workspaceId, recordId, obligationId },
+    secrets: [carTitle, policyTitle, '7654321'],
+    expectUnharmed: async () => {
+      const { data } = await user.api.GET('/v1/workspaces/{workspaceId}/records/{recordId}', {
+        params: { path: { workspaceId, recordId: obligationId } },
+      });
+      expect(data?.lifecycleState).toBe('active');
+    },
+  };
+}
+
 /** Aims an endpoint that names one record at the victim's vehicle. */
 const atVictimsVehicle =
   (body?: unknown): IsolationCase =>
@@ -773,6 +820,20 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
   startCancellation: atVictimsSubscription,
   confirmCancellation: atVictimsSubscription,
   withdrawCancellation: atVictimsSubscription,
+
+  // An item's warranty, upkeep, claims and disposal stay its owner's: no one else can read them,
+  // log work on the item, track a claim for it, dispose of it or say its policy has ended.
+  getWarrantyStatus: atVictimsVehicle(),
+  logMaintenance: atVictimsVehicle({
+    title: 'Planted repair',
+    kind: 'repair',
+    doneOn: '2027-01-01',
+    cost: { minorUnits: 100, currency: 'EUR' },
+  }),
+  trackClaim: atVictimsVehicle({ title: 'Planted claim', followUpOn: '2027-04-01' }),
+  disposeOfItem: atVictimsVehicle({ how: 'sold' }),
+  getDisposal: atVictimsVehicle(),
+  confirmObligationEnded: disposedCarOf,
 
   // The victim's documents, smart views and packs of files stay theirs.
   listDocuments: async (victim) => {
