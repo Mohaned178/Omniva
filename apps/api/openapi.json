@@ -1922,6 +1922,216 @@
         "x-omniva-minimum-role": "editor"
       }
     },
+    "/v1/email-forwarding": {
+      "get": {
+        "operationId": "getEmailForwarding",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The address and senders",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailForwarding"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The signed-in user’s forwarding address and the senders it accepts",
+        "tags": [
+          "capture"
+        ]
+      }
+    },
+    "/v1/email-forwarding/address": {
+      "post": {
+        "operationId": "changeForwardingAddress",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The new address",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForwardingAddress"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Replace the forwarding address with a new one; the old one stops working at once",
+        "tags": [
+          "capture"
+        ]
+      }
+    },
+    "/v1/email-forwarding/senders": {
+      "post": {
+        "operationId": "addForwardingSender",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddForwardingSenderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The address and senders",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailForwarding"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many verification emails have been requested lately",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Add an address to forward from; Omniva emails it a link to verify it",
+        "tags": [
+          "capture"
+        ]
+      }
+    },
+    "/v1/email-forwarding/senders/verify": {
+      "post": {
+        "operationId": "verifyForwardingSender",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyForwardingSenderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The address is verified"
+          },
+          "400": {
+            "description": "Not a link Omniva sent this user, or it has expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Confirm an address with the token from the link Omniva emailed to it",
+        "tags": [
+          "capture"
+        ]
+      }
+    },
+    "/v1/email-forwarding/senders/{senderId}": {
+      "delete": {
+        "operationId": "removeForwardingSender",
+        "parameters": [
+          {
+            "name": "senderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ForwardingSenderId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The address is removed"
+          },
+          "404": {
+            "description": "No such sender among the user’s own",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Stop accepting mail from an address the user added",
+        "tags": [
+          "capture"
+        ]
+      }
+    },
+    "/v1/email-intake": {
+      "post": {
+        "operationId": "receiveInboundEmail",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/InboundEmail"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/InboundEmail"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Taken in, or discarded"
+          },
+          "401": {
+            "description": "Not signed by the mail provider, or signed too long ago",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too much email is arriving; the provider tries again later",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The mail provider delivers an email sent to a forwarding address",
+        "tags": [
+          "capture"
+        ],
+        "x-omniva-public": true
+      }
+    },
     "/v1/workspaces/{workspaceId}/overview": {
       "get": {
         "operationId": "getOverview",
@@ -4373,6 +4583,23 @@
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "email": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "sender": {
+                "type": "string"
+              },
+              "subject": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "sender",
+              "subject"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -4381,7 +4608,8 @@
           "files",
           "hintRecord",
           "dateHint",
-          "capturedAt"
+          "capturedAt",
+          "email"
         ],
         "additionalProperties": false
       },
@@ -4399,6 +4627,153 @@
           "captures"
         ],
         "additionalProperties": false
+      },
+      "ForwardingSenderId": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
+      "ForwardingSender": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ForwardingSenderId"
+              }
+            ]
+          },
+          "address": {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "account",
+              "verified",
+              "pending"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "address",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "EmailForwarding": {
+        "type": "object",
+        "properties": {
+          "forwardingAddress": {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "senders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ForwardingSender"
+            }
+          }
+        },
+        "required": [
+          "forwardingAddress",
+          "senders"
+        ],
+        "additionalProperties": false
+      },
+      "ForwardingAddress": {
+        "type": "object",
+        "properties": {
+          "forwardingAddress": {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          }
+        },
+        "required": [
+          "forwardingAddress"
+        ],
+        "additionalProperties": false
+      },
+      "AddForwardingSenderRequest": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "maxLength": 320,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          }
+        },
+        "required": [
+          "address"
+        ],
+        "additionalProperties": false
+      },
+      "VerifyForwardingSenderRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "additionalProperties": false
+      },
+      "InboundEmail": {
+        "type": "object",
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "pattern": "^\\d{1,12}$"
+          },
+          "token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "signature": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "recipient": {
+            "type": "string",
+            "maxLength": 320
+          },
+          "sender": {
+            "type": "string",
+            "maxLength": 320
+          },
+          "subject": {
+            "type": "string"
+          },
+          "body-plain": {
+            "type": "string"
+          },
+          "Message-Id": {
+            "type": "string"
+          },
+          "message-headers": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "timestamp",
+          "token",
+          "signature",
+          "recipient",
+          "sender"
+        ],
+        "additionalProperties": {}
       },
       "RecordTags": {
         "maxItems": 20,

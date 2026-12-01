@@ -434,6 +434,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/email-forwarding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The signed-in user’s forwarding address and the senders it accepts */
+        get: operations["getEmailForwarding"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/email-forwarding/address": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Replace the forwarding address with a new one; the old one stops working at once */
+        post: operations["changeForwardingAddress"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/email-forwarding/senders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add an address to forward from; Omniva emails it a link to verify it */
+        post: operations["addForwardingSender"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/email-forwarding/senders/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm an address with the token from the link Omniva emailed to it */
+        post: operations["verifyForwardingSender"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/email-forwarding/senders/{senderId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Stop accepting mail from an address the user added */
+        delete: operations["removeForwardingSender"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/email-intake": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The mail provider delivers an email sent to a forwarding address */
+        post: operations["receiveInboundEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workspaces/{workspaceId}/overview": {
         parameters: {
             query?: never;
@@ -1013,9 +1115,51 @@ export interface components {
             dateHint: components["schemas"]["DateHint"] | null;
             /** Format: date-time */
             capturedAt: string;
+            email: {
+                sender: string;
+                subject: string;
+            } | null;
         };
         Inbox: {
             captures: components["schemas"]["Capture"][];
+        };
+        /** Format: uuid */
+        ForwardingSenderId: string;
+        ForwardingSender: {
+            id: components["schemas"]["ForwardingSenderId"] | null;
+            /** Format: email */
+            address: string;
+            /** @enum {string} */
+            status: "account" | "verified" | "pending";
+        };
+        EmailForwarding: {
+            /** Format: email */
+            forwardingAddress: string;
+            senders: components["schemas"]["ForwardingSender"][];
+        };
+        ForwardingAddress: {
+            /** Format: email */
+            forwardingAddress: string;
+        };
+        AddForwardingSenderRequest: {
+            /** Format: email */
+            address: string;
+        };
+        VerifyForwardingSenderRequest: {
+            token: string;
+        };
+        InboundEmail: {
+            timestamp: string;
+            token: string;
+            signature: string;
+            recipient: string;
+            sender: string;
+            subject?: string;
+            "body-plain"?: string;
+            "Message-Id"?: string;
+            "message-headers"?: string;
+        } & {
+            [key: string]: unknown;
         };
         RecordTags: string[];
         FileLink: {
@@ -2962,6 +3106,180 @@ export interface operations {
             };
             /** @description The capture has already been sorted */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getEmailForwarding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The address and senders */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailForwarding"];
+                };
+            };
+        };
+    };
+    changeForwardingAddress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The new address */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ForwardingAddress"];
+                };
+            };
+        };
+    };
+    addForwardingSender: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddForwardingSenderRequest"];
+            };
+        };
+        responses: {
+            /** @description The address and senders */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailForwarding"];
+                };
+            };
+            /** @description Too many verification emails have been requested lately */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    verifyForwardingSender: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyForwardingSenderRequest"];
+            };
+        };
+        responses: {
+            /** @description The address is verified */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a link Omniva sent this user, or it has expired */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    removeForwardingSender: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                senderId: components["schemas"]["ForwardingSenderId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The address is removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such sender among the user’s own */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    receiveInboundEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["InboundEmail"];
+                "application/x-www-form-urlencoded": components["schemas"]["InboundEmail"];
+            };
+        };
+        responses: {
+            /** @description Taken in, or discarded */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed by the mail provider, or signed too long ago */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too much email is arriving; the provider tries again later */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

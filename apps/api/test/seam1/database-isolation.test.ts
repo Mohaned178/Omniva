@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { CurrentSession } from '@omniva/schemas';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { DatabaseClient } from '../../src/platform/database/database-client.js';
@@ -527,6 +528,116 @@ describe('PostgreSQL row-level security, with the application gate bypassed', ()
       seenUnscoped: 0,
     });
     await expect(planting).rejects.toThrow(/row-level security/);
+  });
+
+  describe('forwarding addresses and senders', () => {
+    const NOW = new Date('2027-03-01T09:00:00.000Z');
+    // Tokens are unique across the whole database, which earlier runs have also filled.
+    const mineToken = randomUUID().replaceAll('-', '');
+    const theirsToken = randomUUID().replaceAll('-', '');
+
+    beforeAll(async () => {
+      for (const [userId, token] of [
+        [myUserId, mineToken],
+        [theirUserId, theirsToken],
+      ] as const) {
+        await scoped.$scopedTransaction({ userId }, async (tx) => {
+          await tx.forwardingAddress.upsert({
+            where: { userId },
+            create: { userId, token, createdAt: NOW },
+            update: { token },
+          });
+          await tx.forwardingSender.createMany({
+            data: [
+              { userId, address: `verified-${token}@work.test`, verifiedAt: NOW, requestedAt: NOW },
+              {
+                userId,
+                address: `pending-${token}@work.test`,
+                verificationHash: token,
+                requestedAt: NOW,
+              },
+            ],
+            skipDuplicates: true,
+          });
+        });
+      }
+    });
+
+    it('shows a user’s forwarding address and senders to no one but that user, and lets no one plant one', async () => {
+      const seenByMe = await scoped.$scopedTransaction({ userId: myUserId }, async (tx) => ({
+        addresses: (await tx.forwardingAddress.findMany({ select: { token: true } })).map(
+          ({ token }) => token,
+        ),
+        senders: await tx.forwardingSender.count({ where: { userId: theirUserId } }),
+      }));
+      const seenInAWorkspace = await scoped.$scopedTransaction({ workspaceId: theirs.id }, (tx) =>
+        tx.forwardingAddress.count(),
+      );
+      const seenUnscoped = await unscoped.forwardingAddress.count();
+      const planting = scoped.$scopedTransaction({ userId: myUserId }, (tx) =>
+        tx.forwardingSender.create({
+          data: { userId: theirUserId, address: 'planted@work.test', requestedAt: NOW },
+        }),
+      );
+
+      expect(seenByMe).toEqual({ addresses: [mineToken], senders: 0 });
+      expect({ seenInAWorkspace, seenUnscoped }).toEqual({ seenInAWorkspace: 0, seenUnscoped: 0 });
+      await expect(planting).rejects.toThrow(/row-level security/);
+    });
+
+    it('lets Omniva’s email intake find a user by their forwarding address and see who has verified which sender, and nothing else (ADR 0021)', async () => {
+      const visible = await scoped.$scopedTransaction(
+        { task: 'email-intake.find' },
+        async (tx) => ({
+          addresses: (
+            await tx.forwardingAddress.findMany({
+              where: { token: { in: [mineToken, theirsToken] } },
+              select: { token: true },
+              orderBy: { token: 'asc' },
+            })
+          ).map(({ token }) => token),
+          senders: (
+            await tx.forwardingSender.findMany({
+              where: { userId: { in: [myUserId, theirUserId] } },
+              select: { address: true },
+              orderBy: { address: 'asc' },
+            })
+          ).map(({ address }) => address),
+          captures: await tx.capture.count(),
+          members: await tx.member.count(),
+          workspaces: await tx.workspace.count(),
+          files: await tx.storedFile.count(),
+        }),
+      );
+
+      expect(visible).toEqual({
+        addresses: [mineToken, theirsToken],
+        senders: [`verified-${mineToken}@work.test`, `verified-${theirsToken}@work.test`],
+        captures: 0,
+        members: 0,
+        workspaces: 0,
+        files: 0,
+      });
+    });
+
+    it('lets Omniva’s email intake change nothing', async () => {
+      const changed = await scoped.$scopedTransaction(
+        { task: 'email-intake.find' },
+        async (tx) => ({
+          updated: (await tx.forwardingAddress.updateMany({ data: { token: 'c'.repeat(32) } }))
+            .count,
+          deleted: (await tx.forwardingSender.deleteMany({})).count,
+        }),
+      );
+      const planting = scoped.$scopedTransaction({ task: 'email-intake.find' }, (tx) =>
+        tx.forwardingSender.create({
+          data: { userId: theirUserId, address: 'planted-by-intake@work.test', requestedAt: NOW },
+        }),
+      );
+
+      expect(changed).toEqual({ updated: 0, deleted: 0 });
+      await expect(planting).rejects.toThrow(/row-level security/);
+    });
   });
 
   it('refuses to run a scoped transaction on a connection that could bypass row-level security', async () => {

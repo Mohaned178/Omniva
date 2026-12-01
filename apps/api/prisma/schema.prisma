@@ -32,6 +32,8 @@ model User {
   credentials       UserCredential[]
   memberships       Member[]
   deliveryProblems  DeliveryProblem[]
+  forwardingAddress ForwardingAddress?
+  forwardingSenders ForwardingSender[]
   overviewAreaCards OverviewAreaCard[]
 
   @@map("user")
@@ -522,6 +524,54 @@ model DeliveryProblem {
   @@map("delivery_problem")
 }
 
+// ── Capture & Ingestion: forwarding ───────────────────────────────────────────────────────
+
+/// A user's private forwarding address (GLOSSARY.md): a random token that, with Omniva's intake
+/// domain, is the address. A user's own, in no workspace. Changing the address replaces the
+/// token, so the old one stops working at once.
+model ForwardingAddress {
+  userId    String   @id @map("user_id")
+  token     String   @unique
+  createdAt DateTime @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("forwarding_address")
+}
+
+/// An extra address the user adds to forward from. Mail from it is accepted once `verifiedAt`
+/// is set, by the link Omniva emails to it. The address the user signed up with is a verified
+/// sender without a row here. A user's own, in no workspace.
+model ForwardingSender {
+  id               String    @id @default(uuid())
+  userId           String    @map("user_id")
+  /// Lower case, so addresses compare the way mailboxes do.
+  address          String
+  /// A hash of the token in the verification link, never the token; null once verified.
+  verificationHash String?   @unique @map("verification_hash")
+  verifiedAt       DateTime? @map("verified_at")
+  /// When the link was last sent; a link stops working a few days after it.
+  requestedAt      DateTime  @map("requested_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, address], map: "forwarding_sender_once")
+  @@map("forwarding_sender")
+}
+
+// ── Rate limits ───────────────────────────────────────────────────────────────────────────
+
+/// How many times something happened in one window, for rate limits when Redis is away
+/// (ADR 0020). It holds only hashed keys: no user content and no one's address.
+model RateLimitWindow {
+  key         String
+  windowStart DateTime @map("window_start")
+  hits        Int
+
+  @@id([key, windowStart])
+  @@map("rate_limit_window")
+}
+
 // ── Overview ──────────────────────────────────────────────────────────────────────────────
 
 /// How one user arranged an area's card on their Overview of a workspace: where it sits and
@@ -629,21 +679,27 @@ model StoredFile {
 /// a record: nothing derives a reminder, calendar entry or total from it, and the hints are
 /// only hints. Once sorted it stays, saying which record it became.
 model Capture {
-  id           String    @id @default(uuid())
-  workspaceId  String    @map("workspace_id")
+  id             String    @id @default(uuid())
+  workspaceId    String    @map("workspace_id")
   /// The user who captured it.
-  capturedBy   String    @map("captured_by")
+  capturedBy     String    @map("captured_by")
   /// What they typed; null for a capture that is only files.
-  text         String?
+  text           String?
   /// The record they said it likely belongs with; null when they gave none, or once it is gone.
-  hintRecordId String?   @map("hint_record_id")
+  hintRecordId   String?   @map("hint_record_id")
   /// The date they said it likely concerns, as `YYYY-MM-DD` or `YYYY-MM`. Never a Key date.
-  dateHint     String?   @map("date_hint")
-  capturedAt   DateTime  @map("captured_at")
+  dateHint       String?   @map("date_hint")
+  capturedAt     DateTime  @map("captured_at")
   /// Set when the capture was sorted; it then leaves the Inbox.
-  sortedAt     DateTime? @map("sorted_at")
+  sortedAt       DateTime? @map("sorted_at")
   /// The record the capture became; null while unsorted, or once that record is deleted.
-  sortedRecordId String? @map("sorted_record_id")
+  sortedRecordId String?   @map("sorted_record_id")
+  /// For a Capture that arrived as a forwarded email: the message's own id, so the provider
+  /// delivering it twice makes one Capture. Null for any other Capture.
+  emailMessageId String?   @map("email_message_id")
+  /// The address that forwarded it, and the subject it carried; both null for any other Capture.
+  emailSender    String?   @map("email_sender")
+  emailSubject   String?   @map("email_subject")
 
   workspace    Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   hintRecord   Record?      @relation("CaptureHint", fields: [hintRecordId], references: [id], onDelete: SetNull)

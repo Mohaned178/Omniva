@@ -1,5 +1,6 @@
 import { loadAppConfig, type AppConfig } from '../../../src/platform/config/app-config.js';
 import { TEST_EMAIL_EVENTS_SIGNING_KEY } from './email-events.js';
+import { TEST_EMAIL_INTAKE_SIGNING_KEY } from './inbound-email.js';
 
 /** Matches docker-compose.yml locally and the service containers in CI. */
 export const TEST_DATABASE_URL =
@@ -30,6 +31,7 @@ export function testConfig(overrides: Readonly<Record<string, string>> = {}): Ap
     REMINDER_CHECK_INTERVAL_MS: String(TEST_REMINDER_CHECK_INTERVAL_MS),
     AUTH_SECRET: 'seam1-test-secret-not-used-anywhere-else-0123456789',
     EMAIL_EVENTS_SIGNING_KEY: TEST_EMAIL_EVENTS_SIGNING_KEY,
+    EMAIL_INTAKE_SIGNING_KEY: TEST_EMAIL_INTAKE_SIGNING_KEY,
     FILE_STORAGE_ENDPOINT: TEST_FILE_STORAGE_URL,
     FILE_STORAGE_BUCKET: TEST_FILE_BUCKET,
     FILE_STORAGE_ACCESS_KEY_ID: 'omniva',

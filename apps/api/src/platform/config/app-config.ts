@@ -9,6 +9,8 @@ const DEFAULT_REMINDER_CHECK_INTERVAL_MS = 60_000;
 /** Better Auth signs tokens with this secret; shorter secrets are too easy to guess. */
 const MIN_AUTH_SECRET_LENGTH = 32;
 const DEFAULT_CLAMAV_PORT = 3310;
+/** Where forwarded email arrives: every forwarding address is a random name at this domain. */
+const DEFAULT_EMAIL_INTAKE_DOMAIN = 'inbox.omniva.local';
 /** Frankfurter's open, keyless API of published exchange rates (GLOSSARY.md, Exchange rate). */
 const DEFAULT_EXCHANGE_RATES_URL = 'https://api.frankfurter.dev/v2/rates';
 /** MinIO ignores the region and R2 wants `auto`; the S3 client only needs some value. */
@@ -46,6 +48,13 @@ const EnvironmentSchema = z
      * signing key). Unset, the email-events webhook refuses every event.
      */
     EMAIL_EVENTS_SIGNING_KEY: z.string().min(1).optional(),
+    /**
+     * The mail provider signs each forwarded email it posts to the intake webhook with this key
+     * (Mailgun's webhook signing key). Unset, the intake webhook refuses every email.
+     */
+    EMAIL_INTAKE_SIGNING_KEY: z.string().min(1).optional(),
+    /** The domain the provider receives forwarded email for. */
+    EMAIL_INTAKE_DOMAIN: z.string().min(1).default(DEFAULT_EMAIL_INTAKE_DOMAIN),
     /** The S3-compatible object storage uploaded files live in: MinIO locally, R2 in production. */
     FILE_STORAGE_ENDPOINT: z.url(),
     /**
@@ -85,6 +94,8 @@ export abstract class AppConfig {
   abstract readonly authSecret: string;
   abstract readonly cookieDomain: string | undefined;
   abstract readonly emailEventsSigningKey: string | undefined;
+  abstract readonly emailIntakeSigningKey: string | undefined;
+  abstract readonly emailIntakeDomain: string;
   abstract readonly fileStorage: FileStorageConfig;
   abstract readonly clamav: { readonly host: string; readonly port: number };
   abstract readonly exchangeRatesUrl: string;
@@ -118,6 +129,8 @@ export function loadAppConfig(
     authSecret: parsed.AUTH_SECRET,
     cookieDomain: parsed.COOKIE_DOMAIN,
     emailEventsSigningKey: parsed.EMAIL_EVENTS_SIGNING_KEY,
+    emailIntakeSigningKey: parsed.EMAIL_INTAKE_SIGNING_KEY,
+    emailIntakeDomain: parsed.EMAIL_INTAKE_DOMAIN.toLowerCase(),
     fileStorage: {
       endpoint: parsed.FILE_STORAGE_ENDPOINT,
       publicEndpoint: parsed.FILE_STORAGE_PUBLIC_ENDPOINT ?? parsed.FILE_STORAGE_ENDPOINT,
