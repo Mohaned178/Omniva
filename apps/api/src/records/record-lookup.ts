@@ -2,12 +2,16 @@ import { Injectable } from '@nestjs/common';
 import type { Block, RecordView } from '@omniva/schemas';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
+import { lockRecord } from './lock-record.js';
+import { keptRecurrenceOf, type KeptRecurrence } from './recurrence/kept-recurrence.js';
 import { storedRecordOf, toRecordView } from './stored-record.js';
 
 /** A record with the building block its Type is built on, which the record itself never shows. */
 export interface LookedUpRecord {
   readonly record: RecordView;
   readonly block: Block;
+  /** How the record repeats, counted from the day the user last gave its date; none if it does not. */
+  readonly recurrence: KeptRecurrence | undefined;
 }
 
 /**
@@ -17,12 +21,26 @@ export interface LookedUpRecord {
  */
 @Injectable()
 export class RecordLookup {
+  /** As `inTransaction`, once any change in progress on the record has finished and held until the caller commits. */
+  async lockedInTransaction(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    recordId: string,
+  ): Promise<LookedUpRecord> {
+    await lockRecord(transaction, access.workspaceId, recordId);
+    return this.inTransaction(transaction, access, recordId);
+  }
+
   async inTransaction(
     transaction: DatabaseTransaction,
     access: WorkspaceAccess,
     recordId: string,
   ): Promise<LookedUpRecord> {
     const stored = await storedRecordOf(transaction, access, recordId);
-    return { record: toRecordView(stored), block: stored.block };
+    return {
+      record: toRecordView(stored),
+      block: stored.block,
+      recurrence: keptRecurrenceOf(stored),
+    };
   }
 }
