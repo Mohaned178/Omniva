@@ -8,6 +8,7 @@ import { ASSETS_PACK } from './assets/assets-pack.js';
 import { ClaimLibrary } from './assets/claim-library.js';
 import { DisposalController } from './assets/disposal.controller.js';
 import { DisposalLibrary } from './assets/disposal-library.js';
+import { ItemRecords } from './assets/item-records.js';
 import { MaintenanceLibrary } from './assets/maintenance-library.js';
 import { UpkeepController } from './assets/upkeep.controller.js';
 import { WarrantyController } from './assets/warranty.controller.js';
@@ -80,6 +81,7 @@ const BUILT_IN_CONNECTION_SUGGESTIONS = [
     CostLibrary,
     DisposalLibrary,
     DocumentLibrary,
+    ItemRecords,
     MaintenanceLibrary,
     MainCurrencyRates,
     PriceHistoryLibrary,

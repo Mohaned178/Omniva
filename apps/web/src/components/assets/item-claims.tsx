@@ -2,6 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { RecordTitleSchema, type RecordView } from '@omniva/schemas';
+import { CALENDAR_DAY } from './calendar-day';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useId } from 'react';
@@ -16,8 +17,6 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { recordPath } from '@/lib/routes';
 import { useClaims, useTrackClaim, type TrackClaimBody } from './assets-queries';
-
-const CALENDAR_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 const formSchema = z.object({
   title: RecordTitleSchema,

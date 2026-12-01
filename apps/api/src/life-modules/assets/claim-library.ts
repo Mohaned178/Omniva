@@ -4,11 +4,11 @@ import type { WorkspaceAccess } from '../../identity/workspace-access.js';
 import { ScopedDatabase } from '../../platform/database/scoped-database.js';
 import { RecordLinks } from '../../records/links/record-links.js';
 import { RecordChanges } from '../../records/record-changes.js';
-import { itemOf } from './item-record.js';
+import { ItemRecords } from './item-records.js';
 
 const TASK_TYPE_KEY = 'task';
 /** What marks a Task as a claim (GLOSSARY.md, Claim): there is no Type of its own for one. */
-export const CLAIM_TAG = 'claim';
+const CLAIM_TAG = 'claim';
 
 /** A member tracking a warranty or insurance claim for an Item (spec H2 100). */
 @Injectable()
@@ -17,6 +17,7 @@ export class ClaimLibrary {
     private readonly database: ScopedDatabase,
     private readonly changes: RecordChanges,
     private readonly links: RecordLinks,
+    private readonly items: ItemRecords,
   ) {}
 
   /** Makes the Task and links it to the Item, saved together. Omniva never files the claim. */
@@ -26,7 +27,7 @@ export class ClaimLibrary {
     { title, referenceNumber, notes, followUpOn }: TrackClaimRequest,
   ): Promise<RecordView> {
     return this.database.$scopedTransaction(access, async (transaction) => {
-      await itemOf(transaction, access, itemId);
+      await this.items.itemIn(transaction, access, itemId);
       const details = notesOf(referenceNumber, notes);
       const task = await this.changes.createIn(transaction, access, {
         typeKey: TASK_TYPE_KEY,

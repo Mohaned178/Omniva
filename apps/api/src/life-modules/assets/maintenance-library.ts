@@ -6,10 +6,10 @@ import { ScopedDatabase } from '../../platform/database/scoped-database.js';
 import { RecordLinks } from '../../records/links/record-links.js';
 import { PERSON_TYPE_KEY } from '../../records/person-type.js';
 import { RecordChanges } from '../../records/record-changes.js';
-import { storedRecordOf } from '../../records/stored-record.js';
+import { RecordLookup } from '../../records/record-lookup.js';
 import { MAINTENANCE_TYPE_KEY } from './assets-pack.js';
 import { NotAPerson } from './errors/not-a-person.js';
-import { itemOf } from './item-record.js';
+import { ItemRecords } from './item-records.js';
 
 const COST_TYPE_KEY = 'cost';
 
@@ -23,6 +23,8 @@ export class MaintenanceLibrary {
     private readonly database: ScopedDatabase,
     private readonly changes: RecordChanges,
     private readonly links: RecordLinks,
+    private readonly items: ItemRecords,
+    private readonly lookup: RecordLookup,
   ) {}
 
   async log(
@@ -31,7 +33,7 @@ export class MaintenanceLibrary {
     request: LogMaintenanceRequest,
   ): Promise<MaintenanceLogged> {
     return this.database.$scopedTransaction(access, async (transaction) => {
-      await itemOf(transaction, access, itemId);
+      await this.items.itemIn(transaction, access, itemId);
       if (request.doneById !== undefined) {
         await this.assertPerson(transaction, access, request.doneById);
       }
@@ -98,7 +100,8 @@ export class MaintenanceLibrary {
     access: WorkspaceAccess,
     personId: string,
   ): Promise<void> {
-    const { typeKey } = await storedRecordOf(transaction, access, personId);
-    if (typeKey !== PERSON_TYPE_KEY) throw new NotAPerson('Only a Person can have done the work.');
+    const { record } = await this.lookup.inTransaction(transaction, access, personId);
+    if (record.typeKey !== PERSON_TYPE_KEY)
+      throw new NotAPerson('Only a Person can have done the work.');
   }
 }

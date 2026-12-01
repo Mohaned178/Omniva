@@ -13,12 +13,20 @@ const INSURANCE_POLICY_TYPE_KEY = 'insurance_policy';
 const LOAN_TYPE_KEY = 'loan';
 
 /** The groups the page names, in the order a user asks about them. */
-const GROUPS = ['documents', 'policies', 'loans', 'people', 'replaces', 'replacedBy'] as const;
+const GROUPS = [
+  'documents',
+  'policies',
+  'loans',
+  'commitments',
+  'people',
+  'replaces',
+  'replacedBy',
+] as const;
 type Group = (typeof GROUPS)[number];
 
 /**
  * What is linked to an Item, sorted into what the user looks for: its documents, the policies
- * that cover it, its loans and the people involved, and what it replaces or is replaced by
+ * that cover it, its loans and other commitments, the people involved, and what it replaces or is replaced by
  * (spec H2 96). The costs, history and every link have their own sections on the page.
  */
 export function ItemConnections({ recordId }: { readonly recordId: string }) {
@@ -36,6 +44,7 @@ export function ItemConnections({ recordId }: { readonly recordId: string }) {
     if (blockOf(record.typeKey) === 'person') return 'people';
     if (record.typeKey === INSURANCE_POLICY_TYPE_KEY) return 'policies';
     if (record.typeKey === LOAN_TYPE_KEY) return 'loans';
+    if (blockOf(record.typeKey) === 'obligation') return 'commitments';
     return undefined;
   };
   const grouped = GROUPS.map((group) => ({

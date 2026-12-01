@@ -439,6 +439,8 @@
         "year": "Year",
         "registrationNumber": "Registration number",
         "purchasedOn": "Bought on",
+        "purchasePrice": "Price paid",
+        "currency": "Currency",
         "registrationExpiresOn": "Registration expires",
         "inspectionDueOn": "Next inspection due",
         "serviceDueOn": "Next service due",
@@ -914,6 +916,7 @@
       "documents": "Documents",
       "policies": "Policies and cover",
       "loans": "Loans",
+      "commitments": "Other things it keeps you committed to",
       "people": "People involved",
       "replaces": "Replaces",
       "replacedBy": "Replaced by",
@@ -922,7 +925,6 @@
     "upkeep": {
       "heading": "Maintenance and repairs",
       "empty": "No work is logged for this item yet.",
-      "entry": "{title}, {kind}",
       "kinds": {
         "maintenance": "maintenance",
         "repair": "repair"

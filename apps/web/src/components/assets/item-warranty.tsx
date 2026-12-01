@@ -1,6 +1,6 @@
 'use client';
 
-import type { RecordView } from '@omniva/schemas';
+import type { RecordView, WarrantyStatus } from '@omniva/schemas';
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { useKeyDateText } from '@/components/key-dates/use-key-date-words';
@@ -13,7 +13,6 @@ const WARRANTY_END_FIELD = 'warrantyExpiresOn';
 /** Whether the Item is under warranty today, said as a user would (spec H2 94). */
 export function ItemWarranty({ record }: { readonly record: RecordView }) {
   const t = useTranslations('assets.warranty');
-  const dateText = useKeyDateText();
   const headingId = useId();
   const hasWarrantyField =
     useTypes()
@@ -32,14 +31,27 @@ export function ItemWarranty({ record }: { readonly record: RecordView }) {
         {t('heading')}
       </h2>
       <p>
-        {warranty.data.status === 'under_warranty'
-          ? t('underUntil', { date: dateText(warranty.data.endsOn) })
-          : warranty.data.status === 'past_warranty'
-            ? t('endedOn', { date: dateText(warranty.data.endsOn) })
-            : warranty.data.status === 'ended_with_item'
-              ? t('endedWithItem')
-              : t('notRecorded')}
+        <WarrantyLine status={warranty.data} />
       </p>
     </section>
   );
+}
+
+function WarrantyLine({ status }: { readonly status: WarrantyStatus }) {
+  const t = useTranslations('assets.warranty');
+  const dateText = useKeyDateText();
+  switch (status.status) {
+    case 'under_warranty':
+      return t('underUntil', { date: dateText(status.endsOn) });
+    case 'past_warranty':
+      return t('endedOn', { date: dateText(status.endsOn) });
+    case 'ended_with_item':
+      return t('endedWithItem');
+    case 'not_recorded':
+      return t('notRecorded');
+    default: {
+      const unknownStatus: never = status;
+      return String(unknownStatus);
+    }
+  }
 }

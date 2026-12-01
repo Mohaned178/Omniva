@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { calendarDateIn, isoDayOf, lifecycleAfterDisposal } from '@omniva/domain-rules';
 import {
-  DisposalMethodSchema,
+  DisposalSchema,
   MAX_RECORD_TITLE_LENGTH,
   type Disposal,
   type DisposalMethod,
@@ -19,11 +19,11 @@ import { LifecycleChangeRefused } from '../../records/errors/lifecycle-change-re
 import { LinkNotFound } from '../../records/errors/link-not-found.js';
 import { RecordLinks } from '../../records/links/record-links.js';
 import { RecordChanges } from '../../records/record-changes.js';
-import { storedRecordOf, toRecordView } from '../../records/stored-record.js';
+import { RecordLookup } from '../../records/record-lookup.js';
 import { WorkspaceNotificationTimes } from '../../workspaces/workspace-notification-times.js';
 import { CancellationLibrary } from '../subscriptions/cancellation-library.js';
 import { DISPOSAL_TYPE_KEY } from './assets-pack.js';
-import { itemOf } from './item-record.js';
+import { ItemRecords } from './item-records.js';
 
 const OBLIGATION_BLOCK = 'obligation';
 const DOCUMENT_BLOCK = 'document';
@@ -48,6 +48,8 @@ export class DisposalLibrary {
     private readonly database: ScopedDatabase,
     private readonly changes: RecordChanges,
     private readonly links: RecordLinks,
+    private readonly items: ItemRecords,
+    private readonly lookup: RecordLookup,
     private readonly cancellation: CancellationLibrary,
     private readonly notificationTimes: WorkspaceNotificationTimes,
     private readonly clock: Clock,
@@ -62,7 +64,7 @@ export class DisposalLibrary {
     const { timeZone } = await this.notificationTimes.of(access.workspaceId);
     const day = disposedOn ?? isoDayOf(calendarDateIn(this.clock.now(), timeZone));
     return this.database.$scopedTransaction(access, async (transaction) => {
-      const stored = await itemOf(transaction, access, itemId);
+      const item = await this.items.itemIn(transaction, access, itemId);
       const record = await this.changes.changeLifecycleState(
         transaction,
         access,
@@ -71,7 +73,7 @@ export class DisposalLibrary {
       );
       const outcome = await this.changes.createIn(transaction, access, {
         typeKey: DISPOSAL_TYPE_KEY,
-        title: `${TITLE_PREFIX[how]} ${stored.title}`.slice(0, MAX_RECORD_TITLE_LENGTH),
+        title: `${TITLE_PREFIX[how]} ${item.title}`.slice(0, MAX_RECORD_TITLE_LENGTH),
         fields: {
           how,
           disposedOn: day,
@@ -97,13 +99,13 @@ export class DisposalLibrary {
   /** What the member said about disposing of the Item, and what is still to ask them. */
   async stateOf(access: WorkspaceAccess, itemId: string): Promise<DisposalState> {
     return this.database.$scopedTransaction(access, async (transaction) => {
-      await itemOf(transaction, access, itemId);
+      await this.items.itemIn(transaction, access, itemId);
       const disposals = await this.links.linkedOfBlockIn(transaction, access, itemId, EVENT_BLOCK);
       const found = disposals.find(({ typeKey }) => typeKey === DISPOSAL_TYPE_KEY);
       const outcome =
         found === undefined
           ? undefined
-          : toRecordView(await storedRecordOf(transaction, access, found.id));
+          : (await this.lookup.inTransaction(transaction, access, found.id)).record;
       return {
         disposal: outcome === undefined ? null : disposalOf(outcome),
         toAskAbout: await this.toAskAbout(transaction, access, itemId),
@@ -118,7 +120,7 @@ export class DisposalLibrary {
     obligationId: string,
   ): Promise<RecordView> {
     return this.database.$scopedTransaction(access, async (transaction) => {
-      const item = await itemOf(transaction, access, itemId);
+      const item = await this.items.itemIn(transaction, access, itemId);
       if (item.lifecycleState !== 'disposed') {
         throw new LifecycleChangeRefused('The Item has not been disposed of.');
       }
@@ -167,12 +169,13 @@ export class DisposalLibrary {
 /** What a disposal record holds, as the API shows it. */
 function disposalOf({ fields }: RecordView): Disposal {
   const { salePrice, currency } = fields;
-  return {
-    how: DisposalMethodSchema.parse(fields.how),
-    disposedOn: String(fields.disposedOn),
+  // Written only after validation against the Type, but a field is untyped when read back (§4).
+  return DisposalSchema.parse({
+    how: fields.how,
+    disposedOn: fields.disposedOn,
     salePrice:
       typeof salePrice === 'number' && typeof currency === 'string'
         ? { minorUnits: salePrice, currency }
         : null,
-  };
+  });
 }

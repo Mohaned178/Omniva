@@ -30,15 +30,15 @@ export function ModuleRecordList({ module, otherListPath, archived }: ModuleReco
   const types = useTypes();
   // Documents are found by smart views, not by listing a module's records.
   const showsSmartViews = module === 'documents' && !archived;
-  // A Type only Omniva makes records of, such as a disposal, is not one the user adds.
-  const moduleTypes = (types.data ?? []).filter(
-    ({ homeModule, isMadeByOmniva }) => homeModule === module && isMadeByOmniva !== true,
-  );
-  // Its records are reached from the Item they are about, so the list stays the user's own.
+  // A Type only Omniva makes records of, such as a disposal, is not one the user adds, and its
+  // records are reached from the Item they are about, so the list stays the user's own.
   const madeByOmniva = new Set(
     (types.data ?? [])
       .filter(({ isMadeByOmniva }) => isMadeByOmniva === true)
       .map(({ key }) => key),
+  );
+  const moduleTypes = (types.data ?? []).filter(
+    ({ key, homeModule }) => homeModule === module && !madeByOmniva.has(key),
   );
 
   return (

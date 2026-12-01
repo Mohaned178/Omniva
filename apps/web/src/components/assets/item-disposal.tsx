@@ -7,9 +7,11 @@ import {
   DisposalMethodSchema,
   isKnownCurrency,
   type Disposal,
+  type DisposalState,
   type ObligationToAskAbout,
   type RecordView,
 } from '@omniva/schemas';
+import { CALENDAR_DAY } from './calendar-day';
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { useForm } from 'react-hook-form';
@@ -27,8 +29,6 @@ import {
   useDisposal,
   type DisposeBody,
 } from './assets-queries';
-
-const CALENDAR_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 const formSchema = z
   .object({
@@ -70,23 +70,24 @@ export function ItemDisposal({ record }: { readonly record: RecordView }) {
       <h2 id={headingId} className="text-xl font-semibold">
         {t('heading')}
       </h2>
-      {disposal.data === undefined ? (
-        disposal.isError ? (
-          <p role="alert">{t('failed')}</p>
-        ) : null
-      ) : disposal.data.disposal === null ? (
-        record.lifecycleState === 'owned' ? (
-          <DisposeForm recordId={record.id} />
-        ) : null
-      ) : (
-        <WhatWasSaid
-          recordId={record.id}
-          disposal={disposal.data.disposal}
-          toAskAbout={disposal.data.toAskAbout}
-        />
-      )}
+      {disposal.isError ? <p role="alert">{t('failed')}</p> : null}
+      {disposal.data === undefined ? null : <DisposalPanel record={record} state={disposal.data} />}
     </section>
   );
+}
+
+/** The form while the Item is owned, and what was said once it is not. */
+function DisposalPanel({
+  record,
+  state: { disposal, toAskAbout },
+}: {
+  readonly record: RecordView;
+  readonly state: DisposalState;
+}) {
+  if (disposal !== null) {
+    return <WhatWasSaid recordId={record.id} disposal={disposal} toAskAbout={toAskAbout} />;
+  }
+  return record.lifecycleState === 'owned' ? <DisposeForm recordId={record.id} /> : null;
 }
 
 function DisposeForm({ recordId }: { readonly recordId: string }) {
