@@ -32,6 +32,7 @@ export function testConfig(overrides: Readonly<Record<string, string>> = {}): Ap
     AUTH_SECRET: 'seam1-test-secret-not-used-anywhere-else-0123456789',
     EMAIL_EVENTS_SIGNING_KEY: TEST_EMAIL_EVENTS_SIGNING_KEY,
     EMAIL_INTAKE_SIGNING_KEY: TEST_EMAIL_INTAKE_SIGNING_KEY,
+    EMAIL_INTAKE_DOMAIN: 'inbox.omniva.local',
     FILE_STORAGE_ENDPOINT: TEST_FILE_STORAGE_URL,
     FILE_STORAGE_BUCKET: TEST_FILE_BUCKET,
     FILE_STORAGE_ACCESS_KEY_ID: 'omniva',
