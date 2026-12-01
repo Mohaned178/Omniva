@@ -258,3 +258,4 @@ export {
   type RecurringItem,
   type RecurringView,
 } from './subscriptions/recurring-view.js';
+export { MAX_RECORD_TITLE_LENGTH } from './records/record-title.js';

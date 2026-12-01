@@ -74,5 +74,6 @@ function yearOnYearOf(
   const then = prices.findLast(({ since }) => since.getTime() <= aYearAgo.getTime());
   if (then === undefined || then.minorUnits === 0) return undefined;
   const percent = ((current - then.minorUnits) / then.minorUnits) * 100;
+  // `+ 0` turns -0, from a fall too small to show, into 0.
   return { from: then.minorUnits, to: current, percent: Math.round(percent * 10) / 10 + 0 };
 }

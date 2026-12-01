@@ -30,15 +30,11 @@ export interface RecurringTotals {
   readonly isApproximate: boolean;
   /** The rates the conversions used, each once. */
   readonly conversions: readonly ExchangeRate[];
-  /** The commitments the totals add up, in the order given. */
-  readonly counted: readonly string[];
-  /** The commitments left out for want of a price or a cycle, in the order given. */
-  readonly notCounted: readonly string[];
 }
 
 /**
  * Adds up what each commitment costs a month and a year at its current price, as often as its
- * cycle repeats. A commitment with no price or no cycle is left out and named, never guessed.
+ * cycle repeats. A commitment with no price or no cycle is left out, never guessed.
  * Each commitment is rounded once, so the figures shown always add up to the totals.
  */
 export function recurringTotals({
@@ -62,14 +58,11 @@ export function recurringTotals({
     priced.map(({ cost, rule }) => yearlyCostOf(cost, rule)),
     used,
   );
-  const countedIds = new Set(priced.map(({ id }) => id));
   return {
     mainCurrency,
     monthly,
     yearly,
     isApproximate: used.size > 0,
     conversions: [...used.values()].sort((a, b) => a.from.localeCompare(b.from)),
-    counted: commitments.filter(({ id }) => countedIds.has(id)).map(({ id }) => id),
-    notCounted: commitments.filter(({ id }) => !countedIds.has(id)).map(({ id }) => id),
   };
 }

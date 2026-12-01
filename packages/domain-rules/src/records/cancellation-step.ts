@@ -5,11 +5,11 @@ export type CancellationStep = 'start' | 'confirm' | 'withdraw';
 
 /**
  * The state a cancellation step takes an Obligation to, or nothing when the step does not apply
- * to it. Starting only marks the Obligation ending; it is ended only by the user confirming,
+ * to it, as when the record has no lifecycle at all. Starting only marks the Obligation ending; it is ended only by the user confirming,
  * and nothing Omniva does on its own ends it (ask, never assume).
  */
 export function lifecycleAfterCancellationStep(
-  state: LifecycleState,
+  state: LifecycleState | null,
   step: CancellationStep,
 ): LifecycleState | undefined {
   switch (step) {

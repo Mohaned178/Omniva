@@ -38,6 +38,8 @@ const FREE_TRIAL: TypeDefinition = {
   alsoShownIn: ['finance'],
   fields: [
     { key: 'service', kind: 'text' },
+    // A trial is cancelled the same way, before it turns into a charge (spec H3 105).
+    { key: 'howToCancel', kind: 'text' },
     { key: 'startedOn', kind: 'date' },
     { key: 'trialEndsOn', kind: 'date' },
   ],

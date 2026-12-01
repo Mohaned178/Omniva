@@ -26,5 +26,6 @@ function costOver(cost: Money, rule: RecurrenceRule, divisor: number): Money {
   const exact = (cost.minorUnits * CYCLES_PER_YEAR[rule.frequency]) / (rule.interval * divisor);
   const minorUnits = Math.sign(exact) * Math.round(Math.abs(exact));
   if (!Number.isSafeInteger(minorUnits)) throw new Error('The cost is too large to hold exactly');
+  // `+ 0` turns a -0 from rounding a tiny negative cost into 0.
   return { minorUnits: minorUnits + 0, currency: cost.currency };
 }

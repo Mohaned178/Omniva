@@ -1,6 +1,6 @@
 'use client';
 
-import type { AddedFromChecklist } from '@omniva/schemas';
+import type { AddedFromChecklist, AddFromChecklistRequest } from '@omniva/schemas';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -8,10 +8,7 @@ import { FormAlert } from '@/components/ui/form-alert';
 import { useAddFromChecklist, useChecklist } from './recurring-queries';
 
 /** One service the user ticked, with the category it was offered under. */
-interface Pick {
-  readonly categoryKey: string;
-  readonly name: string;
-}
+type Pick = AddFromChecklistRequest['services'][number];
 
 const isSamePick = (a: Pick, b: Pick) => a.categoryKey === b.categoryKey && a.name === b.name;
 

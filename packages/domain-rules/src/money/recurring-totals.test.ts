@@ -39,7 +39,7 @@ describe('the totals of what a user is committed to', () => {
     expect(totals.isApproximate).toBe(false);
   });
 
-  it('says which commitments it counted and which it could not, for want of a price or a cycle', () => {
+  it('leaves a commitment out for want of a price or a cycle, rather than guess', () => {
     const totals = recurringTotals({
       mainCurrency: 'EUR',
       rates: [],
@@ -50,8 +50,8 @@ describe('the totals of what a user is committed to', () => {
       ],
     });
 
-    expect(totals.counted).toEqual(['streaming']);
-    expect(totals.notCounted).toEqual(['no-price', 'no-cycle']);
+    expect(totals.monthly.converted).toEqual(money(9_99));
+    expect(totals.yearly.converted).toEqual(money(9_99 * 12));
   });
 
   it('converts another currency at the rate, names the rate and marks the totals approximate', () => {

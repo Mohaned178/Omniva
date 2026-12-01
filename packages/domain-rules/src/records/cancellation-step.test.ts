@@ -30,6 +30,10 @@ describe('where a cancellation takes an Obligation', () => {
     expect(lifecycleAfterCancellationStep(state, 'start')).toBeUndefined();
   });
 
+  it('is nothing for a record with no lifecycle at all', () => {
+    expect(lifecycleAfterCancellationStep(null, 'start')).toBeUndefined();
+  });
+
   it('is nothing for a record whose building block has no such states', () => {
     expect(lifecycleAfterCancellationStep('valid', 'start')).toBeUndefined();
     expect(lifecycleAfterCancellationStep('open', 'confirm')).toBeUndefined();

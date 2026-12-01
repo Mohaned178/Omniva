@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { dayNumberOf, isoDayOf, lifecycleAfterCancellationStep } from '@omniva/domain-rules';
-import type { CancellationStarted, RecordView } from '@omniva/schemas';
+import {
+  MAX_RECORD_TITLE_LENGTH,
+  type CancellationStarted,
+  type RecordView,
+} from '@omniva/schemas';
 import type { WorkspaceAccess } from '../../identity/workspace-access.js';
 import { ScopedDatabase } from '../../platform/database/scoped-database.js';
 import type { DatabaseTransaction } from '../../platform/database/database-transaction.js';
@@ -12,11 +16,10 @@ import { TypeCatalog } from '../../records/type-catalog.js';
 const TASK_TYPE_KEY = 'task';
 /** The field of a Subscription & Services Type where the user writes how to cancel. */
 const HOW_TO_CANCEL_FIELD = 'howToCancel';
-const MAX_TITLE_LENGTH = 200;
 
 /** The title of the Task that carries out a cancellation. */
 function cancellationTaskTitle(title: string): string {
-  return `Cancel ${title}`.slice(0, MAX_TITLE_LENGTH);
+  return `Cancel ${title}`.slice(0, MAX_RECORD_TITLE_LENGTH);
 }
 
 /**
@@ -85,7 +88,7 @@ export class CancellationLibrary {
   async withdraw(access: WorkspaceAccess, recordId: string): Promise<RecordView> {
     return this.database.$scopedTransaction(access, (transaction) =>
       this.changes.changeLifecycleState(transaction, access, recordId, (state) =>
-        state === null ? undefined : lifecycleAfterCancellationStep(state, 'withdraw'),
+        lifecycleAfterCancellationStep(state, 'withdraw'),
       ),
     );
   }

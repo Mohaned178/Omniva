@@ -24,7 +24,7 @@ export class PriceHistoryLibrary {
     const record = await this.records.get(access, recordId);
     const { entries } = await this.records.history(access, recordId);
     const priceField = this.priceFieldOf(record);
-    if (priceField === undefined) return { currency: null, prices: [], yearOnYear: null };
+    if (priceField === undefined) return NO_PRICES;
     const amountKey = `fields.${priceField.amountField}`;
     const currencyKey = `fields.${priceField.currencyField}`;
     const changesOf = (field: string) =>
@@ -45,7 +45,7 @@ export class PriceHistoryLibrary {
       }));
     const currency = record.fields[priceField.currencyField];
     const current = record.fields[priceField.amountField];
-    if (typeof currency !== 'string') return { currency: null, prices: [], yearOnYear: null };
+    if (typeof currency !== 'string') return NO_PRICES;
     const history = priceHistory({
       createdAt: new Date(lastCurrencyChange ?? record.createdAt),
       edits,
@@ -76,6 +76,9 @@ export class PriceHistoryLibrary {
       : moneyFieldOf(type, type.cycleCost.amountField);
   }
 }
+
+/** What a record with no price has. */
+const NO_PRICES: PriceHistory = { currency: null, prices: [], yearOnYear: null };
 
 /** A history value that is a whole number of minor units; anything else is no price. */
 function minorUnitsOf(value: unknown): number | null {
