@@ -40,6 +40,19 @@ export class CaptureFiles {
     });
   }
 
+  /** Moves the files waiting in one Capture into another, as when a duplicate is merged away. */
+  async moveHeld(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    fromCaptureId: string,
+    toCaptureId: string,
+  ): Promise<void> {
+    await transaction.storedFile.updateMany({
+      where: { workspaceId: access.workspaceId, captureId: fromCaptureId },
+      data: { captureId: toCaptureId },
+    });
+  }
+
   /** The files waiting in each of the Captures, oldest first. */
   async heldBy(
     transaction: DatabaseTransaction,

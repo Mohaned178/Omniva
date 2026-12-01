@@ -294,6 +294,10 @@ _Avoid_: Drafts, unsorted
 Raw input (a file, a forwarded email, some text) waiting in the Inbox. A capture is searchable but is not a record: it creates no reminders, calendar entries or totals until sorted into a record. A user may add two optional hints when capturing: a record it likely belongs with and a date it likely concerns. A hint only helps the sorting; it is never a Link or a Key date.
 _Avoid_: Draft record, unsorted item, inbox item
 
+**Capture suggestion**:
+What Omniva works out, by fixed rules in the background, that a capture may be: it may belong with a record already there (an email from a known sender matches a subscription), or it may duplicate another capture in the Inbox. The user confirms or dismisses it; confirming a duplicate merges the two, and nothing is merged or linked unasked.
+_Avoid_: Auto-sort, smart sort, auto-merge
+
 **Forwarding address**:
 A user's own private email address with a random, unguessable name. An email sent to it from one of the user's verified senders becomes a capture. The user can replace it at any time; the old one stops working at once.
 _Avoid_: Inbox address, intake address, alias

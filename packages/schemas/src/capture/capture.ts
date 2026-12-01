@@ -32,6 +32,27 @@ export const CreateCaptureRequestSchema = z
   .meta({ id: 'CreateCaptureRequest' });
 export type CreateCaptureRequest = z.infer<typeof CreateCaptureRequestSchema>;
 
+export const CaptureSuggestionIdSchema = z.uuid().meta({ id: 'CaptureSuggestionId' });
+
+/**
+ * What Omniva suggests about a Capture, which the user confirms or dismisses (spec F75, F76):
+ * it may belong with a record already there, or duplicate another Capture. Nothing happens
+ * until they confirm.
+ */
+export const CaptureSuggestionSchema = z
+  .object({
+    id: CaptureSuggestionIdSchema,
+    kind: z.enum(['matches_record', 'possible_duplicate']),
+    /** Why Omniva asks, so the user can judge it. */
+    reason: z.string(),
+    /** For `matches_record`: the record it may belong with. */
+    record: LinkedRecordSchema.nullable(),
+    /** For `possible_duplicate`: the other Capture it may duplicate. */
+    otherCaptureId: CaptureIdSchema.nullable(),
+  })
+  .meta({ id: 'CaptureSuggestion' });
+export type CaptureSuggestion = z.infer<typeof CaptureSuggestionSchema>;
+
 /** One Capture as the Inbox shows it. */
 export const CaptureSchema = z
   .object({
@@ -44,6 +65,8 @@ export const CaptureSchema = z
     capturedAt: z.iso.datetime(),
     /** Who forwarded it and its subject, for a Capture that arrived as a forwarded email. */
     email: z.object({ sender: z.string(), subject: z.string() }).nullable(),
+    /** What Omniva suggests it is, computed in the background; empty until then, or when nothing fits. */
+    suggestions: z.array(CaptureSuggestionSchema),
   })
   .meta({ id: 'Capture' });
 export type Capture = z.infer<typeof CaptureSchema>;

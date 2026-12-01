@@ -127,3 +127,13 @@ export { lifecycleAfterDisposal } from './assets/disposal-step.js';
 export { lifecycleAfterDone, lifecycleAfterReopening } from './tasks/task-step.js';
 export { nextDueAfterDone } from './recurrence/next-due-after-done.js';
 export { warrantyStatusOf, type WarrantyStatus } from './assets/warranty-status.js';
+export type {
+  CaptureFacts,
+  CaptureSuggestion,
+  CaptureSuggestionInput,
+  CaptureSuggestionRule,
+  KnownRecord,
+} from './capture/capture-suggestion.js';
+export { duplicateCaptureRule } from './capture/duplicate-capture-rule.js';
+export { knownSenderRule } from './capture/known-sender-rule.js';
+export { suggestForCapture } from './capture/suggest-for-capture.js';

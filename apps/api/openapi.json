@@ -1922,6 +1922,166 @@
         "x-omniva-minimum-role": "editor"
       }
     },
+    "/v1/workspaces/{workspaceId}/captures/{captureId}/suggestions/{suggestionId}/confirm": {
+      "post": {
+        "operationId": "confirmCaptureSuggestion",
+        "parameters": [
+          {
+            "name": "captureId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/CaptureId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "suggestionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/CaptureSuggestionId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The capture the user is left with",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Capture"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such capture, suggestion or record in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Confirm a suggestion: the capture is given the record it likely belongs with, or merged into the capture it duplicates",
+        "tags": [
+          "capture"
+        ],
+        "x-omniva-minimum-role": "editor"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/captures/{captureId}/suggestions/{suggestionId}/dismiss": {
+      "post": {
+        "operationId": "dismissCaptureSuggestion",
+        "parameters": [
+          {
+            "name": "captureId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/CaptureId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "suggestionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/CaptureSuggestionId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The capture",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Capture"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such capture or suggestion in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Set a suggestion aside; nothing else changes",
+        "tags": [
+          "capture"
+        ],
+        "x-omniva-minimum-role": "editor"
+      }
+    },
     "/v1/email-forwarding": {
       "get": {
         "operationId": "getEmailForwarding",
@@ -4547,6 +4707,53 @@
         },
         "additionalProperties": false
       },
+      "CaptureSuggestionId": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
+      "CaptureSuggestion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/CaptureSuggestionId"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "matches_record",
+              "possible_duplicate"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "record": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LinkedRecord"
+              }
+            ]
+          },
+          "otherCaptureId": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaptureId"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "reason",
+          "record",
+          "otherCaptureId"
+        ],
+        "additionalProperties": false
+      },
       "Capture": {
         "type": "object",
         "properties": {
@@ -4600,6 +4807,12 @@
               "subject"
             ],
             "additionalProperties": false
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaptureSuggestion"
+            }
           }
         },
         "required": [
@@ -4609,7 +4822,8 @@
           "hintRecord",
           "dateHint",
           "capturedAt",
-          "email"
+          "email",
+          "suggestions"
         ],
         "additionalProperties": false
       },
