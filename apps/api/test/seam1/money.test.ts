@@ -1,8 +1,7 @@
-import { Redis } from 'ioredis';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { OmnivaHarness } from './support/omniva-harness.js';
 import { ScriptedExchangeRates } from './support/scripted-exchange-rates.js';
-import { testConfig } from './support/test-environment.js';
+import { forgetExchangeRates } from './support/exchange-rate-cache.js';
 import { currentSessionOf, signedInUser } from './support/users.js';
 import type { Visitor } from './support/visitor.js';
 
@@ -29,6 +28,7 @@ describe('money', () => {
   let workspaceId: string;
 
   beforeAll(async () => {
+    await forgetExchangeRates();
     omniva = await OmnivaHarness.start({ exchangeRates: rates });
     omniva.clock.setTo(TODAY);
     me = await signedInUser(omniva);
@@ -402,9 +402,7 @@ describe('money while Redis is away', () => {
 
 describe('exchange rates when the worker starts', () => {
   it('fetches them at once when the cache is cold, so conversions never wait for the daily job', async () => {
-    const redis = new Redis(testConfig().redisUrl);
-    await redis.del('exchange-rates:v1');
-    redis.disconnect();
+    await forgetExchangeRates();
     const provider = new ScriptedExchangeRates();
     provider.publish({
       base: 'EUR',
@@ -422,9 +420,7 @@ describe('exchange rates when the worker starts', () => {
   });
 
   it('starts all the same when the provider is down', async () => {
-    const redis = new Redis(testConfig().redisUrl);
-    await redis.del('exchange-rates:v1');
-    redis.disconnect();
+    await forgetExchangeRates();
 
     const omniva = await OmnivaHarness.start({ exchangeRates: new ScriptedExchangeRates() });
 
