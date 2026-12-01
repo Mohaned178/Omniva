@@ -501,6 +501,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workspaces/{workspaceId}/records/{recordId}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark an Obligation ending, make a Task to cancel it and show how to cancel from the notes on it */
+        post: operations["startCancellation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/records/{recordId}/cancellation/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End an ending Obligation, because the user confirmed it has really ended */
+        post: operations["confirmCancellation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/records/{recordId}/cancellation/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Put an ending Obligation back in use, because the user decided to keep it */
+        post: operations["withdrawCancellation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workspaces/{workspaceId}/records/{recordId}/projected-money": {
         parameters: {
             query?: never;
@@ -546,6 +597,58 @@ export interface paths {
         get: operations["listDocuments"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/records/{recordId}/price-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The prices an Obligation has had, oldest first, and the change since a year ago */
+        get: operations["getPriceHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/recurring": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Everything the user is committed to across modules, with monthly and yearly totals and renewals soonest first */
+        get: operations["getRecurring"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/subscriptions/checklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Common categories and named services to add many subscriptions at once; no prices */
+        get: operations["getSubscriptionChecklist"];
+        put?: never;
+        /** Add a subscription, with a name and no price yet, for each service ticked */
+        post: operations["addSubscriptionsFromChecklist"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1186,6 +1289,77 @@ export interface components {
         };
         ProjectedMoney: {
             projected: components["schemas"]["ProjectedMoneyRecord"][];
+        };
+        CancellationStarted: {
+            howToCancel: string | null;
+            task: components["schemas"]["Record"];
+            record: components["schemas"]["Record"];
+        };
+        ChecklistCategory: {
+            key: string;
+            services: string[];
+        };
+        Checklist: {
+            categories: components["schemas"]["ChecklistCategory"][];
+        };
+        AddFromChecklistRequest: {
+            services: {
+                categoryKey: string;
+                name: string;
+            }[];
+        };
+        AddedFromChecklist: {
+            added: components["schemas"]["Record"][];
+            alreadyThere: string[];
+        };
+        PriceSince: {
+            /** Format: date-time */
+            since: string;
+            amount: components["schemas"]["MoneyAmount"];
+        };
+        YearOnYearChange: {
+            from: components["schemas"]["MoneyAmount"];
+            to: components["schemas"]["MoneyAmount"];
+            percent: number;
+        };
+        PriceHistory: {
+            currency: components["schemas"]["CurrencyCode"] | null;
+            prices: components["schemas"]["PriceSince"][];
+            yearOnYear: components["schemas"]["YearOnYearChange"] | null;
+        };
+        RecurringCycle: {
+            /** @enum {string} */
+            frequency: "daily" | "weekly" | "monthly" | "yearly";
+            interval: number;
+        };
+        RecurringItem: {
+            recordId: components["schemas"]["RecordId"];
+            title: string;
+            typeKey: components["schemas"]["TypeKey"];
+            homeModule: components["schemas"]["LifeModule"];
+            /** @enum {string} */
+            lifecycleState: "active" | "ending";
+            price: components["schemas"]["MoneyAmount"] | null;
+            cycle: components["schemas"]["RecurringCycle"] | null;
+            /** Format: date */
+            nextRenewalOn: string | null;
+            monthly: components["schemas"]["MoneyAmount"] | null;
+            yearly: components["schemas"]["MoneyAmount"] | null;
+            isCounted: boolean;
+        };
+        RecurringAreaTotals: {
+            homeModule: components["schemas"]["LifeModule"];
+            monthly: components["schemas"]["MoneySubtotal"];
+            yearly: components["schemas"]["MoneySubtotal"];
+        };
+        RecurringView: {
+            mainCurrency: components["schemas"]["CurrencyCode"] | null;
+            items: components["schemas"]["RecurringItem"][];
+            monthly: components["schemas"]["MoneySubtotal"];
+            yearly: components["schemas"]["MoneySubtotal"];
+            byArea: components["schemas"]["RecurringAreaTotals"][];
+            isApproximate: boolean;
+            conversions: components["schemas"]["AppliedExchangeRate"][];
         };
     };
     responses: never;
@@ -2596,6 +2770,168 @@ export interface operations {
             };
         };
     };
+    startCancellation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: components["schemas"]["RecordId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description How to cancel, the Task made and the Obligation, now ending */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CancellationStarted"];
+                };
+            };
+            /** @description The user’s role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /**
+             * @description No such record in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The record is not in a state this applies to */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    confirmCancellation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: components["schemas"]["RecordId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The Obligation, now ended */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Record"];
+                };
+            };
+            /** @description The user’s role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /**
+             * @description No such record in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The record is not in a state this applies to */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    withdrawCancellation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: components["schemas"]["RecordId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The Obligation, active again */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Record"];
+                };
+            };
+            /** @description The user’s role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /**
+             * @description No such record in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The record is not in a state this applies to */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     getProjectedMoney: {
         parameters: {
             query?: never;
@@ -2694,6 +3030,157 @@ export interface operations {
             };
             /** @description Invalid input, such as a view that does not exist */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The workspace does not exist, or the user is not a member of it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getPriceHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: components["schemas"]["RecordId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The price history; empty for a record with no price */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceHistory"];
+                };
+            };
+            /**
+             * @description No such record in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getRecurring: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The commitments and what they add up to */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringView"];
+                };
+            };
+            /** @description The workspace does not exist, or the user is not a member of it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getSubscriptionChecklist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The categories, each with the names of its services */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Checklist"];
+                };
+            };
+            /** @description The workspace does not exist, or the user is not a member of it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    addSubscriptionsFromChecklist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddFromChecklistRequest"];
+            };
+        };
+        responses: {
+            /** @description The subscriptions made, and the names of those the user already had */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddedFromChecklist"];
+                };
+            };
+            /** @description A service that is not on the checklist */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The user’s role in the workspace does not allow this */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -13,10 +13,18 @@ import { CostLibrary } from './finance/cost-library.js';
 import { CostsController } from './finance/costs.controller.js';
 import { FINANCE_CONNECTION_SUGGESTIONS } from './finance/finance-connection-suggestions.js';
 import { FINANCE_PACK } from './finance/finance-pack.js';
+import { MainCurrencyRates } from './finance/main-currency-rates.js';
 import { HOME_CONNECTION_SUGGESTIONS } from './home/home-connection-suggestions.js';
 import { HOME_PACK } from './home/home-pack.js';
 import { PRODUCTIVITY_PACK } from './productivity/productivity-pack.js';
 import { SOCIAL_PACK } from './social/social-pack.js';
+import { CancellationController } from './subscriptions/cancellation.controller.js';
+import { CancellationLibrary } from './subscriptions/cancellation-library.js';
+import { ChecklistLibrary } from './subscriptions/checklist-library.js';
+import { PriceHistoryController } from './subscriptions/price-history.controller.js';
+import { PriceHistoryLibrary } from './subscriptions/price-history-library.js';
+import { RecurringLibrary } from './subscriptions/recurring-library.js';
+import { SubscriptionsController } from './subscriptions/subscriptions.controller.js';
 import { SUBSCRIPTIONS_CONNECTION_SUGGESTIONS } from './subscriptions/subscriptions-connection-suggestions.js';
 import { SUBSCRIPTIONS_PACK } from './subscriptions/subscriptions-pack.js';
 import { TRAVEL_PACK } from './travel/travel-pack.js';
@@ -48,8 +56,22 @@ const BUILT_IN_CONNECTION_SUGGESTIONS = [
  */
 @Module({
   imports: [RecordsModule, WorkspacesModule],
-  controllers: [CostsController, DocumentsController],
-  providers: [CostLibrary, DocumentLibrary],
+  controllers: [
+    CancellationController,
+    CostsController,
+    DocumentsController,
+    PriceHistoryController,
+    SubscriptionsController,
+  ],
+  providers: [
+    CancellationLibrary,
+    ChecklistLibrary,
+    CostLibrary,
+    DocumentLibrary,
+    MainCurrencyRates,
+    PriceHistoryLibrary,
+    RecurringLibrary,
+  ],
 })
 export class LifeModulesModule implements OnModuleInit {
   constructor(

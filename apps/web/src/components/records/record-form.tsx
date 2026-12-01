@@ -14,7 +14,12 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { calendarDateOf, type ImplausibleDate } from '@omniva/domain-rules';
+import {
+  calendarDateOf,
+  longestReminderLead,
+  parseRecurrenceRule,
+  type ImplausibleDate,
+} from '@omniva/domain-rules';
 import { useWorkspaceId } from '@/components/app/use-workspace-id';
 import { Button } from '@/components/ui/button';
 import { FormAlert } from '@/components/ui/form-alert';
@@ -26,6 +31,7 @@ import {
   type ConfirmedLink,
 } from '@/components/links/connection-suggestion-fields';
 import { useCreateLink } from '@/components/links/link-queries';
+import { CycleField } from '@/components/recurring/cycle-field';
 import { api } from '@/lib/api';
 import { recordPath, recordPathWithUnmadeLinks } from '@/lib/routes';
 import {
@@ -51,6 +57,7 @@ interface RecordFormProps {
 /** Creates or edits a record of any Type: one input for its name and one per field. */
 export function RecordForm({ type, heading, record, cancelPath }: RecordFormProps) {
   const t = useTranslations('records.form');
+  const tCycle = useTranslations('recurring.cycleField');
   const wording = useTypeWording();
   const save = useSaveRecord(type, record);
   const [hasFailed, setHasFailed] = useState(false);
@@ -60,6 +67,8 @@ export function RecordForm({ type, heading, record, cancelPath }: RecordFormProp
   const {
     register,
     control,
+    getValues,
+    setValue,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<RecordFormValues, unknown, RecordFormOutput>({
@@ -79,6 +88,16 @@ export function RecordForm({ type, heading, record, cancelPath }: RecordFormProp
     setImplausible(found);
     if (found.length > 0) return;
     setHasFailed(!(await save(values, { acknowledgeImplausibleDates: false, confirmedLinks })));
+  }
+
+  /** A reminder longer than the cycle would come before the previous renewal, so it is dropped. */
+  function dropReminderBeyond(rule: string): void {
+    const field = type.recurringKeyDateField;
+    const cycle = parseRecurrenceRule(rule);
+    if (field === undefined || cycle === undefined) return;
+    const lead = getValues(`reminders.${field}`);
+    if (lead !== '' && Number(lead) > longestReminderLead(cycle))
+      setValue(`reminders.${field}`, '');
   }
 
   async function saveAsGiven(values: RecordFormOutput): Promise<void> {
@@ -125,7 +144,13 @@ export function RecordForm({ type, heading, record, cancelPath }: RecordFormProp
                         value={typeof field.value === 'string' ? field.value : ''}
                         onChange={field.onChange}
                         onBlur={field.onBlur}
-                        error={errors.fields?.[key] ? t(`errors.${errorMessage}`) : undefined}
+                        error={
+                          errors.fields?.[key]
+                            ? t(`errors.${errorMessage}`)
+                            : errors.reminders?.[key]
+                              ? tCycle('reminderTooEarly')
+                              : undefined
+                        }
                         reminder={{ daysBefore: reminder.value, onChange: reminder.onChange }}
                       />
                     )}
@@ -169,6 +194,30 @@ export function RecordForm({ type, heading, record, cancelPath }: RecordFormProp
             />
           );
         })}
+        {type.cycleCost === undefined ? null : (
+          <Controller
+            control={control}
+            name="cycle"
+            render={({ field: cycle }) => (
+              <Controller
+                control={control}
+                name="isAutoRenewing"
+                render={({ field: autoRenewing }) => (
+                  <CycleField
+                    rule={cycle.value}
+                    onRuleChange={(rule) => {
+                      cycle.onChange(rule);
+                      dropReminderBeyond(rule);
+                    }}
+                    isAutoRenewing={autoRenewing.value}
+                    onAutoRenewingChange={autoRenewing.onChange}
+                    error={errors.cycle ? tCycle('needsDate') : undefined}
+                  />
+                )}
+              />
+            )}
+          />
+        )}
         {record ? null : (
           <ConnectionSuggestionFields
             typeKey={type.key}
@@ -223,6 +272,7 @@ function useSaveRecord(type: TypeDefinition, record: RecordView | undefined) {
             title: values.title,
             fields: values.fields,
             reminderRules: [...values.reminderRules],
+            ...(values.recurrence !== undefined && { recurrence: values.recurrence }),
             acknowledgeImplausibleDates,
           },
         })
@@ -233,6 +283,9 @@ function useSaveRecord(type: TypeDefinition, record: RecordView | undefined) {
             title: values.title,
             fields: values.fields,
             reminderRules: [...values.reminderRules],
+            // A new record has no cycle to clear, so it names one only when it has one.
+            ...(values.recurrence !== undefined &&
+              values.recurrence !== null && { recurrence: values.recurrence }),
             acknowledgeImplausibleDates,
           },
         });

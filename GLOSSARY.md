@@ -28,6 +28,10 @@ _Avoid_: Deleted, removed, archived
 The lifecycle state of an Obligation whose cancellation is pending until the user confirms it has really ended.
 _Avoid_: Cancelled, closing
 
+**Cancellation**:
+What the user starts on an Obligation to stop it: Omniva shows how to cancel from the user's own notes on the record, creates a Task to do it and marks the Obligation Ending. It becomes ended only when the user confirms it; the user can also withdraw it, and the Obligation is active again.
+_Avoid_: Unsubscribe, termination
+
 **Expired**:
 The lifecycle state of a Document or Obligation whose action-required renewal date has passed, until the user enters the new date. Omniva does not claim it has ended.
 _Avoid_: Lapsed, ended, overdue
@@ -299,6 +303,18 @@ _Avoid_: Analytics, report, stat
 **Cost of ownership**:
 An Insight on a record: what it costs, summed from the Money records and Obligations that cost it. It names what it includes, labels the projected parts, and is marked approximate when any part was converted.
 _Avoid_: Total cost, TCO, expenses
+
+**All recurring**:
+The view of every Obligation in use across modules (subscriptions, insurance, rent or mortgage, utilities, loans, memberships) with monthly and yearly totals and a timeline of renewals. Each commitment counts at its current price, as often as its cycle repeats, until it is ended; one with no price or cycle yet is listed and said not to be counted. A Free trial is not in it, having an end and no cycle.
+_Avoid_: Subscriptions overview, bills list
+
+**Price history**:
+The prices an Obligation has had, oldest first, starting from the price it was first recorded at, read from the record's own history, so each is dated by the day the user recorded it, not the day it took effect. Its year-on-year change compares today's price with the one a year ago, in the same currency; a price that was only first set is not a change.
+_Avoid_: Price log, price update
+
+**Checklist**:
+The common categories and named services Omniva offers so many subscriptions can be added at once. It holds names only, never prices; each service ticked becomes a Subscription with no price yet.
+_Avoid_: Catalogue, template
 
 **Exchange rate**:
 The rate an amount is converted at into the main currency, kept with the date it was published and where it came from. Any amount converted with one is approximate.

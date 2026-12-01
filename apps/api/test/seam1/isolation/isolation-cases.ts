@@ -163,6 +163,52 @@ async function costlyCarOf({ user, session }: Victim) {
   };
 }
 
+interface VictimsSubscription {
+  readonly params: { readonly workspaceId: string; readonly recordId: string };
+  /** Its content, which no response to anyone else may contain. */
+  readonly secrets: readonly string[];
+  /** Fails when the subscription is no longer active, or a Task was made for it. */
+  readonly expectUnharmed: () => Promise<void>;
+}
+
+/** Gives the victim a subscription with a title, price and cancellation notes only they know. */
+async function subscriptionOf({ user, session }: Victim): Promise<VictimsSubscription> {
+  const workspaceId = session.personalWorkspace.id;
+  const title = `Victim's streaming ${randomUUID()}`;
+  const howToCancel = `Cancel by phone ${randomUUID()}`;
+  const { data: subscription } = await user.api.POST('/v1/workspaces/{workspaceId}/records', {
+    params: { path: { workspaceId } },
+    body: {
+      typeKey: 'subscription',
+      title,
+      fields: { cost: 7_654_321, currency: 'EUR', renewsOn: '2027-04-01', howToCancel },
+      recurrence: { rule: 'FREQ=MONTHLY', isAutoRenewing: true },
+    },
+  });
+  if (!subscription) throw new Error('The victim’s subscription was not created');
+  const params = { workspaceId, recordId: subscription.id };
+  return {
+    params,
+    secrets: [title, howToCancel, '7654321'],
+    expectUnharmed: async () => {
+      const { data } = await user.api.GET('/v1/workspaces/{workspaceId}/records/{recordId}', {
+        params: { path: params },
+      });
+      expect(data?.lifecycleState).toBe('active');
+      const { data: tasks } = await user.api.GET('/v1/workspaces/{workspaceId}/records', {
+        params: { path: { workspaceId }, query: { module: 'productivity' } },
+      });
+      expect(tasks?.records.filter(({ typeKey }) => typeKey === 'task')).toEqual([]);
+    },
+  };
+}
+
+/** Aims an endpoint that names one record at the victim's subscription. */
+const atVictimsSubscription: IsolationCase = async (victim) => {
+  const { params, secrets, expectUnharmed } = await subscriptionOf(victim);
+  return { params, secrets, expectUnharmed };
+};
+
 async function historyOf(user: Visitor, path: VictimsVehicle['params']): Promise<unknown> {
   const { data } = await user.api.GET('/v1/workspaces/{workspaceId}/records/{recordId}/history', {
     params: { path },
@@ -669,6 +715,32 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
     const { carId, workspaceId, secrets } = await costlyCarOf(victim);
     return { params: { workspaceId, recordId: carId }, secrets };
   },
+
+  // What the victim is committed to, what it costs and how to cancel it stay theirs, and no one
+  // else can start, confirm or withdraw a cancellation or add subscriptions to their workspace.
+  getRecurring: async (victim) => {
+    const { params, secrets } = await subscriptionOf(victim);
+    return { params: { workspaceId: params.workspaceId }, secrets };
+  },
+  getSubscriptionChecklist: (victim) =>
+    Promise.resolve({ params: { workspaceId: victim.session.personalWorkspace.id } }),
+  addSubscriptionsFromChecklist: (victim) => {
+    const workspaceId = victim.session.personalWorkspace.id;
+    return Promise.resolve({
+      params: { workspaceId },
+      body: { services: [{ categoryKey: 'streaming', name: 'Netflix' }] },
+      expectUnharmed: async () => {
+        const { data } = await victim.user.api.GET('/v1/workspaces/{workspaceId}/recurring', {
+          params: { path: { workspaceId } },
+        });
+        expect(data?.items).toEqual([]);
+      },
+    });
+  },
+  getPriceHistory: atVictimsSubscription,
+  startCancellation: atVictimsSubscription,
+  confirmCancellation: atVictimsSubscription,
+  withdrawCancellation: atVictimsSubscription,
 
   // The victim's documents, smart views and packs of files stay theirs.
   listDocuments: async (victim) => {

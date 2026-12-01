@@ -1,9 +1,10 @@
 'use client';
 
 import type { CostOfOwnership, MoneyAmount } from '@omniva/schemas';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { useCostOfOwnership, useProjectedMoney } from './costs-queries';
+import { useDayText } from './use-day-text';
 import { useMoneyFormat } from './use-money-format';
 
 /** What a record costs, and what an Obligation will cost: shown only where there is something to say. */
@@ -14,13 +15,6 @@ export function RecordCosts({ recordId }: { readonly recordId: string }) {
       <CostOfOwnershipSection recordId={recordId} />
     </>
   );
-}
-
-function useDayText() {
-  const format = useFormatter();
-  // A calendar date has no time zone (CODING_STANDARDS §6): shown as UTC, the same day everywhere.
-  return (iso: string): string =>
-    format.dateTime(new Date(`${iso}T00:00:00Z`), { dateStyle: 'medium', timeZone: 'UTC' });
 }
 
 function ProjectedCosts({ recordId }: { readonly recordId: string }) {

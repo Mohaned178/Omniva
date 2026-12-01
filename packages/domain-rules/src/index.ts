@@ -87,8 +87,8 @@ export {
   type CostOfOwnershipInput,
   type CostPart,
   type IncludedSource,
-  type Subtotal,
 } from './money/cost-of-ownership.js';
+export { type Subtotal } from './money/subtotal-in-main-currency.js';
 export { minorUnitDigits } from './money/minor-unit-digits.js';
 export type { Money } from './money/money.js';
 export {
@@ -97,6 +97,24 @@ export {
   type ProjectedCharge,
 } from './money/projected-charges.js';
 export { sumMoney } from './money/sum-money.js';
+export { monthlyCostOf, yearlyCostOf } from './money/recurring-cost.js';
+export {
+  recurringTotals,
+  type Commitment,
+  type RecurringTotals,
+  type RecurringTotalsInput,
+} from './money/recurring-totals.js';
+export {
+  priceHistory,
+  type PriceEdit,
+  type PriceHistory,
+  type PriceSince,
+  type YearOnYearChange,
+} from './money/price-history.js';
+export {
+  lifecycleAfterCancellationStep,
+  type CancellationStep,
+} from './records/cancellation-step.js';
 export { crossRate, type PublishedRates } from './money/cross-rate.js';
 export { lastDayOf } from './key-dates/last-day-of.js';
 export { amountTextOf } from './money/amount-text-of.js';

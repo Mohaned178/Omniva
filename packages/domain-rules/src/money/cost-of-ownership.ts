@@ -1,7 +1,12 @@
 import type { CalendarDate } from '@omniva/domain-types';
-import { convertMoney, type ExchangeRate } from './convert-money.js';
+import type { ExchangeRate } from './convert-money.js';
 import type { Money } from './money.js';
 import { sumMoney } from './sum-money.js';
+import {
+  subtotalInMainCurrency,
+  totalsByCurrency,
+  type Subtotal,
+} from './subtotal-in-main-currency.js';
 
 /**
  * One amount that adds to a record's cost: a recorded Money record the user entered, or one
@@ -21,16 +26,6 @@ export interface IncludedSource {
   readonly recordId: string;
   readonly kind: CostPart['kind'];
   readonly parts: number;
-}
-
-/**
- * A total in the main currency, and what could not be put into it: the amounts of the
- * currencies there was no rate for, each currency's amounts added up on their own.
- * `converted` is null while the workspace has no main currency.
- */
-export interface Subtotal {
-  readonly converted: Money | null;
-  readonly unconverted: readonly Money[];
 }
 
 /** An Insight (GLOSSARY.md, Cost of ownership): the total, and everything it says it includes. */
@@ -65,7 +60,7 @@ export function costOfOwnership({
 }: CostOfOwnershipInput): CostOfOwnership {
   const used = new Map<string, ExchangeRate>();
   const subtotalOf = (kind: CostPart['kind']): Subtotal =>
-    subtotal(
+    subtotalInMainCurrency(
       mainCurrency,
       rates,
       parts.filter((part) => part.kind === kind).map(({ money }) => money),
@@ -88,39 +83,6 @@ export function costOfOwnership({
     conversions: [...used.values()].sort((a, b) => a.from.localeCompare(b.from)),
     included: includedSources(parts),
   };
-}
-
-function subtotal(
-  mainCurrency: string | null,
-  rates: readonly ExchangeRate[],
-  amounts: readonly Money[],
-  used: Map<string, ExchangeRate>,
-): Subtotal {
-  const byCurrency = totalsByCurrency(amounts);
-  if (mainCurrency === null) return { converted: null, unconverted: byCurrency };
-  const converted: Money[] = [];
-  const unconverted: Money[] = [];
-  for (const total of byCurrency) {
-    const rate = rates.find(({ from, to }) => from === total.currency && to === mainCurrency);
-    if (total.currency === mainCurrency) converted.push(total);
-    else if (rate === undefined) unconverted.push(total);
-    else {
-      converted.push(convertMoney(total, rate).money);
-      used.set(rate.from, rate);
-    }
-  }
-  return { converted: sumMoney(mainCurrency, converted), unconverted };
-}
-
-/** Each currency's amounts added up, in order of currency code. */
-function totalsByCurrency(amounts: readonly Money[]): readonly Money[] {
-  const currencies = [...new Set(amounts.map(({ currency }) => currency))].sort();
-  return currencies.map((currency) =>
-    sumMoney(
-      currency,
-      amounts.filter((amount) => amount.currency === currency),
-    ),
-  );
 }
 
 function includedSources(parts: readonly CostPart[]): readonly IncludedSource[] {

@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common';
+import type { RecurrenceRule } from '@omniva/domain-rules';
 import { RecordFieldsSchema, type LifecycleState, type RecordFields } from '@omniva/schemas';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
 import { RecordNotFound } from './errors/record-not-found.js';
 import { KeyDateReader, type RemindableKeyDate } from './key-dates/key-date-reader.js';
+import { keptRecurrenceOf } from './recurrence/kept-recurrence.js';
 import { TypeCatalog } from './type-catalog.js';
 
 /**
@@ -18,6 +20,8 @@ export interface MoneyRecord {
   readonly fields: RecordFields;
   /** An Obligation's Key date that repeats, with its next day and how it repeats. */
   readonly repeatingKeyDate: RemindableKeyDate | undefined;
+  /** How the record's cycle repeats, whether or not it renews on its own; none if it does not. */
+  readonly cycle: RecurrenceRule | undefined;
 }
 
 const MONEY_BLOCKS = ['money_record', 'obligation'] as const;
@@ -45,6 +49,30 @@ export class MoneyRecords {
     });
     if (stored === null) throw new RecordNotFound('No such record.');
     return this.carryingMoney(transaction, workspaceId, stored);
+  }
+
+  /**
+   * The Obligations in use, active or ending, newest first: each is a commitment that still
+   * costs, until the user confirms it ended. Archived ones are put away and left out.
+   */
+  async obligationsInUse(
+    transaction: DatabaseTransaction,
+    workspaceId: string,
+  ): Promise<readonly MoneyRecord[]> {
+    const stored = await transaction.record.findMany({
+      where: {
+        workspaceId,
+        block: 'obligation',
+        isArchived: false,
+        lifecycleState: { in: ['active', 'ending'] },
+      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+      select: MONEY_RECORD_SELECT,
+    });
+    const records = await Promise.all(
+      stored.map((record) => this.carryingMoney(transaction, workspaceId, record)),
+    );
+    return records.filter((record) => record !== undefined);
   }
 
   /**
@@ -95,6 +123,7 @@ export class MoneyRecords {
       // Written only after validation against the Type, but JSON comes back untyped (§4).
       fields: RecordFieldsSchema.parse(stored.fields),
       repeatingKeyDate: keyDates.find(({ fieldKey }) => fieldKey === repeatingField),
+      cycle: keptRecurrenceOf(stored)?.rule,
     };
   }
 }
@@ -106,6 +135,9 @@ const MONEY_RECORD_SELECT = {
   block: true,
   lifecycleState: true,
   fields: true,
+  recurrenceRule: true,
+  recurrenceStartsOn: true,
+  isAutoRenewing: true,
 } as const;
 
 interface StoredMoneyRecord {
@@ -115,4 +147,7 @@ interface StoredMoneyRecord {
   readonly block: string;
   readonly lifecycleState: LifecycleState | null;
   readonly fields: unknown;
+  readonly recurrenceRule: string | null;
+  readonly recurrenceStartsOn: Date | null;
+  readonly isAutoRenewing: boolean | null;
 }
