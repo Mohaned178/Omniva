@@ -89,9 +89,12 @@ export class CostLibrary {
     if (type === undefined) return [];
     return [
       ...recordedPartsOf(record, type),
-      ...projectedChargesOf(record, type, window).map(
-        ({ on, money }): CostPart => ({ kind: 'projected', recordId: record.id, on, money }),
-      ),
+      ...projectedChargesOf(record, type, window).map(({ on, money }): CostPart => ({
+        kind: 'projected',
+        recordId: record.id,
+        on,
+        money,
+      })),
     ];
   }
 
