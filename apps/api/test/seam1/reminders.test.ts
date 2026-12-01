@@ -204,6 +204,8 @@ describe('Reminders', () => {
       expect(data?.reminderRules).toEqual([
         { keyDateField: 'registrationExpiresOn', daysBefore: 30 },
         { keyDateField: 'inspectionDueOn', daysBefore: 30 },
+        { keyDateField: 'serviceDueOn', daysBefore: 30 },
+        { keyDateField: 'warrantyExpiresOn', daysBefore: 30 },
       ]);
     });
 

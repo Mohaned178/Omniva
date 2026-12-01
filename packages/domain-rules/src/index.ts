@@ -119,3 +119,5 @@ export { crossRate, type PublishedRates } from './money/cross-rate.js';
 export { lastDayOf } from './key-dates/last-day-of.js';
 export { amountTextOf } from './money/amount-text-of.js';
 export { minorUnitsOfAmountText } from './money/minor-units-of-amount-text.js';
+export { lifecycleAfterDisposal } from './assets/disposal-step.js';
+export { warrantyStatusOf, type WarrantyStatus } from './assets/warranty-status.js';

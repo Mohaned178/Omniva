@@ -2463,6 +2463,250 @@
         "x-omniva-minimum-role": "viewer"
       }
     },
+    "/v1/workspaces/{workspaceId}/records/{recordId}/disposal": {
+      "post": {
+        "operationId": "disposeOfItem",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisposeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The Item, now disposed, what was said and the Obligations still to ask about",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Disposed"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record in the workspace, or the Obligation is not linked to the Item\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The record is not an Item, or not in a state this applies to",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Mark an Item sold, given away or discarded, and list the linked Obligations to ask about",
+        "tags": [
+          "assets"
+        ],
+        "x-omniva-minimum-role": "editor"
+      },
+      "get": {
+        "operationId": "getDisposal",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The disposal, null while the Item is owned, and the Obligations not yet ended",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisposalState"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record in the workspace, or the Obligation is not linked to the Item\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The record is not an Item, or not in a state this applies to",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "What was said when an Item was disposed of, and the Obligations still to ask about",
+        "tags": [
+          "assets"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/records/{recordId}/disposal/obligations/{obligationId}/ended": {
+      "post": {
+        "operationId": "confirmObligationEnded",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "obligationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The Obligation, now ended",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record in the workspace, or the Obligation is not linked to the Item\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The record is not an Item, or not in a state this applies to",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "End an Obligation linked to a disposed Item, because the user confirmed it has ended",
+        "tags": [
+          "assets"
+        ],
+        "x-omniva-minimum-role": "editor"
+      }
+    },
     "/v1/workspaces/{workspaceId}/documents": {
       "get": {
         "operationId": "listDocuments",
@@ -2770,6 +3014,240 @@
           "subscriptions"
         ],
         "x-omniva-minimum-role": "editor"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/records/{recordId}/maintenance": {
+      "post": {
+        "operationId": "logMaintenance",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogMaintenanceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The work logged, and the Money record that costs the Item when it had a cost",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceLogged"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The record is not an Item, or the one named as doing the work is not a Person",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Log work done to an Item as an Event that maintains it, with what it cost",
+        "tags": [
+          "assets"
+        ],
+        "x-omniva-minimum-role": "editor"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/records/{recordId}/claims": {
+      "post": {
+        "operationId": "trackClaim",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrackClaimRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The Task that tracks the claim, linked to the Item",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The record is not an Item, or the one named as doing the work is not a Person",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Track a warranty or insurance claim for an Item as a Task with notes and a follow-up date",
+        "tags": [
+          "assets"
+        ],
+        "x-omniva-minimum-role": "editor"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/records/{recordId}/warranty": {
+      "get": {
+        "operationId": "getWarrantyStatus",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Under warranty until a day, past it, not recorded, or ended with the Item",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarrantyStatus"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Whether an Item is under warranty today, from the day its warranty ends",
+        "tags": [
+          "assets"
+        ],
+        "x-omniva-minimum-role": "viewer"
       }
     },
     "/v1/email-delivery": {
@@ -3796,6 +4274,9 @@
             }
           },
           "hasHolder": {
+            "type": "boolean"
+          },
+          "isMadeByOmniva": {
             "type": "boolean"
           },
           "fields": {
@@ -5812,6 +6293,308 @@
           "conversions"
         ],
         "additionalProperties": false
+      },
+      "TrackClaimRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "referenceNumber": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "notes": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          },
+          "followUpOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "DisposalMethod": {
+        "type": "string",
+        "enum": [
+          "sold",
+          "given_away",
+          "discarded"
+        ]
+      },
+      "DisposeRequest": {
+        "type": "object",
+        "properties": {
+          "how": {
+            "$ref": "#/components/schemas/DisposalMethod"
+          },
+          "disposedOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "salePrice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyAmount"
+              }
+            ]
+          }
+        },
+        "required": [
+          "how"
+        ],
+        "additionalProperties": false
+      },
+      "Disposal": {
+        "type": "object",
+        "properties": {
+          "how": {
+            "$ref": "#/components/schemas/DisposalMethod"
+          },
+          "disposedOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "salePrice": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyAmount"
+              }
+            ]
+          }
+        },
+        "required": [
+          "how",
+          "disposedOn",
+          "salePrice"
+        ],
+        "additionalProperties": false
+      },
+      "ObligationToAskAbout": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/RecordId"
+          },
+          "title": {
+            "type": "string"
+          },
+          "typeKey": {
+            "$ref": "#/components/schemas/TypeKey"
+          },
+          "lifecycleState": {
+            "$ref": "#/components/schemas/LifecycleState"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "typeKey",
+          "lifecycleState"
+        ],
+        "additionalProperties": false
+      },
+      "DisposalState": {
+        "type": "object",
+        "properties": {
+          "disposal": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Disposal"
+              }
+            ]
+          },
+          "toAskAbout": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ObligationToAskAbout"
+            }
+          }
+        },
+        "required": [
+          "disposal",
+          "toAskAbout"
+        ],
+        "additionalProperties": false
+      },
+      "Disposed": {
+        "type": "object",
+        "properties": {
+          "record": {
+            "$ref": "#/components/schemas/Record"
+          },
+          "disposal": {
+            "$ref": "#/components/schemas/Disposal"
+          },
+          "toAskAbout": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ObligationToAskAbout"
+            }
+          }
+        },
+        "required": [
+          "record",
+          "disposal",
+          "toAskAbout"
+        ],
+        "additionalProperties": false
+      },
+      "MaintenanceKind": {
+        "type": "string",
+        "enum": [
+          "maintenance",
+          "repair"
+        ]
+      },
+      "LogMaintenanceRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "kind": {
+            "$ref": "#/components/schemas/MaintenanceKind"
+          },
+          "doneOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "details": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          },
+          "cost": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyAmount"
+              }
+            ]
+          },
+          "doneById": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecordId"
+              }
+            ]
+          }
+        },
+        "required": [
+          "title",
+          "kind",
+          "doneOn"
+        ],
+        "additionalProperties": false
+      },
+      "MaintenanceLogged": {
+        "type": "object",
+        "properties": {
+          "maintenance": {
+            "$ref": "#/components/schemas/Record"
+          },
+          "cost": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Record"
+              }
+            ]
+          }
+        },
+        "required": [
+          "maintenance",
+          "cost"
+        ],
+        "additionalProperties": false
+      },
+      "WarrantyStatus": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "under_warranty"
+                ]
+              },
+              "endsOn": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "endsOn"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "past_warranty"
+                ]
+              },
+              "endsOn": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "endsOn"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "not_recorded"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ended_with_item"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        ]
       }
     }
   }

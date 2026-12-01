@@ -135,6 +135,26 @@ export class RecordChanges {
   }
 
   /**
+   * Takes away the record's reminder rules, as the member's own change inside the caller's
+   * transaction, so none of its Key dates remind any more. A record without any is left as it is.
+   */
+  async stopRemindersIn(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    recordId: string,
+  ): Promise<void> {
+    await lockRecord(transaction, access.workspaceId, recordId);
+    const stored = await storedRecordOf(transaction, access, recordId);
+    if (toRecordView(stored).reminderRules.length === 0) return;
+    const record = await transaction.record.update({
+      where: { id: recordId },
+      data: { reminderRules: [], updatedAt: this.clock.now() },
+      select: STORED_RECORD_SELECT,
+    });
+    await this.noteChange(transaction, access, record, 'updated');
+  }
+
+  /**
    * Changes a record's title, fields, reminder rules or recurrence (`changedRecordOf`). An edit
    * that leaves everything as it was is not a change, so nothing is noted.
    */

@@ -24,6 +24,22 @@ _Avoid_: Status (too vague), stage
 The lifecycle state of an Item that is no longer owned: sold, given away or discarded.
 _Avoid_: Deleted, removed, archived
 
+**Disposal**:
+What the user does to an Item that is no longer theirs: they say whether it was sold, given away or discarded, with the sale price if it was sold, and it becomes Disposed. Omniva then asks about each Obligation linked to the Item ("Have you cancelled the insurance?") and marks it ended only when the user confirms; until then the Obligation and its reminders stay as they were. The Item's own Key dates and the reminders of its warranty end with it.
+_Avoid_: Closing, write-off, deletion
+
+**Warranty status**:
+Whether an Item is under warranty today, read from the date its warranty ends: under warranty until that date, past it, not recorded, or ended with the Item once it is Disposed.
+_Avoid_: Guarantee status, coverage
+
+**Maintenance**:
+A service or repair done to an Item, logged as an Event that maintains it, with what it cost as a Money record that costs the Item and the Person who did it, if the user says so. A repair that is still to be done is a Task that maintains the Item.
+_Avoid_: Service record, repair ticket
+
+**Claim**:
+A request to a warranty or an insurer, tracked as a Task linked to the Item it is about, with the user's notes (such as the reference number) and a follow-up date. Omniva prepares and tracks a claim; it never files one.
+_Avoid_: Case, ticket, claim record
+
 **Ending**:
 The lifecycle state of an Obligation whose cancellation is pending until the user confirms it has really ended.
 _Avoid_: Cancelled, closing

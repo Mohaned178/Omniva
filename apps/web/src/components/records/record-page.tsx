@@ -15,6 +15,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { useCurrentSession } from '@/components/app/use-current-session';
 import { useWorkspaceId } from '@/components/app/use-workspace-id';
+import { RecordItem } from '@/components/assets/record-item';
 import { RecordCosts } from '@/components/costs/record-costs';
 import { useAmountText } from '@/components/costs/use-amount-text';
 import { RecordFiles } from '@/components/files/record-files';
@@ -61,7 +62,9 @@ function RecordPageContent({
   const archive = useArchiveToggle(record);
   const { data: session } = useCurrentSession();
   const isMe = record.id === session?.personalWorkspace.mePersonId;
-  const hasHolder = useTypes().data?.find(({ key }) => key === record.typeKey)?.hasHolder === true;
+  const type = useTypes().data?.find(({ key }) => key === record.typeKey);
+  const hasHolder = type?.hasHolder === true;
+  const isItem = type?.block === 'item';
   const state = record.lifecycleState === null ? null : t(`lifecycle.${record.lifecycleState}`);
   const typeName = wording.typeName(record.typeKey);
 
@@ -97,6 +100,7 @@ function RecordPageContent({
       <RecordDetails record={record} />
       <RecordCosts recordId={record.id} />
       <RecordRecurring record={record} />
+      {isItem ? <RecordItem record={record} /> : null}
       {hasHolder ? <HolderSection recordId={record.id} /> : null}
       <RecordLinksSection recordId={record.id} hasUnmadeLinks={hasUnmadeLinks} />
       <RecordFiles recordId={record.id} />
