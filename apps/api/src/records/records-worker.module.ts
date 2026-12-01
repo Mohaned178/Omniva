@@ -8,6 +8,7 @@ import { KeyDateCollection } from './key-dates/key-date-collection.js';
 import { KeyDateReader } from './key-dates/key-date-reader.js';
 import { PassedKeyDates } from './key-dates/passed-key-dates.js';
 import { RecordChangeLog } from './record-change-log.js';
+import { RecordNames } from './record-names.js';
 
 /**
  * Records core, worker side: passes each durable change notification on to the modules that
@@ -25,7 +26,14 @@ import { RecordChangeLog } from './record-change-log.js';
     RecordChangeDispatcher,
     RecordChangeLog,
     RecordChangeSubscribers,
+    RecordNames,
   ],
-  exports: [AutomaticRecordChanges, KeyDateReader, PassedKeyDates, RecordChangeSubscribers],
+  exports: [
+    AutomaticRecordChanges,
+    KeyDateReader,
+    PassedKeyDates,
+    RecordChangeSubscribers,
+    RecordNames,
+  ],
 })
 export class RecordsWorkerModule {}

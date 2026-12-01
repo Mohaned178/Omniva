@@ -636,6 +636,44 @@ async function captureOf({ user, session }: Victim): Promise<VictimsCapture> {
   };
 }
 
+const SUGGESTION_TIMEOUT_MS = 20_000;
+const SUGGESTION_POLL_MS = 100;
+
+/** Gives the victim two Captures of one secret text, and waits for Omniva to flag the duplicate. */
+async function duplicatedCaptureOf({ user, session }: Victim) {
+  const workspaceId = session.personalWorkspace.id;
+  const text = `Victim's twice-captured secret ${randomUUID()}`;
+  for (let copy = 0; copy < 2; copy += 1) {
+    await user.api.POST('/v1/workspaces/{workspaceId}/captures', {
+      params: { path: { workspaceId } },
+      body: { text },
+    });
+  }
+  const inboxNow = async () =>
+    (
+      await user.api.GET('/v1/workspaces/{workspaceId}/captures', {
+        params: { path: { workspaceId } },
+      })
+    ).data;
+  const deadline = Date.now() + SUGGESTION_TIMEOUT_MS;
+  for (;;) {
+    const inbox = await inboxNow();
+    const flagged = inbox?.captures.find(({ suggestions }) => suggestions.length > 0);
+    const suggestion = flagged?.suggestions[0];
+    if (flagged && suggestion) {
+      return {
+        params: { workspaceId, captureId: flagged.id, suggestionId: suggestion.id },
+        secrets: [text],
+        expectUnharmed: async () => {
+          expect(await inboxNow()).toEqual(inbox);
+        },
+      };
+    }
+    if (Date.now() > deadline) throw new Error('The victim’s duplicate was not flagged in time');
+    await new Promise((resolve) => setTimeout(resolve, SUGGESTION_POLL_MS));
+  }
+}
+
 /**
  * The isolation test of every API endpoint, by operationId (ADR 0018). The isolation suite
  * fails while any endpoint lacks one, so a new endpoint cannot ship without it. Each case
@@ -978,6 +1016,12 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
       expectUnharmed,
     };
   },
+
+  // Confirming the victim's suggestion must fail and merge nothing of theirs.
+  confirmCaptureSuggestion: duplicatedCaptureOf,
+
+  // Dismissing the victim's suggestion must fail and leave it for them to answer.
+  dismissCaptureSuggestion: duplicatedCaptureOf,
 
   // What the victim's loan projects, and what their car costs, stay theirs.
   getProjectedMoney: async (victim) => {

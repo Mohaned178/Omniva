@@ -434,6 +434,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workspaces/{workspaceId}/captures/{captureId}/suggestions/{suggestionId}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm a suggestion: the capture is given the record it likely belongs with, or merged into the capture it duplicates */
+        post: operations["confirmCaptureSuggestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/captures/{captureId}/suggestions/{suggestionId}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set a suggestion aside; nothing else changes */
+        post: operations["dismissCaptureSuggestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/email-forwarding": {
         parameters: {
             query?: never;
@@ -1107,6 +1141,16 @@ export interface components {
             hintRecordId?: components["schemas"]["RecordId"];
             dateHint?: components["schemas"]["DateHint"];
         };
+        /** Format: uuid */
+        CaptureSuggestionId: string;
+        CaptureSuggestion: {
+            id: components["schemas"]["CaptureSuggestionId"];
+            /** @enum {string} */
+            kind: "matches_record" | "possible_duplicate";
+            reason: string;
+            record: components["schemas"]["LinkedRecord"] | null;
+            otherCaptureId: components["schemas"]["CaptureId"] | null;
+        };
         Capture: {
             id: components["schemas"]["CaptureId"];
             text: string | null;
@@ -1119,6 +1163,7 @@ export interface components {
                 sender: string;
                 subject: string;
             } | null;
+            suggestions: components["schemas"]["CaptureSuggestion"][];
         };
         Inbox: {
             captures: components["schemas"]["Capture"][];
@@ -3106,6 +3151,98 @@ export interface operations {
             };
             /** @description The capture has already been sorted */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    confirmCaptureSuggestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                captureId: components["schemas"]["CaptureId"];
+                suggestionId: components["schemas"]["CaptureSuggestionId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The capture the user is left with */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Capture"];
+                };
+            };
+            /** @description The user’s role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /**
+             * @description No such capture, suggestion or record in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    dismissCaptureSuggestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                captureId: components["schemas"]["CaptureId"];
+                suggestionId: components["schemas"]["CaptureSuggestionId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The capture */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Capture"];
+                };
+            };
+            /** @description The user’s role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /**
+             * @description No such capture or suggestion in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

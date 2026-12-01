@@ -14,6 +14,10 @@ import { EmailIntakeRateGuard } from './email-forwarding/email-intake-rate.guard
 import { ForwardingAddresses } from './email-forwarding/forwarding-addresses.js';
 import { ForwardingSenders } from './email-forwarding/forwarding-senders.js';
 import { ForwardingSettings } from './email-forwarding/forwarding-settings.js';
+import { CaptureSuggestionDeclaration } from './suggestions/capture-suggestion-declaration.js';
+import { ShownSuggestions } from './suggestions/shown-suggestions.js';
+import { SuggestionDecisions } from './suggestions/suggestion-decisions.js';
+import { SuggestionRequests } from './suggestions/suggestion-requests.js';
 
 /**
  * Capture & Ingestion: raw input waiting in the Inbox until it is sorted (ADR 0005, ADR 0006),
@@ -24,6 +28,7 @@ import { ForwardingSettings } from './email-forwarding/forwarding-settings.js';
   controllers: [CapturesController, EmailForwardingController, EmailIntakeController],
   providers: [
     CaptureSorting,
+    CaptureSuggestionDeclaration,
     Captures,
     EmailCaptures,
     EmailIntake,
@@ -31,6 +36,9 @@ import { ForwardingSettings } from './email-forwarding/forwarding-settings.js';
     ForwardingAddresses,
     ForwardingSenders,
     ForwardingSettings,
+    ShownSuggestions,
+    SuggestionDecisions,
+    SuggestionRequests,
   ],
 })
 export class CaptureModule {}

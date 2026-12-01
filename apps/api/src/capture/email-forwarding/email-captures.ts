@@ -8,6 +8,7 @@ import {
 import type { WorkspaceAccess } from '../../identity/workspace-access.js';
 import { Clock } from '../../platform/clock/clock.js';
 import { ScopedDatabase } from '../../platform/database/scoped-database.js';
+import { SuggestionRequests } from '../suggestions/suggestion-requests.js';
 import { captureTextOf } from './capture-text.js';
 
 /** A forwarded email, once Omniva has decided to accept it. */
@@ -34,6 +35,7 @@ export class EmailCaptures {
   constructor(
     private readonly database: ScopedDatabase,
     private readonly files: InboundFiles,
+    private readonly suggestionRequests: SuggestionRequests,
     private readonly clock: Clock,
   ) {}
 
@@ -76,6 +78,7 @@ export class EmailCaptures {
         select: { id: true },
       });
       await this.files.hold(transaction, access, capture.id, stored);
+      await this.suggestionRequests.ask(transaction, access.workspaceId, capture.id);
     });
   }
 

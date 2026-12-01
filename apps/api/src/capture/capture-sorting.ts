@@ -39,6 +39,10 @@ export class CaptureSorting {
         data: { sortedAt: this.clock.now() },
       });
       if (claimed.count === 0) await this.refuse(transaction, access, captureId);
+      // A sorted Capture is no longer in the Inbox to match or to duplicate.
+      await transaction.captureSuggestion.deleteMany({
+        where: { OR: [{ captureId }, { otherCaptureId: captureId }] },
+      });
       const record = await this.records.create(transaction, access, request);
       const { hintRecordId } = await transaction.capture.update({
         where: { id: captureId },
