@@ -25,6 +25,7 @@ export const SORTED_CAPTURE_PARAM = 'capture';
 export function newRecordFromCapturePath(typeKey: string, captureId: string): string {
   return `${newRecordPath(typeKey)}?${SORTED_CAPTURE_PARAM}=${encodeURIComponent(captureId)}`;
 }
+
 /** Everything the user is committed to on a cycle, with what it comes to. */
 export const RECURRING_PATH = '/app/recurring';
 
