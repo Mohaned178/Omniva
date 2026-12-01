@@ -11,6 +11,7 @@ import { withWorkspaceScoping } from './database/workspace-scoping.js';
 import { EmailSender } from './email/email-sender.js';
 import { SmtpEmailSender } from './email/smtp-email-sender.js';
 import { JobQueue } from './jobs/job-queue.js';
+import { RateLimiter } from './rate-limits/rate-limiter.js';
 import { ExchangeRateCache } from './rates/exchange-rate-cache.js';
 import { ExchangeRateSource } from './rates/exchange-rate-source.js';
 import { FrankfurterExchangeRateSource } from './rates/frankfurter-exchange-rate-source.js';
@@ -53,6 +54,7 @@ export class PlatformModule {
         { provide: MalwareScanner, useClass: ClamdScanner },
         { provide: ExchangeRateSource, useClass: FrankfurterExchangeRateSource },
         ExchangeRateCache,
+        RateLimiter,
       ],
       exports: [
         AppConfig,
@@ -67,6 +69,7 @@ export class PlatformModule {
         MalwareScanner,
         ExchangeRateSource,
         ExchangeRateCache,
+        RateLimiter,
       ],
     };
   }

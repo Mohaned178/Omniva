@@ -19,6 +19,7 @@ const STATUS_BY_KIND: Readonly<Record<DomainErrorKind, HttpStatus>> = {
   'too-large': HttpStatus.PAYLOAD_TOO_LARGE,
   'length-required': HttpStatus.LENGTH_REQUIRED,
   'unsupported-media-type': HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+  'too-many-requests': HttpStatus.TOO_MANY_REQUESTS,
 };
 
 /** Maps every error to the one ApiError shape (CODING_STANDARDS §4). */
