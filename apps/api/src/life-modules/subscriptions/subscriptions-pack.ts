@@ -16,6 +16,8 @@ function renewingObligation(key: string, extraFields: TypeDefinition['fields']):
       ...extraFields,
       { key: 'cost', kind: 'number' },
       { key: 'currency', kind: 'text' },
+      // What the user knows about stopping it, shown when they start a cancellation (spec H3 105).
+      { key: 'howToCancel', kind: 'text' },
       { key: 'startedOn', kind: 'date' },
       { key: 'renewsOn', kind: 'date' },
     ],

@@ -35,10 +35,13 @@ export function priceHistory({
   createdAt,
   edits,
   now,
+  currentMinorUnits,
 }: {
   readonly createdAt: Date;
   readonly edits: readonly PriceEdit[];
   readonly now: Date;
+  /** What the record holds now: its price since it was made, when no edit ever changed it. */
+  readonly currentMinorUnits?: number;
 }): PriceHistory {
   const prices: PriceSince[] = [];
   let current: number | undefined;
@@ -52,6 +55,10 @@ export function priceHistory({
       prices.push({ since: at, minorUnits: after });
       current = after;
     }
+  }
+  if (edits.length === 0 && currentMinorUnits !== undefined) {
+    prices.push({ since: createdAt, minorUnits: currentMinorUnits });
+    current = currentMinorUnits;
   }
   return { prices, yearOnYear: yearOnYearOf(prices, current, now) };
 }

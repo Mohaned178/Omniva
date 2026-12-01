@@ -18,6 +18,18 @@ describe('the price history of an Obligation', () => {
     });
   });
 
+  it('is the price the record was made with, when no edit ever changed it', () => {
+    const history = priceHistory({
+      createdAt: CREATED,
+      now: NOW,
+      edits: [],
+      currentMinorUnits: 9_99,
+    });
+
+    expect(history.prices).toEqual([{ since: CREATED, minorUnits: 9_99 }]);
+    expect(history.yearOnYear).toEqual({ from: 9_99, to: 9_99, percent: 0 });
+  });
+
   it('starts from the price the record first had, which is where the first change began', () => {
     const history = priceHistory({
       createdAt: CREATED,

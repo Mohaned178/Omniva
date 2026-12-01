@@ -35,18 +35,27 @@ export class RecordLinks {
 
   /** Every link of the record, whichever end it is, oldest first. */
   async list(access: WorkspaceAccess, recordId: string): Promise<RecordLinksView> {
-    return this.database.$scopedTransaction(access, async (transaction) => {
-      await storedRecordOf(transaction, access, recordId);
-      const links = await transaction.link.findMany({
-        where: {
-          workspaceId: access.workspaceId,
-          OR: [{ fromRecordId: recordId }, { toRecordId: recordId }],
-        },
-        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-        select: LINK_SELECT,
-      });
-      return { links: links.map((link) => viewFrom(link, recordId)) };
+    return this.database.$scopedTransaction(access, (transaction) =>
+      this.listIn(transaction, access, recordId),
+    );
+  }
+
+  /** As `list`, inside the caller's transaction. */
+  async listIn(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    recordId: string,
+  ): Promise<RecordLinksView> {
+    await storedRecordOf(transaction, access, recordId);
+    const links = await transaction.link.findMany({
+      where: {
+        workspaceId: access.workspaceId,
+        OR: [{ fromRecordId: recordId }, { toRecordId: recordId }],
+      },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      select: LINK_SELECT,
     });
+    return { links: links.map((link) => viewFrom(link, recordId)) };
   }
 
   /**
@@ -56,29 +65,39 @@ export class RecordLinks {
   async create(
     access: WorkspaceAccess,
     recordId: string,
+    request: CreateLinkRequest,
+  ): Promise<LinkView> {
+    return this.database.$scopedTransaction(access, (transaction) =>
+      this.createIn(transaction, access, recordId, request),
+    );
+  }
+
+  /** As `create`, inside the caller's transaction, so it is saved with what else the caller does. */
+  async createIn(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    recordId: string,
     { toRecordId, relationship }: CreateLinkRequest,
   ): Promise<LinkView> {
     if (toRecordId === recordId) throw new LinkToItself('A record cannot be linked to itself.');
-    return this.database.$scopedTransaction(access, async (transaction) => {
-      // Both ends are looked up in the workspace, so a record elsewhere is simply not found.
-      const from = await storedRecordOf(transaction, access, recordId);
-      const to = await storedRecordOf(transaction, access, toRecordId);
-      if (this.isHolderChange(from.typeKey, to.typeKey, relationship)) {
-        await this.releaseOtherHolders(transaction, access, recordId, toRecordId);
-      }
-      const ends = { workspaceId: access.workspaceId, fromRecordId: recordId, toRecordId };
-      const made = await transaction.link.createManyAndReturn({
-        data: [{ ...ends, relationship }],
-        skipDuplicates: true,
-        select: { id: true },
-      });
-      const link = await transaction.link.findFirstOrThrow({
-        where: { ...ends, relationship },
-        select: LINK_SELECT,
-      });
-      if (made.length > 0) await this.note(transaction, access, 'linked', link);
-      return viewFrom(link, recordId);
+    // Both ends are looked up in the workspace, so a record elsewhere is simply not found.
+    const from = await storedRecordOf(transaction, access, recordId);
+    const to = await storedRecordOf(transaction, access, toRecordId);
+    if (this.isHolderChange(from.typeKey, to.typeKey, relationship)) {
+      await this.releaseOtherHolders(transaction, access, recordId, toRecordId);
+    }
+    const ends = { workspaceId: access.workspaceId, fromRecordId: recordId, toRecordId };
+    const made = await transaction.link.createManyAndReturn({
+      data: [{ ...ends, relationship }],
+      skipDuplicates: true,
+      select: { id: true },
     });
+    const link = await transaction.link.findFirstOrThrow({
+      where: { ...ends, relationship },
+      select: LINK_SELECT,
+    });
+    if (made.length > 0) await this.note(transaction, access, 'linked', link);
+    return viewFrom(link, recordId);
   }
 
   /** Setting the Holder of an Identity document: it involves one Person (GLOSSARY.md, Holder). */

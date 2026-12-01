@@ -2,23 +2,21 @@ import { Injectable } from '@nestjs/common';
 import {
   calendarDateIn,
   costOfOwnership,
-  crossRate,
   isoDayOf,
   occurrenceWindowFrom,
   type CostPart,
   type DayWindow,
-  type ExchangeRate,
   type Money,
 } from '@omniva/domain-rules';
 import type { CostOfOwnership, ProjectedMoney } from '@omniva/schemas';
 import type { WorkspaceAccess } from '../../identity/workspace-access.js';
 import { Clock } from '../../platform/clock/clock.js';
 import { ScopedDatabase } from '../../platform/database/scoped-database.js';
-import { ExchangeRateCache } from '../../platform/rates/exchange-rate-cache.js';
 import { MoneyRecords, type MoneyRecord } from '../../records/money-records.js';
 import { TypeCatalog } from '../../records/type-catalog.js';
 import { WorkspaceMainCurrency } from '../../workspaces/workspace-main-currency.js';
 import { WorkspaceNotificationTimes } from '../../workspaces/workspace-notification-times.js';
+import { MainCurrencyRates } from './main-currency-rates.js';
 import { projectedChargesOf } from './projected-charges-of.js';
 import { recordedPartsOf } from './recorded-parts-of.js';
 
@@ -31,7 +29,7 @@ export class CostLibrary {
     private readonly types: TypeCatalog,
     private readonly notificationTimes: WorkspaceNotificationTimes,
     private readonly mainCurrency: WorkspaceMainCurrency,
-    private readonly rateCache: ExchangeRateCache,
+    private readonly rates: MainCurrencyRates,
     private readonly clock: Clock,
   ) {}
 
@@ -65,7 +63,10 @@ export class CostLibrary {
     const mainCurrency = await this.mainCurrency.of(access.workspaceId);
     const cost = costOfOwnership({
       mainCurrency,
-      rates: await this.ratesInto(mainCurrency, parts),
+      rates: await this.rates.into(
+        mainCurrency,
+        parts.map(({ money }) => money.currency),
+      ),
       parts,
     });
     const titles = new Map(records.map(({ id, title }) => [id, title]));
@@ -96,23 +97,6 @@ export class CostLibrary {
         money,
       })),
     ];
-  }
-
-  /** The rates into the main currency for the currencies the parts are in, as far as they are known. */
-  private async ratesInto(
-    mainCurrency: string | null,
-    parts: readonly CostPart[],
-  ): Promise<readonly ExchangeRate[]> {
-    if (mainCurrency === null) return [];
-    const others = [...new Set(parts.map(({ money }) => money.currency))].filter(
-      (currency) => currency !== mainCurrency,
-    );
-    if (others.length === 0) return [];
-    const published = await this.rateCache.read();
-    if (published === undefined) return [];
-    return others
-      .map((currency) => crossRate(published, currency, mainCurrency))
-      .filter((rate) => rate !== undefined);
   }
 
   private async windowOf(workspaceId: string): Promise<DayWindow> {
