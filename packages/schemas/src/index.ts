@@ -1,4 +1,15 @@
 export {
+  CaptureIdSchema,
+  CaptureSchema,
+  CreateCaptureRequestSchema,
+  DateHintSchema,
+  InboxSchema,
+  type Capture,
+  type CreateCaptureRequest,
+  type DateHint,
+  type Inbox,
+} from './capture/capture.js';
+export {
   DOCUMENT_VIEWS,
   DocumentListQuerySchema,
   DocumentViewSchema,

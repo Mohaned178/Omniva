@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { RecordsModule } from '../records/records.module.js';
+import { CaptureFiles } from './capture-files.js';
 import { DocumentPacks } from './document-packs.js';
 import { FileAttachments } from './file-attachments.js';
 import { FileLibrary } from './file-library.js';
@@ -11,6 +12,14 @@ import { FilesController } from './files.controller.js';
 @Module({
   imports: [RecordsModule],
   controllers: [FilesController],
-  providers: [DocumentPacks, FileAttachments, FileLibrary, FileScanDeclaration, FileUploads],
+  providers: [
+    CaptureFiles,
+    DocumentPacks,
+    FileAttachments,
+    FileLibrary,
+    FileScanDeclaration,
+    FileUploads,
+  ],
+  exports: [CaptureFiles],
 })
 export class FilesModule {}

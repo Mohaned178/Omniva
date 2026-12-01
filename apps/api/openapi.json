@@ -1636,6 +1636,292 @@
         "x-omniva-minimum-role": "viewer"
       }
     },
+    "/v1/workspaces/{workspaceId}/captures": {
+      "post": {
+        "operationId": "createCapture",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCaptureRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The capture",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Capture"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input, such as a capture with neither text nor a file",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such file or likely record in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A file is already attached to a record or waiting in a capture",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Capture text or uploaded files into the Inbox, with optional hints",
+        "tags": [
+          "capture"
+        ],
+        "x-omniva-minimum-role": "editor"
+      },
+      "get": {
+        "operationId": "getInbox",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The Inbox",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Inbox"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The captures waiting to be sorted, newest first",
+        "tags": [
+          "capture"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/captures/{captureId}": {
+      "get": {
+        "operationId": "getCapture",
+        "parameters": [
+          {
+            "name": "captureId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/CaptureId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The capture",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Capture"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such capture in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "One capture still waiting in the Inbox",
+        "tags": [
+          "capture"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/captures/{captureId}/sort": {
+      "post": {
+        "operationId": "sortCapture",
+        "parameters": [
+          {
+            "name": "captureId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/CaptureId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRecordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input, such as a field the Type does not have",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such capture in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The capture has already been sorted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sort a capture into a new record of a Type: its files move onto the record, and the likely record is linked",
+        "tags": [
+          "capture"
+        ],
+        "x-omniva-minimum-role": "editor"
+      }
+    },
     "/v1/workspaces/{workspaceId}/overview": {
       "get": {
         "operationId": "getOverview",
@@ -3809,44 +4095,10 @@
   "servers": [],
   "components": {
     "schemas": {
-      "TypeKey": {
-        "type": "string",
-        "maxLength": 64,
-        "pattern": "^[a-z][a-z0-9_]*$"
-      },
-      "RecordTags": {
-        "maxItems": 20,
-        "type": "array",
-        "items": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 40
-        }
-      },
       "FileId": {
         "type": "string",
         "format": "uuid",
         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-      },
-      "FileLink": {
-        "type": "object",
-        "properties": {
-          "url": {
-            "type": "string",
-            "format": "uri"
-          },
-          "expiresInSeconds": {
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": true,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "url",
-          "expiresInSeconds"
-        ],
-        "additionalProperties": false
       },
       "RecordId": {
         "type": "string",
@@ -3927,6 +4179,253 @@
         },
         "required": [
           "files"
+        ],
+        "additionalProperties": false
+      },
+      "Relationship": {
+        "type": "string",
+        "enum": [
+          "attached_to",
+          "costs",
+          "covers",
+          "maintains",
+          "located_at",
+          "replaces",
+          "involves",
+          "part_of",
+          "related_to"
+        ]
+      },
+      "TypeKey": {
+        "type": "string",
+        "maxLength": 64,
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "LinkedRecord": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/RecordId"
+          },
+          "title": {
+            "type": "string"
+          },
+          "typeKey": {
+            "$ref": "#/components/schemas/TypeKey"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "typeKey"
+        ],
+        "additionalProperties": false
+      },
+      "Link": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "relationship": {
+            "$ref": "#/components/schemas/Relationship"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "outgoing",
+              "incoming"
+            ]
+          },
+          "record": {
+            "$ref": "#/components/schemas/LinkedRecord"
+          }
+        },
+        "required": [
+          "id",
+          "relationship",
+          "direction",
+          "record"
+        ],
+        "additionalProperties": false
+      },
+      "RecordLinks": {
+        "type": "object",
+        "properties": {
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Link"
+            }
+          }
+        },
+        "required": [
+          "links"
+        ],
+        "additionalProperties": false
+      },
+      "CreateLinkRequest": {
+        "type": "object",
+        "properties": {
+          "toRecordId": {
+            "$ref": "#/components/schemas/RecordId"
+          },
+          "relationship": {
+            "$ref": "#/components/schemas/Relationship"
+          }
+        },
+        "required": [
+          "toRecordId",
+          "relationship"
+        ],
+        "additionalProperties": false
+      },
+      "LinkId": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
+      "CaptureId": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
+      "DateHint": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+          }
+        ]
+      },
+      "CreateCaptureRequest": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          },
+          "fileIds": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FileId"
+            }
+          },
+          "hintRecordId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecordId"
+              }
+            ]
+          },
+          "dateHint": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DateHint"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "Capture": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/CaptureId"
+          },
+          "text": {
+            "nullable": true,
+            "type": "string"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoredFile"
+            }
+          },
+          "hintRecord": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LinkedRecord"
+              }
+            ]
+          },
+          "dateHint": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DateHint"
+              }
+            ]
+          },
+          "capturedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "files",
+          "hintRecord",
+          "dateHint",
+          "capturedAt"
+        ],
+        "additionalProperties": false
+      },
+      "Inbox": {
+        "type": "object",
+        "properties": {
+          "captures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Capture"
+            }
+          }
+        },
+        "required": [
+          "captures"
+        ],
+        "additionalProperties": false
+      },
+      "RecordTags": {
+        "maxItems": 20,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        }
+      },
+      "FileLink": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "expiresInSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "url",
+          "expiresInSeconds"
         ],
         "additionalProperties": false
       },
@@ -4870,106 +5369,6 @@
           "missing"
         ],
         "additionalProperties": false
-      },
-      "Relationship": {
-        "type": "string",
-        "enum": [
-          "attached_to",
-          "costs",
-          "covers",
-          "maintains",
-          "located_at",
-          "replaces",
-          "involves",
-          "part_of",
-          "related_to"
-        ]
-      },
-      "LinkedRecord": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "$ref": "#/components/schemas/RecordId"
-          },
-          "title": {
-            "type": "string"
-          },
-          "typeKey": {
-            "$ref": "#/components/schemas/TypeKey"
-          }
-        },
-        "required": [
-          "id",
-          "title",
-          "typeKey"
-        ],
-        "additionalProperties": false
-      },
-      "Link": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "relationship": {
-            "$ref": "#/components/schemas/Relationship"
-          },
-          "direction": {
-            "type": "string",
-            "enum": [
-              "outgoing",
-              "incoming"
-            ]
-          },
-          "record": {
-            "$ref": "#/components/schemas/LinkedRecord"
-          }
-        },
-        "required": [
-          "id",
-          "relationship",
-          "direction",
-          "record"
-        ],
-        "additionalProperties": false
-      },
-      "RecordLinks": {
-        "type": "object",
-        "properties": {
-          "links": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Link"
-            }
-          }
-        },
-        "required": [
-          "links"
-        ],
-        "additionalProperties": false
-      },
-      "CreateLinkRequest": {
-        "type": "object",
-        "properties": {
-          "toRecordId": {
-            "$ref": "#/components/schemas/RecordId"
-          },
-          "relationship": {
-            "$ref": "#/components/schemas/Relationship"
-          }
-        },
-        "required": [
-          "toRecordId",
-          "relationship"
-        ],
-        "additionalProperties": false
-      },
-      "LinkId": {
-        "type": "string",
-        "format": "uuid",
-        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
       },
       "ConnectionSuggestionsQuery": {
         "type": "object",

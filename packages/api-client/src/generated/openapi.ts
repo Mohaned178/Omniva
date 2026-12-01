@@ -382,6 +382,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workspaces/{workspaceId}/captures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The captures waiting to be sorted, newest first */
+        get: operations["getInbox"];
+        put?: never;
+        /** Capture text or uploaded files into the Inbox, with optional hints */
+        post: operations["createCapture"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/captures/{captureId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One capture still waiting in the Inbox */
+        get: operations["getCapture"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/captures/{captureId}/sort": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sort a capture into a new record of a Type: its files move onto the record, and the likely record is linked */
+        post: operations["sortCapture"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workspaces/{workspaceId}/overview": {
         parameters: {
             query?: never;
@@ -899,15 +951,8 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        TypeKey: string;
-        RecordTags: string[];
         /** Format: uuid */
         FileId: string;
-        FileLink: {
-            /** Format: uri */
-            url: string;
-            expiresInSeconds: number;
-        };
         /** Format: uuid */
         RecordId: string;
         StoredFile: {
@@ -925,6 +970,58 @@ export interface components {
         };
         RecordFiles: {
             files: components["schemas"]["StoredFile"][];
+        };
+        /** @enum {string} */
+        Relationship: "attached_to" | "costs" | "covers" | "maintains" | "located_at" | "replaces" | "involves" | "part_of" | "related_to";
+        TypeKey: string;
+        LinkedRecord: {
+            id: components["schemas"]["RecordId"];
+            title: string;
+            typeKey: components["schemas"]["TypeKey"];
+        };
+        Link: {
+            /** Format: uuid */
+            id: string;
+            relationship: components["schemas"]["Relationship"];
+            /** @enum {string} */
+            direction: "outgoing" | "incoming";
+            record: components["schemas"]["LinkedRecord"];
+        };
+        RecordLinks: {
+            links: components["schemas"]["Link"][];
+        };
+        CreateLinkRequest: {
+            toRecordId: components["schemas"]["RecordId"];
+            relationship: components["schemas"]["Relationship"];
+        };
+        /** Format: uuid */
+        LinkId: string;
+        /** Format: uuid */
+        CaptureId: string;
+        DateHint: string;
+        CreateCaptureRequest: {
+            text?: string;
+            fileIds?: components["schemas"]["FileId"][];
+            hintRecordId?: components["schemas"]["RecordId"];
+            dateHint?: components["schemas"]["DateHint"];
+        };
+        Capture: {
+            id: components["schemas"]["CaptureId"];
+            text: string | null;
+            files: components["schemas"]["StoredFile"][];
+            hintRecord: components["schemas"]["LinkedRecord"] | null;
+            dateHint: components["schemas"]["DateHint"] | null;
+            /** Format: date-time */
+            capturedAt: string;
+        };
+        Inbox: {
+            captures: components["schemas"]["Capture"][];
+        };
+        RecordTags: string[];
+        FileLink: {
+            /** Format: uri */
+            url: string;
+            expiresInSeconds: number;
         };
         AttachFileRequest: {
             recordId: components["schemas"]["RecordId"];
@@ -1120,30 +1217,6 @@ export interface components {
             upcoming: components["schemas"]["KeyDateAttentionItem"][];
             missing: components["schemas"]["MissingKeyDateItem"][];
         };
-        /** @enum {string} */
-        Relationship: "attached_to" | "costs" | "covers" | "maintains" | "located_at" | "replaces" | "involves" | "part_of" | "related_to";
-        LinkedRecord: {
-            id: components["schemas"]["RecordId"];
-            title: string;
-            typeKey: components["schemas"]["TypeKey"];
-        };
-        Link: {
-            /** Format: uuid */
-            id: string;
-            relationship: components["schemas"]["Relationship"];
-            /** @enum {string} */
-            direction: "outgoing" | "incoming";
-            record: components["schemas"]["LinkedRecord"];
-        };
-        RecordLinks: {
-            links: components["schemas"]["Link"][];
-        };
-        CreateLinkRequest: {
-            toRecordId: components["schemas"]["RecordId"];
-            relationship: components["schemas"]["Relationship"];
-        };
-        /** Format: uuid */
-        LinkId: string;
         ConnectionSuggestionsQuery: {
             typeKey: components["schemas"]["TypeKey"];
         };
@@ -2694,6 +2767,206 @@ export interface operations {
                 };
                 content: {
                     "application/zip": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getInbox: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The Inbox */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Inbox"];
+                };
+            };
+            /** @description The workspace does not exist, or the user is not a member of it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    createCapture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCaptureRequest"];
+            };
+        };
+        responses: {
+            /** @description The capture */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Capture"];
+                };
+            };
+            /** @description Invalid input, such as a capture with neither text nor a file */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The user’s role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /**
+             * @description No such file or likely record in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description A file is already attached to a record or waiting in a capture */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getCapture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                captureId: components["schemas"]["CaptureId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The capture */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Capture"];
+                };
+            };
+            /**
+             * @description No such capture in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    sortCapture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                captureId: components["schemas"]["CaptureId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRecordRequest"];
+            };
+        };
+        responses: {
+            /** @description The record */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Record"];
+                };
+            };
+            /** @description Invalid input, such as a field the Type does not have */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The user’s role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /**
+             * @description No such capture in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The capture has already been sorted */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
         };

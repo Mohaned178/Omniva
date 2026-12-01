@@ -291,7 +291,7 @@ Where captures wait until they are sorted.
 _Avoid_: Drafts, unsorted
 
 **Capture**:
-Raw input (a file, a forwarded email, some text) waiting in the Inbox. A capture is searchable but is not a record: it creates no reminders, calendar entries or totals until sorted into a record.
+Raw input (a file, a forwarded email, some text) waiting in the Inbox. A capture is searchable but is not a record: it creates no reminders, calendar entries or totals until sorted into a record. A user may add two optional hints when capturing: a record it likely belongs with and a date it likely concerns. A hint only helps the sorting; it is never a Link or a Key date.
 _Avoid_: Draft record, unsorted item, inbox item
 
 ## History and trust

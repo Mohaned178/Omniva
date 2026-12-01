@@ -244,9 +244,49 @@
       "settings": "Settings",
       "overview": "Overview",
       "calendar": "Calendar",
+      "capture": "Quick add",
+      "inbox": "Inbox",
       "activity": "Activity",
       "recurring": "Recurring"
     }
+  },
+  "capture": {
+    "heading": "Quick add",
+    "intro": "Put something down now and sort it later. It waits in your Inbox and sets no reminders until you sort it.",
+    "text": "What do you want to remember?",
+    "photo": "Take a photo",
+    "file": "Add a file",
+    "uploading": "Uploading…",
+    "filesLabel": "Added files",
+    "linkTo": "Link to… (optional)",
+    "linkToNothing": "Nothing yet",
+    "date": "Is there a date? (optional)",
+    "dateHelp": "Only a note for when you sort it. It sets no reminder.",
+    "save": "Add to Inbox",
+    "saving": "Adding…",
+    "captured": "Added to your Inbox.",
+    "openInbox": "Open the Inbox",
+    "errors": {
+      "empty": "Write something or add a photo or file first.",
+      "saveFailed": "That couldn’t be added. Try again.",
+      "tooLarge": "That file is too large to upload.",
+      "failed": "The file couldn’t be uploaded. Try again."
+    }
+  },
+  "inbox": {
+    "heading": "Inbox",
+    "intro": "Things you captured that aren’t sorted yet. They set no reminders, calendar entries or totals until you sort them.",
+    "add": "Quick add",
+    "empty": "Your Inbox is empty.",
+    "listLabel": "Captures waiting to be sorted",
+    "filesLabel": "Files in this capture",
+    "likelyRecord": "Likely for:",
+    "likelyDate": "Likely date: {date}",
+    "sortInto": "Sort into",
+    "chooseType": "Choose a kind of record",
+    "sort": "Sort",
+    "alreadySorted": "This capture is no longer in your Inbox; it may already be sorted.",
+    "backToInbox": "Back to the Inbox"
   },
   "modules": {
     "productivity": "Productivity",
