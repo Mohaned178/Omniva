@@ -17,6 +17,7 @@ import { useCurrentSession } from '@/components/app/use-current-session';
 import { useWorkspaceId } from '@/components/app/use-workspace-id';
 import { RecordItem } from '@/components/assets/record-item';
 import { RecordCosts } from '@/components/costs/record-costs';
+import { RecordCoverage } from '@/components/cover/record-coverage';
 import { useAmountText } from '@/components/costs/use-amount-text';
 import { RecordFiles } from '@/components/files/record-files';
 import { useKeyDateText, useKeyDateWords } from '@/components/key-dates/use-key-date-words';
@@ -99,6 +100,7 @@ function RecordPageContent({
       </header>
       <RecordDetails record={record} />
       <RecordCosts recordId={record.id} />
+      <RecordCoverage recordId={record.id} />
       <RecordRecurring record={record} />
       {isItem ? <RecordItem record={record} /> : null}
       {hasHolder ? <HolderSection recordId={record.id} /> : null}

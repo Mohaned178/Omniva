@@ -221,6 +221,12 @@ export {
   MoneySubtotalSchema,
   type CostOfOwnership,
 } from './insights/cost-of-ownership.js';
+export {
+  CoverRecordSchema,
+  CoverageSchema,
+  PossibleCoverSchema,
+  type Coverage,
+} from './insights/coverage.js';
 export { MoneyAmountSchema, type MoneyAmount } from './money/money-amount.js';
 export {
   ProjectedMoneyRecordSchema,

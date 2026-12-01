@@ -1082,6 +1082,14 @@
           "question": "Is this property covered by a policy you already have?",
           "reason": "properties are usually covered by an insurance policy."
         },
+        "rent-or-mortgage-costs-property": {
+          "question": "Is this the rent or mortgage of one of your properties?",
+          "reason": "rent and mortgage payments are for the home they pay for."
+        },
+        "utility-costs-property": {
+          "question": "Is this a utility of one of your properties?",
+          "reason": "electricity, water and internet are billed for a home."
+        },
         "cost-costs-item": {
           "question": "Is this a cost of one of these?",
           "reason": "costs usually belong to something you own."
@@ -1132,6 +1140,17 @@
       "window": "Projected payments are those from {from} up to {until}.",
       "conversion": "Converted from {from} to {to} at {rate}, published {date} by {source}.",
       "partialTotal": "{amount}, not counting {amounts}, which can’t be converted without a published rate"
+    }
+  },
+  "coverage": {
+    "possible": {
+      "heading": "Possibly covered",
+      "note": "Omniva can’t see what a policy includes, so this is a question to check, not an answer.",
+      "line": "<policy>{policyTitle}</policy> covers <property>{propertyTitle}</property>, where this is located. Check your policy."
+    },
+    "overlapping": {
+      "heading": "Overlapping cover",
+      "note": "Each of these policies covers this directly, so you may be paying twice. Check what each one includes before you change either."
     }
   },
   "recurring": {

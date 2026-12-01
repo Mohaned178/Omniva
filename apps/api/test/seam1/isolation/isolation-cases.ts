@@ -763,6 +763,38 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
     return { params: { workspaceId, recordId: carId }, secrets };
   },
 
+  // What covers the victim's things, and the titles of their policies and property, stay theirs.
+  getCoverage: async ({ user, session }) => {
+    const workspaceId = session.personalWorkspace.id;
+    const unique = randomUUID();
+    const create = async (typeKey: string, title: string) => {
+      const { data } = await user.api.POST('/v1/workspaces/{workspaceId}/records', {
+        params: { path: { workspaceId } },
+        body: { typeKey, title, fields: {} },
+      });
+      if (!data) throw new Error('The victim’s record was not created');
+      return data.id;
+    };
+    const titles = {
+      flat: `Victim's flat ${unique}`,
+      policy: `Victim's policy ${unique}`,
+      washer: `Victim's washer ${unique}`,
+    };
+    const flat = await create('property', titles.flat);
+    const policy = await create('insurance_policy', titles.policy);
+    const washer = await create('appliance', titles.washer);
+    for (const [fromId, toId, relationship] of [
+      [policy, flat, 'covers'],
+      [washer, flat, 'located_at'],
+    ] as const) {
+      await user.api.POST('/v1/workspaces/{workspaceId}/records/{recordId}/links', {
+        params: { path: { workspaceId, recordId: fromId } },
+        body: { toRecordId: toId, relationship },
+      });
+    }
+    return { params: { workspaceId, recordId: washer }, secrets: Object.values(titles) };
+  },
+
   // What the victim is committed to, what it costs and how to cancel it stay theirs, and no one
   // else can start, confirm or withdraw a cancellation or add subscriptions to their workspace.
   getRecurring: async (victim) => {
