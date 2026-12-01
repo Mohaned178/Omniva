@@ -66,6 +66,8 @@ describe('capture and the Inbox', () => {
 
   it('keeps a typed capture in the Inbox, newest first, until it is sorted', async () => {
     const first = await captured({ text: 'Dentist sent a letter about a new price list' });
+    // The test clock stands still, so the second capture is made a moment later.
+    omniva.clock.advanceBy(1000);
     const second = await captured({ text: 'Plumber: 07700 900123' });
 
     const waiting = await inbox();
