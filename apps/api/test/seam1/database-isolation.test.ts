@@ -611,8 +611,9 @@ describe('PostgreSQL row-level security, with the application gate bypassed', ()
       );
 
       expect(visible).toEqual({
-        addresses: [mineToken, theirsToken],
-        senders: [`verified-${mineToken}@work.test`, `verified-${theirsToken}@work.test`],
+        // The tokens are random, so which sorts first is too.
+        addresses: [mineToken, theirsToken].sort(),
+        senders: [`verified-${mineToken}@work.test`, `verified-${theirsToken}@work.test`].sort(),
         captures: 0,
         members: 0,
         workspaces: 0,
