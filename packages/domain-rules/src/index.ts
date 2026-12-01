@@ -124,4 +124,6 @@ export { isCoverInForce } from './connections/is-cover-in-force.js';
 export { overlappingCover } from './connections/overlapping-cover.js';
 export { possiblyCoveredBy, type PossibleCover } from './connections/possibly-covered-by.js';
 export { lifecycleAfterDisposal } from './assets/disposal-step.js';
+export { lifecycleAfterDone, lifecycleAfterReopening } from './tasks/task-step.js';
+export { nextDueAfterDone } from './recurrence/next-due-after-done.js';
 export { warrantyStatusOf, type WarrantyStatus } from './assets/warranty-status.js';

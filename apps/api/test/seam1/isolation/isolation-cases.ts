@@ -495,6 +495,56 @@ async function disposedCarOf({ user, session }: Victim): Promise<VictimsDisposed
   };
 }
 
+interface VictimsTask {
+  readonly params: { readonly workspaceId: string; readonly recordId: string };
+  readonly secrets: readonly string[];
+  readonly expectUnharmed: () => Promise<void>;
+}
+
+/** Gives the victim a task, done or open, and a check that it is left as it was. */
+async function taskOf(
+  { user, session }: Victim,
+  { isDone }: { isDone: boolean },
+): Promise<VictimsTask> {
+  const workspaceId = session.personalWorkspace.id;
+  const title = `Victim's task ${randomUUID()}`;
+  const { data: task } = await user.api.POST('/v1/workspaces/{workspaceId}/records', {
+    params: { path: { workspaceId } },
+    body: { typeKey: 'task', title, fields: { dueOn: '2027-06-17' } },
+  });
+  if (!task) throw new Error('The victim’s task was not created');
+  const params = { workspaceId, recordId: task.id };
+  if (isDone) {
+    await user.api.POST('/v1/workspaces/{workspaceId}/records/{recordId}/done', {
+      params: { path: params },
+    });
+  }
+  const recordNow = async () =>
+    (
+      await user.api.GET('/v1/workspaces/{workspaceId}/records/{recordId}', {
+        params: { path: params },
+      })
+    ).data;
+  const before = await recordNow();
+  const historyBefore = await historyOf(user, params);
+  return {
+    params,
+    secrets: [title, '2027-06-17'],
+    expectUnharmed: async () => {
+      expect(await recordNow()).toEqual(before);
+      expect(await historyOf(user, params)).toEqual(historyBefore);
+    },
+  };
+}
+
+/** Aims an endpoint that names one record at the victim's task. */
+const atVictimsTask =
+  (options: { isDone: boolean }): IsolationCase =>
+  async (victim) => {
+    const { params, secrets, expectUnharmed } = await taskOf(victim, options);
+    return { params, secrets, expectUnharmed };
+  };
+
 /** Aims an endpoint that names one record at the victim's vehicle. */
 const atVictimsVehicle =
   (body?: unknown): IsolationCase =>
@@ -861,4 +911,7 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
   updateRecord: atVictimsVehicle({ title: 'Renamed by an intruder' }),
   archiveRecord: atVictimsVehicle(),
   unarchiveRecord: atVictimsVehicle(),
+
+  markTaskDone: atVictimsTask({ isDone: false }),
+  reopenTask: atVictimsTask({ isDone: true }),
 };

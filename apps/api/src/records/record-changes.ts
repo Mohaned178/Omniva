@@ -163,42 +163,46 @@ export class RecordChanges {
     recordId: string,
     request: UpdateRecordRequest,
   ): Promise<RecordView> {
-    return this.database.$scopedTransaction(access, async (transaction) => {
-      const stored = await storedRecordOf(transaction, access, recordId);
-      const current = toRecordView(stored);
-      const type = await this.typeCalled(transaction, access, current.typeKey);
-      const changed = changedRecordOf(type, stored, request);
-      if (isUnchanged(current, stored, changed)) return current;
-      const now = this.clock.now();
-      if (request.acknowledgeImplausibleDates !== true) {
-        assertPlausibleDates({
-          type,
-          fields: changed.fields,
-          today: calendarDateOf(now),
-          previousFields: current.fields,
-        });
-      }
-      const { recurrence, ...anatomy } = changed;
-      const record = await transaction.record.update({
-        where: { id: recordId },
-        data: {
-          ...anatomy,
-          tags: [...anatomy.tags],
-          ...recurrenceColumnsOf(recurrence),
-          updatedAt: now,
-        },
-        select: STORED_RECORD_SELECT,
+    return this.database.$scopedTransaction(access, (transaction) =>
+      this.updateIn(transaction, access, recordId, request),
+    );
+  }
+
+  /** As `update`, inside the caller's transaction, so it is saved with what else the caller does. */
+  async updateIn(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    recordId: string,
+    request: UpdateRecordRequest,
+  ): Promise<RecordView> {
+    const stored = await storedRecordOf(transaction, access, recordId);
+    const current = toRecordView(stored);
+    const type = await this.typeCalled(transaction, access, current.typeKey);
+    const changed = changedRecordOf(type, stored, request);
+    if (isUnchanged(current, stored, changed)) return current;
+    const now = this.clock.now();
+    if (request.acknowledgeImplausibleDates !== true) {
+      assertPlausibleDates({
+        type,
+        fields: changed.fields,
+        today: calendarDateOf(now),
+        previousFields: current.fields,
       });
-      const updated = toRecordView(record);
-      await this.noteChange(
-        transaction,
-        access,
-        record,
-        'updated',
-        fieldChangesOf(current, updated),
-      );
-      return updated;
+    }
+    const { recurrence, ...anatomy } = changed;
+    const record = await transaction.record.update({
+      where: { id: recordId },
+      data: {
+        ...anatomy,
+        tags: [...anatomy.tags],
+        ...recurrenceColumnsOf(recurrence),
+        updatedAt: now,
+      },
+      select: STORED_RECORD_SELECT,
     });
+    const updated = toRecordView(record);
+    await this.noteChange(transaction, access, record, 'updated', fieldChangesOf(current, updated));
+    return updated;
   }
 
   /**

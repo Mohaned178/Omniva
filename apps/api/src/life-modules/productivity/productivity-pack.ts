@@ -1,17 +1,20 @@
 import type { TypeDefinition } from '@omniva/schemas';
 import { DAY_BEFORE_REMINDER_DAYS } from '../reminder-leads.js';
 
+/** The Task field holding when it is due, its one Key date. */
+export const TASK_DUE_FIELD = 'dueOn';
+
 const TASK: TypeDefinition = {
   key: 'task',
   block: 'task',
   homeModule: 'productivity',
   fields: [
     { key: 'details', kind: 'text' },
-    { key: 'dueOn', kind: 'date' },
+    { key: TASK_DUE_FIELD, kind: 'date' },
   ],
-  keyDateFields: ['dueOn'],
-  recurringKeyDateField: 'dueOn',
-  defaultReminderRules: [{ keyDateField: 'dueOn', daysBefore: DAY_BEFORE_REMINDER_DAYS }],
+  keyDateFields: [TASK_DUE_FIELD],
+  recurringKeyDateField: TASK_DUE_FIELD,
+  defaultReminderRules: [{ keyDateField: TASK_DUE_FIELD, daysBefore: DAY_BEFORE_REMINDER_DAYS }],
   dateOrder: [],
 };
 
