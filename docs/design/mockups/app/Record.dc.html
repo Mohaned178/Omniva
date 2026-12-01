@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Toyota Corolla</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+.nav a:hover{background:#EDE4D2}
+.lift{transition:transform .15s,box-shadow .15s}
+.lift:hover{transform:translateY(-2px);box-shadow:0 3px 0 #2B2620}
+.row:hover{background:#F8F2E6}
+a:focus-visible,button:focus-visible{outline:3px solid #FFB511;outline-offset:2px}
+.disp{font-family:'Bricolage Grotesque','Plus Jakarta Sans',system-ui,sans-serif}
+</style>
+</helmet>
+<div style="min-height:1350px;background-color:#F5EFE3;background-image:radial-gradient(rgba(43,38,32,.045) 1px,transparent 1.2px);background-size:6px 6px;color:#2B2620;font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:15px;line-height:1.5;display:flex;flex-wrap:wrap">
+
+  <aside style="flex:0 0 248px;box-sizing:border-box;background:#FBF7EE;border-right:2px solid #2B2620;padding:24px 14px;display:flex;flex-direction:column;gap:22px">
+    <span class="disp" style="display:flex;align-items:center;gap:10px;padding:0 8px;font-size:24px;font-weight:800;letter-spacing:-0.02em">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="14" cy="17" r="11" fill="#00838A" style="mix-blend-mode:multiply"/><circle cx="21" cy="17" r="11" fill="#FFB511" style="mix-blend-mode:multiply"/></svg>Omniva</span>
+    <nav class="nav" aria-label="Main" style="display:flex;flex-direction:column;gap:2px;font-size:14px;font-weight:700;color:#4E463C">
+      <sc-for list="{{mainNav}}" as="n" hint-placeholder-count="3">
+        <a href="#" aria-current="{{n.current}}" style="{{n.style}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"/></svg><span style="flex:1">{{n.label}}</span><span style="{{n.badgeStyle}}">{{n.badge}}</span></a>
+      </sc-for>
+    </nav>
+    <nav class="nav" aria-label="Areas" style="display:flex;flex-direction:column;gap:2px;font-size:14px;font-weight:600;color:#4E463C">
+      <span style="padding:0 10px 6px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6B6155">Your areas</span>
+      <sc-for list="{{areaNav}}" as="a" hint-placeholder-count="7">
+        <a href="#" aria-current="{{a.current}}" style="{{a.style}}"><span style="{{a.dot}}" aria-hidden="true"></span><span style="flex:1">{{a.name}}</span><span style="font-size:12px;color:#6B6155">{{a.count}}</span></a>
+      </sc-for>
+    </nav>
+    <nav class="nav" aria-label="Account" style="margin-top:auto;font-size:14px;font-weight:700;color:#4E463C">
+      <a href="#" style="display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px"><span style="width:30px;height:30px;border-radius:50%;background:#CDE9E8;color:#00585D;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center" aria-hidden="true">M</span>Settings</a>
+    </nav>
+  </aside>
+
+  <main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 40px 64px;display:flex;flex-direction:column;gap:22px">
+    <nav aria-label="Breadcrumb" style="font-size:14px;font-weight:700;color:#4E463C"><a href="#" style="text-decoration:underline;text-underline-offset:3px">Assets</a> <span aria-hidden="true">/</span> Toyota Corolla</nav>
+
+    <section aria-labelledby="h" style="display:flex;flex-wrap:wrap;gap:24px;align-items:stretch;background:#FFFDF8;border:2px solid #2B2620;border-radius:24px;padding:22px;box-sizing:border-box">
+      <svg viewBox="0 0 260 170" style="flex:0 0 260px;width:260px;height:170px;border-radius:18px;background-color:#FFE9B0;border:2px solid #2B2620;box-sizing:border-box" role="img" aria-label="Riso print illustration of a car">
+        <circle cx="200" cy="50" r="30" fill="#FF48B0" style="mix-blend-mode:multiply"/>
+        <path d="M30 118l18-40h120l40 30 22 6v20H30z" fill="#00838A" style="mix-blend-mode:multiply"/>
+        <path d="M34 114l18-40h120l40 30 22 6v20H34z" fill="none" stroke="#2B2620" stroke-width="2"/>
+        <path d="M66 82h44v24H56zM120 82h40l26 24h-66z" fill="#FFFDF8" style="mix-blend-mode:multiply" opacity=".85"/>
+        <circle cx="78" cy="138" r="16" fill="#2B2620"/><circle cx="78" cy="138" r="6" fill="#FFE9B0"/>
+        <circle cx="190" cy="138" r="16" fill="#2B2620"/><circle cx="190" cy="138" r="6" fill="#FFE9B0"/>
+        <path d="M14 154h232" stroke="#2B2620" stroke-width="2"/>
+      </svg>
+      <div style="flex:1 1 320px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <span style="font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;border:2px solid #2B2620;background:#FFE9B0;color:#6B4A00">Assets · Vehicle</span>
+          <span style="font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;border:2px solid #2B2620;background:#C9EEDA;color:#0B6B3A">In use</span>
+        </div>
+        <h1 id="h" class="disp" style="margin:0;font-size:44px;font-weight:800;line-height:1;letter-spacing:-0.03em">Toyota Corolla</h1>
+        <p style="margin:0;color:#4E463C">2019 hybrid · registration AB12 CDE · added 12 Mar 2026</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:8px">
+          <a href="#" class="lift" style="display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;background:#00838A;color:#fff;border:2px solid #2B2620;border-radius:14px;font-weight:800"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Edit</a>
+          <button type="button" class="lift" style="min-height:44px;padding:0 18px;background:#FFFDF8;border:2px solid #2B2620;border-radius:14px;font-weight:800">Archive</button>
+        </div>
+      </div>
+    </section>
+
+    <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;align-items:start">
+      <div style="grid-column:span 3;display:flex;flex-direction:column;gap:20px">
+        <section aria-labelledby="dates" style="background:#FFFDF8;border:2px solid #2B2620;border-radius:24px;padding:20px 14px 10px">
+          <h2 id="dates" class="disp" style="margin:0 0 8px;padding:0 10px;font-size:22px;font-weight:800">Important dates</h2>
+          <sc-for list="{{dates}}" as="d" hint-placeholder-count="3">
+            <div class="row" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 10px;border-radius:16px">
+              <span style="{{d.box}}"><span style="font-size:11px;font-weight:800">{{d.mon}}</span><strong class="disp" style="font-size:20px;line-height:1">{{d.day}}</strong></span>
+              <span style="flex:1 1 200px"><strong style="font-weight:700">{{d.label}}</strong><br><span style="font-size:13px;color:#4E463C">{{d.reminder}}</span></span>
+              <span style="{{d.pill}}">{{d.when}}</span>
+            </div>
+          </sc-for>
+        </section>
+
+        <section aria-labelledby="det" style="background:#FFFDF8;border:2px solid #2B2620;border-radius:24px;padding:20px 24px">
+          <h2 id="det" class="disp" style="margin:0 0 12px;font-size:22px;font-weight:800">Details</h2>
+          <dl style="margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px">
+            <sc-for list="{{details}}" as="f" hint-placeholder-count="6">
+              <div style="border-bottom:1px dashed #CDBFA6;padding-bottom:10px"><dt style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6B6155">{{f.k}}</dt><dd style="margin:2px 0 0;font-weight:700">{{f.v}}</dd></div>
+            </sc-for>
+          </dl>
+        </section>
+
+        <section aria-labelledby="his" style="background:#FFFDF8;border:2px solid #2B2620;border-radius:24px;padding:20px 24px">
+          <h2 id="his" class="disp" style="margin:0 0 12px;font-size:22px;font-weight:800">History</h2>
+          <ol style="list-style:none;margin:0;padding:0 0 0 18px;border-left:2px solid #2B2620;display:flex;flex-direction:column;gap:14px;font-size:14px">
+            <li style="position:relative"><span style="position:absolute;left:-26px;top:3px;width:12px;height:12px;border-radius:50%;background:#00838A;border:2px solid #2B2620"></span><strong>You</strong> changed the insurance renewal date and cost.<br><span style="color:#4E463C;font-size:13px">Sat 28 Nov, 14:02</span></li>
+            <li style="position:relative"><span style="position:absolute;left:-26px;top:3px;width:12px;height:12px;border-radius:50%;background:#FFB511;border:2px solid #2B2620"></span><strong>Omniva</strong> moved the MOT date to next year after it passed. <a href="#" style="font-weight:800;color:#00585D;text-decoration:underline;text-underline-offset:3px">Undo</a><br><span style="color:#4E463C;font-size:13px">Tue 3 Nov, 09:00 · automatic</span></li>
+            <li style="position:relative"><span style="position:absolute;left:-26px;top:3px;width:12px;height:12px;border-radius:50%;background:#00838A;border:2px solid #2B2620"></span><strong>You</strong> created this record.<br><span style="color:#4E463C;font-size:13px">Thu 12 Mar, 19:20</span></li>
+          </ol>
+        </section>
+      </div>
+
+      <div style="grid-column:span 2;display:flex;flex-direction:column;gap:20px">
+        <section aria-labelledby="files" style="background:#FFFDF8;border:2px solid #2B2620;border-radius:24px;padding:20px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px">
+            <h2 id="files" class="disp" style="margin:0;font-size:22px;font-weight:800">Files</h2>
+            <button type="button" style="background:transparent;border:0;font-weight:800;color:#00585D;text-decoration:underline;text-underline-offset:3px;padding:6px">Add file</button>
+          </div>
+          <ul style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+            <li><a href="#" class="lift" style="display:flex;flex-direction:column;gap:8px;border:2px solid #2B2620;border-radius:16px;padding:10px;background:#F5EFE3">
+              <span style="height:90px;border-radius:10px;background-color:#CDE9E8;background-image:repeating-linear-gradient(0deg,rgba(0,88,93,.25) 0 2px,transparent 2px 12px);border:1.5px solid #2B2620;display:flex;align-items:flex-end;padding:6px;box-sizing:border-box"><span style="font-size:11px;font-weight:800;background:#2B2620;color:#FFFDF8;padding:1px 6px;border-radius:4px">PDF</span></span>
+              <span style="font-size:13px;font-weight:700">Insurance policy 2026</span></a></li>
+            <li><a href="#" class="lift" style="display:flex;flex-direction:column;gap:8px;border:2px solid #2B2620;border-radius:16px;padding:10px;background:#F5EFE3">
+              <span style="height:90px;border-radius:10px;background-color:#FFD3EA;background-image:radial-gradient(rgba(163,19,95,.3) 1.2px,transparent 1.4px);background-size:7px 7px;border:1.5px solid #2B2620;display:flex;align-items:flex-end;padding:6px;box-sizing:border-box"><span style="font-size:11px;font-weight:800;background:#2B2620;color:#FFFDF8;padding:1px 6px;border-radius:4px">JPG</span></span>
+              <span style="font-size:13px;font-weight:700">Registration scan</span></a></li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="con" style="background:#FFFDF8;border:2px solid #2B2620;border-radius:24px;padding:20px">
+          <h2 id="con" class="disp" style="margin:0 0 4px;font-size:22px;font-weight:800">Connected</h2>
+          <p style="margin:0 0 12px;font-size:13px;color:#4E463C">Everything linked to this car, in one place.</p>
+          <sc-for list="{{links}}" as="l" hint-placeholder-count="3">
+            <a href="#" class="row" style="display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px">
+              <span style="{{l.dot}}" aria-hidden="true">{{l.letter}}</span>
+              <span style="flex:1;min-width:0"><strong style="font-weight:700">{{l.title}}</strong><br><span style="font-size:13px;color:#4E463C">{{l.sub}}</span></span>
+            </a>
+          </sc-for>
+          <button type="button" style="margin-top:8px;width:100%;min-height:44px;background:transparent;border:2px dashed #2B2620;border-radius:14px;font-weight:800;color:#00585D">Connect something</button>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1350}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const INK = {
+      teal: { ink: '#00838A', tint: '#CDE9E8', deep: '#00585D' },
+      sun: { ink: '#FFB511', tint: '#FFE9B0', deep: '#6B4A00' },
+      pink: { ink: '#FF48B0', tint: '#FFD3EA', deep: '#A3135F' },
+      green: { ink: '#00A95C', tint: '#C9EEDA', deep: '#0B6B3A' },
+      orange: { ink: '#FF6C2F', tint: '#FFDCCB', deep: '#9A3B0C' },
+      blue: { ink: '#0078BF', tint: '#CFE3F3', deep: '#005A8F' },
+      purple: { ink: '#765BA7', tint: '#E3DAF2', deep: '#4F3A7A' },
+    };
+    const AREAS = [['documents', 'Documents', 12, 'teal'], ['assets', 'Assets', 4, 'sun'], ['subscriptions', 'Subscriptions', 7, 'pink'], ['finance', 'Finance', 3, 'green'], ['home', 'Home', 2, 'orange'], ['travel', 'Travel', 1, 'blue'], ['social', 'Social', 9, 'purple']];
+    const shell = (activeMain, activeArea) => ({
+      mainNav: [['overview', 'Overview', 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', ''], ['inbox', 'Inbox', 'M4 13h4l2 3h4l2-3h4M5 5h14l1 8v6H4v-6z', '3'], ['calendar', 'Calendar', 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 10h18M8 3v4M16 3v4', '']].map(([k, label, d, badge]) => ({
+        label, d, badge, current: k === activeMain ? 'page' : 'false',
+        style: `display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;${k === activeMain ? 'background:#2B2620;color:#FBF7EE' : ''}`,
+        badgeStyle: badge ? 'background:#FFB511;color:#2B2620;font-size:12px;font-weight:800;padding:1px 8px;border-radius:999px' : 'display:none',
+      })),
+      areaNav: AREAS.map(([k, name, count, ink]) => ({
+        name, count, current: k === activeArea ? 'page' : 'false',
+        style: `display:flex;align-items:center;gap:12px;padding:7px 10px;border-radius:12px;${k === activeArea ? `background:${INK[ink].tint};color:${INK[ink].deep};font-weight:800;border:2px solid #2B2620` : ''}`,
+        dot: `width:12px;height:12px;border-radius:4px;background:${INK[ink].ink};border:1.5px solid #2B2620`,
+      })),
+    });
+    const pill = (kind) => `flex:none;font-size:13px;font-weight:800;padding:4px 12px;border-radius:999px;border:2px solid #2B2620;white-space:nowrap;${{ soon: 'background:#FFE9B0;color:#6B4A00', later: 'background:#EDE4D2;color:#4E463C' }[kind]}`;
+    const dates = [
+      ['DEC', '5', 'Insurance renewal', 'Reminders 14 and 3 days before · €412 expected', 'In 5 days', 'soon', 'sun'],
+      ['MAR', '18', 'Service due', 'Reminder 14 days before', 'In 4 months', 'later', 'teal'],
+      ['NOV', '3', 'MOT test', 'Reminder 30 days before · yearly', 'In 11 months', 'later', 'blue'],
+    ].map(([mon, day, label, reminder, when, kind, ink]) => ({
+      mon, day, label, reminder, when, pill: pill(kind),
+      box: `flex:none;width:52px;display:flex;flex-direction:column;align-items:center;padding:6px 0;border-radius:12px;border:2px solid #2B2620;background:${INK[ink].tint};color:${INK[ink].deep}`,
+    }));
+    const details = [['Make and model', 'Toyota Corolla 1.8 Hybrid'], ['Year', '2019'], ['Registration', 'AB12 CDE'], ['Colour', 'Silver'], ['Insurer', 'Harbour Insurance'], ['Mileage when added', '41,200 km']].map(([k, v]) => ({ k, v }));
+    const links = [
+      ['Car breakdown cover', 'Subscriptions · renews 20 May', 'pink', 'S'],
+      ['Car loan', 'Finance · last payment Mar 2027', 'green', 'F'],
+      ['Driving licence', 'Documents · expires 2031', 'teal', 'D'],
+    ].map(([title, sub, ink, letter]) => ({
+      title, sub, letter,
+      dot: `flex:none;width:38px;height:38px;border-radius:12px;background:${INK[ink].ink};color:#FFFFFF;border:2px solid #2B2620;display:flex;align-items:center;justify-content:center;font-weight:800`,
+    }));
+    return { ...shell(null, 'assets'), dates, details, links };
+  }
+}
+</script>
+</body>
+</html>

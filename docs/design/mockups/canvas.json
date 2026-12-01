@@ -1,0 +1,35 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Advanced.dc.html": {"expand": "fill", "h": 1720, "is_interactive": true, "title": "CHOSEN: advanced, cream paper and riso inks", "w": 1360, "x": 4200, "y": 3100},
+    "Calm.dc.html": {"expand": "fill", "h": 1100, "title": "Round 4: calm Today view (Things 3 / Todoist style)", "w": 1280, "x": 1480, "y": 3100},
+    "Colors.dc.html": {"h": 1040, "title": "Round 2: six color moods, friendly layout", "w": 1400, "x": 0, "y": 1500},
+    "Dusk.dc.html": {"expand": "fill", "h": 1060, "title": "C. Dusk: dark, quiet", "w": 1280, "x": 2720, "y": 0},
+    "Layouts.dc.html": {"h": 1000, "title": "Round 3: six layout shapes (Sunset colors)", "w": 1400, "x": 0, "y": 3100},
+    "Main.dc.html": {"expand": "fill", "h": 1060, "title": "A. Paper: warm, editorial", "w": 1280, "x": 0, "y": 0},
+    "Moderate.dc.html": {"expand": "fill", "h": 120, "is_interactive": true, "title": "Round 7: moderate and fancy", "w": 120, "x": 6316, "y": 2939},
+    "Rich.dc.html": {"expand": "fill", "h": 1240, "title": "Round 5: rich but organised", "w": 1280, "x": 2840, "y": 3100},
+    "Studio.dc.html": {"expand": "fill", "h": 1060, "title": "B. Studio: crisp, sidebar", "w": 1280, "x": 1360, "y": 0},
+    "Sunset.dc.html": {"expand": "fill", "h": 1180, "title": "Sunset: full Overview", "w": 1280, "x": 1480, "y": 1500},
+    "app/Calendar.dc.html": {"expand": "fill", "h": 1200, "title": "Calendar", "w": 1360, "x": 0, "y": 0, "page": "app", "is_interactive": true},
+    "app/Area.dc.html": {"expand": "fill", "h": 1150, "title": "Area page (Subscriptions)", "w": 1360, "x": 1440, "y": 0, "page": "app"},
+    "app/Record.dc.html": {"expand": "fill", "h": 1350, "title": "Record page (Toyota Corolla)", "w": 1360, "x": 2880, "y": 0, "page": "app"},
+    "app/RecordForm.dc.html": {"expand": "fill", "h": 1250, "title": "New record form", "w": 1360, "x": 0, "y": 1520, "page": "app"},
+    "app/Settings.dc.html": {"expand": "fill", "h": 1150, "title": "Settings", "w": 1360, "x": 1440, "y": 1520, "page": "app"},
+    "app/SignIn.dc.html": {"expand": "fill", "h": 900, "title": "Sign in", "w": 1360, "x": 2880, "y": 1520, "page": "app"},
+    "app/Landing.dc.html": {"expand": "fill", "h": 1900, "title": "Public home page", "w": 1360, "x": 0, "y": 2930, "page": "app"}
+  },
+  "createdOnFiles": {"at": "2026-11-29T12:00:00Z", "v": 1},
+  "designSystems": [],
+  "launch": {"view": "canvas", "page": "app"},
+  "notes": {
+    "t": {"kind": "title1", "maxW": 4000, "text": "Omniva Overview, three directions (same content, same day: 29 Nov)", "w": 240, "x": 0, "y": -240},
+    "t2": {"kind": "title1", "maxW": 2760, "text": "Round 2: Sunset chosen, now the full Overview", "w": 240, "x": 0, "y": 1260},
+    "t3": {"kind": "title1", "maxW": 7000, "text": "Rounds 3 to 7: layout shapes, calm, rich, advanced, then moderate and fancy", "w": 240, "x": 0, "y": 2860},
+    "a1": {"kind": "title1", "maxW": 4240, "text": "Every page in the chosen riso style (Overview is on the Explorations page)", "x": 0, "y": -260, "page": "app"}
+  },
+  "order": ["Main.dc.html", "Studio.dc.html", "Dusk.dc.html", "Colors.dc.html", "Sunset.dc.html", "Layouts.dc.html", "Calm.dc.html", "Rich.dc.html", "Advanced.dc.html", "Moderate.dc.html", "app/Calendar.dc.html", "app/Area.dc.html", "app/Record.dc.html", "app/RecordForm.dc.html", "app/Settings.dc.html", "app/SignIn.dc.html", "app/Landing.dc.html"],
+  "pages": [{"id": "explore", "name": "Explorations"}, {"id": "app", "name": "App pages"}],
+  "title": "Omniva Overview: design directions"
+}

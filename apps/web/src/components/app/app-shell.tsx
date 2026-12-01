@@ -9,18 +9,9 @@ import { DeliveryProblemNotice } from '@/components/settings/delivery-problem-no
 import { TimeZonePrompt } from '@/components/settings/time-zone-prompt';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
-import { APP_MODULES } from '@/lib/modules';
-import {
-  ACTIVITY_PATH,
-  APP_HOME_PATH,
-  CALENDAR_PATH,
-  CAPTURE_PATH,
-  INBOX_PATH,
-  modulePath,
-  RECURRING_PATH,
-  SETTINGS_PATH,
-  SIGN_IN_PATH,
-} from '@/lib/routes';
+import { APP_HOME_PATH, SIGN_IN_PATH } from '@/lib/routes';
+import { AppNav } from './app-nav';
+import { OmnivaMark } from './nav-icons';
 import { CURRENT_SESSION_QUERY_KEY, useCurrentSession } from './use-current-session';
 
 /**
@@ -30,7 +21,6 @@ import { CURRENT_SESSION_QUERY_KEY, useCurrentSession } from './use-current-sess
 export function AppShell({ children }: { readonly children: ReactNode }) {
   const t = useTranslations('appShell');
   const app = useTranslations('app');
-  const modules = useTranslations('modules');
   const router = useRouter();
   const queryClient = useQueryClient();
   const { data: session, isError, isFetching } = useCurrentSession();
@@ -64,72 +54,31 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
     );
   }
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="border-b">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <span className="text-lg font-semibold">{app('name')}</span>
-          <nav aria-label={t('nav.label')} className="flex-1">
-            <ul className="flex flex-wrap gap-4 text-sm">
-              <li>
-                <Link href={APP_HOME_PATH} className="underline-offset-4 hover:underline">
-                  {t('nav.overview')}
-                </Link>
-              </li>
-              <li>
-                <Link href={CAPTURE_PATH} className="underline-offset-4 hover:underline">
-                  {t('nav.capture')}
-                </Link>
-              </li>
-              <li>
-                <Link href={INBOX_PATH} className="underline-offset-4 hover:underline">
-                  {t('nav.inbox')}
-                </Link>
-              </li>
-              <li>
-                <Link href={CALENDAR_PATH} className="underline-offset-4 hover:underline">
-                  {t('nav.calendar')}
-                </Link>
-              </li>
-              {APP_MODULES.map((module) => (
-                <li key={module}>
-                  <Link href={modulePath(module)} className="underline-offset-4 hover:underline">
-                    {modules(module)}
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <Link href={RECURRING_PATH} className="underline-offset-4 hover:underline">
-                  {t('nav.recurring')}
-                </Link>
-              </li>
-              <li>
-                <Link href={ACTIVITY_PATH} className="underline-offset-4 hover:underline">
-                  {t('nav.activity')}
-                </Link>
-              </li>
-              <li>
-                <Link href={SETTINGS_PATH} className="underline-offset-4 hover:underline">
-                  {t('nav.settings')}
-                </Link>
-              </li>
-            </ul>
-          </nav>
-          <div className="flex items-center gap-3 text-sm">
-            <span className="text-muted-foreground">
-              {t('signedInAs', { email: session.user.email })}
-            </span>
-            <Button
-              variant="outline"
-              onClick={() => void signOut()}
-              disabled={isSigningOut}
-              className="py-1.5"
-            >
-              {t('signOut')}
-            </Button>
-          </div>
+    <div className="min-h-screen md:flex">
+      <aside className="bg-paper-raised border-outline flex items-center gap-3 border-b-2 px-4 py-3 md:sticky md:top-0 md:h-screen md:w-62 md:shrink-0 md:flex-col md:items-stretch md:gap-6 md:overflow-y-auto md:border-e-2 md:border-b-0 md:px-3.5 md:py-6">
+        <Link
+          href={APP_HOME_PATH}
+          className="font-display flex items-center gap-2.5 rounded-md px-2 text-2xl font-extrabold tracking-tight"
+        >
+          <OmnivaMark />
+          {app('name')}
+        </Link>
+        <AppNav />
+        <div className="ms-auto flex min-w-0 items-center gap-2 text-sm md:ms-0 md:flex-col md:items-stretch md:px-2.5">
+          <span className="text-muted-foreground min-w-0 truncate">
+            {t('signedInAs', { email: session.user.email })}
+          </span>
+          <Button
+            variant="outline"
+            onClick={() => void signOut()}
+            disabled={isSigningOut}
+            className="shrink-0 px-3 py-1.5"
+          >
+            {t('signOut')}
+          </Button>
         </div>
-      </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 py-10">
+      </aside>
+      <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 space-y-6 px-4 pt-8 pb-28 md:px-10 md:pb-16">
         <DeliveryProblemNotice />
         <TimeZonePrompt />
         <div>{children}</div>

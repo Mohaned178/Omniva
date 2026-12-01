@@ -2,15 +2,16 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
 
+/** A status pill: a tint fill with deep text. Its words carry the meaning, never colour alone. */
 const badgeVariants = cva(
-  'inline-flex items-center justify-center rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap',
+  'inline-flex items-center justify-center gap-1 rounded-full border-2 border-transparent px-2.5 py-0.5 text-xs font-extrabold whitespace-nowrap',
   {
     variants: {
       variant: {
-        success: 'bg-success text-success-foreground border-transparent',
-        warning: 'bg-warning text-warning-foreground border-transparent',
-        destructive: 'bg-destructive text-destructive-foreground border-transparent',
-        outline: 'text-foreground',
+        success: 'bg-success-tint text-success',
+        warning: 'bg-warning-tint text-warning',
+        destructive: 'bg-destructive-tint text-destructive',
+        outline: 'border-outline bg-card text-foreground',
       },
     },
     defaultVariants: {

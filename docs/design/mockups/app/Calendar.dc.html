@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calendar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+.nav a:hover{background:#EDE4D2}
+.lift{transition:transform .15s,box-shadow .15s}
+.lift:hover{transform:translateY(-2px);box-shadow:0 3px 0 #2B2620}
+.day:hover{background:#F8F2E6}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #FFB511;outline-offset:2px}
+.disp{font-family:'Bricolage Grotesque','Plus Jakarta Sans',system-ui,sans-serif}
+</style>
+</helmet>
+<div style="min-height:1200px;background-color:#F5EFE3;background-image:radial-gradient(rgba(43,38,32,.045) 1px,transparent 1.2px);background-size:6px 6px;color:#2B2620;font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:15px;line-height:1.5;display:flex;flex-wrap:wrap">
+
+  <aside style="flex:0 0 248px;box-sizing:border-box;background:#FBF7EE;border-right:2px solid #2B2620;padding:24px 14px;display:flex;flex-direction:column;gap:22px">
+    <span class="disp" style="display:flex;align-items:center;gap:10px;padding:0 8px;font-size:24px;font-weight:800;letter-spacing:-0.02em">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="14" cy="17" r="11" fill="#00838A" style="mix-blend-mode:multiply"/><circle cx="21" cy="17" r="11" fill="#FFB511" style="mix-blend-mode:multiply"/></svg>Omniva</span>
+    <nav class="nav" aria-label="Main" style="display:flex;flex-direction:column;gap:2px;font-size:14px;font-weight:700;color:#4E463C">
+      <sc-for list="{{mainNav}}" as="n" hint-placeholder-count="3">
+        <a href="#" aria-current="{{n.current}}" style="{{n.style}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"/></svg><span style="flex:1">{{n.label}}</span><span style="{{n.badgeStyle}}">{{n.badge}}</span></a>
+      </sc-for>
+    </nav>
+    <nav class="nav" aria-label="Areas" style="display:flex;flex-direction:column;gap:2px;font-size:14px;font-weight:600;color:#4E463C">
+      <span style="padding:0 10px 6px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6B6155">Your areas</span>
+      <sc-for list="{{areaNav}}" as="a" hint-placeholder-count="7">
+        <a href="#" aria-current="{{a.current}}" style="{{a.style}}"><span style="{{a.dot}}" aria-hidden="true"></span><span style="flex:1">{{a.name}}</span><span style="font-size:12px;color:#6B6155">{{a.count}}</span></a>
+      </sc-for>
+    </nav>
+    <nav class="nav" aria-label="Account" style="margin-top:auto;font-size:14px;font-weight:700;color:#4E463C">
+      <a href="#" style="display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px"><span style="width:30px;height:30px;border-radius:50%;background:#CDE9E8;color:#00585D;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center" aria-hidden="true">M</span>Settings</a>
+    </nav>
+  </aside>
+
+  <main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:32px 40px 64px;display:flex;flex-direction:column;gap:22px">
+
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px">
+      <div style="flex:1 1 300px">
+        <p style="margin:0 0 4px;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6B6155">Events and key dates, all areas</p>
+        <h1 class="disp" style="margin:0;font-size:46px;font-weight:800;line-height:1;letter-spacing:-0.03em">December <span style="color:#00838A">2026</span></h1>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="lift" aria-label="Previous month" style="width:46px;height:46px;background:#FFFDF8;border:2px solid #2B2620;border-radius:14px;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B2620" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button type="button" class="lift" style="min-height:46px;padding:0 18px;background:#FFFDF8;border:2px solid #2B2620;border-radius:14px;font-weight:800">Today</button>
+        <button type="button" class="lift" aria-label="Next month" style="width:46px;height:46px;background:#FFFDF8;border:2px solid #2B2620;border-radius:14px;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B2620" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <button type="button" class="lift" style="display:flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;background:#00838A;color:#fff;border:2px solid #2B2620;border-radius:14px;font-weight:800"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add</button>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+      <span style="font-size:13px;font-weight:800;color:#4E463C;margin-right:4px">Area</span>
+      <sc-for list="{{chips}}" as="c" hint-placeholder-count="7">
+        <button type="button" onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="{{c.style}}"><span style="{{c.dot}}" aria-hidden="true"></span>{{c.label}}</button>
+      </sc-for>
+      <label style="margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#4E463C">Type
+        <select style="min-height:40px;padding:0 12px;background:#FFFDF8;border:2px solid #2B2620;border-radius:12px;font:inherit;font-weight:700;color:#2B2620"><option>All types</option><option>Subscription</option><option>Vehicle</option><option>Trip</option></select>
+      </label>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px">
+      <section aria-label="Month grid" style="grid-column:span 3;background:#FFFDF8;border:2px solid #2B2620;border-radius:24px;overflow:hidden">
+        <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#2B2620;color:#FFFDF8;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase">
+          <span style="padding:10px 12px">Mon</span><span style="padding:10px 12px">Tue</span><span style="padding:10px 12px">Wed</span><span style="padding:10px 12px">Thu</span><span style="padding:10px 12px">Fri</span><span style="padding:10px 12px;background:#3A332B">Sat</span><span style="padding:10px 12px;background:#3A332B">Sun</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr))">
+          <sc-for list="{{cells}}" as="d" hint-placeholder-count="35">
+            <button type="button" class="day" onClick="{{d.pick}}" aria-label="{{d.aria}}" aria-pressed="{{d.pressed}}" style="{{d.style}}">
+              <span style="{{d.numStyle}}">{{d.num}}</span>
+              <sc-for list="{{d.items}}" as="i" hint-placeholder-count="1">
+                <span style="{{i.style}}"><span style="{{i.mark}}" aria-hidden="true"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{i.short}}</span></span>
+              </sc-for>
+            </button>
+          </sc-for>
+        </div>
+      </section>
+
+      <aside aria-labelledby="dayh" style="display:flex;flex-direction:column;gap:16px">
+        <section style="background:#FFFDF8;border:2px solid #2B2620;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:12px">
+          <p style="margin:0;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6B6155">Selected day</p>
+          <h2 id="dayh" class="disp" style="margin:0;font-size:26px;font-weight:800;line-height:1.1;letter-spacing:-0.02em">{{selTitle}}</h2>
+          <sc-if value="{{selEmpty}}" hint-placeholder-val="{{ false }}">
+            <p style="margin:0;color:#4E463C">Nothing on this day. Enjoy it.</p>
+          </sc-if>
+          <sc-for list="{{selItems}}" as="s" hint-placeholder-count="1">
+            <div style="{{s.card}}">
+              <span style="{{s.tag}}">{{s.kind}}</span>
+              <strong style="font-size:17px">{{s.title}}</strong>
+              <span style="font-size:13px">{{s.detail}}</span>
+              <span style="font-size:13px">{{s.reminder}}</span>
+              <a href="#" style="align-self:flex-start;margin-top:4px;font-weight:800;text-decoration:underline;text-underline-offset:3px">Open record</a>
+            </div>
+          </sc-for>
+        </section>
+        <section aria-label="Key" style="background:#FFFDF8;border:2px solid #2B2620;border-radius:24px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;font-size:14px">
+          <strong class="disp" style="font-size:17px">How to read it</strong>
+          <span style="display:flex;align-items:center;gap:10px"><span style="width:28px;height:16px;border-radius:6px;background:#0078BF;border:2px solid #2B2620"></span>Event: something you attend</span>
+          <span style="display:flex;align-items:center;gap:10px"><span style="width:28px;height:16px;border-radius:6px;background:#FFFDF8;border:2px dashed #2B2620;display:flex;align-items:center;justify-content:center"><span style="width:7px;height:7px;transform:rotate(45deg);background:#2B2620"></span></span>Key date: a renewal, expiry or deadline</span>
+          <span style="color:#4E463C;font-size:13px">Colours follow the area. Weekends are shaded.</span>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1200}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { day: 5, area: 'all' };
+  }
+  renderVals() {
+    const INK = {
+      teal: { ink: '#00838A', tint: '#CDE9E8', deep: '#00585D' },
+      sun: { ink: '#FFB511', tint: '#FFE9B0', deep: '#6B4A00' },
+      pink: { ink: '#FF48B0', tint: '#FFD3EA', deep: '#A3135F' },
+      green: { ink: '#00A95C', tint: '#C9EEDA', deep: '#0B6B3A' },
+      orange: { ink: '#FF6C2F', tint: '#FFDCCB', deep: '#9A3B0C' },
+      blue: { ink: '#0078BF', tint: '#CFE3F3', deep: '#005A8F' },
+      purple: { ink: '#765BA7', tint: '#E3DAF2', deep: '#4F3A7A' },
+    };
+    const AREAS = [['documents', 'Documents', 12, 'teal'], ['assets', 'Assets', 4, 'sun'], ['subscriptions', 'Subscriptions', 7, 'pink'], ['finance', 'Finance', 3, 'green'], ['home', 'Home', 2, 'orange'], ['travel', 'Travel', 1, 'blue'], ['social', 'Social', 9, 'purple']];
+    const areaInk = Object.fromEntries(AREAS.map(([k, , , ink]) => [k, ink]));
+    const shell = (activeMain, activeArea) => ({
+      mainNav: [['overview', 'Overview', 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', ''], ['inbox', 'Inbox', 'M4 13h4l2 3h4l2-3h4M5 5h14l1 8v6H4v-6z', '3'], ['calendar', 'Calendar', 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 10h18M8 3v4M16 3v4', '']].map(([k, label, d, badge]) => ({
+        label, d, badge, current: k === activeMain ? 'page' : 'false',
+        style: `display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;${k === activeMain ? 'background:#2B2620;color:#FBF7EE' : ''}`,
+        badgeStyle: badge ? 'background:#FFB511;color:#2B2620;font-size:12px;font-weight:800;padding:1px 8px;border-radius:999px' : 'display:none',
+      })),
+      areaNav: AREAS.map(([k, name, count, ink]) => ({
+        name, count, current: k === activeArea ? 'page' : 'false',
+        style: `display:flex;align-items:center;gap:12px;padding:7px 10px;border-radius:12px;${k === activeArea ? `background:${INK[ink].tint};color:${INK[ink].deep};font-weight:800` : ''}`,
+        dot: `width:12px;height:12px;border-radius:4px;background:${INK[ink].ink};border:1.5px solid #2B2620`,
+      })),
+    });
+
+    const EV = {
+      2: [['key', 'subscriptions', 'Netflix renews', 'Netflix renews', 'Subscriptions · €14 expected', 'Reminder 3 days before, by email']],
+      5: [['key', 'assets', 'Car insurance', 'Car insurance renews', 'Toyota Corolla · €412 expected', 'Reminders 14 and 3 days before']],
+      8: [['event', 'social', "Mum's birthday", "Mum's birthday", 'All day · gift idea saved', 'Reminder 7 days before']],
+      10: [['key', 'finance', 'Council tax', 'Council tax due', '€142 expected', 'Reminder 5 days before']],
+      14: [['key', 'documents', 'Visa photo', 'Visa photo appointment deadline', 'Documents · for the Lisbon trip', 'Reminder 2 days before']],
+      20: [['event', 'travel', '07:40 Lisbon', 'Flight to Lisbon', 'Sun 20 Dec, 07:40 · booking ref saved', 'Reminder the day before']],
+      27: [['event', 'travel', '18:15 Home', 'Flight home', 'Sun 27 Dec, 18:15', 'Reminder the day before']],
+      31: [['key', 'home', 'Home insurance', 'Home insurance renews', '€380 expected', 'Reminders 30 and 7 days before'], ['event', 'social', 'NYE dinner', "New Year's Eve dinner", '20:00 · with friends', 'No reminder']],
+    };
+    const area = this.state.area;
+    const visible = (list) => (list || []).filter(([, a]) => area === 'all' || a === area);
+    const dows = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const cells = Array.from({ length: 35 }, (_, i) => {
+      const out = i === 0 || i > 31;
+      const num = i === 0 ? 30 : i > 31 ? i - 31 : i;
+      const weekend = i % 7 >= 5;
+      const sel = !out && num === this.state.day;
+      const items = out ? [] : visible(EV[num]).map(([kind, a, short]) => {
+        const ink = INK[areaInk[a]];
+        return {
+          short,
+          style: kind === 'event'
+            ? `display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;padding:2px 6px;border-radius:6px;background:${ink.ink};color:${areaInk[a] === 'sun' ? '#2B2620' : '#FFFFFF'};border:1.5px solid #2B2620;min-width:0`
+            : `display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;padding:2px 6px;border-radius:6px;background:${ink.tint};color:${ink.deep};border:1.5px dashed ${ink.deep};min-width:0`,
+          mark: kind === 'event' ? 'display:none' : `flex:none;width:6px;height:6px;transform:rotate(45deg);background:${ink.deep}`,
+        };
+      });
+      return {
+        num, items, pressed: sel ? 'true' : 'false',
+        aria: out ? `${num} ${i === 0 ? 'November' : 'January'}, outside this month` : `${dows[i % 7]} ${num} December, ${items.length} items`,
+        pick: () => { if (!out) this.setState({ day: num }); },
+        style: `display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:left;min-height:118px;padding:8px;border:0;border-right:1px solid #E4D9C4;border-bottom:1px solid #E4D9C4;${sel ? 'box-shadow:inset 0 0 0 3px #00838A;background:#EAF5F4' : weekend ? 'background:#F7F0E2' : 'background:transparent'};${out ? 'opacity:.45' : ''}`,
+        numStyle: `align-self:flex-start;font-family:'Bricolage Grotesque',sans-serif;font-size:16px;font-weight:800;${num === 30 && i === 0 ? 'background:#2B2620;color:#FFFDF8;border-radius:999px;padding:0 8px' : ''}`,
+      };
+    });
+
+    const chips = [['all', 'All areas', null]].concat(AREAS.map(([k, name, , ink]) => [k, name, ink])).map(([k, label, ink]) => {
+      const on = area === k;
+      return {
+        label, pressed: on ? 'true' : 'false',
+        pick: () => this.setState({ area: k }),
+        style: `display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;border:2px solid #2B2620;font-size:13px;font-weight:800;${on ? 'background:#2B2620;color:#FFFDF8' : 'background:#FFFDF8;color:#2B2620'}`,
+        dot: ink ? `width:10px;height:10px;border-radius:3px;background:${INK[ink].ink};border:1.5px solid ${on ? '#FFFDF8' : '#2B2620'}` : 'display:none',
+      };
+    });
+
+    const d = this.state.day;
+    const selList = visible(EV[d]);
+    const wd = dows[(d % 7 + 7) % 7];
+    const selItems = selList.map(([kind, a, , title, detail, reminder]) => {
+      const ink = INK[areaInk[a]];
+      return {
+        kind: kind === 'event' ? 'Event' : 'Key date', title, detail, reminder,
+        card: `display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:16px;border:2px solid #2B2620;background:${ink.tint};color:${ink.deep}`,
+        tag: `align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:#FFFDF8;border:1.5px solid ${ink.deep}`,
+      };
+    });
+    return {
+      ...shell('calendar', null),
+      cells, chips, selItems,
+      selEmpty: selItems.length === 0,
+      selTitle: `${wd} ${d} December`,
+    };
+  }
+}
+</script>
+</body>
+</html>
