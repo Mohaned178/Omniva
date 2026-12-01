@@ -1,0 +1,127 @@
+import { expect, test, type Page } from '@playwright/test';
+import { expectNoAccessibilityViolations } from './support/accessibility';
+import { signUpAndEnterApp } from './support/session';
+
+const MILLISECONDS_PER_DAY = 86_400_000;
+
+/** A calendar date this many days from now, so a journey is right whenever it runs. */
+function dayFromNow(days: number): string {
+  return new Date(Date.now() + days * MILLISECONDS_PER_DAY).toISOString().slice(0, 10);
+}
+
+async function addCar(page: Page, name: string, warrantyEnds?: string): Promise<void> {
+  await page.getByRole('link', { name: 'Assets & Possessions' }).click();
+  await page.getByRole('link', { name: 'Add a vehicle' }).click();
+  await page.getByLabel('Name').fill(name);
+  if (warrantyEnds !== undefined) await page.getByLabel('Warranty ends on').fill(warrantyEnds);
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
+}
+
+test.describe('the car lifecycle', () => {
+  test('a user follows their car from the warranty to the sale, and a new car replaces it', async ({
+    page,
+  }) => {
+    await signUpAndEnterApp(page);
+
+    // The car, with a warranty that has not ended.
+    await addCar(page, 'Family car', dayFromNow(200));
+    await expect(page.getByText('Vehicle · Owned')).toBeVisible();
+    const warranty = page.getByRole('region', { name: 'Warranty' });
+    await expect(warranty).toContainText('Under warranty until');
+    await expectNoAccessibilityViolations(page);
+
+    // A policy that covers it, confirmed by the user.
+    await page.getByRole('link', { name: 'Subscriptions & Services' }).click();
+    await page.getByRole('link', { name: 'Add an insurance policy' }).click();
+    await page.getByLabel('Name').fill('Car insurance');
+    await page.getByLabel('Renews on').fill(dayFromNow(90));
+    await page.getByRole('checkbox', { name: /Family car/ }).check();
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Car insurance');
+    await page.getByRole('link', { name: 'Family car' }).first().click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Family car');
+
+    // Everything about the car is on its page.
+    const connections = page.getByRole('region', { name: 'Everything about this item' });
+    await expect(connections).toContainText('Policies and cover');
+    await expect(connections.getByRole('link', { name: 'Car insurance' })).toBeVisible();
+
+    // Work done to it, with what it cost.
+    const upkeep = page.getByRole('region', { name: 'Maintenance and repairs' });
+    await expect(upkeep).toContainText('No work is logged for this item yet.');
+    const logWork = upkeep.getByRole('form', { name: 'Log work done' });
+    await logWork.getByLabel('What was done').fill('Annual service');
+    await logWork.getByLabel('Kind of work').selectOption({ label: 'maintenance' });
+    await logWork.getByLabel('Done on').fill(dayFromNow(-14));
+    await logWork.getByLabel('Cost (optional)').fill('210.00');
+    await logWork.getByLabel('Currency').fill('EUR');
+    await logWork.getByRole('button', { name: 'Log work' }).click();
+    await expect(upkeep.getByRole('link', { name: 'Annual service' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'What it has cost' })).toContainText('€210.00');
+    await expectNoAccessibilityViolations(page);
+
+    // A claim, tracked with its reference number and a follow-up date.
+    const claims = page.getByRole('region', { name: 'Claims' });
+    await expect(claims).toContainText('No claims are being tracked for this item.');
+    const trackClaim = claims.getByRole('form', { name: 'Track a claim' });
+    await trackClaim.getByLabel('What the claim is for').fill('Insurance claim: dented door');
+    await trackClaim.getByLabel('Reference number (optional)').fill('CLM-2027-0042');
+    await trackClaim.getByLabel('Follow up on (optional)').fill(dayFromNow(7));
+    await trackClaim.getByRole('button', { name: 'Track claim' }).click();
+    await expect(claims.getByRole('link', { name: 'Insurance claim: dented door' })).toBeVisible();
+    await expect(claims).toContainText('Follow up on');
+    await claims.getByRole('link', { name: 'Insurance claim: dented door' }).click();
+    await expect(page.getByText('Reference number: CLM-2027-0042')).toBeVisible();
+    await page.goBack();
+
+    // Sold: Omniva asks, and assumes nothing.
+    const disposal = page.getByRole('region', { name: 'Disposing of this item' });
+    await expectNoAccessibilityViolations(page);
+    const dispose = disposal.getByRole('form', { name: 'Disposing of this item' });
+    await dispose.getByLabel('What happened to it').selectOption({ label: 'Sold' });
+    await dispose.getByLabel('Sale price (optional)').fill('8500.00');
+    await dispose.getByLabel('Currency').fill('EUR');
+    await dispose.getByRole('button', { name: 'Mark as disposed of' }).click();
+
+    await expect(page.getByText('Vehicle · Disposed')).toBeVisible();
+    await expect(disposal).toContainText('for €8,500.00');
+    await expect(warranty).toContainText('The warranty ended with the item.');
+    await expect(disposal).toContainText('Is anything still running for it?');
+    await expect(disposal).toContainText('Has “Car insurance” really ended?');
+    await expectNoAccessibilityViolations(page);
+
+    // The policy carries on until the user says it has really ended.
+    await connections.getByRole('link', { name: 'Car insurance' }).click();
+    await expect(page.getByText('Insurance policy · Active')).toBeVisible();
+    await page.goBack();
+    await disposal.getByRole('button', { name: 'Yes, it has ended: Car insurance' }).click();
+    await expect(disposal).toContainText('Nothing else is waiting on this item.');
+    await connections.getByRole('link', { name: 'Car insurance' }).click();
+    await expect(page.getByText('Insurance policy · Ended')).toBeVisible();
+
+    // A new car replaces it, and the old one keeps its history.
+    await addCar(page, 'New car');
+    await page.getByLabel('This record').selectOption({ label: 'replaces' });
+    await page
+      .getByLabel('Record', { exact: true })
+      .selectOption({ label: 'Family car (Vehicle)' });
+    await page.getByRole('button', { name: 'Add link' }).click();
+    await expect(page.getByRole('region', { name: 'Everything about this item' })).toContainText(
+      'Replaces',
+    );
+    await page
+      .getByRole('region', { name: 'Everything about this item' })
+      .getByRole('link', { name: 'Family car' })
+      .click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Family car');
+    await expect(page.getByText('Vehicle · Disposed')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Everything about this item' })).toContainText(
+      'Replaced by',
+    );
+    await expect(
+      page.getByRole('list', { name: 'History' }).getByRole('listitem').first(),
+    ).toContainText('Created by you');
+    await expectNoAccessibilityViolations(page);
+  });
+});

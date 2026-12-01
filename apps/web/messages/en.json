@@ -440,7 +440,30 @@
         "registrationNumber": "Registration number",
         "purchasedOn": "Bought on",
         "registrationExpiresOn": "Registration expires",
-        "inspectionDueOn": "Next inspection due"
+        "inspectionDueOn": "Next inspection due",
+        "serviceDueOn": "Next service due",
+        "warrantyExpiresOn": "Warranty ends on"
+      }
+    },
+    "maintenance": {
+      "name": "Maintenance",
+      "add": "Log maintenance",
+      "new": "New maintenance",
+      "fields": {
+        "kind": "Kind of work",
+        "doneOn": "Done on",
+        "details": "Details"
+      }
+    },
+    "disposal": {
+      "name": "Disposal",
+      "add": "Dispose of an item",
+      "new": "New disposal",
+      "fields": {
+        "how": "How it left",
+        "disposedOn": "Disposed of on",
+        "salePrice": "Sale price",
+        "currency": "Currency"
       }
     },
     "document": {
@@ -876,6 +899,94 @@
     "event": "Event",
     "keyDate": "Key date",
     "monthOnly": "(sometime this month)"
+  },
+  "assets": {
+    "warranty": {
+      "heading": "Warranty",
+      "underUntil": "Under warranty until {date}",
+      "endedOn": "The warranty ended on {date}",
+      "notRecorded": "No warranty date is recorded yet.",
+      "endedWithItem": "The warranty ended with the item.",
+      "loadFailed": "The warranty can’t be shown right now."
+    },
+    "connections": {
+      "heading": "Everything about this item",
+      "documents": "Documents",
+      "policies": "Policies and cover",
+      "loans": "Loans",
+      "people": "People involved",
+      "replaces": "Replaces",
+      "replacedBy": "Replaced by",
+      "empty": "Nothing is linked to this item yet. Link its documents, its policy, its loan and the people involved below."
+    },
+    "upkeep": {
+      "heading": "Maintenance and repairs",
+      "empty": "No work is logged for this item yet.",
+      "entry": "{title}, {kind}",
+      "kinds": {
+        "maintenance": "maintenance",
+        "repair": "repair"
+      },
+      "logHeading": "Log work done",
+      "title": "What was done",
+      "kind": "Kind of work",
+      "doneOn": "Done on",
+      "details": "Details (optional)",
+      "cost": "Cost (optional)",
+      "costHint": "The amount as you would write it, such as 145.00",
+      "currency": "Currency",
+      "currencyHint": "A currency code such as EUR. Needed when there is a cost.",
+      "invalid": "Check this and try again.",
+      "save": "Log work",
+      "saving": "Logging…",
+      "failed": "The work could not be logged. Try again in a moment."
+    },
+    "claims": {
+      "heading": "Claims",
+      "intro": "Omniva keeps track of a claim for you. It does not file one.",
+      "empty": "No claims are being tracked for this item.",
+      "followUp": "Follow up on {date}",
+      "done": "Done",
+      "newHeading": "Track a claim",
+      "title": "What the claim is for",
+      "reference": "Reference number (optional)",
+      "notes": "Notes (optional)",
+      "followUpOn": "Follow up on (optional)",
+      "invalid": "Give the claim a name.",
+      "save": "Track claim",
+      "saving": "Saving…",
+      "failed": "The claim could not be saved. Try again in a moment."
+    },
+    "disposal": {
+      "heading": "Disposing of this item",
+      "intro": "Sold it, given it away or thrown it out? Say so here. Omniva will then ask about what is linked to it, and ends nothing until you confirm.",
+      "how": "What happened to it",
+      "methods": {
+        "sold": "Sold",
+        "given_away": "Given away",
+        "discarded": "Thrown away"
+      },
+      "price": "Sale price (optional)",
+      "priceHint": "The amount as you would write it, such as 8500.00",
+      "currency": "Currency",
+      "currencyHint": "A currency code such as EUR. Needed when there is a price.",
+      "disposedOn": "On (optional)",
+      "invalid": "Check this and try again.",
+      "save": "Mark as disposed of",
+      "saving": "Saving…",
+      "failed": "That did not work. Try again in a moment.",
+      "sold": "Sold on {date}",
+      "soldFor": "Sold on {date} for {amount}",
+      "given_away": "Given away on {date}",
+      "discarded": "Thrown away on {date}",
+      "stopped": "Its own dates and its warranty reminders have stopped.",
+      "askHeading": "Is anything still running for it?",
+      "askNote": "Omniva can’t cancel anything for you, so it asks. Until you say one has ended, it and its reminders carry on as before.",
+      "ask": "Has “{title}” really ended?",
+      "confirm": "Yes, it has ended",
+      "confirmLabel": "Yes, it has ended: {title}",
+      "nothingLeft": "Nothing else is waiting on this item."
+    }
   },
   "links": {
     "heading": "Links",
