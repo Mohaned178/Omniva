@@ -56,7 +56,9 @@ test.describe('capture and the Inbox on a phone', () => {
 
     await page.getByRole('link', { name: 'Open the Inbox' }).click();
     const waiting = page.getByRole('list', { name: 'Captures waiting to be sorted' });
-    const capture = waiting.getByRole('listitem').filter({ hasText: 'Garage quote for new brakes' });
+    const capture = waiting
+      .getByRole('listitem')
+      .filter({ hasText: 'Garage quote for new brakes' });
     await expect(capture).toContainText('quote.png');
     await expect(capture).toContainText('Likely for: Family car');
     await expect(capture).toContainText('Likely date: May 23, 2027');

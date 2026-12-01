@@ -34,9 +34,12 @@ export function useCapture(captureId: string | undefined) {
     queryKey: captureKeys.one(workspaceId, captureId ?? ''),
     enabled: captureId !== undefined,
     queryFn: async (): Promise<Capture | null> => {
-      const { data, response } = await api.GET('/v1/workspaces/{workspaceId}/captures/{captureId}', {
-        params: { path: { workspaceId, captureId: captureId ?? '' } },
-      });
+      const { data, response } = await api.GET(
+        '/v1/workspaces/{workspaceId}/captures/{captureId}',
+        {
+          params: { path: { workspaceId, captureId: captureId ?? '' } },
+        },
+      );
       if (response.status === NOT_FOUND) return null;
       if (!data) throw new Error('The capture could not be loaded');
       return data;

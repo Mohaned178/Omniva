@@ -173,7 +173,11 @@ export function CapturePage() {
           <p className="text-muted-foreground text-sm">{t('dateHelp')}</p>
         </div>
         {isEmpty ? <FormAlert>{t('errors.empty')}</FormAlert> : null}
-        <Button type="submit" className="w-full sm:w-auto" disabled={create.isPending || isUploading}>
+        <Button
+          type="submit"
+          className="w-full sm:w-auto"
+          disabled={create.isPending || isUploading}
+        >
           {create.isPending ? t('saving') : t('save')}
         </Button>
       </form>

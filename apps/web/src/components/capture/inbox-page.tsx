@@ -63,7 +63,10 @@ function CaptureCard({
       ) : null}
       <p className="text-muted-foreground flex flex-wrap gap-x-4 text-sm">
         <span>
-          {format.dateTime(new Date(capture.capturedAt), { dateStyle: 'medium', timeStyle: 'short' })}
+          {format.dateTime(new Date(capture.capturedAt), {
+            dateStyle: 'medium',
+            timeStyle: 'short',
+          })}
         </span>
         {capture.hintRecord === null ? null : (
           <span>

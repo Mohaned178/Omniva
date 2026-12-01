@@ -30,7 +30,8 @@ describe('capture and the Inbox', () => {
 
   async function captured(body: Record<string, unknown>) {
     const response = await capture(body);
-    if (response.status !== 201) throw new Error(`The capture was refused: ${String(response.status)}`);
+    if (response.status !== 201)
+      throw new Error(`The capture was refused: ${String(response.status)}`);
     return (await response.json()) as {
       id: string;
       text: string | null;
@@ -139,7 +140,11 @@ describe('capture and the Inbox', () => {
   it('makes no record, reminder or calendar entry from a capture, whatever dates it hints at', async () => {
     const before = await recordsAndDates();
 
-    await captured({ text: 'MOT due', dateHint: CAR_REGISTRATION_DAY, hintRecordId: await newCar() });
+    await captured({
+      text: 'MOT due',
+      dateHint: CAR_REGISTRATION_DAY,
+      hintRecordId: await newCar(),
+    });
     const after = await recordsAndDates();
 
     // The only difference is the car made to be the likely record.
@@ -156,9 +161,12 @@ describe('capture and the Inbox', () => {
     const { data: calendar } = await me.api.GET('/v1/workspaces/{workspaceId}/calendar', {
       params: { path: { workspaceId }, query: { from: '2027-01-01', to: '2027-12-31' } },
     });
-    const { data: attention } = await me.api.GET('/v1/workspaces/{workspaceId}/key-dates/attention', {
-      params: { path: { workspaceId } },
-    });
+    const { data: attention } = await me.api.GET(
+      '/v1/workspaces/{workspaceId}/key-dates/attention',
+      {
+        params: { path: { workspaceId } },
+      },
+    );
     const carId = records?.records.find(({ typeKey }) => typeKey === 'vehicle')?.id;
     const links = carId
       ? ((

@@ -18,5 +18,10 @@ export default async function NewRecordRoute({
 }) {
   const { typeKey } = await params;
   const captureId = (await searchParams)[SORTED_CAPTURE_PARAM];
-  return <NewRecord typeKey={typeKey} captureId={typeof captureId === 'string' ? captureId : undefined} />;
+  return (
+    <NewRecord
+      typeKey={typeKey}
+      captureId={typeof captureId === 'string' ? captureId : undefined}
+    />
+  );
 }
