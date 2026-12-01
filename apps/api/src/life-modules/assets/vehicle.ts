@@ -14,14 +14,19 @@ export const VEHICLE: TypeDefinition = {
     { key: 'purchasedOn', kind: 'date' },
     { key: 'registrationExpiresOn', kind: 'date' },
     { key: 'inspectionDueOn', kind: 'date' },
+    { key: 'serviceDueOn', kind: 'date' },
+    { key: 'warrantyExpiresOn', kind: 'date' },
   ],
-  keyDateFields: ['registrationExpiresOn', 'inspectionDueOn'],
+  keyDateFields: ['registrationExpiresOn', 'inspectionDueOn', 'serviceDueOn', 'warrantyExpiresOn'],
   defaultReminderRules: [
     { keyDateField: 'registrationExpiresOn', daysBefore: ANNUAL_RENEWAL_REMINDER_DAYS },
     { keyDateField: 'inspectionDueOn', daysBefore: ANNUAL_RENEWAL_REMINDER_DAYS },
+    { keyDateField: 'serviceDueOn', daysBefore: ANNUAL_RENEWAL_REMINDER_DAYS },
+    { keyDateField: 'warrantyExpiresOn', daysBefore: ANNUAL_RENEWAL_REMINDER_DAYS },
   ],
   dateOrder: [
     { earlier: 'purchasedOn', later: 'registrationExpiresOn' },
     { earlier: 'purchasedOn', later: 'inspectionDueOn' },
+    { earlier: 'purchasedOn', later: 'warrantyExpiresOn' },
   ],
 };

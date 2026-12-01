@@ -72,16 +72,37 @@ export class CancellationLibrary {
 
   /** Ends it, because the member confirmed it really has; its cancellation Task is then done. */
   async confirm(access: WorkspaceAccess, recordId: string): Promise<RecordView> {
-    return this.database.$scopedTransaction(access, async (transaction) => {
-      const record = await this.changes.changeLifecycleState(
-        transaction,
-        access,
-        recordId,
-        (state) => (state === null ? undefined : lifecycleAfterCancellationStep(state, 'confirm')),
-      );
-      await this.finishTasksOf(transaction, access, record);
-      return record;
-    });
+    return this.database.$scopedTransaction(access, (transaction) =>
+      this.endIn(transaction, access, recordId, 'confirm'),
+    );
+  }
+
+  /**
+   * As `confirm`, for a member who says it has ended though no cancellation was started here,
+   * as when asked on disposing of the Item it belongs to. Saved with what else the caller does.
+   */
+  async confirmEndedIn(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    recordId: string,
+  ): Promise<RecordView> {
+    return this.endIn(transaction, access, recordId, 'end');
+  }
+
+  private async endIn(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    recordId: string,
+    step: 'confirm' | 'end',
+  ): Promise<RecordView> {
+    const record = await this.changes.changeLifecycleState(
+      transaction,
+      access,
+      recordId,
+      (state) => (state === null ? undefined : lifecycleAfterCancellationStep(state, step)),
+    );
+    await this.finishTasksOf(transaction, access, record);
+    return record;
   }
 
   /** Puts an ending Obligation back in use, because the member decided to keep it. */

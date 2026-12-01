@@ -1,5 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import type { CreateLinkRequest, LinkView, RecordLinks as RecordLinksView } from '@omniva/schemas';
+import type {
+  Block,
+  CreateLinkRequest,
+  LifecycleState,
+  LinkView,
+  RecordLinks as RecordLinksView,
+} from '@omniva/schemas';
 import type { Prisma } from '../../generated/prisma/client.js';
 import type { WorkspaceAccess } from '../../identity/workspace-access.js';
 import { Clock } from '../../platform/clock/clock.js';
@@ -22,6 +28,20 @@ const LINK_SELECT = {
 } as const satisfies Prisma.LinkSelect;
 
 type StoredLink = Prisma.LinkGetPayload<{ select: typeof LINK_SELECT }>;
+
+/** A record linked to another, with the state it is in. */
+export interface LinkedRecordInState {
+  readonly id: string;
+  readonly title: string;
+  readonly typeKey: string;
+  readonly lifecycleState: LifecycleState | null;
+}
+
+const LINKED_IN_STATE_SELECT = {
+  ...LINKED_RECORD_SELECT,
+  block: true,
+  lifecycleState: true,
+} as const satisfies Prisma.RecordSelect;
 
 /** A member linking records of their workspace, and seeing every link from either side. */
 @Injectable()
@@ -56,6 +76,35 @@ export class RecordLinks {
       select: LINK_SELECT,
     });
     return { links: links.map((link) => viewFrom(link, recordId)) };
+  }
+
+  /** The records of one building block linked to the record, whichever end they are, once each. */
+  async linkedOfBlockIn(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    recordId: string,
+    block: Block,
+  ): Promise<readonly LinkedRecordInState[]> {
+    await storedRecordOf(transaction, access, recordId);
+    const links = await transaction.link.findMany({
+      where: {
+        workspaceId: access.workspaceId,
+        OR: [
+          { fromRecordId: recordId, to: { block } },
+          { toRecordId: recordId, from: { block } },
+        ],
+      },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      select: {
+        fromRecordId: true,
+        from: { select: LINKED_IN_STATE_SELECT },
+        to: { select: LINKED_IN_STATE_SELECT },
+      },
+    });
+    const others = links.map((link) => (link.fromRecordId === recordId ? link.to : link.from));
+    return others
+      .filter(({ id }, index) => others.findIndex((other) => other.id === id) === index)
+      .map(({ id, title, typeKey, lifecycleState }) => ({ id, title, typeKey, lifecycleState }));
   }
 
   /**

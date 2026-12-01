@@ -586,6 +586,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workspaces/{workspaceId}/records/{recordId}/disposal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What was said when an Item was disposed of, and the Obligations still to ask about */
+        get: operations["getDisposal"];
+        put?: never;
+        /** Mark an Item sold, given away or discarded, and list the linked Obligations to ask about */
+        post: operations["disposeOfItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/records/{recordId}/disposal/obligations/{obligationId}/ended": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End an Obligation linked to a disposed Item, because the user confirmed it has ended */
+        post: operations["confirmObligationEnded"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workspaces/{workspaceId}/documents": {
         parameters: {
             query?: never;
@@ -649,6 +684,57 @@ export interface paths {
         put?: never;
         /** Add a subscription, with a name and no price yet, for each service ticked */
         post: operations["addSubscriptionsFromChecklist"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/records/{recordId}/maintenance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Log work done to an Item as an Event that maintains it, with what it cost */
+        post: operations["logMaintenance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/records/{recordId}/claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Track a warranty or insurance claim for an Item as a Task with notes and a follow-up date */
+        post: operations["trackClaim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/records/{recordId}/warranty": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether an Item is under warranty today, from the day its warranty ends */
+        get: operations["getWarrantyStatus"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -907,6 +993,7 @@ export interface components {
             homeModule: components["schemas"]["LifeModule"];
             alsoShownIn?: components["schemas"]["LifeModule"][];
             hasHolder?: boolean;
+            isMadeByOmniva?: boolean;
             fields: components["schemas"]["FieldDefinition"][];
             keyDateFields: components["schemas"]["FieldKey"][];
             defaultReminderRules: components["schemas"]["ReminderRule"][];
@@ -1360,6 +1447,72 @@ export interface components {
             byArea: components["schemas"]["RecurringAreaTotals"][];
             isApproximate: boolean;
             conversions: components["schemas"]["AppliedExchangeRate"][];
+        };
+        TrackClaimRequest: {
+            title: string;
+            referenceNumber?: string;
+            notes?: string;
+            /** Format: date */
+            followUpOn?: string;
+        };
+        /** @enum {string} */
+        DisposalMethod: "sold" | "given_away" | "discarded";
+        DisposeRequest: {
+            how: components["schemas"]["DisposalMethod"];
+            /** Format: date */
+            disposedOn?: string;
+            salePrice?: components["schemas"]["MoneyAmount"];
+        };
+        Disposal: {
+            how: components["schemas"]["DisposalMethod"];
+            /** Format: date */
+            disposedOn: string;
+            salePrice: components["schemas"]["MoneyAmount"] | null;
+        };
+        ObligationToAskAbout: {
+            id: components["schemas"]["RecordId"];
+            title: string;
+            typeKey: components["schemas"]["TypeKey"];
+            lifecycleState: components["schemas"]["LifecycleState"];
+        };
+        DisposalState: {
+            disposal: components["schemas"]["Disposal"] | null;
+            toAskAbout: components["schemas"]["ObligationToAskAbout"][];
+        };
+        Disposed: {
+            record: components["schemas"]["Record"];
+            disposal: components["schemas"]["Disposal"];
+            toAskAbout: components["schemas"]["ObligationToAskAbout"][];
+        };
+        /** @enum {string} */
+        MaintenanceKind: "maintenance" | "repair";
+        LogMaintenanceRequest: {
+            title: string;
+            kind: components["schemas"]["MaintenanceKind"];
+            /** Format: date */
+            doneOn: string;
+            details?: string;
+            cost?: components["schemas"]["MoneyAmount"];
+            doneById?: components["schemas"]["RecordId"];
+        };
+        MaintenanceLogged: {
+            maintenance: components["schemas"]["Record"];
+            cost: components["schemas"]["Record"] | null;
+        };
+        WarrantyStatus: {
+            /** @enum {string} */
+            status: "under_warranty";
+            endsOn: string;
+        } | {
+            /** @enum {string} */
+            status: "past_warranty";
+            endsOn: string;
+        } | {
+            /** @enum {string} */
+            status: "not_recorded";
+        } | {
+            /** @enum {string} */
+            status: "ended_with_item";
         };
     };
     responses: never;
@@ -3004,6 +3157,164 @@ export interface operations {
             };
         };
     };
+    getDisposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: components["schemas"]["RecordId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The disposal, null while the Item is owned, and the Obligations not yet ended */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisposalState"];
+                };
+            };
+            /**
+             * @description No such record in the workspace, or the Obligation is not linked to the Item
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The record is not an Item, or not in a state this applies to */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    disposeOfItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: components["schemas"]["RecordId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DisposeRequest"];
+            };
+        };
+        responses: {
+            /** @description The Item, now disposed, what was said and the Obligations still to ask about */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Disposed"];
+                };
+            };
+            /** @description The user’s role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /**
+             * @description No such record in the workspace, or the Obligation is not linked to the Item
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The record is not an Item, or not in a state this applies to */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    confirmObligationEnded: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: components["schemas"]["RecordId"];
+                obligationId: components["schemas"]["RecordId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The Obligation, now ended */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Record"];
+                };
+            };
+            /** @description The user’s role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /**
+             * @description No such record in the workspace, or the Obligation is not linked to the Item
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The record is not an Item, or not in a state this applies to */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     listDocuments: {
         parameters: {
             query?: {
@@ -3189,6 +3500,158 @@ export interface operations {
                 };
             };
             /** @description The workspace does not exist, or the user is not a member of it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    logMaintenance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: components["schemas"]["RecordId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LogMaintenanceRequest"];
+            };
+        };
+        responses: {
+            /** @description The work logged, and the Money record that costs the Item when it had a cost */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceLogged"];
+                };
+            };
+            /** @description The user’s role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /**
+             * @description No such record in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The record is not an Item, or the one named as doing the work is not a Person */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    trackClaim: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: components["schemas"]["RecordId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrackClaimRequest"];
+            };
+        };
+        responses: {
+            /** @description The Task that tracks the claim, linked to the Item */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Record"];
+                };
+            };
+            /** @description The user’s role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /**
+             * @description No such record in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The record is not an Item, or the one named as doing the work is not a Person */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getWarrantyStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: components["schemas"]["RecordId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Under warranty until a day, past it, not recorded, or ended with the Item */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WarrantyStatus"];
+                };
+            };
+            /**
+             * @description No such record in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
             404: {
                 headers: {
                     [name: string]: unknown;
