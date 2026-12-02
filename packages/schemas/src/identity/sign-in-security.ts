@@ -82,14 +82,14 @@ export const SecondFactorResetWaitSchema = z
 export type SecondFactorResetWait = z.infer<typeof SecondFactorResetWaitSchema>;
 
 /** How the user's sign-in is protected. */
-export const AccountSecuritySchema = z
+export const SecurityOverviewSchema = z
   .object({
     twoFactor: z.object({ isOn: z.boolean(), recoveryCodesLeft: z.number().int().min(0) }),
     passkeys: z.array(PasskeySchema),
     secondFactorReset: SecondFactorResetWaitSchema.nullable(),
   })
-  .meta({ id: 'AccountSecurity' });
-export type AccountSecurity = z.infer<typeof AccountSecuritySchema>;
+  .meta({ id: 'SecurityOverview' });
+export type SecurityOverview = z.infer<typeof SecurityOverviewSchema>;
 
 /** An authenticator app to set up: a link for its QR code, the same key to type in, and codes. */
 export const TwoFactorSetupSchema = z

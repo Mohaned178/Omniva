@@ -7,8 +7,8 @@ import {
 import { Clock } from '../../platform/clock/clock.js';
 import type { DatabaseTransaction } from '../../platform/database/database-transaction.js';
 import { ScopedDatabase } from '../../platform/database/scoped-database.js';
-import { NotifiedEventSchema, type SecurityNotice } from '../account-email/account-email-queue.js';
-import { AccountEmails } from '../account-email/account-emails.js';
+import { NotifiedEventSchema, type SecurityNotice } from '../security-email/security-email-queue.js';
+import { SecurityEmails } from '../security-email/security-emails.js';
 
 /** The Security log shows the user's most recent entries; older ones stay until deletion. */
 const ENTRIES_SHOWN = 200;
@@ -39,7 +39,7 @@ export class SecurityLog {
   constructor(
     private readonly database: ScopedDatabase,
     private readonly clock: Clock,
-    private readonly emails: AccountEmails,
+    private readonly emails: SecurityEmails,
   ) {}
 
   async record(userId: string, event: SecurityEvent): Promise<void> {

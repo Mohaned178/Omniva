@@ -1,7 +1,7 @@
-import type { AccountEmail, NotifiedEvent, SecurityNotice } from './account-email-queue.js';
+import type { SecurityEmail, NotifiedEvent, SecurityNotice } from './security-email-queue.js';
 
 /** The subject and plain text of one email. */
-export interface AccountEmailMessage {
+export interface SecurityEmailMessage {
   readonly subject: string;
   readonly text: string;
 }
@@ -136,7 +136,7 @@ const NOTICES: Readonly<Record<NotifiedEvent, NoticeWording>> = {
 };
 
 /** Writes the email for a queued job. */
-export function accountEmailMessage(email: AccountEmail, webOrigin: string): AccountEmailMessage {
+export function securityEmailMessage(email: SecurityEmail, webOrigin: string): SecurityEmailMessage {
   const links = new Links(webOrigin);
   switch (email.kind) {
     case 'password-reset-link':

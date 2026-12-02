@@ -17,7 +17,7 @@ async function givePassword(page: Page, email: string, password: string): Promis
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 }
 
-test.describe('Account security', () => {
+test.describe('Sign-in security', () => {
   test('a user turns on two-factor sign-in from Settings, then signs in with their authenticator app', async ({
     page,
   }) => {

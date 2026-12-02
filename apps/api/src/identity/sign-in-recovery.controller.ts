@@ -25,7 +25,7 @@ import { SignInLimits } from './sign-in-limits.js';
 /** Getting back in without a session: a forgotten password, or a lost Second factor. */
 @ApiTags('auth')
 @Controller('auth')
-export class AccountRecoveryController {
+export class SignInRecoveryController {
   constructor(
     private readonly passwords: PasswordRecovery,
     private readonly pendingSignIns: PendingSignIns,

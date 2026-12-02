@@ -2,11 +2,11 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { Clock } from '../platform/clock/clock.js';
 import { AppConfig } from '../platform/config/app-config.js';
+import { OmnivaCookie } from './omniva-cookies.js';
 
-const PENDING_SIGN_IN_COOKIE = 'omniva.pending_sign_in';
-const COOKIE_PATTERN = /(?:^|;\s*)omniva\.pending_sign_in=([^;]+)/;
 /** As long as Better Auth waits for the Second factor after the password. */
 const PENDING_SECONDS = 10 * 60;
+const PENDING_SIGN_IN_COOKIE = new OmnivaCookie('pending_sign_in', PENDING_SECONDS);
 const MS_PER_SECOND = 1000;
 
 /**
@@ -25,23 +25,12 @@ export class PendingSignIns {
   rememberCookie(userId: string): string {
     const until = String(this.clock.now().getTime() + PENDING_SECONDS * MS_PER_SECOND);
     const value = `${userId}.${until}.${this.signatureOf(userId, until)}`;
-    const attributes = [
-      `${PENDING_SIGN_IN_COOKIE}=${value}`,
-      'Path=/',
-      `Max-Age=${String(PENDING_SECONDS)}`,
-      'HttpOnly',
-      'SameSite=Lax',
-    ];
-    if (new URL(this.config.apiPublicUrl).protocol === 'https:') attributes.push('Secure');
-    if (this.config.cookieDomain !== undefined) {
-      attributes.push(`Domain=${this.config.cookieDomain}`);
-    }
-    return attributes.join('; ');
+    return PENDING_SIGN_IN_COOKIE.setHeader(value, this.config);
   }
 
   /** The user whose password this browser gave a few minutes ago, if it did. */
   userOf(headers: Headers): string | undefined {
-    const cookie = COOKIE_PATTERN.exec(headers.get('cookie') ?? '')?.[1];
+    const cookie = PENDING_SIGN_IN_COOKIE.valueIn(headers);
     const [userId, until, signature] = cookie?.split('.') ?? [];
     if (userId === undefined || until === undefined || signature === undefined) return undefined;
     const expected = Buffer.from(this.signatureOf(userId, until));

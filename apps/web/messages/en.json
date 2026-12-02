@@ -263,7 +263,8 @@
       "resetRequested": {
         "heading": "Check your email",
         "body": "If two-factor sign-in is on for this account, we’ve emailed a link to confirm the reset. Once confirmed, it completes after 72 hours, and every signed-in device is told so it can be cancelled."
-      }
+      },
+      "codeRequired": "Enter the code."
     },
     "forgotPassword": {
       "title": "Forgot your password",
@@ -1399,7 +1400,9 @@
     "reauthentication": {
       "legend": "Confirm it’s you",
       "password": "Current password",
-      "code": "Code from your authenticator app"
+      "code": "Code from your authenticator app",
+      "passwordRequired": "Enter your current password.",
+      "codeRequired": "Enter the code your authenticator app shows."
     },
     "signInDetails": {
       "heading": "Password and email",
@@ -1427,7 +1430,8 @@
       "renewCodes": "Get new recovery codes",
       "renewCodesConfirm": "Get new codes",
       "turnOff": "Turn off two-factor sign-in",
-      "turnOffConfirm": "Turn off"
+      "turnOffConfirm": "Turn off",
+      "codeRequired": "Enter the code your authenticator app shows."
     },
     "recoveryCodes": {
       "heading": "Your recovery codes",
@@ -1444,7 +1448,8 @@
       "addedAt": "added {date}",
       "remove": "Remove {name}",
       "removeConfirm": "Remove the passkey",
-      "unsupported": "This browser can’t create passkeys."
+      "unsupported": "This browser can’t create passkeys.",
+      "nameTooLong": "Use a shorter name."
     },
     "devices": {
       "heading": "Where you’re signed in",

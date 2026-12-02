@@ -348,6 +348,16 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Too many requests from this internet address lately",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         },
         "summary": "After the password, email a link that starts a Second-factor reset",
@@ -468,9 +478,9 @@
         ]
       }
     },
-    "/v1/account/security": {
+    "/v1/security": {
       "get": {
-        "operationId": "getAccountSecurity",
+        "operationId": "getSecurityOverview",
         "parameters": [],
         "responses": {
           "200": {
@@ -478,7 +488,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AccountSecurity"
+                  "$ref": "#/components/schemas/SecurityOverview"
                 }
               }
             }
@@ -486,11 +496,11 @@
         },
         "summary": "Two-factor sign-in, Passkeys and any Second-factor reset under way",
         "tags": [
-          "account"
+          "security"
         ]
       }
     },
-    "/v1/account/security-log": {
+    "/v1/security/log": {
       "get": {
         "operationId": "getSecurityLog",
         "parameters": [],
@@ -508,11 +518,11 @@
         },
         "summary": "The user’s own Security log, newest first",
         "tags": [
-          "account"
+          "security"
         ]
       }
     },
-    "/v1/account/password": {
+    "/v1/security/password": {
       "post": {
         "operationId": "changePassword",
         "parameters": [],
@@ -543,11 +553,11 @@
         },
         "summary": "Set a new password, signing every other Device out",
         "tags": [
-          "account"
+          "security"
         ]
       }
     },
-    "/v1/account/email": {
+    "/v1/security/email": {
       "post": {
         "operationId": "changeEmail",
         "parameters": [],
@@ -578,11 +588,11 @@
         },
         "summary": "Move the account to a new address once a link sent to it is followed",
         "tags": [
-          "account"
+          "security"
         ]
       }
     },
-    "/v1/account/second-factor-reset/cancellation": {
+    "/v1/security/second-factor-reset/cancellation": {
       "post": {
         "operationId": "cancelSecondFactorReset",
         "parameters": [],
@@ -603,11 +613,11 @@
         },
         "summary": "Cancel the Second-factor reset under way, from a signed-in Device",
         "tags": [
-          "account"
+          "security"
         ]
       }
     },
-    "/v1/account/two-factor/setup": {
+    "/v1/security/two-factor/setup": {
       "post": {
         "operationId": "setUpTwoFactor",
         "parameters": [],
@@ -655,11 +665,11 @@
         },
         "summary": "A key for an authenticator app, and Recovery codes, to confirm with a code",
         "tags": [
-          "account"
+          "security"
         ]
       }
     },
-    "/v1/account/two-factor/confirmation": {
+    "/v1/security/two-factor/confirmation": {
       "post": {
         "operationId": "confirmTwoFactor",
         "parameters": [],
@@ -700,11 +710,11 @@
         },
         "summary": "Turn two-factor sign-in on with a code from the app just set up",
         "tags": [
-          "account"
+          "security"
         ]
       }
     },
-    "/v1/account/two-factor/recovery-codes": {
+    "/v1/security/two-factor/recovery-codes": {
       "post": {
         "operationId": "renewRecoveryCodes",
         "parameters": [],
@@ -752,11 +762,11 @@
         },
         "summary": "New Recovery codes; the old ones stop working",
         "tags": [
-          "account"
+          "security"
         ]
       }
     },
-    "/v1/account/two-factor/turn-off": {
+    "/v1/security/two-factor/turn-off": {
       "post": {
         "operationId": "turnOffTwoFactor",
         "parameters": [],
@@ -797,11 +807,11 @@
         },
         "summary": "Turn two-factor sign-in off",
         "tags": [
-          "account"
+          "security"
         ]
       }
     },
-    "/v1/account/passkeys/options": {
+    "/v1/security/passkeys/options": {
       "post": {
         "operationId": "getPasskeyRegistrationOptions",
         "parameters": [],
@@ -839,11 +849,11 @@
         },
         "summary": "Options for the browser to create a new Passkey",
         "tags": [
-          "account"
+          "security"
         ]
       }
     },
-    "/v1/account/passkeys": {
+    "/v1/security/passkeys": {
       "post": {
         "operationId": "addPasskey",
         "parameters": [],
@@ -881,11 +891,11 @@
         },
         "summary": "Keep the Passkey the browser created",
         "tags": [
-          "account"
+          "security"
         ]
       }
     },
-    "/v1/account/passkeys/{passkeyId}": {
+    "/v1/security/passkeys/{passkeyId}": {
       "delete": {
         "operationId": "removePasskey",
         "parameters": [
@@ -939,11 +949,11 @@
         },
         "summary": "Remove one of the user’s Passkeys",
         "tags": [
-          "account"
+          "security"
         ]
       }
     },
-    "/v1/account/devices": {
+    "/v1/security/devices": {
       "get": {
         "operationId": "listDevices",
         "parameters": [],
@@ -961,11 +971,11 @@
         },
         "summary": "Every Device the user is signed in on",
         "tags": [
-          "account"
+          "security"
         ]
       }
     },
-    "/v1/account/devices/{deviceId}": {
+    "/v1/security/devices/{deviceId}": {
       "delete": {
         "operationId": "signOutDevice",
         "parameters": [
@@ -999,11 +1009,11 @@
         },
         "summary": "Sign one Device out",
         "tags": [
-          "account"
+          "security"
         ]
       }
     },
-    "/v1/account/devices/sign-out-others": {
+    "/v1/security/devices/sign-out-others": {
       "post": {
         "operationId": "signOutOtherDevices",
         "parameters": [],
@@ -1014,7 +1024,7 @@
         },
         "summary": "Sign every Device out except this one",
         "tags": [
-          "account"
+          "security"
         ]
       }
     },
@@ -6746,7 +6756,7 @@
         ],
         "additionalProperties": false
       },
-      "AccountSecurity": {
+      "SecurityOverview": {
         "type": "object",
         "properties": {
           "twoFactor": {
@@ -6997,7 +7007,8 @@
           "passkey-removed",
           "second-factor-reset-started",
           "second-factor-reset-cancelled",
-          "second-factor-reset-completed"
+          "second-factor-reset-completed",
+          "full-export-made"
         ]
       },
       "SecurityLogEntry": {

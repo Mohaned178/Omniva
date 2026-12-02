@@ -16,6 +16,7 @@ import { InvalidSecondFactor } from './errors/invalid-second-factor.js';
 import { InvalidVerificationToken } from './errors/invalid-verification-token.js';
 import { PasskeyNotRecognised } from './errors/passkey-not-recognised.js';
 import { SignInNotStarted } from './errors/sign-in-not-started.js';
+import { setsSession } from './omniva-cookies.js';
 import { PendingSignIns } from './pending-sign-ins.js';
 import { SecondFactorResets } from './second-factor-reset/second-factor-resets.js';
 import { SecurityLog } from './security-log/security-log.js';
@@ -60,7 +61,6 @@ const SIGN_IN_NOT_STARTED_CODES = new Set([
   'TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE',
 ]);
 const WRONG_PASSWORD_CODE = 'INVALID_EMAIL_OR_PASSWORD';
-const SESSION_COOKIE = /^(?:__Secure-)?omniva\.session_token=[^;]/;
 
 /**
  * Identity & Access: who someone is and whether they are signed in. Better Auth does the
@@ -116,7 +116,7 @@ export class Authentication {
       return cookies;
     }
     const owner = await this.addresses.ownerOf(claims.email);
-    const isSignedIn = cookies.some((cookie) => SESSION_COOKIE.test(cookie));
+    const isSignedIn = cookies.some(setsSession);
     if (owner === undefined || !isSignedIn) return cookies;
     // Whoever follows the link holds the inbox it went to: the account's first sign-in is
     // logged, not announced.

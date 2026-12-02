@@ -33,7 +33,7 @@ export function DevicesPanel() {
             <Button
               variant="outline"
               onClick={() =>
-                void api.POST('/v1/account/devices/sign-out-others').then(() => refresh())
+                void api.POST('/v1/security/devices/sign-out-others').then(() => refresh())
               }
             >
               {t('signOutOthers')}
@@ -72,7 +72,7 @@ function DeviceItem({
           className="py-1.5"
           onClick={() =>
             void api
-              .DELETE('/v1/account/devices/{deviceId}', {
+              .DELETE('/v1/security/devices/{deviceId}', {
                 params: { path: { deviceId: device.id } },
               })
               .then(() => onSignedOut())

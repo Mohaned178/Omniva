@@ -1,41 +1,27 @@
 'use client';
 
-import type { SecondFactorProof } from '@omniva/schemas';
+import type { Reauthentication, SecondFactorProof } from '@omniva/schemas';
 import { useTranslations } from 'next-intl';
+import type { UseFormRegisterReturn } from 'react-hook-form';
 import { FormField } from '@/components/ui/form-field';
 
-/** What the user typed to prove it is them, kept by the form that needs it. */
-export interface ReauthenticationInput {
-  readonly password: string;
-  readonly code: string;
-}
-
-/** Re-authentication as the API takes it, with the code only when there is one. */
+/** Re-authentication as the API takes it, with the Second factor only when there is one. */
 export interface ReauthenticationProof {
   readonly password: string;
   readonly secondFactor?: SecondFactorProof;
 }
 
-export const EMPTY_REAUTHENTICATION: ReauthenticationInput = { password: '', code: '' };
-
-/** The proof as the API takes it: the code only when two-factor sign-in is on. */
-export function reauthenticationOf(
-  input: ReauthenticationInput,
-  isTwoFactorOn: boolean,
-): ReauthenticationProof {
-  const code = input.code.trim();
+/** An empty proof: the password, and the app's code too when two-factor sign-in is on. */
+export function proofDefaults(isTwoFactorOn: boolean): Reauthentication {
   return {
-    password: input.password,
-    ...(isTwoFactorOn && code !== '' && { secondFactor: { method: 'authenticator', code } }),
+    password: '',
+    ...(isTwoFactorOn && { secondFactor: { method: 'authenticator', code: '' } }),
   };
 }
 
-/** Whether enough has been typed to try. */
-export function isReauthenticationComplete(
-  input: ReauthenticationInput,
-  isTwoFactorOn: boolean,
-): boolean {
-  return input.password !== '' && (!isTwoFactorOn || input.code.trim() !== '');
+/** The proof a form holds, without the fields it left out. */
+export function proofOf({ password, secondFactor }: Reauthentication): ReauthenticationProof {
+  return { password, ...(secondFactor !== undefined && { secondFactor }) };
 }
 
 /**
@@ -43,13 +29,16 @@ export function isReauthenticationComplete(
  * two-factor sign-in is on, asked for with each sensitive change.
  */
 export function ReauthenticationFields({
-  isTwoFactorOn,
-  value,
-  onChange,
+  password,
+  code,
+  passwordError,
+  codeError,
 }: {
-  readonly isTwoFactorOn: boolean;
-  readonly value: ReauthenticationInput;
-  readonly onChange: (value: ReauthenticationInput) => void;
+  readonly password: UseFormRegisterReturn;
+  /** Only when two-factor sign-in is on. */
+  readonly code?: UseFormRegisterReturn | undefined;
+  readonly passwordError: boolean;
+  readonly codeError: boolean;
 }) {
   const t = useTranslations('security.reauthentication');
   return (
@@ -59,20 +48,16 @@ export function ReauthenticationFields({
         label={t('password')}
         type="password"
         autoComplete="current-password"
-        value={value.password}
-        onChange={(event) => {
-          onChange({ ...value, password: event.target.value });
-        }}
+        error={passwordError ? t('passwordRequired') : undefined}
+        {...password}
       />
-      {isTwoFactorOn ? (
+      {code ? (
         <FormField
           label={t('code')}
           autoComplete="one-time-code"
           inputMode="numeric"
-          value={value.code}
-          onChange={(event) => {
-            onChange({ ...value, code: event.target.value });
-          }}
+          error={codeError ? t('codeRequired') : undefined}
+          {...code}
         />
       ) : null}
     </fieldset>

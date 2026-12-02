@@ -27,8 +27,8 @@ import { REAUTHENTICATION_FAILED } from './reauthentication-failed-response.js';
 const PASSKEY_ID_PARAM = 'passkeyId';
 
 /** Adding and removing the user's Passkeys. */
-@ApiTags('account')
-@Controller('account/passkeys')
+@ApiTags('security')
+@Controller('security/passkeys')
 export class PasskeysController {
   constructor(private readonly passkeys: PasskeySettings) {}
 

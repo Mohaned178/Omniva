@@ -1,13 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
-  accountHolder,
+  passwordUser,
   linkInEmail,
   passwordGivenOnNewDevice,
   securityLogKinds,
   subjectsTo,
   tokenInEmail,
   twoFactorUser,
-} from './support/account-security.js';
+} from './support/sign-in-security.js';
 import { OmnivaHarness } from './support/omniva-harness.js';
 import { TEST_WEB_ORIGIN } from './support/test-environment.js';
 import { PASSWORD, newEmail } from './support/users.js';
@@ -25,7 +25,7 @@ describe('password reset by email link', () => {
   });
 
   it('emails a link to the web app that resets the password', async () => {
-    const { email } = await accountHolder(omniva);
+    const { email } = await passwordUser(omniva);
     const visitor = omniva.visitor();
 
     const requested = await visitor.api.POST('/v1/auth/password-reset-request', {
@@ -50,7 +50,7 @@ describe('password reset by email link', () => {
   });
 
   it('answers a request for an unknown address exactly as for a known one, and sends nothing', async () => {
-    const { email } = await accountHolder(omniva);
+    const { email } = await passwordUser(omniva);
     const unknown = newEmail();
 
     const known = await omniva.visitor().api.POST('/v1/auth/password-reset-request', {
@@ -67,7 +67,7 @@ describe('password reset by email link', () => {
   });
 
   it('notifies the user that their password was reset, and records it', async () => {
-    const { email, user } = await accountHolder(omniva);
+    const { email, user } = await passwordUser(omniva);
     await omniva.visitor().api.POST('/v1/auth/password-reset-request', { body: { email } });
     const token = await tokenInEmail(omniva, email, RESET_LINK);
 
@@ -104,14 +104,14 @@ describe('password reset by email link', () => {
     });
 
     const { data: session } = await holder.user.api.GET('/v1/session');
-    const cancelled = await holder.user.api.POST('/v1/account/second-factor-reset/cancellation');
+    const cancelled = await holder.user.api.POST('/v1/security/second-factor-reset/cancellation');
 
     expect(session?.pendingSecondFactorReset).not.toBeNull();
     expect(cancelled.response.status).toBe(204);
   });
 
   it('refuses a reset link that was used already or is not genuine', async () => {
-    const { email } = await accountHolder(omniva);
+    const { email } = await passwordUser(omniva);
     await omniva.visitor().api.POST('/v1/auth/password-reset-request', { body: { email } });
     const token = await tokenInEmail(omniva, email, RESET_LINK);
     await omniva.visitor().api.POST('/v1/auth/password-reset', {

@@ -7,14 +7,14 @@ import { twoFactor } from 'better-auth/plugins';
 import type { AppConfig } from '../platform/config/app-config.js';
 import type { DatabaseClient } from '../platform/database/database-client.js';
 import { emailVerificationClaims } from './email-verification-claims.js';
+import { COOKIE_PREFIX } from './omniva-cookies.js';
 
 /** A verification link stays usable for a day, so it survives a slow inbox. */
 const VERIFICATION_LINK_LIFETIME_SECONDS = 24 * 60 * 60;
 /** A password-reset link works for an hour: long enough to reach, short enough to go stale. */
 const PASSWORD_RESET_LINK_LIFETIME_SECONDS = 60 * 60;
 /** How many Recovery codes a user holds at a time (GLOSSARY.md). */
-export const RECOVERY_CODE_COUNT = 10;
-const COOKIE_PREFIX = 'omniva';
+const RECOVERY_CODE_COUNT = 10;
 const PRODUCT_NAME = 'Omniva';
 
 export interface AuthEngineDependencies {

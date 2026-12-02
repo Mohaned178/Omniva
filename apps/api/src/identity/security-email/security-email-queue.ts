@@ -2,7 +2,7 @@ import { SecurityEventKindSchema } from '@omniva/schemas';
 import { z } from 'zod';
 import type { JobQueue, QueuePolicy } from '../../platform/jobs/job-queue.js';
 
-export const ACCOUNT_EMAIL_QUEUE = 'identity.account-email';
+export const SECURITY_EMAIL_QUEUE = 'identity.security-email';
 
 /** Events that are announced by email; signing out one's own Devices is not. */
 export const NotifiedEventSchema = SecurityEventKindSchema.exclude([
@@ -12,7 +12,7 @@ export const NotifiedEventSchema = SecurityEventKindSchema.exclude([
 export type NotifiedEvent = z.infer<typeof NotifiedEventSchema>;
 
 /** What Omniva emails a user about their sign-in: a link to act on, or a security notice. */
-export const AccountEmailSchema = z.discriminatedUnion('kind', [
+export const SecurityEmailSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('password-reset-link'), token: z.string() }),
   z.object({ kind: z.literal('email-change-link'), token: z.string() }),
   z.object({ kind: z.literal('second-factor-reset-link'), token: z.string() }),
@@ -27,16 +27,16 @@ export const AccountEmailSchema = z.discriminatedUnion('kind', [
       .optional(),
   }),
 ]);
-export type AccountEmail = z.infer<typeof AccountEmailSchema>;
-export type SecurityNotice = Extract<AccountEmail, { kind: 'security-notice' }>;
+export type SecurityEmail = z.infer<typeof SecurityEmailSchema>;
+export type SecurityNotice = Extract<SecurityEmail, { kind: 'security-notice' }>;
 
-export const AccountEmailJobSchema = z.object({
+export const SecurityEmailJobSchema = z.object({
   /** Names the one email, so every attempt to send it carries the same Message-ID. */
   id: z.uuid(),
   to: z.email(),
-  email: AccountEmailSchema,
+  email: SecurityEmailSchema,
 });
-export type AccountEmailJob = z.infer<typeof AccountEmailJobSchema>;
+export type SecurityEmailJob = z.infer<typeof SecurityEmailJobSchema>;
 
 /** An email provider can be briefly unavailable; a few retries ride that out. */
 const ACCOUNT_EMAIL_RETRY_LIMIT = 5;
@@ -51,6 +51,6 @@ const ACCOUNT_EMAIL_POLICY: QueuePolicy = {
 };
 
 /** Both processes call this at start-up, since either may start first. */
-export async function declareAccountEmailQueue(jobs: JobQueue): Promise<void> {
-  await jobs.declareQueue(ACCOUNT_EMAIL_QUEUE, ACCOUNT_EMAIL_POLICY);
+export async function declareSecurityEmailQueue(jobs: JobQueue): Promise<void> {
+  await jobs.declareQueue(SECURITY_EMAIL_QUEUE, ACCOUNT_EMAIL_POLICY);
 }

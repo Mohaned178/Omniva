@@ -1,11 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
-  accountHolder,
+  passwordUser,
   passwordGivenOnNewDevice,
   securityLogKinds,
   subjectsTo,
   twoFactorUser,
-} from './support/account-security.js';
+} from './support/sign-in-security.js';
 import { OmnivaHarness } from './support/omniva-harness.js';
 import { PASSWORD, newEmail } from './support/users.js';
 
@@ -30,7 +30,7 @@ describe('limits on sign-in, sign-up and password reset', () => {
   }
 
   it('pauses sign-in to an address after repeated wrong passwords, even with the right one, and emails its user', async () => {
-    const { email, user } = await accountHolder(omniva);
+    const { email, user } = await passwordUser(omniva);
 
     const guesses = [];
     for (let attempt = 0; attempt < WRONG_PASSWORDS_BEFORE_LOCKOUT; attempt += 1) {
@@ -65,7 +65,7 @@ describe('limits on sign-in, sign-up and password reset', () => {
   });
 
   it('lets the user sign in again once the pause is over', async () => {
-    const { email } = await accountHolder(omniva);
+    const { email } = await passwordUser(omniva);
     for (let attempt = 0; attempt < WRONG_PASSWORDS_BEFORE_LOCKOUT; attempt += 1) {
       await guess(email);
     }
@@ -77,7 +77,7 @@ describe('limits on sign-in, sign-up and password reset', () => {
   });
 
   it('answers guesses at an address nobody uses exactly as at a real one', async () => {
-    const { email } = await accountHolder(omniva);
+    const { email } = await passwordUser(omniva);
     const unknown = newEmail();
 
     const real = [];
@@ -92,7 +92,7 @@ describe('limits on sign-in, sign-up and password reset', () => {
   });
 
   it('emails the user once per pause, however many more guesses follow', async () => {
-    const { email } = await accountHolder(omniva);
+    const { email } = await passwordUser(omniva);
 
     for (let attempt = 0; attempt < WRONG_PASSWORDS_BEFORE_LOCKOUT * 3; attempt += 1) {
       await guess(email);
@@ -137,7 +137,7 @@ describe('limits on sign-in, sign-up and password reset', () => {
   });
 
   it('limits password reset requests from one internet address, and links sent to one address', async () => {
-    const { email } = await accountHolder(omniva);
+    const { email } = await passwordUser(omniva);
     const visitor = omniva.visitor();
 
     const statuses = [];

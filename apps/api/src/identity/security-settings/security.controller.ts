@@ -1,12 +1,12 @@
 import { Controller, Get, Header, HttpCode, HttpStatus, Post, Res } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import {
-  AccountSecuritySchema,
+  SecurityOverviewSchema,
   ApiErrorSchema,
   ChangeEmailRequestSchema,
   ChangePasswordRequestSchema,
   SecurityLogSchema,
-  type AccountSecurity,
+  type SecurityOverview,
   type ChangeEmailRequest,
   type ChangePasswordRequest,
   type SecurityLogEntry,
@@ -21,33 +21,33 @@ import { CurrentUser } from '../current-user.decorator.js';
 import { passOnCookies } from '../pass-on-cookies.js';
 import { SecondFactorResets } from '../second-factor-reset/second-factor-resets.js';
 import { SecurityLog } from '../security-log/security-log.js';
-import { AccountSecurityView } from './account-security-view.js';
+import { SecurityView } from './security-view.js';
 import { REAUTHENTICATION_FAILED } from './reauthentication-failed-response.js';
 import { SignInDetails } from './sign-in-details.js';
 
 /** How the signed-in user's sign-in is protected, and the changes they make to it. */
-@ApiTags('account')
-@Controller('account')
-export class AccountSecurityController {
+@ApiTags('security')
+@Controller('security')
+export class SecurityController {
   constructor(
-    private readonly view: AccountSecurityView,
+    private readonly view: SecurityView,
     private readonly securityLog: SecurityLog,
     private readonly signInDetails: SignInDetails,
     private readonly resets: SecondFactorResets,
   ) {}
 
-  @Get('security')
+  @Get()
   @Header('Cache-Control', 'no-store')
   @ApiOperation({
-    operationId: 'getAccountSecurity',
+    operationId: 'getSecurityOverview',
     summary: 'Two-factor sign-in, Passkeys and any Second-factor reset under way',
   })
-  @ApiZodResponse({ status: HttpStatus.OK, description: 'Security', schema: AccountSecuritySchema })
-  async getAccountSecurity(@CurrentUser() user: SignedInUser): Promise<AccountSecurity> {
+  @ApiZodResponse({ status: HttpStatus.OK, description: 'Security', schema: SecurityOverviewSchema })
+  async getSecurityOverview(@CurrentUser() user: SignedInUser): Promise<SecurityOverview> {
     return this.view.forUser(user.userId);
   }
 
-  @Get('security-log')
+  @Get('log')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({
     operationId: 'getSecurityLog',

@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { AccountEmailHandler } from './account-email/account-email-handler.js';
+import { SecurityEmailHandler } from './security-email/security-email-handler.js';
 import { UserEmailAddresses } from './user-email-addresses.js';
 import { VerificationEmailHandler } from './verification-email/verification-email-handler.js';
 
@@ -8,7 +8,7 @@ import { VerificationEmailHandler } from './verification-email/verification-emai
  * sign-in, and knows where to reach users.
  */
 @Module({
-  providers: [UserEmailAddresses, VerificationEmailHandler, AccountEmailHandler],
+  providers: [UserEmailAddresses, VerificationEmailHandler, SecurityEmailHandler],
   exports: [UserEmailAddresses],
 })
 export class IdentityWorkerModule {}

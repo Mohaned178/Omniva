@@ -6,7 +6,7 @@ import {
   tokenInEmail,
   twoFactorUser,
   type TwoFactorUser,
-} from './support/account-security.js';
+} from './support/sign-in-security.js';
 import { OmnivaHarness } from './support/omniva-harness.js';
 import { PASSWORD } from './support/users.js';
 
@@ -60,7 +60,7 @@ describe('Second-factor reset for a user who lost their app and their Recovery c
 
     omniva.clock.advanceBy(WAIT_MS);
     const afterWait = await signInWithPassword(holder.email);
-    const { data } = await holder.user.api.GET('/v1/account/security');
+    const { data } = await holder.user.api.GET('/v1/security');
 
     expect(afterWait.response.status).toBe(204);
     expect(data).toMatchObject({ twoFactor: { isOn: false }, secondFactorReset: null });
@@ -78,7 +78,7 @@ describe('Second-factor reset for a user who lost their app and their Recovery c
 
     await resetStarted(holder);
     const { data: session } = await holder.user.api.GET('/v1/session');
-    const { data: security } = await holder.user.api.GET('/v1/account/security');
+    const { data: security } = await holder.user.api.GET('/v1/security');
     const announcement = await omniva.mail.waitForMessageTo(holder.email, { subject: STARTED });
 
     const completesAt = new Date(now.getTime() + WAIT_MS).toISOString();
@@ -94,7 +94,7 @@ describe('Second-factor reset for a user who lost their app and their Recovery c
 
     omniva.clock.advanceBy(WAIT_MS);
     const { data: session } = await holder.user.api.GET('/v1/session');
-    const { data: security } = await holder.user.api.GET('/v1/account/security');
+    const { data: security } = await holder.user.api.GET('/v1/security');
 
     expect(session?.pendingSecondFactorReset).toBeNull();
     expect(security).toMatchObject({ twoFactor: { isOn: false }, secondFactorReset: null });
@@ -119,7 +119,7 @@ describe('Second-factor reset for a user who lost their app and their Recovery c
     const holder = await twoFactorUser(omniva);
     await resetStarted(holder);
 
-    const cancelled = await holder.user.api.POST('/v1/account/second-factor-reset/cancellation');
+    const cancelled = await holder.user.api.POST('/v1/security/second-factor-reset/cancellation');
     omniva.clock.advanceBy(WAIT_MS);
     const afterWait = await signInWithPassword(holder.email);
     const { data: session } = await holder.user.api.GET('/v1/session');

@@ -109,7 +109,7 @@ const stillSignedIn =
 const securityUnchanged =
   ({ user }: Victim, before: unknown) =>
   async (): Promise<void> => {
-    const { data } = await user.api.GET('/v1/account/security');
+    const { data } = await user.api.GET('/v1/security');
     expect(data).toEqual(before);
   };
 
@@ -125,29 +125,29 @@ const passwordStillWorks = (victim: Victim, omniva: OmnivaHarness) => async (): 
 /** A passkey of the victim's, named so that only they know the name. */
 async function victimsPasskey(victim: Victim) {
   const name = `Victim's laptop ${randomUUID()}`;
-  const { data: options } = await victim.user.api.POST('/v1/account/passkeys/options', {
+  const { data: options } = await victim.user.api.POST('/v1/security/passkeys/options', {
     body: { password: PASSWORD },
   });
-  const { data: added } = await victim.user.api.POST('/v1/account/passkeys', {
+  const { data: added } = await victim.user.api.POST('/v1/security/passkeys', {
     body: { response: new SoftwarePasskey(TEST_WEB_ORIGIN).register(options), name },
   });
   if (!added) throw new Error('The victim could not add a passkey');
-  const { data: security } = await victim.user.api.GET('/v1/account/security');
+  const { data: security } = await victim.user.api.GET('/v1/security');
   return { passkeyId: added.id, name, security };
 }
 
 /** The ids of the victim's Devices and Security log entries, which name nothing of anyone else's. */
 async function victimsSecurityIds({ user }: Victim): Promise<readonly string[]> {
   const [{ data: devices }, { data: log }] = await Promise.all([
-    user.api.GET('/v1/account/devices'),
-    user.api.GET('/v1/account/security-log'),
+    user.api.GET('/v1/security/devices'),
+    user.api.GET('/v1/security/log'),
   ]);
   return [...(devices ?? []), ...(log ?? [])].map(({ id }) => id);
 }
 
 /** A call about the caller's own sign-in, which must show and change nothing of the victim's. */
-async function atOwnAccount(victim: Victim, request: RawRequest = {}) {
-  const { data: before } = await victim.user.api.GET('/v1/account/security');
+async function atOwnSecurity(victim: Victim, request: RawRequest = {}) {
+  const { data: before } = await victim.user.api.GET('/v1/security');
   return {
     ...request,
     secrets: await victimsSecurityIds(victim),
@@ -826,48 +826,48 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
       body: { token: randomUUID(), password: INTRUDERS_PASSWORD },
       expectUnharmed: passwordStillWorks(victim, omniva),
     }),
-  requestSecondFactorReset: (victim) => atOwnAccount(victim),
-  confirmSecondFactorReset: (victim) => atOwnAccount(victim, { body: { token: randomUUID() } }),
+  requestSecondFactorReset: (victim) => atOwnSecurity(victim),
+  confirmSecondFactorReset: (victim) => atOwnSecurity(victim, { body: { token: randomUUID() } }),
   cancelSecondFactorResetByLink: (victim) =>
-    atOwnAccount(victim, { body: { token: randomUUID() } }),
+    atOwnSecurity(victim, { body: { token: randomUUID() } }),
 
   // The account endpoints act on the caller's own sign-in only.
-  getAccountSecurity: async (victim) => {
+  getSecurityOverview: async (victim) => {
     const { name } = await victimsPasskey(victim);
-    const target = await atOwnAccount(victim);
+    const target = await atOwnSecurity(victim);
     return { ...target, secrets: [...target.secrets, name] };
   },
-  getSecurityLog: (victim) => atOwnAccount(victim),
-  listDevices: (victim) => atOwnAccount(victim),
+  getSecurityLog: (victim) => atOwnSecurity(victim),
+  listDevices: (victim) => atOwnSecurity(victim),
   signOutDevice: async (victim) => {
-    const { data: devices } = await victim.user.api.GET('/v1/account/devices');
-    return atOwnAccount(victim, { params: { deviceId: devices?.[0]?.id ?? '' } });
+    const { data: devices } = await victim.user.api.GET('/v1/security/devices');
+    return atOwnSecurity(victim, { params: { deviceId: devices?.[0]?.id ?? '' } });
   },
-  signOutOtherDevices: (victim) => atOwnAccount(victim),
+  signOutOtherDevices: (victim) => atOwnSecurity(victim),
   changePassword: async (victim, omniva) => ({
-    ...(await atOwnAccount(victim)),
+    ...(await atOwnSecurity(victim)),
     body: { password: PASSWORD, newPassword: INTRUDERS_PASSWORD },
     expectUnharmed: passwordStillWorks(victim, omniva),
   }),
   // Taking the victim's address must neither reveal that it is in use nor move it.
   changeEmail: async (victim, omniva) => ({
-    ...(await atOwnAccount(victim)),
+    ...(await atOwnSecurity(victim)),
     body: { password: PASSWORD, newEmail: victim.session.user.email },
     expectUnharmed: passwordStillWorks(victim, omniva),
   }),
-  cancelSecondFactorReset: (victim) => atOwnAccount(victim),
-  setUpTwoFactor: (victim) => atOwnAccount(victim, { body: { password: PASSWORD } }),
-  confirmTwoFactor: (victim) => atOwnAccount(victim, { body: { code: '000000' } }),
-  renewRecoveryCodes: (victim) => atOwnAccount(victim, { body: { password: PASSWORD } }),
-  turnOffTwoFactor: (victim) => atOwnAccount(victim, { body: { password: PASSWORD } }),
-  getPasskeyRegistrationOptions: (victim) => atOwnAccount(victim, { body: { password: PASSWORD } }),
+  cancelSecondFactorReset: (victim) => atOwnSecurity(victim),
+  setUpTwoFactor: (victim) => atOwnSecurity(victim, { body: { password: PASSWORD } }),
+  confirmTwoFactor: (victim) => atOwnSecurity(victim, { body: { code: '000000' } }),
+  renewRecoveryCodes: (victim) => atOwnSecurity(victim, { body: { password: PASSWORD } }),
+  turnOffTwoFactor: (victim) => atOwnSecurity(victim, { body: { password: PASSWORD } }),
+  getPasskeyRegistrationOptions: (victim) => atOwnSecurity(victim, { body: { password: PASSWORD } }),
   addPasskey: (victim) =>
-    atOwnAccount(victim, {
+    atOwnSecurity(victim, {
       body: { response: new SoftwarePasskey(TEST_WEB_ORIGIN).register({ challenge: 'x' }) },
     }),
   removePasskey: async (victim) => {
     const { passkeyId, name, security } = await victimsPasskey(victim);
-    const target = await atOwnAccount(victim, {
+    const target = await atOwnSecurity(victim, {
       params: { passkeyId },
       body: { password: PASSWORD },
     });

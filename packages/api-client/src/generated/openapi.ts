@@ -225,7 +225,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/account/security": {
+    "/v1/security": {
         parameters: {
             query?: never;
             header?: never;
@@ -233,7 +233,7 @@ export interface paths {
             cookie?: never;
         };
         /** Two-factor sign-in, Passkeys and any Second-factor reset under way */
-        get: operations["getAccountSecurity"];
+        get: operations["getSecurityOverview"];
         put?: never;
         post?: never;
         delete?: never;
@@ -242,7 +242,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/account/security-log": {
+    "/v1/security/log": {
         parameters: {
             query?: never;
             header?: never;
@@ -259,7 +259,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/account/password": {
+    "/v1/security/password": {
         parameters: {
             query?: never;
             header?: never;
@@ -276,7 +276,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/account/email": {
+    "/v1/security/email": {
         parameters: {
             query?: never;
             header?: never;
@@ -293,7 +293,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/account/second-factor-reset/cancellation": {
+    "/v1/security/second-factor-reset/cancellation": {
         parameters: {
             query?: never;
             header?: never;
@@ -310,7 +310,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/account/two-factor/setup": {
+    "/v1/security/two-factor/setup": {
         parameters: {
             query?: never;
             header?: never;
@@ -327,7 +327,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/account/two-factor/confirmation": {
+    "/v1/security/two-factor/confirmation": {
         parameters: {
             query?: never;
             header?: never;
@@ -344,7 +344,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/account/two-factor/recovery-codes": {
+    "/v1/security/two-factor/recovery-codes": {
         parameters: {
             query?: never;
             header?: never;
@@ -361,7 +361,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/account/two-factor/turn-off": {
+    "/v1/security/two-factor/turn-off": {
         parameters: {
             query?: never;
             header?: never;
@@ -378,7 +378,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/account/passkeys/options": {
+    "/v1/security/passkeys/options": {
         parameters: {
             query?: never;
             header?: never;
@@ -395,7 +395,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/account/passkeys": {
+    "/v1/security/passkeys": {
         parameters: {
             query?: never;
             header?: never;
@@ -412,7 +412,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/account/passkeys/{passkeyId}": {
+    "/v1/security/passkeys/{passkeyId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -429,7 +429,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/account/devices": {
+    "/v1/security/devices": {
         parameters: {
             query?: never;
             header?: never;
@@ -446,7 +446,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/account/devices/{deviceId}": {
+    "/v1/security/devices/{deviceId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -463,7 +463,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/account/devices/sign-out-others": {
+    "/v1/security/devices/sign-out-others": {
         parameters: {
             query?: never;
             header?: never;
@@ -1788,7 +1788,7 @@ export interface components {
             /** Format: date-time */
             completesAt: string;
         };
-        AccountSecurity: {
+        SecurityOverview: {
             twoFactor: {
                 isOn: boolean;
                 recoveryCodesLeft: number;
@@ -1840,7 +1840,7 @@ export interface components {
         };
         DeviceList: components["schemas"]["Device"][];
         /** @enum {string} */
-        SecurityEventKind: "signed-in" | "sign-in-locked" | "device-signed-out" | "other-devices-signed-out" | "password-changed" | "password-reset" | "email-changed" | "two-factor-turned-on" | "two-factor-turned-off" | "recovery-codes-renewed" | "recovery-code-used" | "passkey-added" | "passkey-removed" | "second-factor-reset-started" | "second-factor-reset-cancelled" | "second-factor-reset-completed";
+        SecurityEventKind: "signed-in" | "sign-in-locked" | "device-signed-out" | "other-devices-signed-out" | "password-changed" | "password-reset" | "email-changed" | "two-factor-turned-on" | "two-factor-turned-off" | "recovery-codes-renewed" | "recovery-code-used" | "passkey-added" | "passkey-removed" | "second-factor-reset-started" | "second-factor-reset-cancelled" | "second-factor-reset-completed" | "full-export-made";
         SecurityLogEntry: {
             id: string;
             kind: components["schemas"]["SecurityEventKind"];
@@ -2788,6 +2788,15 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description Too many requests from this internet address lately */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
         };
     };
     confirmSecondFactorReset: {
@@ -2883,7 +2892,7 @@ export interface operations {
             };
         };
     };
-    getAccountSecurity: {
+    getSecurityOverview: {
         parameters: {
             query?: never;
             header?: never;
@@ -2898,7 +2907,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AccountSecurity"];
+                    "application/json": components["schemas"]["SecurityOverview"];
                 };
             };
         };

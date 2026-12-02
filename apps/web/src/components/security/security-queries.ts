@@ -1,18 +1,18 @@
-import type { AccountSecurity, Device, SecurityLogEntry } from '@omniva/schemas';
+import type { SecurityOverview, Device, SecurityLogEntry } from '@omniva/schemas';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CURRENT_SESSION_QUERY_KEY } from '@/components/app/use-current-session';
 import { api } from '@/lib/api';
 
-const SECURITY_KEY = ['account-security'] as const;
-const DEVICES_KEY = ['account-devices'] as const;
-const SECURITY_LOG_KEY = ['account-security-log'] as const;
+const SECURITY_KEY = ['security-overview'] as const;
+const DEVICES_KEY = ['security-devices'] as const;
+const SECURITY_LOG_KEY = ['security-log'] as const;
 
 /** Two-factor sign-in, Passkeys and any Second-factor reset under way. */
-export function useAccountSecurity() {
+export function useSecurityOverview() {
   return useQuery({
     queryKey: SECURITY_KEY,
-    queryFn: async (): Promise<AccountSecurity> => {
-      const { data } = await api.GET('/v1/account/security');
+    queryFn: async (): Promise<SecurityOverview> => {
+      const { data } = await api.GET('/v1/security');
       if (!data) throw new Error('Security could not be loaded');
       return data;
     },
@@ -24,7 +24,7 @@ export function useDevices() {
   return useQuery({
     queryKey: DEVICES_KEY,
     queryFn: async (): Promise<Device[]> => {
-      const { data } = await api.GET('/v1/account/devices');
+      const { data } = await api.GET('/v1/security/devices');
       if (!data) throw new Error('Devices could not be loaded');
       return data;
     },
@@ -36,7 +36,7 @@ export function useSecurityLog() {
   return useQuery({
     queryKey: SECURITY_LOG_KEY,
     queryFn: async (): Promise<SecurityLogEntry[]> => {
-      const { data } = await api.GET('/v1/account/security-log');
+      const { data } = await api.GET('/v1/security/log');
       if (!data) throw new Error('The Security log could not be loaded');
       return data;
     },

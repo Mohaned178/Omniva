@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { MemberRoleSchema } from '../workspaces/member-role.js';
-import { SecondFactorResetWaitSchema } from './account-security.js';
+import { SecondFactorResetWaitSchema } from './sign-in-security.js';
 
 /** Who is signed in, and the personal workspace they land in. */
 export const CurrentSessionSchema = z

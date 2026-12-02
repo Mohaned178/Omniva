@@ -12,8 +12,8 @@ import { Devices } from './devices.js';
 const DEVICE_ID_PARAM = 'deviceId';
 
 /** The Devices the user is signed in on, and signing them out. */
-@ApiTags('account')
-@Controller('account/devices')
+@ApiTags('security')
+@Controller('security/devices')
 export class DevicesController {
   constructor(private readonly devices: Devices) {}
 

@@ -1,11 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
-  accountHolder,
+  passwordUser,
   securityLogKinds,
   subjectsTo,
   tokenInEmail,
   twoFactorUser,
-} from './support/account-security.js';
+} from './support/sign-in-security.js';
 import { OmnivaHarness } from './support/omniva-harness.js';
 import { PASSWORD, newEmail } from './support/users.js';
 
@@ -22,14 +22,14 @@ describe('Re-authentication before sensitive changes', () => {
   });
 
   it('refuses every sensitive change from an open session without the password', async () => {
-    const { user } = await accountHolder(omniva);
+    const { user } = await passwordUser(omniva);
     const wrong = { password: 'left open on a shared computer' };
 
     const attempts = await Promise.all([
-      user.api.POST('/v1/account/two-factor/setup', { body: wrong }),
-      user.api.POST('/v1/account/passkeys/options', { body: wrong }),
-      user.api.POST('/v1/account/password', { body: { ...wrong, newPassword: NEW_PASSWORD } }),
-      user.api.POST('/v1/account/email', { body: { ...wrong, newEmail: newEmail() } }),
+      user.api.POST('/v1/security/two-factor/setup', { body: wrong }),
+      user.api.POST('/v1/security/passkeys/options', { body: wrong }),
+      user.api.POST('/v1/security/password', { body: { ...wrong, newPassword: NEW_PASSWORD } }),
+      user.api.POST('/v1/security/email', { body: { ...wrong, newEmail: newEmail() } }),
     ]);
 
     expect(attempts.map(({ response }) => response.status)).toEqual([403, 403, 403, 403]);
@@ -41,10 +41,10 @@ describe('Re-authentication before sensitive changes', () => {
   it('asks a user with two-factor sign-in for their Second factor as well as the password', async () => {
     const holder = await twoFactorUser(omniva);
 
-    const passwordOnly = await holder.user.api.POST('/v1/account/two-factor/turn-off', {
+    const passwordOnly = await holder.user.api.POST('/v1/security/two-factor/turn-off', {
       body: { password: PASSWORD },
     });
-    const withCode = await holder.user.api.POST('/v1/account/two-factor/turn-off', {
+    const withCode = await holder.user.api.POST('/v1/security/two-factor/turn-off', {
       body: {
         password: PASSWORD,
         secondFactor: { method: 'authenticator', code: holder.app.code() },
@@ -57,11 +57,11 @@ describe('Re-authentication before sensitive changes', () => {
   });
 
   it('changes the password, signs the other Devices out, and notifies the user', async () => {
-    const { email, user } = await accountHolder(omniva);
+    const { email, user } = await passwordUser(omniva);
     const otherDevice = omniva.visitor();
     await otherDevice.api.POST('/v1/auth/sign-in', { body: { email, password: PASSWORD } });
 
-    const { response } = await user.api.POST('/v1/account/password', {
+    const { response } = await user.api.POST('/v1/security/password', {
       body: { password: PASSWORD, newPassword: NEW_PASSWORD },
     });
     const withNew = await omniva
@@ -79,10 +79,10 @@ describe('Re-authentication before sensitive changes', () => {
   });
 
   it('changes the email address once the new address confirms it, and tells the old one', async () => {
-    const { email, user } = await accountHolder(omniva);
+    const { email, user } = await passwordUser(omniva);
     const newAddress = newEmail();
 
-    const requested = await user.api.POST('/v1/account/email', {
+    const requested = await user.api.POST('/v1/security/email', {
       body: { password: PASSWORD, newEmail: newAddress },
     });
     const token = await tokenInEmail(omniva, newAddress, CONFIRM_NEW_ADDRESS);
@@ -103,10 +103,10 @@ describe('Re-authentication before sensitive changes', () => {
   });
 
   it('answers a change to an address someone else uses as if it went through, and changes nothing', async () => {
-    const { user } = await accountHolder(omniva);
-    const other = await accountHolder(omniva);
+    const { user } = await passwordUser(omniva);
+    const other = await passwordUser(omniva);
 
-    const { response } = await user.api.POST('/v1/account/email', {
+    const { response } = await user.api.POST('/v1/security/email', {
       body: { password: PASSWORD, newEmail: other.email },
     });
 

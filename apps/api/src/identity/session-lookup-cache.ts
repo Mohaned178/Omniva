@@ -3,6 +3,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { z } from 'zod';
 import { RedisClient } from '../platform/cache/redis-client.js';
 import { AppConfig } from '../platform/config/app-config.js';
+import { sessionTokenIn } from './omniva-cookies.js';
 import { errorName } from '../platform/errors/error-name.js';
 
 /**
@@ -17,7 +18,6 @@ const SEQUENCE_SECONDS = 24 * 60 * 60;
 const SEQUENCE_KEY = 'session-lookup:sequence';
 
 /** Better Auth's session cookie, with the prefix it gets on https (Secure). */
-const SESSION_COOKIE = /(?:^|;\s*)(?:__Secure-)?omniva\.session_token=([^;]+)/;
 
 const CachedLookupSchema = z.object({
   userId: z.string(),
@@ -96,7 +96,7 @@ export class SessionLookupCache {
   }
 
   private keyFor(headers: Headers): string | undefined {
-    const cookie = SESSION_COOKIE.exec(headers.get('cookie') ?? '')?.[1];
+    const cookie = sessionTokenIn(headers);
     if (cookie === undefined) return undefined;
     const digest = createHmac('sha256', this.config.authSecret).update(cookie).digest('hex');
     return `session-lookup:${digest}`;

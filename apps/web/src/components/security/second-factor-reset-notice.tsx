@@ -21,7 +21,7 @@ export function SecondFactorResetNotice({ session }: { readonly session: Current
 
   async function cancel(): Promise<void> {
     setIsCancelling(true);
-    await api.POST('/v1/account/second-factor-reset/cancellation');
+    await api.POST('/v1/security/second-factor-reset/cancellation');
     await refresh();
     setIsCancelling(false);
   }

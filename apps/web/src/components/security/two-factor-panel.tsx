@@ -1,19 +1,26 @@
 'use client';
 
-import type { AccountSecurity, TwoFactorSetup } from '@omniva/schemas';
+import { zodResolver } from '@hookform/resolvers/zod';
+import {
+  TwoFactorConfirmationSchema,
+  type SecurityOverview,
+  type TwoFactorConfirmation as Confirmation,
+  type TwoFactorSetup,
+} from '@omniva/schemas';
 import { useTranslations } from 'next-intl';
-import { type SyntheticEvent, useId, useState } from 'react';
+import { useId, useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { useAuthErrorMessage } from '@/components/auth/use-auth-error-message';
 import { Button } from '@/components/ui/button';
 import { FormAlert } from '@/components/ui/form-alert';
 import { FormField } from '@/components/ui/form-field';
 import { api } from '@/lib/api';
-import { outcomeOf, ProtectedAction } from './protected-action';
+import { outcomeOf, ProofOnlyAction } from './protected-action';
 import { RecoveryCodeList } from './recovery-code-list';
 import { useRefreshSecurity } from './security-queries';
 
 /** Two-factor sign-in: an authenticator app's code after the password, with Recovery codes. */
-export function TwoFactorPanel({ security }: { readonly security: AccountSecurity }) {
+export function TwoFactorPanel({ security }: { readonly security: SecurityOverview }) {
   const t = useTranslations('security.twoFactor');
   const headingId = useId();
   const refresh = useRefreshSecurity();
@@ -39,13 +46,13 @@ export function TwoFactorPanel({ security }: { readonly security: AccountSecurit
           <p>{t('on', { count: recoveryCodesLeft })}</p>
           {renewedCodes ? <RecoveryCodeList codes={renewedCodes} /> : null}
           <div className="flex flex-wrap items-start gap-3">
-            <ProtectedAction
+            <ProofOnlyAction
               label={t('renewCodes')}
               confirmLabel={t('renewCodesConfirm')}
               isTwoFactorOn
               act={async (proof) => {
                 const { data, error, response } = await api.POST(
-                  '/v1/account/two-factor/recovery-codes',
+                  '/v1/security/two-factor/recovery-codes',
                   { body: proof },
                 );
                 if (data) {
@@ -55,12 +62,12 @@ export function TwoFactorPanel({ security }: { readonly security: AccountSecurit
                 return outcomeOf(response, error);
               }}
             />
-            <ProtectedAction
+            <ProofOnlyAction
               label={t('turnOff')}
               confirmLabel={t('turnOffConfirm')}
               isTwoFactorOn
               act={async (proof) => {
-                const { error, response } = await api.POST('/v1/account/two-factor/turn-off', {
+                const { error, response } = await api.POST('/v1/security/two-factor/turn-off', {
                   body: proof,
                 });
                 if (response.ok) {
@@ -75,13 +82,13 @@ export function TwoFactorPanel({ security }: { readonly security: AccountSecurit
       ) : (
         <>
           <p>{t('off')}</p>
-          <ProtectedAction
+          <ProofOnlyAction
             label={t('turnOn')}
             confirmLabel={t('continue')}
             isTwoFactorOn={false}
             variant="primary"
             act={async (proof) => {
-              const { data, error, response } = await api.POST('/v1/account/two-factor/setup', {
+              const { data, error, response } = await api.POST('/v1/security/two-factor/setup', {
                 body: proof,
               });
               if (data) setSetup(data);
@@ -104,18 +111,18 @@ function TwoFactorConfirmation({
 }) {
   const t = useTranslations('security.twoFactor');
   const errorMessage = useAuthErrorMessage();
-  const [code, setCode] = useState('');
   const [failure, setFailure] = useState<string>();
-  const [isWorking, setIsWorking] = useState(false);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<Confirmation>({ resolver: zodResolver(TwoFactorConfirmationSchema) });
 
-  async function confirm(event: SyntheticEvent): Promise<void> {
-    event.preventDefault();
+  async function confirm(values: Confirmation): Promise<void> {
     setFailure(undefined);
-    setIsWorking(true);
-    const { error, response } = await api.POST('/v1/account/two-factor/confirmation', {
-      body: { code },
+    const { error, response } = await api.POST('/v1/security/two-factor/confirmation', {
+      body: values,
     });
-    setIsWorking(false);
     if (!response.ok) {
       setFailure(errorMessage(error?.code));
       return;
@@ -138,18 +145,20 @@ function TwoFactorConfirmation({
         </code>
       </p>
       <RecoveryCodeList codes={setup.recoveryCodes} />
-      <form noValidate onSubmit={(event) => void confirm(event)} className="max-w-md space-y-4">
+      <form
+        noValidate
+        onSubmit={(event) => void handleSubmit(confirm)(event)}
+        className="max-w-md space-y-4"
+      >
         {failure ? <FormAlert>{failure}</FormAlert> : null}
         <FormField
           label={t('codeFromApp')}
           autoComplete="one-time-code"
           inputMode="numeric"
-          value={code}
-          onChange={(event) => {
-            setCode(event.target.value);
-          }}
+          error={errors.code ? t('codeRequired') : undefined}
+          {...register('code')}
         />
-        <Button type="submit" disabled={isWorking || code.trim() === ''}>
+        <Button type="submit" disabled={isSubmitting}>
           {t('confirm')}
         </Button>
       </form>

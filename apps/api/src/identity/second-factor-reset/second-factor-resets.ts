@@ -3,7 +3,7 @@ import type { SecondFactorResetWait } from '@omniva/schemas';
 import { Clock } from '../../platform/clock/clock.js';
 import type { DatabaseTransaction } from '../../platform/database/database-transaction.js';
 import { ScopedDatabase } from '../../platform/database/scoped-database.js';
-import { AccountEmails } from '../account-email/account-emails.js';
+import { SecurityEmails } from '../security-email/security-emails.js';
 import { InvalidResetLink } from '../errors/invalid-reset-link.js';
 import { NoSecondFactorReset } from '../errors/no-second-factor-reset.js';
 import { linkTokenHash, newLinkToken } from '../link-token.js';
@@ -34,7 +34,7 @@ export class SecondFactorResets {
   constructor(
     private readonly database: ScopedDatabase,
     private readonly clock: Clock,
-    private readonly emails: AccountEmails,
+    private readonly emails: SecurityEmails,
     private readonly addresses: UserEmailAddresses,
     private readonly securityLog: SecurityLog,
   ) {}

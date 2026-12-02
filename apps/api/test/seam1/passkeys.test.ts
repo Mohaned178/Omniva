@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { accountHolder, securityLogKinds, subjectsTo } from './support/account-security.js';
+import { passwordUser, securityLogKinds, subjectsTo } from './support/sign-in-security.js';
 import { OmnivaHarness } from './support/omniva-harness.js';
 import { SoftwarePasskey } from './support/software-passkey.js';
 import { TEST_WEB_ORIGIN } from './support/test-environment.js';
@@ -17,10 +17,10 @@ describe('Passkeys', () => {
 
   /** Adds a passkey from the settings of a signed-in user, as their browser would. */
   async function addPasskey(user: Visitor, passkey: SoftwarePasskey, name?: string) {
-    const { data: options } = await user.api.POST('/v1/account/passkeys/options', {
+    const { data: options } = await user.api.POST('/v1/security/passkeys/options', {
       body: { password: PASSWORD },
     });
-    return user.api.POST('/v1/account/passkeys', {
+    return user.api.POST('/v1/security/passkeys', {
       body: { response: passkey.register(options), ...(name && { name }) },
     });
   }
@@ -36,14 +36,14 @@ describe('Passkeys', () => {
   }
 
   it('adds a passkey to the account and lists it by name', async () => {
-    const { user } = await accountHolder(omniva);
+    const { user } = await passwordUser(omniva);
 
     const { data: added, response } = await addPasskey(
       user,
       new SoftwarePasskey(TEST_WEB_ORIGIN),
       'Laptop',
     );
-    const { data: security } = await user.api.GET('/v1/account/security');
+    const { data: security } = await user.api.GET('/v1/security');
 
     expect(response.status).toBe(201);
     expect(security?.passkeys).toEqual([
@@ -52,7 +52,7 @@ describe('Passkeys', () => {
   });
 
   it('signs in with a passkey alone: no password and no Second factor', async () => {
-    const { email, user } = await accountHolder(omniva);
+    const { email, user } = await passwordUser(omniva);
     const passkey = new SoftwarePasskey(TEST_WEB_ORIGIN);
     await addPasskey(user, passkey);
 
@@ -72,15 +72,15 @@ describe('Passkeys', () => {
   });
 
   it('refuses a passkey answer made for another site', async () => {
-    const { user } = await accountHolder(omniva);
+    const { user } = await passwordUser(omniva);
     const passkey = new SoftwarePasskey(TEST_WEB_ORIGIN);
     await addPasskey(user, passkey);
     const phishingCopy = new SoftwarePasskey('https://omniva-login.example.test');
 
-    const { data: options } = await user.api.POST('/v1/account/passkeys/options', {
+    const { data: options } = await user.api.POST('/v1/security/passkeys/options', {
       body: { password: PASSWORD },
     });
-    const { response } = await user.api.POST('/v1/account/passkeys', {
+    const { response } = await user.api.POST('/v1/security/passkeys', {
       body: { response: phishingCopy.register(options) },
     });
 
@@ -88,16 +88,16 @@ describe('Passkeys', () => {
   });
 
   it('removes a passkey, after which it no longer signs in', async () => {
-    const { user } = await accountHolder(omniva);
+    const { user } = await passwordUser(omniva);
     const passkey = new SoftwarePasskey(TEST_WEB_ORIGIN);
     const { data: added } = await addPasskey(user, passkey);
 
-    const { response } = await user.api.DELETE('/v1/account/passkeys/{passkeyId}', {
+    const { response } = await user.api.DELETE('/v1/security/passkeys/{passkeyId}', {
       params: { path: { passkeyId: added?.id ?? '' } },
       body: { password: PASSWORD },
     });
     const { signedIn } = await signInWithPasskey(passkey);
-    const { data: security } = await user.api.GET('/v1/account/security');
+    const { data: security } = await user.api.GET('/v1/security');
 
     expect(response.status).toBe(204);
     expect(signedIn.response.status).toBe(401);
@@ -105,9 +105,9 @@ describe('Passkeys', () => {
   });
 
   it('announces a passkey added or removed by email and in the Security log', async () => {
-    const { email, user } = await accountHolder(omniva);
+    const { email, user } = await passwordUser(omniva);
     const { data: added } = await addPasskey(user, new SoftwarePasskey(TEST_WEB_ORIGIN));
-    await user.api.DELETE('/v1/account/passkeys/{passkeyId}', {
+    await user.api.DELETE('/v1/security/passkeys/{passkeyId}', {
       params: { path: { passkeyId: added?.id ?? '' } },
       body: { password: PASSWORD },
     });

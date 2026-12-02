@@ -1,8 +1,10 @@
 'use client';
 
-import type { SecondFactorProof } from '@omniva/schemas';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { SecondFactorProofSchema, type SecondFactorProof } from '@omniva/schemas';
 import { useTranslations } from 'next-intl';
-import { type SyntheticEvent, useState } from 'react';
+import { useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { FocusedHeading } from '@/components/ui/focused-heading';
 import { FormAlert } from '@/components/ui/form-alert';
@@ -19,20 +21,25 @@ export function SecondFactorStep() {
   const t = useTranslations('auth.secondFactor');
   const errorMessage = useAuthErrorMessage();
   const enterApp = useEnterApp();
-  const [method, setMethod] = useState<SecondFactorProof['method']>('authenticator');
-  const [code, setCode] = useState('');
   const [failure, setFailure] = useState<string>();
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isResetRequested, setIsResetRequested] = useState(false);
+  const {
+    register,
+    handleSubmit,
+    reset,
+    control,
+    formState: { errors, isSubmitting },
+  } = useForm<SecondFactorProof>({
+    resolver: zodResolver(SecondFactorProofSchema),
+    defaultValues: { method: 'authenticator', code: '' },
+  });
+  const isRecoveryCode = useWatch({ control, name: 'method' }) === 'recovery-code';
 
-  async function submit(event: SyntheticEvent): Promise<void> {
-    event.preventDefault();
+  async function submit(proof: SecondFactorProof): Promise<void> {
     setFailure(undefined);
-    setIsSubmitting(true);
     const { error, response } = await api.POST('/v1/auth/sign-in/second-factor', {
-      body: { method, code },
+      body: proof,
     });
-    setIsSubmitting(false);
     if (!response.ok) {
       setFailure(errorMessage(error?.code));
       return;
@@ -59,26 +66,26 @@ export function SecondFactorStep() {
     );
   }
 
-  const isRecoveryCode = method === 'recovery-code';
   return (
     <section>
       <FocusedHeading>{t('heading')}</FocusedHeading>
       <p className="text-muted-foreground mt-3">
         {isRecoveryCode ? t('recoveryCodeIntro') : t('authenticatorIntro')}
       </p>
-      <form noValidate onSubmit={(event) => void submit(event)} className="mt-8 space-y-5">
+      <form
+        noValidate
+        onSubmit={(event) => void handleSubmit(submit)(event)}
+        className="mt-8 space-y-5"
+      >
         {failure ? <FormAlert>{failure}</FormAlert> : null}
         <FormField
-          key={method}
           label={isRecoveryCode ? t('recoveryCode') : t('authenticatorCode')}
           autoComplete="one-time-code"
           inputMode={isRecoveryCode ? 'text' : 'numeric'}
-          value={code}
-          onChange={(event) => {
-            setCode(event.target.value);
-          }}
+          error={errors.code ? t('codeRequired') : undefined}
+          {...register('code')}
         />
-        <Button type="submit" disabled={isSubmitting || code.trim() === ''} className="w-full">
+        <Button type="submit" disabled={isSubmitting} className="w-full">
           {isSubmitting ? t('submitting') : t('submit')}
         </Button>
       </form>
@@ -87,8 +94,7 @@ export function SecondFactorStep() {
           type="button"
           className="underline"
           onClick={() => {
-            setMethod(isRecoveryCode ? 'authenticator' : 'recovery-code');
-            setCode('');
+            reset({ method: isRecoveryCode ? 'authenticator' : 'recovery-code', code: '' });
           }}
         >
           {isRecoveryCode ? t('useAuthenticator') : t('useRecoveryCode')}

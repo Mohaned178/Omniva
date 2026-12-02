@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { accountHolder, securityLogKinds, subjectsTo } from './support/account-security.js';
+import { passwordUser, securityLogKinds, subjectsTo } from './support/sign-in-security.js';
 import { OmnivaHarness } from './support/omniva-harness.js';
 import { PASSWORD } from './support/users.js';
 
@@ -17,11 +17,11 @@ describe('Devices and the Security log', () => {
   });
 
   it('lists every Device the user is signed in on, naming its browser and system', async () => {
-    const { email, user } = await accountHolder(omniva);
+    const { email, user } = await passwordUser(omniva);
     const phone = omniva.visitor({ userAgent: CHROME_ON_ANDROID });
     await phone.api.POST('/v1/auth/sign-in', { body: { email, password: PASSWORD } });
 
-    const { data } = await user.api.GET('/v1/account/devices');
+    const { data } = await user.api.GET('/v1/security/devices');
 
     expect(data?.map(({ description, isThisDevice }) => ({ description, isThisDevice }))).toEqual(
       expect.arrayContaining([
@@ -32,7 +32,7 @@ describe('Devices and the Security log', () => {
   });
 
   it('logs a full export in the Security log and emails its user, as the export records it', async () => {
-    const { email, user } = await accountHolder(omniva);
+    const { email, user } = await passwordUser(omniva);
     const { data: session } = await user.api.GET('/v1/session');
 
     await omniva.recordFullExport(session?.user.id ?? '', 'Firefox on Windows');
@@ -45,13 +45,13 @@ describe('Devices and the Security log', () => {
   });
 
   it('signs one other Device out', async () => {
-    const { email, user } = await accountHolder(omniva);
+    const { email, user } = await passwordUser(omniva);
     const phone = omniva.visitor({ userAgent: CHROME_ON_ANDROID });
     await phone.api.POST('/v1/auth/sign-in', { body: { email, password: PASSWORD } });
-    const { data: devices } = await user.api.GET('/v1/account/devices');
+    const { data: devices } = await user.api.GET('/v1/security/devices');
     const phoneDevice = devices?.find(({ isThisDevice }) => !isThisDevice);
 
-    const { response } = await user.api.DELETE('/v1/account/devices/{deviceId}', {
+    const { response } = await user.api.DELETE('/v1/security/devices/{deviceId}', {
       params: { path: { deviceId: phoneDevice?.id ?? '' } },
     });
 
@@ -62,14 +62,14 @@ describe('Devices and the Security log', () => {
   });
 
   it('signs every other Device out at once, keeping this one', async () => {
-    const { email, user } = await accountHolder(omniva);
+    const { email, user } = await passwordUser(omniva);
     const others = [omniva.visitor(), omniva.visitor({ userAgent: CHROME_ON_ANDROID })];
     for (const other of others) {
       await other.api.POST('/v1/auth/sign-in', { body: { email, password: PASSWORD } });
     }
 
-    const { response } = await user.api.POST('/v1/account/devices/sign-out-others');
-    const { data: devices } = await user.api.GET('/v1/account/devices');
+    const { response } = await user.api.POST('/v1/security/devices/sign-out-others');
+    const { data: devices } = await user.api.GET('/v1/security/devices');
 
     expect(response.status).toBe(204);
     for (const other of others) {
@@ -80,11 +80,11 @@ describe('Devices and the Security log', () => {
   });
 
   it('keeps a Security log of sign-ins with their Device, newest first', async () => {
-    const { email, user } = await accountHolder(omniva);
+    const { email, user } = await passwordUser(omniva);
     const phone = omniva.visitor({ userAgent: CHROME_ON_ANDROID });
     await phone.api.POST('/v1/auth/sign-in', { body: { email, password: PASSWORD } });
 
-    const { data } = await user.api.GET('/v1/account/security-log');
+    const { data } = await user.api.GET('/v1/security/log');
 
     expect(data?.[0]).toEqual({
       id: expect.any(String) as string,
@@ -95,13 +95,13 @@ describe('Devices and the Security log', () => {
   });
 
   it('shows the Security log to no one but its user', async () => {
-    const victim = await accountHolder(omniva);
-    const intruder = await accountHolder(omniva);
+    const victim = await passwordUser(omniva);
+    const intruder = await passwordUser(omniva);
 
-    const { data } = await intruder.user.api.GET('/v1/account/security-log');
-    const { data: devices } = await intruder.user.api.GET('/v1/account/devices');
-    const { data: victimsDevices } = await victim.user.api.GET('/v1/account/devices');
-    const outcome = await intruder.user.api.DELETE('/v1/account/devices/{deviceId}', {
+    const { data } = await intruder.user.api.GET('/v1/security/log');
+    const { data: devices } = await intruder.user.api.GET('/v1/security/devices');
+    const { data: victimsDevices } = await victim.user.api.GET('/v1/security/devices');
+    const outcome = await intruder.user.api.DELETE('/v1/security/devices/{deviceId}', {
       params: { path: { deviceId: victimsDevices?.[0]?.id ?? '' } },
     });
 
@@ -115,7 +115,7 @@ describe('Devices and the Security log', () => {
   });
 
   it('emails the user when they sign in on a new Device, and not again on the same one', async () => {
-    const { email } = await accountHolder(omniva);
+    const { email } = await passwordUser(omniva);
     await expect.poll(() => subjectsTo(omniva, email)).toContain(NEW_SIGN_IN);
     const phone = omniva.visitor({ userAgent: CHROME_ON_ANDROID });
 

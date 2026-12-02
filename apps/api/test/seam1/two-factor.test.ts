@@ -1,13 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
-  accountHolder,
+  passwordUser,
   passwordGivenOnNewDevice,
   securityLogKinds,
   signedInWithApp,
   subjectsTo,
   turnOnTwoFactor,
   twoFactorUser,
-} from './support/account-security.js';
+} from './support/sign-in-security.js';
 import { AuthenticatorApp } from './support/authenticator-app.js';
 import { OmnivaHarness } from './support/omniva-harness.js';
 import { PASSWORD } from './support/users.js';
@@ -25,17 +25,17 @@ describe('two-factor sign-in with an authenticator app and Recovery codes', () =
   });
 
   it('sets up an authenticator app from a link and turns two-factor sign-in on once the app’s code confirms it', async () => {
-    const { user } = await accountHolder(omniva);
+    const { user } = await passwordUser(omniva);
 
-    const { data: setup } = await user.api.POST('/v1/account/two-factor/setup', {
+    const { data: setup } = await user.api.POST('/v1/security/two-factor/setup', {
       body: { password: PASSWORD },
     });
-    const { data: beforeConfirming } = await user.api.GET('/v1/account/security');
+    const { data: beforeConfirming } = await user.api.GET('/v1/security');
     const app = new AuthenticatorApp(setup?.setupUri ?? '');
-    const confirmed = await user.api.POST('/v1/account/two-factor/confirmation', {
+    const confirmed = await user.api.POST('/v1/security/two-factor/confirmation', {
       body: { code: app.code() },
     });
-    const { data: afterConfirming } = await user.api.GET('/v1/account/security');
+    const { data: afterConfirming } = await user.api.GET('/v1/security');
 
     expect(setup?.setupUri).toMatch(/^otpauth:\/\/totp\/Omniva:/);
     expect(setup?.secret).toMatch(/^[A-Z2-7]+$/);
@@ -46,13 +46,13 @@ describe('two-factor sign-in with an authenticator app and Recovery codes', () =
   });
 
   it('keeps two-factor sign-in off when the code does not match the app', async () => {
-    const { user } = await accountHolder(omniva);
-    await user.api.POST('/v1/account/two-factor/setup', { body: { password: PASSWORD } });
+    const { user } = await passwordUser(omniva);
+    await user.api.POST('/v1/security/two-factor/setup', { body: { password: PASSWORD } });
 
-    const { error, response } = await user.api.POST('/v1/account/two-factor/confirmation', {
+    const { error, response } = await user.api.POST('/v1/security/two-factor/confirmation', {
       body: { code: '000000' },
     });
-    const { data } = await user.api.GET('/v1/account/security');
+    const { data } = await user.api.GET('/v1/security');
 
     expect(response.status).toBe(400);
     expect(error).toMatchObject({ code: 'INVALID_CODE' });
@@ -115,7 +115,7 @@ describe('two-factor sign-in with an authenticator app and Recovery codes', () =
     const reused = await again.api.POST('/v1/auth/sign-in/second-factor', {
       body: { method: 'recovery-code', code },
     });
-    const { data } = await first.api.GET('/v1/account/security');
+    const { data } = await first.api.GET('/v1/security');
 
     expect(used.response.status).toBe(204);
     expect(reused.response.status).toBe(401);
@@ -126,7 +126,7 @@ describe('two-factor sign-in with an authenticator app and Recovery codes', () =
     const holder = await twoFactorUser(omniva);
 
     const { data: renewed, response } = await holder.user.api.POST(
-      '/v1/account/two-factor/recovery-codes',
+      '/v1/security/two-factor/recovery-codes',
       {
         body: {
           password: PASSWORD,
@@ -152,7 +152,7 @@ describe('two-factor sign-in with an authenticator app and Recovery codes', () =
   it('turns two-factor sign-in off, after which the password alone signs in', async () => {
     const holder = await twoFactorUser(omniva);
 
-    const { response } = await holder.user.api.POST('/v1/account/two-factor/turn-off', {
+    const { response } = await holder.user.api.POST('/v1/security/two-factor/turn-off', {
       body: {
         password: PASSWORD,
         secondFactor: { method: 'authenticator', code: holder.app.code() },
@@ -168,7 +168,7 @@ describe('two-factor sign-in with an authenticator app and Recovery codes', () =
   });
 
   it('keeps the user signed in on the Device where they turned two-factor sign-in on', async () => {
-    const holder = await accountHolder(omniva);
+    const holder = await passwordUser(omniva);
 
     await turnOnTwoFactor(holder.user);
     const { data } = await holder.user.api.GET('/v1/session');
@@ -182,13 +182,13 @@ describe('two-factor sign-in with an authenticator app and Recovery codes', () =
     await device.api.POST('/v1/auth/sign-in/second-factor', {
       body: { method: 'recovery-code', code: holder.recoveryCodes[0] ?? '' },
     });
-    await holder.user.api.POST('/v1/account/two-factor/recovery-codes', {
+    await holder.user.api.POST('/v1/security/two-factor/recovery-codes', {
       body: {
         password: PASSWORD,
         secondFactor: { method: 'authenticator', code: holder.app.code() },
       },
     });
-    await holder.user.api.POST('/v1/account/two-factor/turn-off', {
+    await holder.user.api.POST('/v1/security/two-factor/turn-off', {
       body: {
         password: PASSWORD,
         secondFactor: { method: 'authenticator', code: holder.app.code() },

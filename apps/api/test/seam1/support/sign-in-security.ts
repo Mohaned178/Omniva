@@ -4,19 +4,19 @@ import { PASSWORD, verifiedUser } from './users.js';
 import type { Visitor } from './visitor.js';
 
 /** A user signed in on one Device, with the address they signed up with. */
-export interface AccountHolder {
+export interface PasswordUser {
   readonly email: string;
   readonly user: Visitor;
 }
 
 /** A user who has turned on two-factor sign-in with an authenticator app. */
-export interface TwoFactorUser extends AccountHolder {
+export interface TwoFactorUser extends PasswordUser {
   readonly app: AuthenticatorApp;
   readonly recoveryCodes: readonly string[];
 }
 
 /** A verified user, signed in from a browser of their own. */
-export async function accountHolder(omniva: OmnivaHarness): Promise<AccountHolder> {
+export async function passwordUser(omniva: OmnivaHarness): Promise<PasswordUser> {
   const email = await verifiedUser(omniva);
   const user = omniva.visitor();
   await user.api.POST('/v1/auth/sign-in', { body: { email, password: PASSWORD } });
@@ -28,12 +28,12 @@ export async function turnOnTwoFactor(user: Visitor): Promise<{
   readonly app: AuthenticatorApp;
   readonly recoveryCodes: readonly string[];
 }> {
-  const { data: setup } = await user.api.POST('/v1/account/two-factor/setup', {
+  const { data: setup } = await user.api.POST('/v1/security/two-factor/setup', {
     body: { password: PASSWORD },
   });
   if (!setup) throw new Error('Two-factor sign-in could not be set up');
   const app = new AuthenticatorApp(setup.setupUri);
-  const confirmed = await user.api.POST('/v1/account/two-factor/confirmation', {
+  const confirmed = await user.api.POST('/v1/security/two-factor/confirmation', {
     body: { code: app.code() },
   });
   if (confirmed.response.status !== 204) throw new Error('The authenticator app was refused');
@@ -42,7 +42,7 @@ export async function turnOnTwoFactor(user: Visitor): Promise<{
 
 /** A verified user who has turned on two-factor sign-in. */
 export async function twoFactorUser(omniva: OmnivaHarness): Promise<TwoFactorUser> {
-  const holder = await accountHolder(omniva);
+  const holder = await passwordUser(omniva);
   return { ...holder, ...(await turnOnTwoFactor(holder.user)) };
 }
 
@@ -72,7 +72,7 @@ export async function signedInWithApp(
 
 /** The kinds of entry in the user's Security log, newest first. */
 export async function securityLogKinds(user: Visitor): Promise<readonly string[]> {
-  const { data } = await user.api.GET('/v1/account/security-log');
+  const { data } = await user.api.GET('/v1/security/log');
   return (data ?? []).map(({ kind }) => kind);
 }
 

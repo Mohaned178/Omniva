@@ -2,17 +2,17 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { TrustedOriginGuard } from '../platform/http/trusted-origin.guard.js';
 import { WorkspacesModule } from '../workspaces/workspaces.module.js';
-import { AccountEmails } from './account-email/account-emails.js';
-import { AccountRecoveryController } from './account-recovery.controller.js';
-import { AccountSecurityController } from './account-settings/account-security.controller.js';
-import { AccountSecurityView } from './account-settings/account-security-view.js';
-import { Devices } from './account-settings/devices.js';
-import { DevicesController } from './account-settings/devices.controller.js';
-import { PasskeySettings } from './account-settings/passkey-settings.js';
-import { PasskeysController } from './account-settings/passkeys.controller.js';
-import { SignInDetails } from './account-settings/sign-in-details.js';
-import { TwoFactorController } from './account-settings/two-factor.controller.js';
-import { TwoFactorSettings } from './account-settings/two-factor-settings.js';
+import { SecurityEmails } from './security-email/security-emails.js';
+import { SignInRecoveryController } from './sign-in-recovery.controller.js';
+import { SecurityController } from './security-settings/security.controller.js';
+import { SecurityView } from './security-settings/security-view.js';
+import { Devices } from './security-settings/devices.js';
+import { DevicesController } from './security-settings/devices.controller.js';
+import { PasskeySettings } from './security-settings/passkey-settings.js';
+import { PasskeysController } from './security-settings/passkeys.controller.js';
+import { SignInDetails } from './security-settings/sign-in-details.js';
+import { TwoFactorController } from './security-settings/two-factor.controller.js';
+import { TwoFactorSettings } from './security-settings/two-factor-settings.js';
 import { AuthController } from './auth.controller.js';
 import { authEngineProvider } from './auth-engine.provider.js';
 import { Authentication } from './authentication.js';
@@ -44,9 +44,9 @@ import { WorkspaceAccessGuard } from './workspace-access.guard.js';
   imports: [WorkspacesModule],
   controllers: [
     AuthController,
-    AccountRecoveryController,
+    SignInRecoveryController,
     SessionController,
-    AccountSecurityController,
+    SecurityController,
     TwoFactorController,
     PasskeysController,
     DevicesController,
@@ -56,7 +56,7 @@ import { WorkspaceAccessGuard } from './workspace-access.guard.js';
     Authentication,
     CurrentSessionView,
     VerificationEmails,
-    AccountEmails,
+    SecurityEmails,
     UserEmailAddresses,
     SecurityLog,
     SessionLookupCache,
@@ -72,7 +72,7 @@ import { WorkspaceAccessGuard } from './workspace-access.guard.js';
     PasskeySettings,
     Devices,
     SignInDetails,
-    AccountSecurityView,
+    SecurityView,
     { provide: APP_GUARD, useClass: TrustedOriginGuard },
     { provide: APP_GUARD, useClass: SessionGuard },
     { provide: APP_GUARD, useClass: WorkspaceAccessGuard },

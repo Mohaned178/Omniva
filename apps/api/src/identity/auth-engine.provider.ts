@@ -2,7 +2,7 @@ import type { Provider } from '@nestjs/common';
 import { AppConfig } from '../platform/config/app-config.js';
 import { DatabaseClient } from '../platform/database/database-client.js';
 import { PersonalWorkspaces } from '../workspaces/personal-workspaces.js';
-import { AccountEmails } from './account-email/account-emails.js';
+import { SecurityEmails } from './security-email/security-emails.js';
 import { AUTH_ENGINE, createAuthEngine } from './auth-engine.js';
 import { SecurityLog } from './security-log/security-log.js';
 import { SessionLookupCache } from './session-lookup-cache.js';
@@ -17,7 +17,7 @@ export const authEngineProvider: Provider = {
     DatabaseClient,
     PersonalWorkspaces,
     VerificationEmails,
-    AccountEmails,
+    SecurityEmails,
     SecurityLog,
     SessionLookupCache,
     TwoFactorStatus,
@@ -27,7 +27,7 @@ export const authEngineProvider: Provider = {
     database: DatabaseClient,
     personalWorkspaces: PersonalWorkspaces,
     verificationEmails: VerificationEmails,
-    accountEmails: AccountEmails,
+    securityEmails: SecurityEmails,
     securityLog: SecurityLog,
     sessions: SessionLookupCache,
     twoFactor: TwoFactorStatus,
@@ -37,9 +37,9 @@ export const authEngineProvider: Provider = {
       database,
       sendVerificationEmail: (email, token) => verificationEmails.request(email, token),
       sendEmailChangeLink: (email, token) =>
-        accountEmails.sendLink(email, { kind: 'email-change-link', token }),
+        securityEmails.sendLink(email, { kind: 'email-change-link', token }),
       sendPasswordResetLink: (email, token) =>
-        accountEmails.sendLink(email, { kind: 'password-reset-link', token }),
+        securityEmails.sendLink(email, { kind: 'password-reset-link', token }),
       provisionPersonalWorkspace: (userId) => personalWorkspaces.provisionFor(userId),
       onPasswordReset: async (userId) => {
         // Without two-factor sign-in, whoever knew the old password is signed out with every

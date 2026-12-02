@@ -90,7 +90,7 @@ export {
 export { ApiErrorSchema, type ApiError } from './http/api-error.js';
 export { CurrentSessionSchema, type CurrentSession } from './identity/current-session.js';
 export {
-  AccountSecuritySchema,
+  SecurityOverviewSchema,
   AddPasskeyRequestSchema,
   ChangeEmailRequestSchema,
   ChangePasswordRequestSchema,
@@ -115,7 +115,7 @@ export {
   TwoFactorConfirmationSchema,
   TwoFactorSetupSchema,
   WebAuthnDataSchema,
-  type AccountSecurity,
+  type SecurityOverview,
   type AddPasskeyRequest,
   type ChangeEmailRequest,
   type ChangePasswordRequest,
@@ -136,7 +136,7 @@ export {
   type TwoFactorConfirmation,
   type TwoFactorSetup,
   type WebAuthnData,
-} from './identity/account-security.js';
+} from './identity/sign-in-security.js';
 export {
   EmailVerificationRequestSchema,
   type EmailVerificationRequest,

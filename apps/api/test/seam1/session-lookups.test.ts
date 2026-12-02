@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { accountHolder, securityLogKinds } from './support/account-security.js';
+import { passwordUser, securityLogKinds } from './support/sign-in-security.js';
 import { OmnivaHarness } from './support/omniva-harness.js';
 import { PASSWORD } from './support/users.js';
 
@@ -18,7 +18,7 @@ describe('session lookups, with Redis as a secondary store (ADR 0020)', () => {
     });
 
     it('keeps a signed-in session’s lookup in Redis briefly, never holding its token', async () => {
-      const { user } = await accountHolder(omniva);
+      const { user } = await passwordUser(omniva);
       const { data: session } = await user.api.GET('/v1/session');
       const userId = session?.user.id ?? '';
 
@@ -36,12 +36,12 @@ describe('session lookups, with Redis as a secondary store (ADR 0020)', () => {
     });
 
     it('stops a signed-out Device at once, though its lookup was kept', async () => {
-      const { email, user } = await accountHolder(omniva);
+      const { email, user } = await passwordUser(omniva);
       const phone = omniva.visitor();
       await phone.api.POST('/v1/auth/sign-in', { body: { email, password: PASSWORD } });
       await phone.api.GET('/v1/session');
 
-      await user.api.POST('/v1/account/devices/sign-out-others');
+      await user.api.POST('/v1/security/devices/sign-out-others');
 
       expect((await phone.api.GET('/v1/session')).response.status).toBe(401);
     });
@@ -57,7 +57,7 @@ describe('session lookups, with Redis as a secondary store (ADR 0020)', () => {
     });
 
     it('signs users in and keeps them signed in from PostgreSQL alone', async () => {
-      const { email, user } = await accountHolder(omniva);
+      const { email, user } = await passwordUser(omniva);
 
       const { data } = await user.api.GET('/v1/session');
 
@@ -65,17 +65,17 @@ describe('session lookups, with Redis as a secondary store (ADR 0020)', () => {
     });
 
     it('still signs a Device out at once', async () => {
-      const { email, user } = await accountHolder(omniva);
+      const { email, user } = await passwordUser(omniva);
       const phone = omniva.visitor();
       await phone.api.POST('/v1/auth/sign-in', { body: { email, password: PASSWORD } });
 
-      await user.api.POST('/v1/account/devices/sign-out-others');
+      await user.api.POST('/v1/security/devices/sign-out-others');
 
       expect((await phone.api.GET('/v1/session')).response.status).toBe(401);
     });
 
     it('still pauses sign-in after repeated wrong passwords, counting in PostgreSQL', async () => {
-      const { email, user } = await accountHolder(omniva);
+      const { email, user } = await passwordUser(omniva);
 
       for (let attempt = 0; attempt < 5; attempt += 1) {
         await omniva

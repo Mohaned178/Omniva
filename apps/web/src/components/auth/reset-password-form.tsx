@@ -1,10 +1,13 @@
 'use client';
 
-import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '@omniva/schemas';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, PasswordResetSchema } from '@omniva/schemas';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { type SyntheticEvent, useState } from 'react';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import type { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { FocusedHeading } from '@/components/ui/focused-heading';
 import { FormAlert } from '@/components/ui/form-alert';
@@ -12,6 +15,10 @@ import { FormField } from '@/components/ui/form-field';
 import { api } from '@/lib/api';
 import { FORGOT_PASSWORD_PATH, SIGN_IN_PATH } from '@/lib/routes';
 import { useAuthErrorMessage } from './use-auth-error-message';
+
+/** The new password; the token comes from the link, not the form. */
+const NewPasswordSchema = PasswordResetSchema.pick({ password: true });
+type NewPassword = z.infer<typeof NewPasswordSchema>;
 
 /**
  * Chooses a new password with the token from the emailed link. It is a POST from the page, so
@@ -21,25 +28,31 @@ export function ResetPasswordForm() {
   const t = useTranslations('auth');
   const errorMessage = useAuthErrorMessage();
   const token = useSearchParams().get('token') ?? '';
-  const [password, setPassword] = useState('');
   const [failure, setFailure] = useState<string>();
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDone, setIsDone] = useState(false);
-  const isTooShort = password.length > 0 && password.length < MIN_PASSWORD_LENGTH;
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<NewPassword>({ resolver: zodResolver(NewPasswordSchema) });
 
-  async function submit(event: SyntheticEvent): Promise<void> {
-    event.preventDefault();
+  async function submit({ password }: NewPassword): Promise<void> {
     setFailure(undefined);
-    setIsSubmitting(true);
     const { error, response } = await api.POST('/v1/auth/password-reset', {
       body: { token, password },
     });
-    setIsSubmitting(false);
     if (!response.ok) {
       setFailure(errorMessage(error?.code));
       return;
     }
     setIsDone(true);
+  }
+
+  function passwordError(): string | undefined {
+    const type = errors.password?.type;
+    if (type === undefined) return undefined;
+    if (type === 'too_big') return t('errors.passwordTooLong', { max: MAX_PASSWORD_LENGTH });
+    return t('errors.passwordTooShort', { min: MIN_PASSWORD_LENGTH });
   }
 
   if (isDone) {
@@ -56,7 +69,11 @@ export function ResetPasswordForm() {
   return (
     <section>
       <h1 className="text-3xl font-semibold">{t('resetPassword.heading')}</h1>
-      <form noValidate onSubmit={(event) => void submit(event)} className="mt-8 space-y-5">
+      <form
+        noValidate
+        onSubmit={(event) => void handleSubmit(submit)(event)}
+        className="mt-8 space-y-5"
+      >
         {failure ? <FormAlert>{failure}</FormAlert> : null}
         <FormField
           label={t('resetPassword.newPassword')}
@@ -64,19 +81,10 @@ export function ResetPasswordForm() {
           autoComplete="new-password"
           maxLength={MAX_PASSWORD_LENGTH}
           hint={t('signUp.passwordHint', { min: MIN_PASSWORD_LENGTH })}
-          error={
-            isTooShort ? t('errors.passwordTooShort', { min: MIN_PASSWORD_LENGTH }) : undefined
-          }
-          value={password}
-          onChange={(event) => {
-            setPassword(event.target.value);
-          }}
+          error={passwordError()}
+          {...register('password')}
         />
-        <Button
-          type="submit"
-          disabled={isSubmitting || password.length < MIN_PASSWORD_LENGTH}
-          className="w-full"
-        >
+        <Button type="submit" disabled={isSubmitting} className="w-full">
           {t('resetPassword.submit')}
         </Button>
       </form>

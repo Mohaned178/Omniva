@@ -5,7 +5,7 @@ import { useId } from 'react';
 import { QueryStatus } from '@/components/records/query-status';
 import { DevicesPanel } from './devices-panel';
 import { PasskeysPanel } from './passkeys-panel';
-import { useAccountSecurity } from './security-queries';
+import { useSecurityOverview } from './security-queries';
 import { SecurityLogPanel } from './security-log-panel';
 import { SignInDetailsPanel } from './sign-in-details-panel';
 import { TwoFactorPanel } from './two-factor-panel';
@@ -14,7 +14,7 @@ import { TwoFactorPanel } from './two-factor-panel';
 export function SecuritySection() {
   const t = useTranslations('security');
   const headingId = useId();
-  const security = useAccountSecurity();
+  const security = useSecurityOverview();
 
   return (
     <section aria-labelledby={headingId} className="space-y-8">

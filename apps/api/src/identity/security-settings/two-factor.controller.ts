@@ -29,8 +29,8 @@ const WRONG_STATE = {
 } as const;
 
 /** Turning two-factor sign-in on and off, and renewing Recovery codes. */
-@ApiTags('account')
-@Controller('account/two-factor')
+@ApiTags('security')
+@Controller('security/two-factor')
 export class TwoFactorController {
   constructor(private readonly twoFactor: TwoFactorSettings) {}
 
