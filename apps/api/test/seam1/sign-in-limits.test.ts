@@ -1,5 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { accountHolder, securityLogKinds, subjectsTo } from './support/account-security.js';
+import {
+  accountHolder,
+  passwordGivenOnNewDevice,
+  securityLogKinds,
+  subjectsTo,
+  twoFactorUser,
+} from './support/account-security.js';
 import { OmnivaHarness } from './support/omniva-harness.js';
 import { PASSWORD, newEmail } from './support/users.js';
 
@@ -38,6 +44,24 @@ describe('limits on sign-in, sign-up and password reset', () => {
     const notice = await omniva.mail.waitForMessageTo(email, { subject: LOCKED_SUBJECT });
     expect(notice.text).toContain('reset your password');
     expect(await securityLogKinds(user)).toContain('sign-in-locked');
+  });
+
+  it('counts wrong Second factors toward the pause, so knowing the password buys no more guesses', async () => {
+    const { email } = await twoFactorUser(omniva);
+
+    const codes = [];
+    for (let attempt = 0; attempt < WRONG_PASSWORDS_BEFORE_LOCKOUT; attempt += 1) {
+      const device = await passwordGivenOnNewDevice(omniva, email);
+      const { response } = await device.api.POST('/v1/auth/sign-in/second-factor', {
+        body: { method: 'authenticator', code: '000000' },
+      });
+      codes.push(response.status);
+    }
+    const withRightPassword = await guess(email, PASSWORD);
+
+    expect(codes).toEqual(Array(WRONG_PASSWORDS_BEFORE_LOCKOUT).fill(401));
+    expect(withRightPassword.error).toMatchObject({ code: 'SIGN_IN_LOCKED' });
+    await omniva.mail.waitForMessageTo(email, { subject: LOCKED_SUBJECT });
   });
 
   it('lets the user sign in again once the pause is over', async () => {

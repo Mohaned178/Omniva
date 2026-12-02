@@ -31,6 +31,19 @@ describe('Devices and the Security log', () => {
     );
   });
 
+  it('logs a full export in the Security log and emails its user, as the export records it', async () => {
+    const { email, user } = await accountHolder(omniva);
+    const { data: session } = await user.api.GET('/v1/session');
+
+    await omniva.recordFullExport(session?.user.id ?? '', 'Firefox on Windows');
+
+    expect(await securityLogKinds(user)).toContain('full-export-made');
+    const notice = await omniva.mail.waitForMessageTo(email, {
+      subject: 'A full export of your Omniva data was made',
+    });
+    expect(notice.text).toContain('Firefox on Windows');
+  });
+
   it('signs one other Device out', async () => {
     const { email, user } = await accountHolder(omniva);
     const phone = omniva.visitor({ userAgent: CHROME_ON_ANDROID });

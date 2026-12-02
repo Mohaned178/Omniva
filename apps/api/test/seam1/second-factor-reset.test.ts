@@ -88,6 +88,33 @@ describe('Second-factor reset for a user who lost their app and their Recovery c
     expect(await securityLogKinds(holder.user)).toContain('second-factor-reset-started');
   });
 
+  it('completes once the wait is over on a Device that stays signed in, so no past date is announced', async () => {
+    const holder = await twoFactorUser(omniva);
+    await resetStarted(holder);
+
+    omniva.clock.advanceBy(WAIT_MS);
+    const { data: session } = await holder.user.api.GET('/v1/session');
+    const { data: security } = await holder.user.api.GET('/v1/account/security');
+
+    expect(session?.pendingSecondFactorReset).toBeNull();
+    expect(security).toMatchObject({ twoFactor: { isOn: false }, secondFactorReset: null });
+    expect(await securityLogKinds(holder.user)).toContain('second-factor-reset-completed');
+  });
+
+  it('limits how many resets one internet address may ask for', async () => {
+    const holder = await twoFactorUser(omniva);
+    const device = await passwordGivenOnNewDevice(omniva, holder.email);
+
+    const statuses = [];
+    for (let attempt = 0; attempt < 11; attempt += 1) {
+      const { response } = await device.api.POST('/v1/auth/second-factor-reset-request');
+      statuses.push(response.status);
+    }
+
+    expect(statuses.slice(0, 10)).toEqual(Array(10).fill(202));
+    expect(statuses.at(-1)).toBe(429);
+  });
+
   it('is cancelled from any signed-in Device, after which the Second factor is still asked for', async () => {
     const holder = await twoFactorUser(omniva);
     await resetStarted(holder);

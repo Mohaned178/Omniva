@@ -21,6 +21,7 @@ import { KnownDevices } from './known-devices.js';
 import { PasswordRecovery } from './password-recovery.js';
 import { PendingSignIns } from './pending-sign-ins.js';
 import { Reauthentication } from './reauthentication.js';
+import { TwoFactorStatus } from './two-factor-status.js';
 import { SecondFactorResets } from './second-factor-reset/second-factor-resets.js';
 import { SecurityLog } from './security-log/security-log.js';
 import { SessionController } from './session.controller.js';
@@ -64,6 +65,7 @@ import { WorkspaceAccessGuard } from './workspace-access.guard.js';
     SignInRecords,
     SignInLimits,
     Reauthentication,
+    TwoFactorStatus,
     PasswordRecovery,
     SecondFactorResets,
     TwoFactorSettings,
@@ -75,6 +77,8 @@ import { WorkspaceAccessGuard } from './workspace-access.guard.js';
     { provide: APP_GUARD, useClass: SessionGuard },
     { provide: APP_GUARD, useClass: WorkspaceAccessGuard },
   ],
-  exports: [UserEmailAddresses, Reauthentication],
+  // The full export and account deletion confirm with Reauthentication, and the export is
+  // recorded in the Security log and announced (spec A15, A17).
+  exports: [UserEmailAddresses, Reauthentication, SecurityLog],
 })
 export class IdentityModule {}

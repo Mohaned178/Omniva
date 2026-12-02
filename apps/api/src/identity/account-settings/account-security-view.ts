@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { AccountSecurity } from '@omniva/schemas';
 import { SecondFactorResets } from '../second-factor-reset/second-factor-resets.js';
+import { TwoFactorStatus } from '../two-factor-status.js';
 import { PasskeySettings } from './passkey-settings.js';
 import { TwoFactorSettings } from './two-factor-settings.js';
 
@@ -11,14 +12,16 @@ export class AccountSecurityView {
     private readonly twoFactor: TwoFactorSettings,
     private readonly passkeys: PasskeySettings,
     private readonly resets: SecondFactorResets,
+    private readonly status: TwoFactorStatus,
   ) {}
 
   async forUser(userId: string): Promise<AccountSecurity> {
-    const [isOn, recoveryCodesLeft, passkeys, secondFactorReset] = await Promise.all([
-      this.twoFactor.isOn(userId),
+    // First: a reset whose wait is over completes as it is read, turning two-factor off.
+    const secondFactorReset = await this.resets.pendingFor(userId);
+    const [isOn, recoveryCodesLeft, passkeys] = await Promise.all([
+      this.status.isOn(userId),
       this.twoFactor.recoveryCodesLeft(userId),
       this.passkeys.passkeysOf(userId),
-      this.resets.pendingFor(userId),
     ]);
     return { twoFactor: { isOn, recoveryCodesLeft }, passkeys, secondFactorReset };
   }

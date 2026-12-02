@@ -20,6 +20,7 @@ import { PasswordRecovery } from './password-recovery.js';
 import { PendingSignIns } from './pending-sign-ins.js';
 import { Public } from './public.decorator.js';
 import { SecondFactorResets } from './second-factor-reset/second-factor-resets.js';
+import { SignInLimits } from './sign-in-limits.js';
 
 /** Getting back in without a session: a forgotten password, or a lost Second factor. */
 @ApiTags('auth')
@@ -29,6 +30,7 @@ export class AccountRecoveryController {
     private readonly passwords: PasswordRecovery,
     private readonly pendingSignIns: PendingSignIns,
     private readonly resets: SecondFactorResets,
+    private readonly limits: SignInLimits,
   ) {}
 
   @Public()
@@ -83,7 +85,13 @@ export class AccountRecoveryController {
     description: 'The password was not given on this browser first',
     schema: ApiErrorSchema,
   })
+  @ApiZodResponse({
+    status: HttpStatus.TOO_MANY_REQUESTS,
+    description: 'Too many requests from this internet address lately',
+    schema: ApiErrorSchema,
+  })
   async requestSecondFactorReset(@CurrentClient() client: ClientContext): Promise<void> {
+    await this.limits.admitResetRequest(client);
     const userId = this.pendingSignIns.userOf(client.headers);
     if (userId === undefined) throw new SignInNotStarted('Give your password first.');
     await this.resets.request(userId);

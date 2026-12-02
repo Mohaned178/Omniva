@@ -175,6 +175,8 @@ export const SecurityEventKindSchema = z
     'second-factor-reset-started',
     'second-factor-reset-cancelled',
     'second-factor-reset-completed',
+    /** Recorded by the full export (spec L137), which needs Re-authentication too. */
+    'full-export-made',
   ])
   .meta({ id: 'SecurityEventKind' });
 export type SecurityEventKind = z.infer<typeof SecurityEventKindSchema>;

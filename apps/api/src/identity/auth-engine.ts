@@ -28,7 +28,7 @@ export interface AuthEngineDependencies {
   readonly sendPasswordResetLink: (email: string, token: string) => Promise<void>;
   /** Makes sure a user has their personal workspace; safe to call more than once. */
   readonly provisionPersonalWorkspace: (userId: string) => Promise<void>;
-  /** Tells the user their password was reset, once every session of theirs has ended. */
+  /** Signs out what must be signed out after a reset, and tells the user. */
   readonly onPasswordReset: (userId: string) => Promise<void>;
 }
 
@@ -59,8 +59,8 @@ export function createAuthEngine(dependencies: AuthEngineDependencies) {
       maxPasswordLength: MAX_PASSWORD_LENGTH,
       sendResetPassword: ({ user, token }) => dependencies.sendPasswordResetLink(user.email, token),
       resetPasswordTokenExpiresIn: PASSWORD_RESET_LINK_LIFETIME_SECONDS,
-      // Whoever knew the old password is signed out with everyone else (spec A11).
-      revokeSessionsOnPasswordReset: true,
+      // onPasswordReset decides which Devices are signed out (auth-engine.provider.ts).
+      revokeSessionsOnPasswordReset: false,
       onPasswordReset: ({ user }) => dependencies.onPasswordReset(user.id),
     },
     emailVerification: {

@@ -15,7 +15,7 @@ import { useAuthErrorMessage } from './use-auth-error-message';
 
 /**
  * Chooses a new password with the token from the emailed link. It is a POST from the page, so
- * mail scanners that follow links change nothing. Every Device is signed out afterwards.
+ * mail scanners that follow links change nothing.
  */
 export function ResetPasswordForm() {
   const t = useTranslations('auth');

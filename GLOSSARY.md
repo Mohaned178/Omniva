@@ -391,7 +391,7 @@ Proving again who you are, with the password and any Second factor, immediately 
 _Avoid_: Step-up, sudo mode, confirm password
 
 **Sign-in lockout**:
-A temporary refusal of every sign-in to one email address after too many wrong passwords, even with the right one; the user is emailed when it starts.
+A temporary refusal of every sign-in to one email address after too many wrong passwords or Second factors, even with the right one; the user is emailed when it starts.
 _Avoid_: Account lock, ban, suspension
 
 **Member**:

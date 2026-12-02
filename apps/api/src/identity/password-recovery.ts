@@ -20,7 +20,7 @@ export class PasswordRecovery {
 
   /** Emails a reset link, unless the address has had its share of them lately. */
   async requestReset({ email }: PasswordResetRequest, client: ClientContext): Promise<void> {
-    await this.limits.admitPasswordResetRequest(client);
+    await this.limits.admitResetRequest(client);
     if (!(await this.limits.mayEmailResetLink(email))) return;
     await this.engine.api.requestPasswordReset({ body: { email }, headers: client.headers });
   }

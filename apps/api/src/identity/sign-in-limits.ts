@@ -17,10 +17,10 @@ const SIGN_INS_PER_CLIENT: RateLimit = {
   windowSeconds: FIFTEEN_MINUTES,
 };
 /**
- * Wrong passwords for one address before its Sign-in lockout (GLOSSARY.md), which lasts the
+ * Wrong passwords and Second factors for one address before its Sign-in lockout (GLOSSARY.md), which lasts the
  * rest of the window: guesses spread over many internet addresses still stop.
  */
-const WRONG_PASSWORDS_PER_ADDRESS: RateLimit = {
+const FAILED_SIGN_INS_PER_ADDRESS: RateLimit = {
   name: 'sign-in-wrong-password',
   limit: 5,
   windowSeconds: FIFTEEN_MINUTES,
@@ -70,7 +70,8 @@ export class SignInLimits {
     await this.admitClient(SIGN_UPS_PER_CLIENT, client);
   }
 
-  async admitPasswordResetRequest(client: ClientContext): Promise<void> {
+  /** A request for a password reset or a Second-factor reset, from one internet address. */
+  async admitResetRequest(client: ClientContext): Promise<void> {
     await this.admitClient(RESET_REQUESTS_PER_CLIENT, client);
   }
 
@@ -85,18 +86,19 @@ export class SignInLimits {
 
   /** Refuses any sign-in to an address while its Sign-in lockout lasts. */
   async refuseWhileLocked(email: string): Promise<void> {
-    if (await this.limiter.hasReached(WRONG_PASSWORDS_PER_ADDRESS, mailbox(email))) {
-      throw new SignInLocked('Sign-in is paused for a while after too many wrong passwords.');
+    if (await this.limiter.hasReached(FAILED_SIGN_INS_PER_ADDRESS, mailbox(email))) {
+      throw new SignInLocked('Sign-in is paused for a while after too many failed attempts.');
     }
   }
 
   /**
-   * Counts a wrong password for the address. The one that starts a Sign-in lockout is
-   * announced to the address's user, if it has one, once per lockout.
+   * Counts a wrong password, or a wrong Second factor after the right password, for the
+   * address. The one that starts a Sign-in lockout is announced to the address's user, if it
+   * has one, once per lockout.
    */
-  async countWrongPassword(email: string, client: ClientContext): Promise<void> {
-    const wrong = await this.limiter.count(WRONG_PASSWORDS_PER_ADDRESS, mailbox(email));
-    if (wrong !== WRONG_PASSWORDS_PER_ADDRESS.limit) return;
+  async countFailedSignIn(email: string, client: ClientContext): Promise<void> {
+    const wrong = await this.limiter.count(FAILED_SIGN_INS_PER_ADDRESS, mailbox(email));
+    if (wrong !== FAILED_SIGN_INS_PER_ADDRESS.limit) return;
     const owner = await this.addresses.ownerOf(email);
     if (owner === undefined) return;
     await this.securityLog.record(owner.userId, {

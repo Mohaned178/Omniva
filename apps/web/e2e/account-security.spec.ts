@@ -55,7 +55,7 @@ test.describe('Account security', () => {
     await expect(page).toHaveURL(/\/app$/);
   });
 
-  test('a user who forgot their password resets it from an emailed link, and every Device is signed out', async ({
+  test('a user who forgot their password resets it from an emailed link, then signs in with the new one', async ({
     page,
   }) => {
     const email = await signUpAndEnterApp(page);

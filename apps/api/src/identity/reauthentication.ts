@@ -1,12 +1,12 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { Reauthentication as Proof, SecondFactorProof } from '@omniva/schemas';
 import { isAPIError } from 'better-auth/api';
-import { DatabaseClient } from '../platform/database/database-client.js';
 import { AUTH_ENGINE, type AuthEngine } from './auth-engine.js';
 import type { SignedInUser } from './authentication.js';
 import type { ClientContext } from './client-context.js';
 import { ReauthenticationFailed } from './errors/reauthentication-failed.js';
 import { SignInLimits } from './sign-in-limits.js';
+import { TwoFactorStatus } from './two-factor-status.js';
 
 /**
  * Re-authentication (GLOSSARY.md; spec A14): before a sensitive change, the signed-in user
@@ -18,7 +18,7 @@ import { SignInLimits } from './sign-in-limits.js';
 export class Reauthentication {
   constructor(
     @Inject(AUTH_ENGINE) private readonly engine: AuthEngine,
-    private readonly database: DatabaseClient,
+    private readonly twoFactor: TwoFactorStatus,
     private readonly limits: SignInLimits,
   ) {}
 
@@ -32,7 +32,7 @@ export class Reauthentication {
       }),
     );
     if (!isPasswordRight) throw failed();
-    if (!(await this.hasTwoFactor(user.userId))) return;
+    if (!(await this.twoFactor.isOn(user.userId))) return;
     if (proof.secondFactor === undefined) throw failed();
     if (!(await this.isSecondFactorRight(proof.secondFactor, client))) throw failed();
   }
@@ -46,14 +46,6 @@ export class Reauthentication {
         ? this.engine.api.verifyTOTP({ body: { code }, headers })
         : this.engine.api.verifyBackupCode({ body: { code, disableSession: true }, headers }),
     );
-  }
-
-  private async hasTwoFactor(userId: string): Promise<boolean> {
-    const user = await this.database.user.findUnique({
-      where: { id: userId },
-      select: { twoFactorEnabled: true },
-    });
-    return user?.twoFactorEnabled === true;
   }
 
   /** Better Auth answers a wrong password or code with an error; anything else is a fault. */

@@ -111,7 +111,10 @@ export class SecondFactorResets {
     if (!cancelled) throw invalidLink();
   }
 
-  /** The reset waiting to complete, which every Device announces. */
+  /**
+   * The reset waiting to complete, which every Device announces. One whose wait is over
+   * completes now, so no Device announces a time already past.
+   */
   async pendingFor(userId: string): Promise<SecondFactorResetWait | null> {
     const waiting = await this.database.$scopedTransaction({ userId }, (transaction) =>
       transaction.secondFactorReset.findFirst({
@@ -119,14 +122,20 @@ export class SecondFactorResets {
         select: { completesAt: true },
       }),
     );
-    return waiting?.completesAt ? { completesAt: waiting.completesAt.toISOString() } : null;
+    if (!waiting?.completesAt) return null;
+    if (waiting.completesAt <= this.clock.now()) {
+      await this.completeIfDue(userId);
+      return null;
+    }
+    return { completesAt: waiting.completesAt.toISOString() };
   }
 
   /**
    * Completes the user's reset if its wait is over, turning two-factor sign-in off; true if it
-   * did. Called when the user signs in with their password, so the reset takes effect then.
+   * did. Called when the user signs in with their password, or when a signed-in Device looks
+   * at the reset, so the reset takes effect then; `device` is where, when it was a sign-in.
    */
-  async completeIfDue(userId: string, device: string): Promise<boolean> {
+  async completeIfDue(userId: string, device?: string): Promise<boolean> {
     const now = this.clock.now();
     return this.database.$scopedTransaction({ userId }, async (transaction) => {
       const { count } = await transaction.secondFactorReset.updateMany({
@@ -139,7 +148,7 @@ export class SecondFactorResets {
       await transaction.user.update({ where: { id: userId }, data: { twoFactorEnabled: false } });
       await this.securityLog.recordWithin(transaction, userId, {
         kind: 'second-factor-reset-completed',
-        device,
+        ...(device !== undefined && { device }),
         notice: {},
       });
       return true;

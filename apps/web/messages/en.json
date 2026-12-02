@@ -203,7 +203,7 @@
       "emailNotVerified": "Verify your email address first. We’ve sent you a new link.",
       "untrustedOrigin": "Open Omniva from its own address and try again.",
       "unexpected": "Something went wrong on our side. Try again in a moment.",
-      "signInLocked": "Sign-in to this account is paused for a few minutes after several wrong passwords. Try again later, or reset your password.",
+      "signInLocked": "Sign-in to this account is paused for a few minutes after several wrong passwords or codes. Try again later, or reset your password.",
       "tooManyAttempts": "That was tried too many times. Wait a few minutes and try again.",
       "invalidSecondFactor": "That code didn’t work. Check it and try again.",
       "signInNotStarted": "Your sign-in timed out. Start again with your email address and password.",
@@ -280,7 +280,7 @@
       "newPassword": "New password",
       "submit": "Save the new password",
       "doneHeading": "Your password is changed",
-      "doneBody": "Every device was signed out. Sign in with your new password.",
+      "doneBody": "Sign in with your new password.",
       "signInLink": "Sign in",
       "newLink": "Need a new link?"
     },
@@ -1457,7 +1457,7 @@
       "heading": "Security log",
       "events": {
         "signed-in": "Signed in",
-        "sign-in-locked": "Sign-in paused after wrong passwords",
+        "sign-in-locked": "Sign-in paused after failed attempts",
         "device-signed-out": "A device was signed out",
         "other-devices-signed-out": "Other devices were signed out",
         "password-changed": "Password changed",
@@ -1471,7 +1471,8 @@
         "passkey-removed": "Passkey removed",
         "second-factor-reset-started": "Two-factor reset started",
         "second-factor-reset-cancelled": "Two-factor reset cancelled",
-        "second-factor-reset-completed": "Two-factor reset completed"
+        "second-factor-reset-completed": "Two-factor reset completed",
+        "full-export-made": "Full export made"
       }
     },
     "resetNotice": {

@@ -29,6 +29,7 @@ import { RECORD_CHANGE_QUEUE } from '../../../src/records/change-notifications/r
 import { ReminderDueCheck } from '../../../src/reminders/reminder-due-check.js';
 import { ReminderReconciliation } from '../../../src/reminders/reminder-reconciliation.js';
 import { ScopedDatabase } from '../../../src/platform/database/scoped-database.js';
+import { SecurityLog } from '../../../src/identity/security-log/security-log.js';
 import { WorkspaceKeys } from '../../../src/platform/encryption/workspace-keys.js';
 import { WorkerModule } from '../../../src/worker.module.js';
 import { ControllableClock } from './controllable-clock.js';
@@ -190,6 +191,13 @@ export class OmnivaHarness {
    */
   async queueFileScanAgain(job: FileScanJob): Promise<void> {
     await this.apiApp.get(JobQueue).send(FILE_SCAN_QUEUE, job);
+  }
+
+  /** Records a full export in the user's Security log and announces it, as the export does. */
+  async recordFullExport(userId: string, device: string): Promise<void> {
+    await this.apiApp
+      .get(SecurityLog)
+      .record(userId, { kind: 'full-export-made', device, notice: {} });
   }
 
   /** The API's own database connection with no scope at all, as a forgetful query would use it. */

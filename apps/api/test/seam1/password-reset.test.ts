@@ -81,8 +81,33 @@ describe('password reset by email link', () => {
 
     await expect.poll(() => subjectsTo(omniva, email)).toContain('Your Omniva password was reset');
     expect(await securityLogKinds(signedInAgain)).toContain('password-reset');
-    // A reset signs every Device out: whoever knew the old password is out too.
+    // Without two-factor sign-in, a reset signs every Device out: whoever knew the old
+    // password is out too.
     expect((await user.api.GET('/v1/session')).response.status).toBe(401);
+  });
+
+  it('keeps a two-factor user’s Devices signed in, so a Second-factor reset begun from the inbox alone is seen and stopped there', async () => {
+    const holder = await twoFactorUser(omniva);
+    // Someone with only the inbox resets the password, then asks to reset the second factor.
+    await omniva.visitor().api.POST('/v1/auth/password-reset-request', {
+      body: { email: holder.email },
+    });
+    const token = await tokenInEmail(omniva, holder.email, RESET_LINK);
+    await omniva.visitor().api.POST('/v1/auth/password-reset', {
+      body: { token, password: NEW_PASSWORD },
+    });
+    const intruder = await passwordGivenOnNewDevice(omniva, holder.email, NEW_PASSWORD);
+    await intruder.api.POST('/v1/auth/second-factor-reset-request');
+    const confirmation = await tokenInEmail(omniva, holder.email, 'Confirm your two-factor reset');
+    await omniva.visitor().api.POST('/v1/auth/second-factor-reset/confirmation', {
+      body: { token: confirmation },
+    });
+
+    const { data: session } = await holder.user.api.GET('/v1/session');
+    const cancelled = await holder.user.api.POST('/v1/account/second-factor-reset/cancellation');
+
+    expect(session?.pendingSecondFactorReset).not.toBeNull();
+    expect(cancelled.response.status).toBe(204);
   });
 
   it('refuses a reset link that was used already or is not genuine', async () => {

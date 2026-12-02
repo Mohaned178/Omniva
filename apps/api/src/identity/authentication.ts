@@ -153,15 +153,22 @@ export class Authentication {
   ): Promise<SessionCookies> {
     await this.limits.admitSignIn(client);
     const { headers } = client;
+    // Whose password this browser gave: a wrong code counts toward their Sign-in lockout, so
+    // knowing the password buys no more guesses than not knowing it.
+    const pendingUserId = this.pendingSignIns.userOf(headers);
+    const email =
+      pendingUserId === undefined ? undefined : await this.addresses.addressOf(pendingUserId);
+    if (email !== undefined) await this.limits.refuseWhileLocked(email);
     const verify = () =>
       method === 'authenticator'
         ? this.engine.api.verifyTOTP({ body: { code }, headers, returnHeaders: true })
         : this.engine.api.verifyBackupCode({ body: { code }, headers, returnHeaders: true });
-    const result = await verify().catch((error: unknown) => {
+    const result = await verify().catch(async (error: unknown) => {
       if (!isAPIError(error)) throw error;
       if (SIGN_IN_NOT_STARTED_CODES.has(String(error.body?.code))) {
         throw new SignInNotStarted('Give your password again to sign in.');
       }
+      if (email !== undefined) await this.limits.countFailedSignIn(email, client);
       throw new InvalidSecondFactor('That code is not right.');
     });
     const userId = result.response.user.id;
@@ -239,7 +246,7 @@ export class Authentication {
           throw new EmailNotVerified('Verify the email address first; a new link has been sent.');
         }
         if (error.body?.code === WRONG_PASSWORD_CODE) {
-          await this.limits.countWrongPassword(email, client);
+          await this.limits.countFailedSignIn(email, client);
         }
         throw new InvalidCredentials('The email address or password is not right.');
       });

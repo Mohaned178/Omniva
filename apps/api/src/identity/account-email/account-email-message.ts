@@ -52,8 +52,9 @@ const NOTICES: Readonly<Record<NotifiedEvent, NoticeWording>> = {
   'sign-in-locked': {
     subject: 'Sign-in to your Omniva account is paused',
     lines: (_notice, links) => [
-      'Someone entered the wrong password for your Omniva account several times, so signing in to it is paused for up to 15 minutes.',
+      'Someone entered a wrong password or sign-in code for your Omniva account several times, so signing in to it is paused for up to 15 minutes.',
       `If you have forgotten your password, reset your password at ${links.to(FORGOT_PASSWORD_PATH)} once the pause is over.`,
+      'If it wasn’t you and a sign-in code was wrong, someone knows your password: change it.',
     ],
   },
   'password-changed': {
@@ -65,7 +66,8 @@ const NOTICES: Readonly<Record<NotifiedEvent, NoticeWording>> = {
   'password-reset': {
     subject: 'Your Omniva password was reset',
     lines: (notice) => [
-      `The password for your Omniva account was reset with an emailed link on ${timeOf(notice)}. Every Device was signed out.`,
+      `The password for your Omniva account was reset with an emailed link on ${timeOf(notice)}.`,
+      'If it wasn’t you, someone can read your email: secure your email account, then reset your Omniva password again.',
     ],
   },
   'email-changed': {
@@ -105,6 +107,13 @@ const NOTICES: Readonly<Record<NotifiedEvent, NoticeWording>> = {
   'passkey-removed': {
     subject: 'A passkey was removed from your Omniva account',
     lines: (notice) => [`A passkey was removed on ${timeOf(notice)}. It no longer signs in.`],
+  },
+  'full-export-made': {
+    subject: 'A full export of your Omniva data was made',
+    lines: (notice) => [
+      `A full export of everything in your Omniva account was made from ${deviceOf(notice)} on ${timeOf(notice)}.`,
+      'If it wasn’t you, change your password and sign out your other Devices in Settings.',
+    ],
   },
   'second-factor-reset-started': {
     subject: 'Two-factor sign-in will be turned off in 72 hours',

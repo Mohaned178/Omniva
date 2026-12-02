@@ -15,6 +15,7 @@ import { TwoFactorNotOn } from '../errors/two-factor-not-on.js';
 import { Reauthentication } from '../reauthentication.js';
 import { SecurityLog } from '../security-log/security-log.js';
 import { SessionLookupCache } from '../session-lookup-cache.js';
+import { TwoFactorStatus } from '../two-factor-status.js';
 
 /**
  * Two-factor sign-in with an authenticator app and Recovery codes (spec A10). It is turned on
@@ -29,6 +30,7 @@ export class TwoFactorSettings {
     private readonly reauthentication: Reauthentication,
     private readonly securityLog: SecurityLog,
     private readonly sessions: SessionLookupCache,
+    private readonly status: TwoFactorStatus,
   ) {}
 
   /** A new key for the app and new Recovery codes; nothing changes until the app confirms. */
@@ -38,7 +40,7 @@ export class TwoFactorSettings {
     client: ClientContext,
   ): Promise<TwoFactorSetup> {
     await this.reauthentication.confirm(user, proof, client);
-    if (await this.isOn(user.userId)) throw alreadyOn();
+    if (await this.status.isOn(user.userId)) throw alreadyOn();
     const setup = await this.engine.api.enableTwoFactor({
       body: { password: proof.password },
       headers: client.headers,
@@ -50,7 +52,7 @@ export class TwoFactorSettings {
 
   /** Turns two-factor sign-in on once the app's code matches the key just set up. */
   async confirm(user: SignedInUser, code: string, client: ClientContext): Promise<SessionCookies> {
-    if (await this.isOn(user.userId)) throw alreadyOn();
+    if (await this.status.isOn(user.userId)) throw alreadyOn();
     const result = await this.engine.api
       .verifyTOTP({ body: { code }, headers: client.headers, returnHeaders: true })
       .catch((error: unknown) => {
@@ -77,7 +79,7 @@ export class TwoFactorSettings {
     client: ClientContext,
   ): Promise<RecoveryCodes> {
     await this.reauthentication.confirm(user, proof, client);
-    if (!(await this.isOn(user.userId))) throw notOn();
+    if (!(await this.status.isOn(user.userId))) throw notOn();
     const { backupCodes } = await this.engine.api.generateBackupCodes({
       body: { password: proof.password },
       headers: client.headers,
@@ -96,7 +98,7 @@ export class TwoFactorSettings {
     client: ClientContext,
   ): Promise<SessionCookies> {
     await this.reauthentication.confirm(user, proof, client);
-    if (!(await this.isOn(user.userId))) throw notOn();
+    if (!(await this.status.isOn(user.userId))) throw notOn();
     const result = await this.engine.api.disableTwoFactor({
       body: { password: proof.password },
       headers: client.headers,
@@ -113,17 +115,9 @@ export class TwoFactorSettings {
 
   /** How many Recovery codes the user has left; none while two-factor sign-in is off. */
   async recoveryCodesLeft(userId: string): Promise<number> {
-    if (!(await this.isOn(userId))) return 0;
+    if (!(await this.status.isOn(userId))) return 0;
     const { backupCodes } = await this.engine.api.viewBackupCodes({ body: { userId } });
     return backupCodes.length;
-  }
-
-  async isOn(userId: string): Promise<boolean> {
-    const user = await this.database.user.findUnique({
-      where: { id: userId },
-      select: { twoFactorEnabled: true },
-    });
-    return user?.twoFactorEnabled === true;
   }
 }
 
