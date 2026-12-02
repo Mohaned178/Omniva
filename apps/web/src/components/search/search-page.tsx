@@ -4,7 +4,7 @@ import type { SearchHit, SearchQuery, SmartView } from '@omniva/schemas';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { type FormEvent, useState } from 'react';
+import { type SyntheticEvent, useState } from 'react';
 import { useTypeWording } from '@/components/records/use-type-wording';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -47,7 +47,7 @@ function SearchForm({ initialText }: { readonly initialText: string }) {
   const router = useRouter();
   const [text, setText] = useState(initialText);
 
-  function run(event: FormEvent): void {
+  function run(event: SyntheticEvent): void {
     event.preventDefault();
     if (text.trim() !== '') router.push(searchPath({ q: text.trim() }));
   }
@@ -59,7 +59,9 @@ function SearchForm({ initialText }: { readonly initialText: string }) {
           label={t('label')}
           type="search"
           value={text}
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => {
+            setText(event.target.value);
+          }}
         />
       </div>
       <Button type="submit">{t('run')}</Button>
@@ -78,7 +80,13 @@ function SavedSearches() {
       <h2 className="text-lg font-medium">{t('saved.heading')}</h2>
       <ul aria-label={t('saved.listLabel')} className="flex flex-wrap gap-3">
         {views.data.map((view) => (
-          <SavedSearch key={view.id} view={view} onDelete={() => remove.mutate(view.id)} />
+          <SavedSearch
+            key={view.id}
+            view={view}
+            onDelete={() => {
+              remove.mutate(view.id);
+            }}
+          />
         ))}
       </ul>
     </div>
@@ -148,10 +156,17 @@ function SaveSearch({ query }: { readonly query: SearchQuery }) {
   const save = useSaveSmartView();
   const [name, setName] = useState('');
 
-  function submit(event: FormEvent): void {
+  function submit(event: SyntheticEvent): void {
     event.preventDefault();
     if (name.trim() === '') return;
-    save.mutate({ name: name.trim(), query }, { onSuccess: () => setName('') });
+    save.mutate(
+      { name: name.trim(), query },
+      {
+        onSuccess: () => {
+          setName('');
+        },
+      },
+    );
   }
 
   return (
@@ -162,7 +177,9 @@ function SaveSearch({ query }: { readonly query: SearchQuery }) {
           hint={t('save.hint')}
           value={name}
           maxLength={60}
-          onChange={(event) => setName(event.target.value)}
+          onChange={(event) => {
+            setName(event.target.value);
+          }}
         />
       </div>
       <Button type="submit" variant="outline" disabled={save.isPending}>

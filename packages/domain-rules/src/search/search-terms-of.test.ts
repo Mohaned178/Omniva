@@ -23,7 +23,10 @@ describe('the words a search looks for', () => {
   });
 
   it('stop at a few words, so one question stays cheap', () => {
-    const typed = Array.from({ length: MAX_SEARCH_TERMS + 5 }, (_, index) => `word${index}`);
+    const typed = Array.from(
+      { length: MAX_SEARCH_TERMS + 5 },
+      (_, index) => `word${String(index)}`,
+    );
     expect(searchTermsOf(typed.join(' '))).toHaveLength(MAX_SEARCH_TERMS);
   });
 });
