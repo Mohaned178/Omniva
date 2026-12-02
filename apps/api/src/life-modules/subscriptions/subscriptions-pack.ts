@@ -53,7 +53,7 @@ export const SUBSCRIPTIONS_PACK: readonly TypeDefinition[] = [
   renewingObligation('subscription', [{ key: 'provider', kind: 'text' }]),
   renewingObligation('insurance_policy', [
     { key: 'insurer', kind: 'text' },
-    { key: 'policyNumber', kind: 'text' },
+    { key: 'policyNumber', kind: 'text', isSensitive: true },
   ]),
   renewingObligation('membership', [
     { key: 'organisation', kind: 'text' },

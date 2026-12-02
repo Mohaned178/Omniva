@@ -28,7 +28,16 @@ export type ChangedValue = z.infer<typeof ChangedValueSchema>;
  * the record, so deleting the record takes it away (ADR 0004).
  */
 export const FieldChangeSchema = z
-  .object({ field: z.string(), before: ChangedValueSchema, after: ChangedValueSchema })
+  .object({
+    field: z.string(),
+    before: ChangedValueSchema,
+    after: ChangedValueSchema,
+    /**
+     * True for a Sensitive field (GLOSSARY.md): the change is named, but what it held before
+     * and after is kept off the timeline, so both are null (ADR 0013).
+     */
+    isWithheld: z.literal(true).optional(),
+  })
   .meta({ id: 'FieldChange' });
 export type FieldChange = z.infer<typeof FieldChangeSchema>;
 

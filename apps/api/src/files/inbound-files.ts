@@ -4,7 +4,7 @@ import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { Clock } from '../platform/clock/clock.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
 import { JobQueue } from '../platform/jobs/job-queue.js';
-import { FileStorage } from '../platform/storage/file-storage.js';
+import { EncryptedFileStorage } from '../platform/storage/encrypted-file-storage.js';
 import { fileSizeLimitBytes } from './file-size-limit.js';
 import { newObjectKey } from './new-object-key.js';
 import { FILE_SCAN_QUEUE, type FileScanJob } from './scan/file-scan-queue.js';
@@ -37,7 +37,7 @@ export interface StoredEmailAttachment {
 @Injectable()
 export class InboundFiles {
   constructor(
-    private readonly storage: FileStorage,
+    private readonly storage: EncryptedFileStorage,
     private readonly jobs: JobQueue,
     private readonly clock: Clock,
   ) {}
@@ -47,11 +47,11 @@ export class InboundFiles {
     return sizeBytes <= fileSizeLimitBytes();
   }
 
-  /** Puts the bytes in storage under a random key, apart from the database. */
+  /** Puts the bytes, encrypted, in storage under a random key, apart from the database. */
   async store(workspaceId: string, attachment: EmailAttachment): Promise<StoredEmailAttachment> {
     const objectKey = newObjectKey(workspaceId);
     const sizeBytes = attachment.content.length;
-    await this.storage.put(objectKey, Readable.from(attachment.content), sizeBytes);
+    await this.storage.put(workspaceId, objectKey, Readable.from(attachment.content), sizeBytes);
     return {
       objectKey,
       sizeBytes,

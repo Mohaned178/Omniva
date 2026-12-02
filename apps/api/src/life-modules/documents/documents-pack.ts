@@ -26,7 +26,7 @@ function expiringDocument(
 function identityDocument(key: string): TypeDefinition {
   return {
     ...expiringDocument(key, IDENTITY_DOCUMENT_REMINDER_DAYS, [
-      { key: 'documentNumber', kind: 'text' },
+      { key: 'documentNumber', kind: 'text', isSensitive: true },
       { key: 'issuingCountry', kind: 'text' },
     ]),
     alsoShownIn: ['social'],

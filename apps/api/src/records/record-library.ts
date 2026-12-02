@@ -4,7 +4,8 @@ import type { LifeModule, RecordHistory, RecordListQuery, RecordView } from '@om
 import { ActivityTimeline } from '../history/activity-timeline.js';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
-import { STORED_RECORD_SELECT, storedRecordOf, toRecordView } from './stored-record.js';
+import { RecordViews } from './record-views.js';
+import { STORED_RECORD_SELECT, storedRecordOf } from './stored-record.js';
 import { TypeCatalog } from './type-catalog.js';
 
 /** The records a module shows: those at home in it and those of Types it also shows. */
@@ -19,6 +20,7 @@ export class RecordLibrary {
     private readonly database: ScopedDatabase,
     private readonly timeline: ActivityTimeline,
     private readonly types: TypeCatalog,
+    private readonly views: RecordViews,
   ) {}
 
   /**
@@ -27,8 +29,8 @@ export class RecordLibrary {
    * those of every module; with a tag, only the records carrying it.
    */
   async list(access: WorkspaceAccess, query: RecordListQuery): Promise<readonly RecordView[]> {
-    const records = await this.database.$scopedTransaction(access, (transaction) =>
-      transaction.record.findMany({
+    return this.database.$scopedTransaction(access, async (transaction) => {
+      const records = await transaction.record.findMany({
         where: {
           workspaceId: access.workspaceId,
           ...(query.module !== undefined && { OR: recordsShownIn(query.module, this.types) }),
@@ -37,9 +39,9 @@ export class RecordLibrary {
         },
         orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
         select: STORED_RECORD_SELECT,
-      }),
-    );
-    return records.map(toRecordView);
+      });
+      return this.views.allOf(transaction, access.workspaceId, records);
+    });
   }
 
   /** The record's own changes on the Activity Timeline, oldest first. */
@@ -52,9 +54,12 @@ export class RecordLibrary {
   }
 
   async get(access: WorkspaceAccess, recordId: string): Promise<RecordView> {
-    const record = await this.database.$scopedTransaction(access, (transaction) =>
-      storedRecordOf(transaction, access, recordId),
+    return this.database.$scopedTransaction(access, async (transaction) =>
+      this.views.of(
+        transaction,
+        access.workspaceId,
+        await storedRecordOf(transaction, access, recordId),
+      ),
     );
-    return toRecordView(record);
   }
 }

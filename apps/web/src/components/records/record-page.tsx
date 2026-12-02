@@ -355,11 +355,13 @@ function RecordHistoryList({ record }: { readonly record: RecordView }) {
               {entry.changes.map((change) => (
                 // Not list items, so the history stays one item per change.
                 <span key={change.field} className="text-muted-foreground ms-4 block text-sm">
-                  {t('history.change', {
-                    field: labelOf(change.field),
-                    before: valueOf(change.field, change.before),
-                    after: valueOf(change.field, change.after),
-                  })}
+                  {change.isWithheld === true
+                    ? t('history.changeWithheld', { field: labelOf(change.field) })
+                    : t('history.change', {
+                        field: labelOf(change.field),
+                        before: valueOf(change.field, change.before),
+                        after: valueOf(change.field, change.after),
+                      })}
                 </span>
               ))}
             </li>

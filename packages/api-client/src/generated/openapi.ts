@@ -304,7 +304,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A short-lived signed link that saves an available file */
+        /** A short-lived link that saves an available file, for the signed-in member */
         get: operations["getFileDownloadLink"];
         put?: never;
         post?: never;
@@ -321,8 +321,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A short-lived signed link that shows an available image or PDF in the page */
+        /** A short-lived link that shows an available image or PDF in the page */
         get: operations["getFilePreviewLink"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/files/{fileId}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The bytes of an available file, decrypted, through a link from download-link or preview-link */
+        get: operations["getFileContent"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1237,6 +1254,8 @@ export interface components {
             field: string;
             before: string | number | string[] | (null);
             after: string | number | string[] | (null);
+            /** @enum {boolean} */
+            isWithheld?: true;
         };
         ActivityEntry: {
             id: string;
@@ -1306,6 +1325,7 @@ export interface components {
             /** @enum {string} */
             kind: "text" | "number" | "date" | "datetime";
             label?: string;
+            isSensitive?: boolean;
         };
         ReminderRule: {
             keyDateField: components["schemas"]["FieldKey"];
@@ -2835,6 +2855,82 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getFileContent: {
+        parameters: {
+            query: {
+                signature: string;
+                expires: number;
+                disposition: "inline" | "attachment";
+            };
+            header?: never;
+            path: {
+                fileId: components["schemas"]["FileId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file’s bytes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            /** @description The file is neither an image nor a PDF, so cannot be shown in the page */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The link has expired, or was altered or made for another file */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": components["schemas"]["ApiError"];
+                };
+            };
+            /**
+             * @description No such file in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The file is still being scanned, or the scan found malware */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The workspace’s data has been deleted */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": components["schemas"]["ApiError"];
                 };
             };
         };

@@ -347,6 +347,7 @@
       "heading": "History",
       "nothing": "nothing",
       "change": "{field}: {before} → {after}",
+      "changeWithheld": "{field} changed. It is stored with extra protection, so history doesn’t keep it.",
       "field": {
         "title": "Name",
         "tags": "Tags",

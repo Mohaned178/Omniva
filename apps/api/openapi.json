@@ -1356,7 +1356,7 @@
             }
           }
         },
-        "summary": "A short-lived signed link that saves an available file",
+        "summary": "A short-lived link that saves an available file, for the signed-in member",
         "tags": [
           "files"
         ],
@@ -1434,7 +1434,134 @@
             }
           }
         },
-        "summary": "A short-lived signed link that shows an available image or PDF in the page",
+        "summary": "A short-lived link that shows an available image or PDF in the page",
+        "tags": [
+          "files"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/files/{fileId}/content": {
+      "get": {
+        "operationId": "getFileContent",
+        "parameters": [
+          {
+            "name": "fileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/FileId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "signature",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expires",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "disposition",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "inline",
+                "attachment"
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file’s bytes",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The file is neither an image nor a PDF, so cannot be shown in the page",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The link has expired, or was altered or made for another file",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such file in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The file is still being scanned, or the scan found malware",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The workspace’s data has been deleted",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The bytes of an available file, decrypted, through a link from download-link or preview-link",
         "tags": [
           "files"
         ],
@@ -5150,6 +5277,12 @@
                 ]
               }
             ]
+          },
+          "isWithheld": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
           }
         },
         "required": [
@@ -5475,6 +5608,9 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 60
+          },
+          "isSensitive": {
+            "type": "boolean"
           }
         },
         "required": [

@@ -15,6 +15,10 @@ const DEFAULT_EMAIL_INTAKE_DOMAIN = 'inbox.omniva.local';
 const DEFAULT_EXCHANGE_RATES_URL = 'https://api.frankfurter.dev/v2/rates';
 /** MinIO ignores the region and R2 wants `auto`; the S3 client only needs some value. */
 const DEFAULT_FILE_STORAGE_REGION = 'auto';
+/** AWS KMS holds the master key in Frankfurt (ADR 0017). */
+const DEFAULT_KMS_REGION = 'eu-central-1';
+/** A master key for AES-256: 32 bytes. */
+const MASTER_KEY_BYTES = 32;
 
 const EnvironmentSchema = z
   .object({
@@ -57,11 +61,6 @@ const EnvironmentSchema = z
     EMAIL_INTAKE_DOMAIN: z.string().min(1).optional(),
     /** The S3-compatible object storage uploaded files live in: MinIO locally, R2 in production. */
     FILE_STORAGE_ENDPOINT: z.url(),
-    /**
-     * The address browsers reach the storage at, when it differs from the one the API and worker
-     * use. Signed links are made for this one.
-     */
-    FILE_STORAGE_PUBLIC_ENDPOINT: z.url().optional(),
     FILE_STORAGE_REGION: z.string().min(1).default(DEFAULT_FILE_STORAGE_REGION),
     FILE_STORAGE_BUCKET: z.string().min(1),
     FILE_STORAGE_ACCESS_KEY_ID: z.string().min(1),
@@ -69,6 +68,19 @@ const EnvironmentSchema = z
     /** The ClamAV daemon the worker scans uploaded files with. */
     CLAMAV_HOST: z.string().min(1),
     CLAMAV_PORT: z.coerce.number().int().min(1).max(65_535).default(DEFAULT_CLAMAV_PORT),
+    /**
+     * The AWS KMS master key that protects every Workspace key (ADR 0013): its id, ARN or alias.
+     * Unset, the local fake below holds the master key instead.
+     */
+    KMS_KEY_ID: z.string().min(1).optional(),
+    KMS_REGION: z.string().min(1).default(DEFAULT_KMS_REGION),
+    /** The development and test master key, base64; never used where KMS_KEY_ID is set. */
+    LOCAL_MASTER_KEY: z
+      .base64()
+      .refine((value) => Buffer.from(value, 'base64').length === MASTER_KEY_BYTES, {
+        error: `must be ${String(MASTER_KEY_BYTES)} bytes`,
+      })
+      .optional(),
     /** Where the worker fetches published exchange rates from; the rates are not personal data. */
     EXCHANGE_RATES_URL: z.url().default(DEFAULT_EXCHANGE_RATES_URL),
   })
@@ -81,6 +93,23 @@ const EnvironmentSchema = z
   )
   // Forwarding addresses are made at this domain; the local default would hand out addresses
   // no mail provider delivers.
+  .refine(
+    ({ KMS_KEY_ID, LOCAL_MASTER_KEY }) =>
+      KMS_KEY_ID !== undefined || LOCAL_MASTER_KEY !== undefined,
+    {
+      path: ['LOCAL_MASTER_KEY'],
+      error: 'must be set when KMS_KEY_ID is not',
+    },
+  )
+  // A deployment keeps its master key in the managed key service, never in its environment
+  // (ADR 0013).
+  .refine(
+    ({ COOKIE_DOMAIN, KMS_KEY_ID }) => COOKIE_DOMAIN === undefined || KMS_KEY_ID !== undefined,
+    {
+      path: ['KMS_KEY_ID'],
+      error: 'must be set when COOKIE_DOMAIN is set',
+    },
+  )
   .refine(
     ({ COOKIE_DOMAIN, EMAIL_INTAKE_DOMAIN }) =>
       COOKIE_DOMAIN === undefined || EMAIL_INTAKE_DOMAIN !== undefined,
@@ -107,6 +136,7 @@ export abstract class AppConfig {
   abstract readonly emailIntakeSigningKey: string | undefined;
   abstract readonly emailIntakeDomain: string;
   abstract readonly fileStorage: FileStorageConfig;
+  abstract readonly keyService: KeyServiceConfig;
   abstract readonly clamav: { readonly host: string; readonly port: number };
   abstract readonly exchangeRatesUrl: string;
 }
@@ -114,13 +144,16 @@ export abstract class AppConfig {
 /** Where uploaded files are kept, and the credentials the API and worker reach it with. */
 export interface FileStorageConfig {
   readonly endpoint: string;
-  /** What signed links point at; the endpoint itself when browsers reach the storage there. */
-  readonly publicEndpoint: string;
   readonly region: string;
   readonly bucket: string;
   readonly accessKeyId: string;
   readonly secretAccessKey: string;
 }
+
+/** Which key service holds the master key (ADR 0013), and how to reach it. */
+export type KeyServiceConfig =
+  | { readonly kind: 'aws-kms'; readonly keyId: string; readonly region: string }
+  | { readonly kind: 'local'; readonly masterKey: Buffer };
 
 export function loadAppConfig(
   environment: Readonly<Record<string, string | undefined>>,
@@ -143,13 +176,23 @@ export function loadAppConfig(
     emailIntakeDomain: (parsed.EMAIL_INTAKE_DOMAIN ?? DEFAULT_EMAIL_INTAKE_DOMAIN).toLowerCase(),
     fileStorage: {
       endpoint: parsed.FILE_STORAGE_ENDPOINT,
-      publicEndpoint: parsed.FILE_STORAGE_PUBLIC_ENDPOINT ?? parsed.FILE_STORAGE_ENDPOINT,
       region: parsed.FILE_STORAGE_REGION,
       bucket: parsed.FILE_STORAGE_BUCKET,
       accessKeyId: parsed.FILE_STORAGE_ACCESS_KEY_ID,
       secretAccessKey: parsed.FILE_STORAGE_SECRET_ACCESS_KEY,
     },
+    keyService: keyServiceOf(parsed),
     clamav: { host: parsed.CLAMAV_HOST, port: parsed.CLAMAV_PORT },
     exchangeRatesUrl: parsed.EXCHANGE_RATES_URL,
   };
+}
+
+function keyServiceOf({
+  KMS_KEY_ID,
+  KMS_REGION,
+  LOCAL_MASTER_KEY,
+}: z.infer<typeof EnvironmentSchema>): KeyServiceConfig {
+  if (KMS_KEY_ID !== undefined) return { kind: 'aws-kms', keyId: KMS_KEY_ID, region: KMS_REGION };
+  if (LOCAL_MASTER_KEY === undefined) throw new Error('LOCAL_MASTER_KEY must be set.');
+  return { kind: 'local', masterKey: Buffer.from(LOCAL_MASTER_KEY, 'base64') };
 }

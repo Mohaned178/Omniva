@@ -5,7 +5,7 @@ import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { Clock } from '../platform/clock/clock.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
 import { JobQueue } from '../platform/jobs/job-queue.js';
-import { FileStorage } from '../platform/storage/file-storage.js';
+import { EncryptedFileStorage } from '../platform/storage/encrypted-file-storage.js';
 import { RecordFileAttachments } from '../records/record-file-attachments.js';
 import { FileSizeRequired } from './errors/file-size-required.js';
 import { FileTooLarge } from './errors/file-too-large.js';
@@ -28,7 +28,7 @@ export interface UploadBody {
 export class FileUploads {
   constructor(
     private readonly database: ScopedDatabase,
-    private readonly storage: FileStorage,
+    private readonly storage: EncryptedFileStorage,
     private readonly records: RecordFileAttachments,
     private readonly jobs: JobQueue,
     private readonly clock: Clock,
@@ -47,7 +47,7 @@ export class FileUploads {
     const sizeBytes = checkedSize(body.declaredBytes);
     if (query.recordId !== undefined) await this.requireRecord(access, query.recordId);
     const objectKey = newObjectKey(access.workspaceId);
-    await this.store(objectKey, body.stream, sizeBytes);
+    await this.store(access.workspaceId, objectKey, body.stream, sizeBytes);
     try {
       return await this.save(access, query, { objectKey, sizeBytes });
     } catch (error) {
@@ -63,7 +63,12 @@ export class FileUploads {
     );
   }
 
-  private async store(objectKey: string, stream: Readable, sizeBytes: number): Promise<void> {
+  private async store(
+    workspaceId: string,
+    objectKey: string,
+    stream: Readable,
+    sizeBytes: number,
+  ): Promise<void> {
     const exactly = new ExactlyBytes(sizeBytes);
     // Unlike `pipe`, `pipeline` keeps every stream's error handled, so an uploader who goes away
     // part-way, or a body that stops once the storage has given up, fails this upload only and
@@ -71,7 +76,7 @@ export class FileUploads {
     // through `exactly`, which `pipeline` destroys with it.
     pipeline(stream, exactly, ignoreHandledFailure);
     try {
-      await this.storage.put(objectKey, exactly, sizeBytes);
+      await this.storage.put(workspaceId, objectKey, exactly, sizeBytes);
     } catch (error) {
       await this.storage.remove(objectKey).catch(() => undefined);
       if (exactly.wasWrongSize) throw new UploadIncomplete('The upload was not the size it said.');

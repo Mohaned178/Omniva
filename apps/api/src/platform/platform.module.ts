@@ -19,6 +19,11 @@ import { ClamdScanner } from './scanning/clamd-scanner.js';
 import { MalwareScanner } from './scanning/malware-scanner.js';
 import { FileStorage } from './storage/file-storage.js';
 import { S3FileStorage } from './storage/s3-file-storage.js';
+import { EncryptedFileStorage } from './storage/encrypted-file-storage.js';
+import { KeyHolder } from './encryption/key-holder.js';
+import { KeyService } from './encryption/key-service.js';
+import { keyServiceFor } from './encryption/key-service-for.js';
+import { WorkspaceKeys } from './encryption/workspace-keys.js';
 import { PROCESS_ROLE, type ProcessRole } from './process-role.js';
 
 export interface PlatformOptions {
@@ -28,7 +33,7 @@ export interface PlatformOptions {
 
 /**
  * Infrastructure shared by every capability module: config, clock, database, Redis, jobs,
- * email, file storage, malware scanning and operational alerts.
+ * email, file storage and its encryption, malware scanning and operational alerts.
  */
 @Global()
 @Module({})
@@ -51,6 +56,10 @@ export class PlatformModule {
         { provide: EmailSender, useClass: SmtpEmailSender },
         { provide: OperationalAlerts, useClass: LoggedOperationalAlerts },
         { provide: FileStorage, useClass: S3FileStorage },
+        { provide: KeyService, useFactory: () => keyServiceFor(config.keyService) },
+        WorkspaceKeys,
+        { provide: KeyHolder, useExisting: WorkspaceKeys },
+        EncryptedFileStorage,
         { provide: MalwareScanner, useClass: ClamdScanner },
         { provide: ExchangeRateSource, useClass: FrankfurterExchangeRateSource },
         ExchangeRateCache,
@@ -66,6 +75,9 @@ export class PlatformModule {
         EmailSender,
         OperationalAlerts,
         FileStorage,
+        KeyHolder,
+        WorkspaceKeys,
+        EncryptedFileStorage,
         MalwareScanner,
         ExchangeRateSource,
         ExchangeRateCache,

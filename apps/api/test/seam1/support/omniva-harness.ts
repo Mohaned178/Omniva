@@ -29,6 +29,7 @@ import { RECORD_CHANGE_QUEUE } from '../../../src/records/change-notifications/r
 import { ReminderDueCheck } from '../../../src/reminders/reminder-due-check.js';
 import { ReminderReconciliation } from '../../../src/reminders/reminder-reconciliation.js';
 import { ScopedDatabase } from '../../../src/platform/database/scoped-database.js';
+import { WorkspaceKeys } from '../../../src/platform/encryption/workspace-keys.js';
 import { WorkerModule } from '../../../src/worker.module.js';
 import { ControllableClock } from './controllable-clock.js';
 import { inboundRequestBody, type InboundPost } from './inbound-email.js';
@@ -160,6 +161,27 @@ export class OmnivaHarness {
   /** Where uploaded files are kept, for tests that look at the stored bytes themselves. */
   fileStorage(): FileStorage {
     return this.apiApp.get(FileStorage);
+  }
+
+  /** The bytes object storage holds for a file, exactly as kept there. */
+  async storedBytesOf(fileId: string): Promise<Buffer> {
+    const objectKey = await withDatabaseAdmin(async (admin) => {
+      const { rows } = await admin.query<{ objectKey: string }>(
+        'SELECT object_key AS "objectKey" FROM stored_file WHERE id = $1',
+        [fileId],
+      );
+      return rows[0]?.objectKey;
+    });
+    if (objectKey === undefined) throw new Error('No such file');
+    const chunks: Buffer[] = [];
+    for await (const chunk of await this.fileStorage().read(objectKey))
+      chunks.push(chunk as Buffer);
+    return Buffer.concat(chunks);
+  }
+
+  /** Destroys the workspace's key, as account deletion does (GLOSSARY.md, Crypto-shredding). */
+  async shredWorkspaceKey(workspaceId: string): Promise<void> {
+    await this.apiApp.get(WorkspaceKeys).shred(workspaceId);
   }
 
   /**

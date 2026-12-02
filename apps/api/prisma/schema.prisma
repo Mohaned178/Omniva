@@ -136,6 +136,7 @@ model Workspace {
   overviewAreaCards  OverviewAreaCard[]
   links              Link[]
   storedFiles        StoredFile[]
+  workspaceKey       WorkspaceKey?
   captures           Capture[]
   captureSuggestions CaptureSuggestion[]
 
@@ -233,6 +234,9 @@ model Record {
   tags               String[]        @default([])
   /// What the user added beyond the Type's fields: `[{ label, value }]`.
   customFields       Json            @default("[]") @map("custom_fields")
+  /// The record's Sensitive fields, encrypted together with the Workspace key (ADR 0013); null
+  /// when it has none. They are never in `fields`, so nothing that reads or searches those sees them.
+  sealedFields       Bytes?          @map("sealed_fields")
   /// The record's reminder rules, which start as its Type's defaults: `[{ keyDateField, daysBefore }]`.
   reminderRules      Json            @default("[]") @map("reminder_rules")
   /// The iCalendar rule its Type's repeating Key date repeats by; null when it does not repeat.
@@ -737,4 +741,18 @@ model CaptureSuggestion {
 
   @@index([workspaceId, captureId])
   @@map("capture_suggestion")
+}
+
+/// A workspace's key (GLOSSARY.md, Workspace key), kept only wrapped by the master key in the key
+/// service (ADR 0013). Crypto-shredding empties it for good, so it is never made again.
+model WorkspaceKey {
+  workspaceId String    @id @map("workspace_id")
+  /// Null once shredded.
+  wrappedKey  Bytes?    @map("wrapped_key")
+  createdAt   DateTime  @map("created_at")
+  shreddedAt  DateTime? @map("shredded_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@map("workspace_key")
 }

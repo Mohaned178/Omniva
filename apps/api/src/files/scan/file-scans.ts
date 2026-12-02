@@ -2,7 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { Clock } from '../../platform/clock/clock.js';
 import { ScopedDatabase } from '../../platform/database/scoped-database.js';
 import { MalwareScanner } from '../../platform/scanning/malware-scanner.js';
-import { FileStorage } from '../../platform/storage/file-storage.js';
+import { WorkspaceKeyShredded } from '../../platform/encryption/workspace-key-shredded.js';
+import { EncryptedFileStorage } from '../../platform/storage/encrypted-file-storage.js';
 import { PREVIEW_SIGNATURE_BYTES, previewTypeOf } from '../preview-type.js';
 import type { FileScanJob } from './file-scan-queue.js';
 
@@ -15,7 +16,7 @@ import type { FileScanJob } from './file-scan-queue.js';
 export class FileScans {
   constructor(
     private readonly database: ScopedDatabase,
-    private readonly storage: FileStorage,
+    private readonly storage: EncryptedFileStorage,
     private readonly scanner: MalwareScanner,
     private readonly clock: Clock,
   ) {}
@@ -33,10 +34,11 @@ export class FileScans {
     if (file === null || file.status === 'available') return;
     if (file.status === 'infected') return this.storage.remove(file.objectKey);
 
+    const bytes = await this.storage.read(workspaceId, file.objectKey).catch(unlessShredded);
+    // A workspace whose key is shredded is being deleted, and its files with it.
+    if (bytes === undefined) return;
     const firstBytes = { bytes: Buffer.alloc(0) };
-    const verdict = await this.scanner.scan(
-      keepingFirstBytes(await this.storage.read(file.objectKey), firstBytes),
-    );
+    const verdict = await this.scanner.scan(keepingFirstBytes(bytes, firstBytes));
     const scannedAt = this.clock.now();
     if (verdict === 'infected') {
       await this.record(scope, fileId, { status: 'infected', previewType: null, scannedAt });
@@ -64,6 +66,11 @@ export class FileScans {
       }),
     );
   }
+}
+
+function unlessShredded(error: unknown): undefined {
+  if (error instanceof WorkspaceKeyShredded) return undefined;
+  throw error;
 }
 
 /** Passes the bytes on to the scan, keeping the first few that tell what kind of file it is. */

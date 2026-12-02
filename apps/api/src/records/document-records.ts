@@ -10,7 +10,8 @@ import type { Prisma } from '../generated/prisma/client.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
 import { KeyDateReader } from './key-dates/key-date-reader.js';
 import { PERSON_TYPE_KEY } from './person-type.js';
-import { STORED_RECORD_SELECT, toRecordView } from './stored-record.js';
+import { RecordViews } from './record-views.js';
+import { STORED_RECORD_SELECT } from './stored-record.js';
 import { TypeCatalog } from './type-catalog.js';
 
 /** How many documents the "recently added" view shows. */
@@ -25,6 +26,7 @@ export class DocumentRecords {
   constructor(
     private readonly keyDates: KeyDateReader,
     private readonly types: TypeCatalog,
+    private readonly views: RecordViews,
   ) {}
 
   /**
@@ -56,7 +58,7 @@ export class DocumentRecords {
       ...(query.view === 'recently_added' && { take: RECENTLY_ADDED_LIMIT }),
       select: STORED_RECORD_SELECT,
     });
-    const views = records.map(toRecordView);
+    const views = await this.views.allOf(transaction, workspaceId, records);
     return expiringIds === undefined ? views : inOrderOf(expiringIds, views);
   }
 

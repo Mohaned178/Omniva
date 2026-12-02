@@ -12,6 +12,8 @@ const TEST_FILE_STORAGE_URL = process.env.TEST_FILE_STORAGE_URL ?? 'http://local
 /** A bucket of its own, so tests never touch the files of a development database. */
 export const TEST_FILE_BUCKET = process.env.TEST_FILE_BUCKET ?? 'omniva-test';
 const TEST_CLAMAV_PORT = process.env.TEST_CLAMAV_PORT ?? '53310';
+/** local-kms, which serves AWS KMS's API, for the key service's contract tests. */
+export const TEST_KMS_URL = process.env.TEST_KMS_URL ?? 'http://localhost:54599';
 export const TEST_WEB_ORIGIN = 'http://localhost:3000';
 
 /** The worker checks for due reminders this often, so a test needn't wait a real minute. */
@@ -37,6 +39,8 @@ export function testConfig(overrides: Readonly<Record<string, string>> = {}): Ap
     FILE_STORAGE_BUCKET: TEST_FILE_BUCKET,
     FILE_STORAGE_ACCESS_KEY_ID: 'omniva',
     FILE_STORAGE_SECRET_ACCESS_KEY: 'omniva-dev-secret',
+    // A fixed master key for the local key service, which stands in for AWS KMS in tests.
+    LOCAL_MASTER_KEY: Buffer.alloc(32, 'seam1').toString('base64'),
     CLAMAV_HOST: 'localhost',
     CLAMAV_PORT: TEST_CLAMAV_PORT,
     ...overrides,
