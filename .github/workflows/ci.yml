@@ -20,7 +20,8 @@ jobs:
     # Branch protection on main requires this check by name.
     name: Lint, types and tests
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The whole run took about 24 minutes once account security added its tests.
+    timeout-minutes: 30
 
     # Same images and host ports as docker-compose.yml, so the tests' defaults work here too.
     services:
