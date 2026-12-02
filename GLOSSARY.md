@@ -111,7 +111,7 @@ The bytes of one uploaded file, kept apart from the database, attached to one re
 _Avoid_: Attachment, blob, upload
 
 **Smart view**:
-A saved question over Documents that answers by what they are, never by where they were put: expiring soon (valid, with an expiry within the next 90 days), without a link (connected to no record, a Holder not counting as a connection) and recently added. Omniva has no folder tree.
+A saved question that answers by what things are, never by where they were put. Over Documents Omniva ships three: expiring soon (valid, with an expiry within the next 90 days), without a link (connected to no record, a Holder not counting as a connection) and recently added. A member can also save any search (its words, and optionally one Type or tag) under a name; it keeps the question, never the answer, and is the member's own. Omniva has no folder tree.
 _Avoid_: Folder, filter, collection
 
 **Document pack**:

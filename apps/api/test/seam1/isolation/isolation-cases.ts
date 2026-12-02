@@ -674,6 +674,51 @@ async function duplicatedCaptureOf({ user, session }: Victim) {
   }
 }
 
+interface VictimsSearchables {
+  readonly workspaceId: string;
+  /** A word only the victim's record, Capture and smart view hold. */
+  readonly word: string;
+  readonly viewId: string;
+  readonly secrets: readonly string[];
+  /** Fails when the victim's smart views are not exactly as they left them. */
+  readonly expectUnharmed: () => Promise<void>;
+}
+
+/** Gives the victim a record, a Capture and a smart view that all hold one word only they know. */
+async function searchablesOf({ user, session }: Victim): Promise<VictimsSearchables> {
+  const workspaceId = session.personalWorkspace.id;
+  const word = `victimword${randomUUID().replaceAll('-', '')}`;
+  await user.api.POST('/v1/workspaces/{workspaceId}/records', {
+    params: { path: { workspaceId } },
+    body: { typeKey: 'vehicle', title: `Victim car ${word}`, fields: {} },
+  });
+  await user.api.POST('/v1/workspaces/{workspaceId}/captures', {
+    params: { path: { workspaceId } },
+    body: { text: `Victim note ${word}` },
+  });
+  const { data: view } = await user.api.POST('/v1/workspaces/{workspaceId}/smart-views', {
+    params: { path: { workspaceId } },
+    body: { name: `Victim lookup ${word}`, query: { q: word } },
+  });
+  if (!view) throw new Error('The victim’s smart view was not saved');
+  const viewsNow = async () =>
+    (
+      await user.api.GET('/v1/workspaces/{workspaceId}/smart-views', {
+        params: { path: { workspaceId } },
+      })
+    ).data;
+  const before = await viewsNow();
+  return {
+    workspaceId,
+    word,
+    viewId: view.id,
+    secrets: [word],
+    expectUnharmed: async () => {
+      expect(await viewsNow()).toEqual(before);
+    },
+  };
+}
+
 /**
  * The isolation test of every API endpoint, by operationId (ADR 0018). The isolation suite
  * fails while any endpoint lacks one, so a new endpoint cannot ship without it. Each case
@@ -1146,6 +1191,31 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
   updateRecord: atVictimsVehicle({ title: 'Renamed by an intruder' }),
   archiveRecord: atVictimsVehicle(),
   unarchiveRecord: atVictimsVehicle(),
+
+  // What the victim holds, searched by a word only they know, is never found by anyone else.
+  search: async (victim) => {
+    const { workspaceId, word, secrets } = await searchablesOf(victim);
+    return { params: { workspaceId }, query: { q: word }, secrets };
+  },
+
+  // The victim's saved searches stay theirs: not listed, not added to, not deleted.
+  listSmartViews: async (victim) => {
+    const { workspaceId, secrets } = await searchablesOf(victim);
+    return { params: { workspaceId }, secrets };
+  },
+  saveSmartView: async (victim) => {
+    const { workspaceId, secrets, expectUnharmed } = await searchablesOf(victim);
+    return {
+      params: { workspaceId },
+      body: { name: 'Planted by an intruder', query: { q: 'planted' } },
+      secrets,
+      expectUnharmed,
+    };
+  },
+  deleteSmartView: async (victim) => {
+    const { workspaceId, viewId, secrets, expectUnharmed } = await searchablesOf(victim);
+    return { params: { workspaceId, viewId }, secrets, expectUnharmed };
+  },
 
   markTaskDone: atVictimsTask({ isDone: false }),
   reopenTask: atVictimsTask({ isDone: true }),

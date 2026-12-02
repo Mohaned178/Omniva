@@ -18,6 +18,7 @@ import {
   INBOX_PATH,
   modulePath,
   RECURRING_PATH,
+  SEARCH_PATH,
   SETTINGS_PATH,
   SIGN_IN_PATH,
 } from '@/lib/routes';
@@ -83,6 +84,11 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
               <li>
                 <Link href={INBOX_PATH} className="underline-offset-4 hover:underline">
                   {t('nav.inbox')}
+                </Link>
+              </li>
+              <li>
+                <Link href={SEARCH_PATH} className="underline-offset-4 hover:underline">
+                  {t('nav.search')}
                 </Link>
               </li>
               <li>

@@ -18,6 +18,7 @@ import { RecordChanges } from './record-changes.js';
 import { RecordFileAttachments } from './record-file-attachments.js';
 import { RecordLibrary } from './record-library.js';
 import { RecordLookup } from './record-lookup.js';
+import { RecordSearch } from './record-search.js';
 import { RecordSummaries } from './record-summaries.js';
 import { RecordViews } from './record-views.js';
 import { SensitiveFields } from './sensitive-fields.js';
@@ -48,6 +49,7 @@ import { WorkspaceTypes } from './workspace-types.js';
     RecordLibrary,
     RecordLinks,
     RecordLookup,
+    RecordSearch,
     RecordSummaries,
     RecordViews,
     SensitiveFields,
@@ -68,6 +70,7 @@ import { WorkspaceTypes } from './workspace-types.js';
     RecordLibrary,
     RecordLinks,
     RecordLookup,
+    RecordSearch,
     RecordSummaries,
     TypeCatalog,
   ],

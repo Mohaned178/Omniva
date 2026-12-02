@@ -638,6 +638,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workspaces/{workspaceId}/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Records and Captures by title, Type, tag, field and the titles of linked records, each with what is attached */
+        get: operations["search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/smart-views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The member’s own saved searches */
+        get: operations["listSmartViews"];
+        put?: never;
+        /** Save a search under a name */
+        post: operations["saveSmartView"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/smart-views/{viewId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete one of the member’s smart views */
+        delete: operations["deleteSmartView"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workspaces/{workspaceId}/activity": {
         parameters: {
             query?: never;
@@ -1858,6 +1910,51 @@ export interface components {
         } | {
             /** @enum {string} */
             status: "ended_with_item";
+        };
+        SearchQuery: {
+            q: string;
+            typeKey?: components["schemas"]["TypeKey"];
+            tag?: string;
+        };
+        RecordHit: {
+            /** @enum {string} */
+            kind: "record";
+            recordId: components["schemas"]["RecordId"];
+            title: string;
+            typeKey: components["schemas"]["TypeKey"];
+            homeModule: components["schemas"]["LifeModule"];
+            isArchived: boolean;
+            tags: string[];
+            files: components["schemas"]["StoredFile"][];
+            links: components["schemas"]["LinkedRecord"][];
+        };
+        CaptureHit: {
+            /** @enum {string} */
+            kind: "capture";
+            captureId: components["schemas"]["CaptureId"];
+            text: string | null;
+            emailSubject: string | null;
+            files: components["schemas"]["StoredFile"][];
+            /** Format: date-time */
+            capturedAt: string;
+        };
+        SearchHit: components["schemas"]["RecordHit"] | components["schemas"]["CaptureHit"];
+        SearchResults: {
+            hits: components["schemas"]["SearchHit"][];
+        };
+        /** Format: uuid */
+        SmartViewId: string;
+        SmartView: {
+            id: components["schemas"]["SmartViewId"];
+            name: string;
+            query: components["schemas"]["SearchQuery"];
+        };
+        SmartViews: {
+            views: components["schemas"]["SmartView"][];
+        };
+        SaveSmartViewRequest: {
+            name: string;
+            query: components["schemas"]["SearchQuery"];
         };
     };
     responses: never;
@@ -3632,6 +3729,159 @@ export interface operations {
                 };
             };
             /** @description The workspace does not exist, or the user is not a member of it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    search: {
+        parameters: {
+            query: {
+                tag?: string;
+                typeKey?: string;
+                q: string;
+            };
+            header?: never;
+            path: {
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What was found */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResults"];
+                };
+            };
+            /** @description Invalid input, such as a search with no words */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The workspace does not exist, or the user is not a member of it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    listSmartViews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The smart views */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SmartViews"];
+                };
+            };
+            /** @description The workspace does not exist, or the user is not a member of it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    saveSmartView: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveSmartViewRequest"];
+            };
+        };
+        responses: {
+            /** @description The smart view */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SmartView"];
+                };
+            };
+            /** @description Invalid input, such as an empty name */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The workspace does not exist, or the user is not a member of it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    deleteSmartView: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                viewId: components["schemas"]["SmartViewId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The smart view is gone */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description No such smart view of the member in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
             404: {
                 headers: {
                     [name: string]: unknown;

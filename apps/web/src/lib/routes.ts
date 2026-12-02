@@ -67,3 +67,23 @@ export function editRecordPath(recordId: string): string {
 export function newRecordPath(typeKey: string): string {
   return `/app/records/new/${encodeURIComponent(typeKey)}`;
 }
+
+/** The search parameter that holds the words of a search. */
+export const SEARCH_TEXT_PARAM = 'q';
+const SEARCH_TYPE_PARAM = 'typeKey';
+const SEARCH_TAG_PARAM = 'tag';
+
+/** Finding records and Captures; with a query it shows what was found. */
+export const SEARCH_PATH = '/app/search';
+
+/** A search page asking one question, which a smart view keeps and runs again. */
+export function searchPath(query: {
+  readonly q: string;
+  readonly typeKey?: string | undefined;
+  readonly tag?: string | undefined;
+}): string {
+  const params = new URLSearchParams({ [SEARCH_TEXT_PARAM]: query.q });
+  if (query.typeKey !== undefined) params.set(SEARCH_TYPE_PARAM, query.typeKey);
+  if (query.tag !== undefined) params.set(SEARCH_TAG_PARAM, query.tag);
+  return `${SEARCH_PATH}?${params.toString()}`;
+}

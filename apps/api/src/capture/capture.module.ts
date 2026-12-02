@@ -3,6 +3,7 @@ import { FilesModule } from '../files/files.module.js';
 import { IdentityModule } from '../identity/identity.module.js';
 import { RecordsModule } from '../records/records.module.js';
 import { WorkspacesModule } from '../workspaces/workspaces.module.js';
+import { CaptureSearch } from './capture-search.js';
 import { CaptureSorting } from './capture-sorting.js';
 import { Captures } from './captures.js';
 import { CapturesController } from './captures.controller.js';
@@ -27,6 +28,7 @@ import { SuggestionRequests } from './suggestions/suggestion-requests.js';
   imports: [FilesModule, IdentityModule, RecordsModule, WorkspacesModule],
   controllers: [CapturesController, EmailForwardingController, EmailIntakeController],
   providers: [
+    CaptureSearch,
     CaptureSorting,
     CaptureSuggestionDeclaration,
     Captures,
@@ -40,5 +42,6 @@ import { SuggestionRequests } from './suggestions/suggestion-requests.js';
     SuggestionDecisions,
     SuggestionRequests,
   ],
+  exports: [CaptureSearch],
 })
 export class CaptureModule {}

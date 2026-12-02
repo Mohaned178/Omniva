@@ -328,3 +328,22 @@ export {
   type MaintenanceLogged,
 } from './assets/maintenance.js';
 export { WarrantyStatusSchema, type WarrantyStatus } from './assets/warranty-status.js';
+export {
+  CaptureHitSchema,
+  MAX_SEARCH_TEXT_LENGTH,
+  RecordHitSchema,
+  SaveSmartViewRequestSchema,
+  SearchHitSchema,
+  SearchQuerySchema,
+  SearchResultsSchema,
+  SmartViewIdSchema,
+  SmartViewNameSchema,
+  SmartViewSchema,
+  SmartViewsSchema,
+  type SaveSmartViewRequest,
+  type SearchHit,
+  type SearchQuery,
+  type SearchResults,
+  type SmartView,
+  type SmartViews,
+} from './search/search.js';
