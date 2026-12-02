@@ -38,8 +38,6 @@ import { RecordNames } from './record-names.js';
     PassedKeyDates,
     RecordChangeSubscribers,
     RecordNames,
-    RecordViews,
-    SensitiveFields,
   ],
 })
 export class RecordsWorkerModule {}

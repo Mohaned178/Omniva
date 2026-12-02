@@ -16,13 +16,17 @@ import { Transform, type TransformCallback } from 'node:stream';
  */
 const ALGORITHM = 'aes-256-gcm';
 const FORMAT_VERSION = 1;
+const VERSION_BYTES = 1;
 const SALT_BYTES = 32;
-const HEADER_BYTES = 1 + SALT_BYTES;
+const HEADER_BYTES = VERSION_BYTES + SALT_BYTES;
 const SEGMENT_BYTES = 64 * 1024;
 const TAG_BYTES = 16;
 const NONCE_BYTES = 12;
 const KEY_BYTES = 32;
 const FILE_KEY_INFO = 'omniva file segments v1';
+/** A nonce is the segment number, then a byte that marks the last segment. */
+const SEGMENT_NUMBER_BYTES = 8;
+const LAST_SEGMENT_FLAG_BYTES = 1;
 const LAST_SEGMENT = 1;
 
 /** How many bytes a file of `plainBytes` takes once encrypted. */
@@ -51,8 +55,9 @@ function fileKeyOf(workspaceKey: Uint8Array, salt: Uint8Array): Buffer {
 
 function nonceOf(segment: number, isLast: boolean): Buffer {
   const nonce = Buffer.alloc(NONCE_BYTES);
-  nonce.writeBigUInt64BE(BigInt(segment), NONCE_BYTES - 9);
-  nonce[NONCE_BYTES - 1] = isLast ? LAST_SEGMENT : 0;
+  const flagAt = NONCE_BYTES - LAST_SEGMENT_FLAG_BYTES;
+  nonce.writeBigUInt64BE(BigInt(segment), flagAt - SEGMENT_NUMBER_BYTES);
+  nonce[flagAt] = isLast ? LAST_SEGMENT : 0;
   return nonce;
 }
 
@@ -130,7 +135,10 @@ class SegmentDecryption extends Transform {
     if (this.fileKey === undefined) {
       if (this.pending.length < HEADER_BYTES) return;
       if (this.pending[0] !== FORMAT_VERSION) throw new Error('Not a file this version reads.');
-      this.fileKey = fileKeyOf(this.workspaceKey, this.pending.subarray(1, HEADER_BYTES));
+      this.fileKey = fileKeyOf(
+        this.workspaceKey,
+        this.pending.subarray(VERSION_BYTES, HEADER_BYTES),
+      );
       this.pending = this.pending.subarray(HEADER_BYTES);
     }
     const sealedSegment = SEGMENT_BYTES + TAG_BYTES;

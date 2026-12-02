@@ -329,7 +329,7 @@ The key one workspace's stored files and Sensitive fields are encrypted with, it
 _Avoid_: Encryption key, user key
 
 **Crypto-shredding**:
-Destroying a Workspace key, so that every copy of that workspace's stored files and Sensitive fields, backups included, can no longer be read. Account deletion ends with it.
+Destroying a Workspace key, so that the workspace's stored files and Sensitive fields can no longer be read: at once in Omniva itself, and in every backup once the backup window has passed. Account deletion ends with it.
 _Avoid_: Key deletion, wiping
 
 **Vault**:

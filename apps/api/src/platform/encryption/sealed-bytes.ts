@@ -5,7 +5,8 @@ const ALGORITHM = 'aes-256-gcm';
 const FORMAT_VERSION = 1;
 const NONCE_BYTES = 12;
 const TAG_BYTES = 16;
-const HEADER_BYTES = 1 + NONCE_BYTES;
+const VERSION_BYTES = 1;
+const HEADER_BYTES = VERSION_BYTES + NONCE_BYTES;
 
 /**
  * Encrypts and authenticates a short value with the key. `context` says what the value is
@@ -25,7 +26,7 @@ export function openBytes(key: Uint8Array, sealed: Uint8Array, context: string):
   if (bytes.length < HEADER_BYTES + TAG_BYTES || bytes[0] !== FORMAT_VERSION) {
     throw new Error('The sealed value is not in a format this version reads.');
   }
-  const decipher = createDecipheriv(ALGORITHM, key, bytes.subarray(1, HEADER_BYTES));
+  const decipher = createDecipheriv(ALGORITHM, key, bytes.subarray(VERSION_BYTES, HEADER_BYTES));
   decipher.setAAD(Buffer.from(context));
   decipher.setAuthTag(bytes.subarray(bytes.length - TAG_BYTES));
   return Buffer.concat([

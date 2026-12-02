@@ -91,8 +91,7 @@ const EnvironmentSchema = z
       COOKIE_DOMAIN === undefined || new URL(API_PUBLIC_URL).protocol === 'https:',
     { path: ['API_PUBLIC_URL'], error: 'must be https when COOKIE_DOMAIN is set' },
   )
-  // Forwarding addresses are made at this domain; the local default would hand out addresses
-  // no mail provider delivers.
+  // Files and Sensitive fields are encrypted under a master key from one key service or the other.
   .refine(
     ({ KMS_KEY_ID, LOCAL_MASTER_KEY }) =>
       KMS_KEY_ID !== undefined || LOCAL_MASTER_KEY !== undefined,
@@ -110,6 +109,8 @@ const EnvironmentSchema = z
       error: 'must be set when COOKIE_DOMAIN is set',
     },
   )
+  // Forwarding addresses are made at this domain; the local default would hand out addresses
+  // no mail provider delivers.
   .refine(
     ({ COOKIE_DOMAIN, EMAIL_INTAKE_DOMAIN }) =>
       COOKIE_DOMAIN === undefined || EMAIL_INTAKE_DOMAIN !== undefined,
