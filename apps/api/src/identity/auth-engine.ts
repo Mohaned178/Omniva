@@ -1,34 +1,49 @@
+import { passkey } from '@better-auth/passkey';
 import { Logger } from '@nestjs/common';
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '@omniva/schemas';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
+import { twoFactor } from 'better-auth/plugins';
 import type { AppConfig } from '../platform/config/app-config.js';
 import type { DatabaseClient } from '../platform/database/database-client.js';
+import { emailVerificationClaims } from './email-verification-claims.js';
 
 /** A verification link stays usable for a day, so it survives a slow inbox. */
 const VERIFICATION_LINK_LIFETIME_SECONDS = 24 * 60 * 60;
+/** A password-reset link works for an hour: long enough to reach, short enough to go stale. */
+const PASSWORD_RESET_LINK_LIFETIME_SECONDS = 60 * 60;
+/** How many Recovery codes a user holds at a time (GLOSSARY.md). */
+export const RECOVERY_CODE_COUNT = 10;
 const COOKIE_PREFIX = 'omniva';
+const PRODUCT_NAME = 'Omniva';
 
 export interface AuthEngineDependencies {
   readonly config: AppConfig;
   readonly database: DatabaseClient;
   /** Queues the verification email for an address, with the token its link carries. */
   readonly sendVerificationEmail: (email: string, token: string) => Promise<void>;
+  /** Queues the link that confirms a new email address, to that address. */
+  readonly sendEmailChangeLink: (newEmail: string, token: string) => Promise<void>;
+  /** Queues the password-reset link to the address. */
+  readonly sendPasswordResetLink: (email: string, token: string) => Promise<void>;
   /** Makes sure a user has their personal workspace; safe to call more than once. */
   readonly provisionPersonalWorkspace: (userId: string) => Promise<void>;
+  /** Tells the user their password was reset, once every session of theirs has ended. */
+  readonly onPasswordReset: (userId: string) => Promise<void>;
 }
 
 /**
- * Better Auth, configured for Omniva (spec, D3; ADR 0016): email and password only, a
- * verified email before any session, sessions in PostgreSQL behind secure HTTP-only cookies
- * shared by the web app and API subdomains.
+ * Better Auth, configured for Omniva (spec, D3; ADR 0016): email and password, with optional
+ * authenticator-app codes, Recovery codes and Passkeys; a verified email before any session;
+ * sessions in PostgreSQL behind secure HTTP-only cookies shared by the web app and API
+ * subdomains. Rate limits, Re-authentication and the Security log are Omniva's own.
  */
 export function createAuthEngine(dependencies: AuthEngineDependencies) {
   const { config, database } = dependencies;
   const logger = new Logger('BetterAuth');
 
   return betterAuth({
-    appName: 'Omniva',
+    appName: PRODUCT_NAME,
     baseURL: config.apiPublicUrl,
     secret: config.authSecret,
     trustedOrigins: [config.webOrigin],
@@ -42,6 +57,11 @@ export function createAuthEngine(dependencies: AuthEngineDependencies) {
       autoSignIn: false,
       minPasswordLength: MIN_PASSWORD_LENGTH,
       maxPasswordLength: MAX_PASSWORD_LENGTH,
+      sendResetPassword: ({ user, token }) => dependencies.sendPasswordResetLink(user.email, token),
+      resetPasswordTokenExpiresIn: PASSWORD_RESET_LINK_LIFETIME_SECONDS,
+      // Whoever knew the old password is signed out with everyone else (spec A11).
+      revokeSessionsOnPasswordReset: true,
+      onPasswordReset: ({ user }) => dependencies.onPasswordReset(user.id),
     },
     emailVerification: {
       sendOnSignUp: true,
@@ -49,17 +69,37 @@ export function createAuthEngine(dependencies: AuthEngineDependencies) {
       sendOnSignIn: true,
       autoSignInAfterVerification: true,
       expiresIn: VERIFICATION_LINK_LIFETIME_SECONDS,
+      // Better Auth sends both kinds of link through here; the token says which it is.
       sendVerificationEmail: ({ user, token }) =>
-        dependencies.sendVerificationEmail(user.email, token),
+        emailVerificationClaims(token).isEmailChange
+          ? dependencies.sendEmailChangeLink(user.email, token)
+          : dependencies.sendVerificationEmail(user.email, token),
       // Repeats provisioning in case the attempt at sign-up failed after the user was saved,
       // so nobody is ever signed in without a personal workspace.
       afterEmailVerification: (user) => dependencies.provisionPersonalWorkspace(user.id),
     },
+    // A new address takes effect only once a link sent to it is followed.
+    user: { changeEmail: { enabled: true } },
+    // Omniva asks for Re-authentication with each sensitive change instead of trusting a
+    // recently created session (GLOSSARY.md, Re-authentication).
+    session: { freshAge: 0 },
     databaseHooks: {
       user: {
         create: { after: (user) => dependencies.provisionPersonalWorkspace(user.id) },
       },
     },
+    plugins: [
+      twoFactor({
+        issuer: PRODUCT_NAME,
+        backupCodeOptions: { amount: RECOVERY_CODE_COUNT },
+      }),
+      passkey({
+        rpName: PRODUCT_NAME,
+        // Passkeys belong to the site the web app is on, and only its pages may use them.
+        rpID: config.cookieDomain ?? new URL(config.webOrigin).hostname,
+        origin: config.webOrigin,
+      }),
+    ],
     advanced: {
       cookiePrefix: COOKIE_PREFIX,
       useSecureCookies: new URL(config.apiPublicUrl).protocol === 'https:',
@@ -68,7 +108,7 @@ export function createAuthEngine(dependencies: AuthEngineDependencies) {
         crossSubDomainCookies: { enabled: true, domain: config.cookieDomain },
       }),
     },
-    // Omniva's rate limits come with account security and use Redis (spec, D3).
+    // Omniva's rate limits use Redis, falling back to PostgreSQL (spec, D3).
     rateLimit: { enabled: false },
     telemetry: { enabled: false },
     // Better Auth's messages can quote email addresses, so only errors are logged and only
@@ -83,3 +123,6 @@ export function createAuthEngine(dependencies: AuthEngineDependencies) {
 }
 
 export type AuthEngine = ReturnType<typeof createAuthEngine>;
+
+/** The DI token for the one Better Auth instance, private to Identity & Access. */
+export const AUTH_ENGINE = Symbol('AUTH_ENGINE');

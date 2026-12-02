@@ -8,7 +8,11 @@ export type DatabaseTransaction = Prisma.TransactionClient;
  * read-only policy naming it, and no other table does.
  */
 export type CrossWorkspaceTask =
-  'reminders.find-due' | 'reminders.reconcile' | 'automation.find-passed' | 'email-intake.find';
+  | 'reminders.find-due'
+  | 'reminders.reconcile'
+  | 'automation.find-passed'
+  | 'email-intake.find'
+  | 'second-factor-reset.find';
 
 /**
  * Which rows a scoped transaction may reach under row-level security (ADR 0009). A request

@@ -3,11 +3,15 @@ import type { CurrentSession } from '@omniva/schemas';
 import { PersonalWorkspaces } from '../workspaces/personal-workspaces.js';
 import type { SignedInUser } from './authentication.js';
 import { SessionRequired } from './errors/session-required.js';
+import { SecondFactorResets } from './second-factor-reset/second-factor-resets.js';
 
 /** Assembles what the app shell needs to know about the signed-in user. */
 @Injectable()
 export class CurrentSessionView {
-  constructor(private readonly personalWorkspaces: PersonalWorkspaces) {}
+  constructor(
+    private readonly personalWorkspaces: PersonalWorkspaces,
+    private readonly resets: SecondFactorResets,
+  ) {}
 
   async forUser(user: SignedInUser): Promise<CurrentSession> {
     const membership = await this.personalWorkspaces.membershipOf(user.userId);
@@ -21,6 +25,7 @@ export class CurrentSessionView {
         role: membership.role,
         mePersonId: membership.mePersonId,
       },
+      pendingSecondFactorReset: await this.resets.pendingFor(user.userId),
     };
   }
 }

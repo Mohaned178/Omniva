@@ -16,6 +16,8 @@ const FORM_BODY_LIMIT = '5mb';
 /** HTTP set-up shared by the API process, the Seam 1 harness and the OpenAPI generator. */
 export function configureApi(app: NestExpressApplication, config: AppConfig): void {
   app.setGlobalPrefix(API_VERSION_PREFIX);
+  // The client's own address, past the proxies in front of the API, for limits per client.
+  app.set('trust proxy', config.trustedProxyHops);
   app.useBodyParser('urlencoded', { extended: true, limit: FORM_BODY_LIMIT });
   // The web app is another origin on the same site; it sends the session cookie (spec, D3).
   app.enableCors({ origin: config.webOrigin, credentials: true });

@@ -1,0 +1,85 @@
+import { expect, test, type Page } from '@playwright/test';
+import { expectNoAccessibilityViolations } from './support/accessibility';
+import { AuthenticatorApp } from './support/authenticator-app';
+import { linkIn, subjectsTo } from './support/mail';
+import { PASSWORD, signUpAndEnterApp } from './support/session';
+
+const NEW_PASSWORD = 'a brand new and longer passphrase';
+
+async function signOut(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await expect(page).toHaveURL(/\/sign-in$/);
+}
+
+async function givePassword(page: Page, email: string, password: string): Promise<void> {
+  await page.getByLabel('Email address').fill(email);
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+}
+
+test.describe('Account security', () => {
+  test('a user turns on two-factor sign-in from Settings, then signs in with their authenticator app', async ({
+    page,
+  }) => {
+    const email = await signUpAndEnterApp(page);
+    await page.getByRole('link', { name: 'Settings' }).click();
+    const security = page.getByRole('region', { name: 'Sign-in and security' });
+    await expect(security.getByText('Off. Turn it on')).toBeVisible();
+
+    await security.getByRole('button', { name: 'Turn on two-factor sign-in' }).click();
+    const proof = security.getByRole('form', { name: 'Turn on two-factor sign-in' });
+    await proof.getByLabel('Current password').fill(PASSWORD);
+    await proof.getByRole('button', { name: 'Continue' }).click();
+
+    const setupLink = security.getByRole('link', { name: 'Open in your authenticator app' });
+    const app = new AuthenticatorApp((await setupLink.getAttribute('href')) ?? '');
+    await expect(security.getByRole('group', { name: 'Your recovery codes' })).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+    await security.getByLabel('Code from your app').fill(app.code());
+    await security.getByRole('button', { name: 'Turn on', exact: true }).click();
+
+    await expect(security.getByText('You have 10 recovery codes left.')).toBeVisible();
+    const log = security.getByRole('list', { name: 'Security log' });
+    await expect(log).toContainText('Two-factor sign-in turned on');
+    await expect
+      .poll(() => subjectsTo(email))
+      .toContain('Two-factor sign-in is on for your Omniva account');
+    await expectNoAccessibilityViolations(page);
+
+    await signOut(page);
+    await givePassword(page, email, PASSWORD);
+    await expect(page.getByRole('heading', { name: 'Confirm it’s you' })).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+    await page.getByLabel('Code from your app').fill(app.code());
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(page).toHaveURL(/\/app$/);
+  });
+
+  test('a user who forgot their password resets it from an emailed link, and every Device is signed out', async ({
+    page,
+  }) => {
+    const email = await signUpAndEnterApp(page);
+    await signOut(page);
+
+    await page.getByRole('link', { name: 'Forgot your password?' }).click();
+    await expect(page.getByRole('heading', { name: 'Reset your password' })).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+    await page.getByLabel('Email address').fill(email);
+    await page.getByRole('button', { name: 'Send the link' }).click();
+    await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
+
+    await page.goto(await linkIn(email, 'Reset your Omniva password', '/reset-password'));
+    await expect(page.getByRole('heading', { name: 'Choose a new password' })).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+    await page.getByLabel('New password').fill(NEW_PASSWORD);
+    await page.getByRole('button', { name: 'Save the new password' }).click();
+    await expect(page.getByRole('heading', { name: 'Your password is changed' })).toBeVisible();
+    await expect.poll(() => subjectsTo(email)).toContain('Your Omniva password was reset');
+
+    await page.getByRole('link', { name: 'Sign in' }).click();
+    await givePassword(page, email, PASSWORD);
+    await expect(page.getByRole('alert').filter({ hasText: 'don’t match' })).toBeVisible();
+    await givePassword(page, email, NEW_PASSWORD);
+    await expect(page).toHaveURL(/\/app$/);
+  });
+});

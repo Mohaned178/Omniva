@@ -641,6 +641,81 @@ describe('PostgreSQL row-level security, with the application gate bypassed', ()
     });
   });
 
+  describe('Security logs and Second-factor resets', () => {
+    const NOW = new Date('2027-03-01T09:00:00.000Z');
+    // Link hashes are unique across the whole database, which earlier runs have also filled.
+    const theirLinkHash = randomUUID().replaceAll('-', '');
+
+    beforeAll(async () => {
+      await scoped.$scopedTransaction({ userId: theirUserId }, async (tx) => {
+        await tx.securityLogEntry.create({
+          data: {
+            userId: theirUserId,
+            kind: 'signed-in',
+            device: 'Firefox on Windows',
+            occurredAt: NOW,
+          },
+        });
+        await tx.secondFactorReset.deleteMany({ where: { userId: theirUserId } });
+        await tx.secondFactorReset.create({
+          data: { userId: theirUserId, confirmationHash: theirLinkHash, requestedAt: NOW },
+        });
+      });
+    });
+
+    it('shows a user’s Security log and Second-factor reset to no one but that user, and lets no one plant either', async () => {
+      const seenByMe = await scoped.$scopedTransaction({ userId: myUserId }, async (tx) => ({
+        entries: await tx.securityLogEntry.count({ where: { userId: theirUserId } }),
+        resets: await tx.secondFactorReset.count({ where: { userId: theirUserId } }),
+      }));
+      const seenInTheirWorkspace = await scoped.$scopedTransaction(
+        { workspaceId: theirs.id },
+        async (tx) => ({
+          entries: await tx.securityLogEntry.count(),
+          resets: await tx.secondFactorReset.count(),
+        }),
+      );
+      const seenUnscoped = {
+        entries: await unscoped.securityLogEntry.count(),
+        resets: await unscoped.secondFactorReset.count(),
+      };
+      const plantingAnEntry = scoped.$scopedTransaction({ userId: myUserId }, (tx) =>
+        tx.securityLogEntry.create({
+          data: { userId: theirUserId, kind: 'password-changed', occurredAt: NOW },
+        }),
+      );
+      const plantingAReset = scoped.$scopedTransaction({ userId: myUserId }, (tx) =>
+        tx.secondFactorReset.create({
+          data: { userId: theirUserId, confirmationHash: randomUUID(), requestedAt: NOW },
+        }),
+      );
+
+      const nothing = { entries: 0, resets: 0 };
+      expect({ seenByMe, seenInTheirWorkspace, seenUnscoped }).toEqual({
+        seenByMe: nothing,
+        seenInTheirWorkspace: nothing,
+        seenUnscoped: nothing,
+      });
+      await expect(plantingAnEntry).rejects.toThrow(/row-level security/);
+      await expect(plantingAReset).rejects.toThrow(/row-level security/);
+    });
+
+    it('lets Omniva find a Second-factor reset by its link, and see and change nothing else (ADR 0021)', async () => {
+      const found = await scoped.$scopedTransaction(
+        { task: 'second-factor-reset.find' },
+        async (tx) => ({
+          reset: await tx.secondFactorReset.count({ where: { confirmationHash: theirLinkHash } }),
+          entries: await tx.securityLogEntry.count(),
+          members: await tx.member.count(),
+          cancelled: (await tx.secondFactorReset.updateMany({ data: { cancelledAt: NOW } })).count,
+          deleted: (await tx.secondFactorReset.deleteMany({})).count,
+        }),
+      );
+
+      expect(found).toEqual({ reset: 1, entries: 0, members: 0, cancelled: 0, deleted: 0 });
+    });
+  });
+
   it('refuses to run a scoped transaction on a connection that could bypass row-level security', async () => {
     const applicationRole = await scoped.$scopedTransaction({}, async (tx) => {
       const [row] = await tx.$queryRaw<{ role: string }[]>`SELECT current_user AS role`;

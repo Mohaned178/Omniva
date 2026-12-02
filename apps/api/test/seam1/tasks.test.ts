@@ -147,7 +147,10 @@ describe('Tasks', () => {
       expect(await remindersTo(member)).toEqual([]);
       await daysPass(1);
 
-      const reminder = await omniva.mail.waitForMessageTo(member.email, DELIVERY_TIMEOUT_MS);
+      const reminder = await omniva.mail.waitForMessageTo(member.email, {
+        subject: 'Reminder:',
+        timeoutMs: DELIVERY_TIMEOUT_MS,
+      });
       expect(reminder.subject).toBe('Reminder: Book the MOT');
       await daysPass(5);
       expect(await remindersTo(member)).toHaveLength(1);
@@ -321,7 +324,10 @@ describe('Tasks', () => {
         { rule: 'FREQ=WEEKLY' },
       );
       await daysPass(2);
-      await omniva.mail.waitForMessageTo(member.email, DELIVERY_TIMEOUT_MS);
+      await omniva.mail.waitForMessageTo(member.email, {
+        subject: 'Reminder:',
+        timeoutMs: DELIVERY_TIMEOUT_MS,
+      });
       expect((await attentionOf(member)).upcoming.map(({ date }) => date)).toContain('2027-03-03');
 
       await markDone(member, task);

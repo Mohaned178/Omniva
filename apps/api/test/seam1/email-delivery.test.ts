@@ -210,7 +210,7 @@ describe('Email delivery', () => {
     omniva.clock.setTo(new Date('2027-03-01T23:30:00Z')); // Inside the default quiet hours.
 
     const { data } = await user.visitor.api.POST('/v1/email-delivery/test');
-    const message = await omniva.mail.waitForMessageTo(user.email);
+    const message = await omniva.mail.waitForMessageTo(user.email, { subject: TEST_SUBJECT });
 
     expect(data).toEqual({ sentTo: user.email, outcome: 'sent' });
     expect(message.subject).toBe(TEST_SUBJECT);

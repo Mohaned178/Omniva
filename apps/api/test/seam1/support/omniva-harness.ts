@@ -37,7 +37,7 @@ import { withDatabaseAdmin } from './database-admin.js';
 import { MailCatcher } from './mail-catcher.js';
 import { RecordingAlerts } from './recording-alerts.js';
 import { testConfig } from './test-environment.js';
-import { Visitor } from './visitor.js';
+import { Visitor, type VisitorOptions } from './visitor.js';
 
 const HARNESS_START = new Date('2027-03-01T09:00:00.000Z');
 /** The worker passes change notifications on within a poll or two; this is far beyond that. */
@@ -121,8 +121,8 @@ export class OmnivaHarness {
   }
 
   /** A new person using Omniva through the web app, with no session yet. */
-  visitor(): Visitor {
-    return new Visitor(this.apiUrl, this.config.webOrigin);
+  visitor(options: VisitorOptions = {}): Visitor {
+    return new Visitor(this.apiUrl, this.config.webOrigin, options);
   }
 
   /**
@@ -250,6 +250,25 @@ export class OmnivaHarness {
     try {
       const key = EXCHANGE_RATES_CACHE_KEY;
       return { text: (await redis.get(key)) ?? '', secondsToLive: await redis.ttl(key) };
+    } finally {
+      redis.disconnect();
+    }
+  }
+
+  /** Everything Redis holds under keys matching the pattern, and for how many seconds more. */
+  async redisEntries(
+    pattern: string,
+  ): Promise<readonly { key: string; value: string; secondsToLive: number }[]> {
+    const redis = new Redis(this.config.redisUrl);
+    try {
+      const keys = await redis.keys(pattern);
+      return await Promise.all(
+        keys.map(async (key) => ({
+          key,
+          value: (await redis.get(key)) ?? '',
+          secondsToLive: await redis.ttl(key),
+        })),
+      );
     } finally {
       redis.disconnect();
     }

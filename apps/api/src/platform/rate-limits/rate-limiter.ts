@@ -7,6 +7,7 @@ import { DatabaseClient } from '../database/database-client.js';
 import { errorName } from '../errors/error-name.js';
 
 const MS_PER_SECOND = 1000;
+const NO_HITS = '0';
 /** A counter outlives its window a little, so a clock that runs behind still finds it. */
 const COUNTER_GRACE_SECONDS = 60;
 /** The longest window any limit uses is a day, so a count older than two can never be read. */
@@ -19,6 +20,14 @@ export interface RateLimit {
   /** How many times it may happen in a window. */
   readonly limit: number;
   readonly windowSeconds: number;
+}
+
+/** One subject's count of one kind of thing, in the current window. */
+interface Counter {
+  /** Names the kind and the hashed subject; the PostgreSQL row adds the window. */
+  readonly key: string;
+  readonly windowStart: Date;
+  readonly redisKey: string;
 }
 
 /**
@@ -41,19 +50,45 @@ export class RateLimiter {
 
   /** Counts one more of it for the subject; true while that is still within the limit. */
   async allows(rule: RateLimit, subject: string): Promise<boolean> {
+    return (await this.count(rule, subject)) <= rule.limit;
+  }
+
+  /** Counts one more of it for the subject, and says how many there are in this window. */
+  async count(rule: RateLimit, subject: string): Promise<number> {
+    return this.countUp(this.counterOf(rule, subject), rule.windowSeconds);
+  }
+
+  /** Whether the subject has used up the limit in this window, without counting one more. */
+  async hasReached(rule: RateLimit, subject: string): Promise<boolean> {
+    return (await this.countSoFar(this.counterOf(rule, subject))) >= rule.limit;
+  }
+
+  private counterOf(rule: RateLimit, subject: string): Counter {
     const windowMs = rule.windowSeconds * MS_PER_SECOND;
     const windowStart = new Date(Math.floor(this.clock.now().getTime() / windowMs) * windowMs);
     const key = `rate:${rule.name}:${createHmac('sha256', this.config.authSecret).update(subject).digest('hex')}`;
-    const hits = await this.countUp(key, windowStart, rule.windowSeconds);
-    return hits <= rule.limit;
+    return { key, windowStart, redisKey: `${key}:${String(windowStart.getTime())}` };
   }
 
-  private async countUp(key: string, windowStart: Date, windowSeconds: number): Promise<number> {
+  private async countSoFar({ key, windowStart, redisKey }: Counter): Promise<number> {
     try {
-      return await this.redis.countUp(
-        `${key}:${String(windowStart.getTime())}`,
-        windowSeconds + COUNTER_GRACE_SECONDS,
-      );
+      return Number((await this.redis.getText(redisKey)) ?? NO_HITS);
+    } catch (error) {
+      this.logger.warn(`Redis could not be read, using PostgreSQL: ${errorName(error)}`);
+      const row = await this.database.rateLimitWindow.findUnique({
+        where: { key_windowStart: { key, windowStart } },
+        select: { hits: true },
+      });
+      return row?.hits ?? 0;
+    }
+  }
+
+  private async countUp(
+    { key, windowStart, redisKey }: Counter,
+    windowSeconds: number,
+  ): Promise<number> {
+    try {
+      return await this.redis.countUp(redisKey, windowSeconds + COUNTER_GRACE_SECONDS);
     } catch (error) {
       this.logger.warn(`Redis could not count, using PostgreSQL: ${errorName(error)}`);
       return this.countUpInDatabase(key, windowStart);

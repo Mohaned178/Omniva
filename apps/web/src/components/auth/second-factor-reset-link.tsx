@@ -1,0 +1,74 @@
+'use client';
+
+import { useFormatter, useTranslations } from 'next-intl';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { FocusedHeading } from '@/components/ui/focused-heading';
+import { FormAlert } from '@/components/ui/form-alert';
+import { api } from '@/lib/api';
+import { SIGN_IN_PATH } from '@/lib/routes';
+import { useAuthErrorMessage } from './use-auth-error-message';
+
+/**
+ * Opened from an email about a Second-factor reset: confirms it, or cancels it. Either takes
+ * a press of a button, so a mail scanner that follows the link changes nothing.
+ */
+export function SecondFactorResetLink({ action }: { readonly action: 'confirm' | 'cancel' }) {
+  const t = useTranslations(`auth.secondFactorReset.${action}`);
+  const format = useFormatter();
+  const errorMessage = useAuthErrorMessage();
+  const token = useSearchParams().get('token') ?? '';
+  const [failure, setFailure] = useState<string>();
+  const [isWorking, setIsWorking] = useState(false);
+  const [outcome, setOutcome] = useState<string>();
+
+  async function act(): Promise<void> {
+    setFailure(undefined);
+    setIsWorking(true);
+    if (action === 'confirm') {
+      const { data, error } = await api.POST('/v1/auth/second-factor-reset/confirmation', {
+        body: { token },
+      });
+      if (data) {
+        const completesAt = format.dateTime(new Date(data.completesAt), {
+          dateStyle: 'long',
+          timeStyle: 'short',
+        });
+        setOutcome(t('done', { completesAt }));
+      } else setFailure(errorMessage(error.code));
+    } else {
+      const { error, response } = await api.POST('/v1/auth/second-factor-reset/cancellation', {
+        body: { token },
+      });
+      if (response.ok) setOutcome(t('done'));
+      else setFailure(errorMessage(error?.code));
+    }
+    setIsWorking(false);
+  }
+
+  return (
+    <section>
+      <FocusedHeading>{t('heading')}</FocusedHeading>
+      {outcome === undefined ? (
+        <>
+          <p className="text-muted-foreground mt-3">{t('body')}</p>
+          <div className="mt-8 space-y-5">
+            {failure ? <FormAlert>{failure}</FormAlert> : null}
+            <Button className="w-full" disabled={isWorking} onClick={() => void act()}>
+              {t('submit')}
+            </Button>
+          </div>
+        </>
+      ) : (
+        <p role="status" className="mt-3">
+          {outcome}
+        </p>
+      )}
+      <Link href={SIGN_IN_PATH} className="mt-6 inline-block underline">
+        {t('signInLink')}
+      </Link>
+    </section>
+  );
+}
