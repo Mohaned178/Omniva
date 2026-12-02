@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { calendarDateOf, initialLifecycleState, normalizedTags } from '@omniva/domain-rules';
 import type {
@@ -28,8 +29,11 @@ import {
   assertRemindersWithinCycle,
   defaultRemindersWithinCycle,
 } from './recurrence/reminders-within-cycle.js';
+import { RecordViews } from './record-views.js';
+import { SensitiveFields, sensitiveKeysOf } from './sensitive-fields.js';
 import {
   STORED_RECORD_SELECT,
+  reminderRulesOf,
   storedRecordOf,
   toRecordView,
   type StoredRecord,
@@ -48,6 +52,8 @@ export class RecordChanges {
     private readonly types: WorkspaceTypes,
     private readonly changeLog: RecordChangeLog,
     private readonly keyDates: KeyDateCollection,
+    private readonly sensitiveFields: SensitiveFields,
+    private readonly views: RecordViews,
     private readonly clock: Clock,
   ) {}
 
@@ -82,15 +88,18 @@ export class RecordChanges {
     if (request.acknowledgeImplausibleDates !== true) {
       assertPlausibleDates({ type, fields, today: calendarDateOf(now) });
     }
+    const id = randomUUID();
+    const stored = await this.sensitiveFields.seal(transaction, { ...access, id, type }, fields);
     const record = await transaction.record.create({
       data: {
+        id,
         workspaceId: access.workspaceId,
         block: type.block,
         typeKey: type.key,
         homeModule: type.homeModule,
         title: request.title,
         lifecycleState: initialLifecycleState(type.block) ?? null,
-        fields,
+        ...stored,
         tags: [...normalizedTags(request.tags ?? [])],
         customFields: request.customFields ?? [],
         reminderRules,
@@ -100,8 +109,9 @@ export class RecordChanges {
       },
       select: STORED_RECORD_SELECT,
     });
-    await this.noteChange(transaction, access, record, 'created');
-    return toRecordView(record);
+    const view = toRecordView(record, fields);
+    await this.noteChange(transaction, access, view, record, 'created');
+    return view;
   }
 
   /**
@@ -122,16 +132,17 @@ export class RecordChanges {
     if (to === undefined)
       throw new LifecycleChangeRefused('The record is not in a state this applies to.');
     // Staying where it is changes nothing, so nothing is noted.
-    if (to === stored.lifecycleState) return toRecordView(stored);
+    if (to === stored.lifecycleState) return this.views.of(transaction, access.workspaceId, stored);
     const record = await transaction.record.update({
       where: { id: recordId },
       data: { lifecycleState: to, updatedAt: this.clock.now() },
       select: STORED_RECORD_SELECT,
     });
-    await this.noteChange(transaction, access, record, 'updated', [
+    const view = await this.views.of(transaction, access.workspaceId, record);
+    await this.noteChange(transaction, access, view, record, 'updated', [
       { field: 'lifecycleState', before: stored.lifecycleState, after: to },
     ]);
-    return toRecordView(record);
+    return view;
   }
 
   /**
@@ -145,13 +156,14 @@ export class RecordChanges {
   ): Promise<void> {
     await lockRecord(transaction, access.workspaceId, recordId);
     const stored = await storedRecordOf(transaction, access, recordId);
-    if (toRecordView(stored).reminderRules.length === 0) return;
+    if (reminderRulesOf(stored).length === 0) return;
     const record = await transaction.record.update({
       where: { id: recordId },
       data: { reminderRules: [], updatedAt: this.clock.now() },
       select: STORED_RECORD_SELECT,
     });
-    await this.noteChange(transaction, access, record, 'updated');
+    const view = await this.views.of(transaction, access.workspaceId, record);
+    await this.noteChange(transaction, access, view, record, 'updated');
   }
 
   /**
@@ -176,9 +188,9 @@ export class RecordChanges {
     request: UpdateRecordRequest,
   ): Promise<RecordView> {
     const stored = await storedRecordOf(transaction, access, recordId);
-    const current = toRecordView(stored);
+    const current = await this.views.of(transaction, access.workspaceId, stored);
     const type = await this.typeCalled(transaction, access, current.typeKey);
-    const changed = changedRecordOf(type, stored, request);
+    const changed = changedRecordOf(type, stored, current, request);
     if (isUnchanged(current, stored, changed)) return current;
     const now = this.clock.now();
     if (request.acknowledgeImplausibleDates !== true) {
@@ -189,19 +201,26 @@ export class RecordChanges {
         previousFields: current.fields,
       });
     }
-    const { recurrence, ...anatomy } = changed;
+    const { recurrence, fields, ...anatomy } = changed;
+    const sealed = await this.sensitiveFields.seal(
+      transaction,
+      { ...access, id: recordId, type },
+      fields,
+    );
     const record = await transaction.record.update({
       where: { id: recordId },
       data: {
         ...anatomy,
+        ...sealed,
         tags: [...anatomy.tags],
         ...recurrenceColumnsOf(recurrence),
         updatedAt: now,
       },
       select: STORED_RECORD_SELECT,
     });
-    const updated = toRecordView(record);
-    await this.noteChange(transaction, access, record, 'updated', fieldChangesOf(current, updated));
+    const updated = toRecordView(record, fields);
+    const changes = fieldChangesOf(current, updated, { withheld: sensitiveKeysOf(type) });
+    await this.noteChange(transaction, access, updated, record, 'updated', changes);
     return updated;
   }
 
@@ -226,16 +245,19 @@ export class RecordChanges {
   ): Promise<RecordView> {
     return this.database.$scopedTransaction(access, async (transaction) => {
       const existing = await storedRecordOf(transaction, access, recordId);
-      if (existing.isArchived === isArchived) return toRecordView(existing);
+      if (existing.isArchived === isArchived) {
+        return this.views.of(transaction, access.workspaceId, existing);
+      }
       if (isArchived) await this.assertNotMe(transaction, recordId);
       const record = await transaction.record.update({
         where: { id: recordId },
         data: { isArchived, updatedAt: this.clock.now() },
         select: STORED_RECORD_SELECT,
       });
+      const view = await this.views.of(transaction, access.workspaceId, record);
       // Omniva leaves an archived record's dates alone, and takes them up again once it is back.
-      await this.noteChange(transaction, access, record, action);
-      return toRecordView(record);
+      await this.noteChange(transaction, access, view, record, action);
+      return view;
     });
   }
 
@@ -256,11 +278,11 @@ export class RecordChanges {
   private async noteChange(
     transaction: DatabaseTransaction,
     access: WorkspaceAccess,
+    view: RecordView,
     record: StoredRecord,
     action: ActivityAction,
     changes: readonly FieldChange[] = [],
   ): Promise<void> {
-    const view = toRecordView(record);
     await this.keyDates.keepInStepWith(transaction, {
       workspaceId: access.workspaceId,
       recordId: record.id,

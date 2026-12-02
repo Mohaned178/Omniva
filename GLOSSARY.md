@@ -320,6 +320,18 @@ _Avoid_: System change, automation
 A user's record of sign-ins, devices, exports and sharing changes, visible only to that user.
 _Avoid_: Audit log, activity log
 
+**Sensitive field**:
+A field a Type designates as needing extra protection, such as an Identity document's number or a policy number. Its value is encrypted with the Workspace key, so it cannot be searched, and a change to it appears on the Activity Timeline without its values.
+_Avoid_: Secret field, private field, encrypted field
+
+**Workspace key**:
+The key one workspace's stored files and Sensitive fields are encrypted with, itself protected by Omniva's master key in a managed key service. Omniva holds it, so this is not end-to-end encryption.
+_Avoid_: Encryption key, user key
+
+**Crypto-shredding**:
+Destroying a Workspace key, so that the workspace's stored files and Sensitive fields can no longer be read: at once in Omniva itself, and in every backup once the backup window has passed. Account deletion ends with it.
+_Avoid_: Key deletion, wiping
+
 **Vault**:
 An optional end-to-end encrypted area for sensitive files and notes, excluded from search, insights, automation and AI.
 _Avoid_: Safe, locker, secure folder

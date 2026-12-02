@@ -63,6 +63,19 @@ export class Visitor {
     );
   }
 
+  /**
+   * Opens a link the API gave, as the browser does when it shows or saves a file: a GET with
+   * the browser's cookies and no Origin. The link names the API's public address, which in
+   * tests is reached at the harness's own.
+   */
+  async follow(link: string): Promise<Response> {
+    const given = new URL(link);
+    const url = new URL(`${given.pathname}${given.search}`, this.apiUrl);
+    const headers = new Headers();
+    if (this.cookies.size > 0) headers.set('Cookie', this.cookieHeader());
+    return fetch(url, { headers });
+  }
+
   /** The raw Set-Cookie headers of the most recent response that set any. */
   get setCookieHeaders(): readonly string[] {
     return this.lastSetCookies;

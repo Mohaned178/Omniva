@@ -8,6 +8,8 @@ import { KeyDateCollection } from './key-dates/key-date-collection.js';
 import { KeyDateReader } from './key-dates/key-date-reader.js';
 import { PassedKeyDates } from './key-dates/passed-key-dates.js';
 import { RecordChangeLog } from './record-change-log.js';
+import { RecordViews } from './record-views.js';
+import { SensitiveFields } from './sensitive-fields.js';
 import { RecordNames } from './record-names.js';
 
 /**
@@ -27,6 +29,8 @@ import { RecordNames } from './record-names.js';
     RecordChangeLog,
     RecordChangeSubscribers,
     RecordNames,
+    RecordViews,
+    SensitiveFields,
   ],
   exports: [
     AutomaticRecordChanges,

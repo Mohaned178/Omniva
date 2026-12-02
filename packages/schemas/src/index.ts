@@ -36,6 +36,12 @@ export {
   type DocumentListQuery,
   type DocumentView,
 } from './documents/document-list-query.js';
+export {
+  FILE_DISPOSITIONS,
+  FileContentQuerySchema,
+  type FileContentQuery,
+  type FileDisposition,
+} from './files/file-content-query.js';
 export { FileIdSchema } from './files/file-id.js';
 export { FileLinkSchema, type FileLink } from './files/file-link.js';
 export {

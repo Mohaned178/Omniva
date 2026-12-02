@@ -22,6 +22,8 @@ import {
 import {
   ApiErrorSchema,
   AttachFileRequestSchema,
+  FILE_DISPOSITIONS,
+  FileContentQuerySchema,
   FileIdSchema,
   FileLinkSchema,
   RecordFilesSchema,
@@ -29,12 +31,14 @@ import {
   StoredFileSchema,
   UploadFileQuerySchema,
   type AttachFileRequest,
+  type FileContentQuery,
   type FileLink,
   type RecordFiles,
   type StoredFile,
   type UploadFileQuery,
 } from '@omniva/schemas';
 import type { Request, Response } from 'express';
+import { AppConfig } from '../platform/config/app-config.js';
 import { CurrentWorkspace } from '../identity/current-workspace.decorator.js';
 import { RequiresRole } from '../identity/requires-role.decorator.js';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
@@ -43,9 +47,10 @@ import { ApiZodResponse } from '../platform/http/api-zod-response.js';
 import { ApiZodBody, ZodBody } from '../platform/http/zod-body.js';
 import { ZodQuery } from '../platform/http/zod-query.js';
 import { UploadNotRawBytes } from './errors/upload-not-raw-bytes.js';
+import { contentDispositionOf } from './content-disposition.js';
 import { DocumentPacks } from './document-packs.js';
 import { FileAttachments } from './file-attachments.js';
-import { FileLibrary } from './file-library.js';
+import { FileLibrary, type FileContent } from './file-library.js';
 import { FileUploads, type UploadBody } from './file-uploads.js';
 
 const FILE_ID_PARAM = 'fileId';
@@ -67,6 +72,23 @@ const NOT_AVAILABLE_RESPONSE = {
   description: 'The file is still being scanned, or the scan found malware',
   schema: ApiErrorSchema,
 } as const;
+
+/**
+ * Headers that keep a served file from acting as a page of the API's origin: the browser takes
+ * the declared type as given, and a saved file runs nothing. A preview may be framed by the web
+ * app only.
+ */
+function presentationHeadersOf(content: FileContent, webOrigin: string): Record<string, string> {
+  const policy =
+    content.disposition === 'attachment'
+      ? "sandbox; default-src 'none'"
+      : `frame-ancestors ${webOrigin}`;
+  return {
+    'Content-Disposition': contentDispositionOf(content.disposition, content.fileName),
+    'X-Content-Type-Options': 'nosniff',
+    'Content-Security-Policy': policy,
+  };
+}
 
 function ApiFileIdParam(): MethodDecorator {
   return ApiSchemaParam(FILE_ID_PARAM, FileIdSchema);
@@ -100,6 +122,7 @@ export class FilesController {
     private readonly attachments: FileAttachments,
     private readonly library: FileLibrary,
     private readonly packs: DocumentPacks,
+    private readonly config: AppConfig,
   ) {}
 
   @Post('files')
@@ -179,7 +202,7 @@ export class FilesController {
   @RequiresRole('viewer')
   @ApiOperation({
     operationId: 'getFileDownloadLink',
-    summary: 'A short-lived signed link that saves an available file',
+    summary: 'A short-lived link that saves an available file, for the signed-in member',
   })
   @ApiFileIdParam()
   @ApiZodResponse({ status: HttpStatus.OK, description: 'The link', schema: FileLinkSchema })
@@ -197,7 +220,7 @@ export class FilesController {
   @RequiresRole('viewer')
   @ApiOperation({
     operationId: 'getFilePreviewLink',
-    summary: 'A short-lived signed link that shows an available image or PDF in the page',
+    summary: 'A short-lived link that shows an available image or PDF in the page',
   })
   @ApiFileIdParam()
   @ApiZodResponse({ status: HttpStatus.OK, description: 'The link', schema: FileLinkSchema })
@@ -213,6 +236,59 @@ export class FilesController {
     @Param(FILE_ID_PARAM) fileId: string,
   ): Promise<FileLink> {
     return this.library.previewLink(access, fileId);
+  }
+
+  @Get(`files/:${FILE_ID_PARAM}/content`)
+  @Header('Cache-Control', 'private, no-store')
+  @RequiresRole('viewer')
+  @ApiOperation({
+    operationId: 'getFileContent',
+    summary:
+      'The bytes of an available file, decrypted, through a link from download-link or preview-link',
+  })
+  @ApiFileIdParam()
+  @ApiQuery({
+    name: 'disposition',
+    required: true,
+    schema: { type: 'string', enum: [...FILE_DISPOSITIONS] },
+  })
+  @ApiQuery({ name: 'expires', required: true, schema: { type: 'integer' } })
+  @ApiQuery({ name: 'signature', required: true, schema: { type: 'string' } })
+  @ApiProduces('application/octet-stream')
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'The file’s bytes',
+    content: { 'application/octet-stream': { schema: { type: 'string', format: 'binary' } } },
+  })
+  @ApiZodResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'The file is neither an image nor a PDF, so cannot be shown in the page',
+    schema: ApiErrorSchema,
+  })
+  @ApiZodResponse({
+    status: HttpStatus.FORBIDDEN,
+    description: 'The link has expired, or was altered or made for another file',
+    schema: ApiErrorSchema,
+  })
+  @ApiZodResponse(FILE_NOT_FOUND_RESPONSE)
+  @ApiZodResponse(NOT_AVAILABLE_RESPONSE)
+  @ApiZodResponse({
+    status: HttpStatus.GONE,
+    description: 'The workspace’s data has been deleted',
+    schema: ApiErrorSchema,
+  })
+  async getFileContent(
+    @CurrentWorkspace() access: WorkspaceAccess,
+    @Param(FILE_ID_PARAM) fileId: string,
+    @ZodQuery(FileContentQuerySchema) query: FileContentQuery,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<StreamableFile> {
+    const content = await this.library.content(access, fileId, query);
+    response.set(presentationHeadersOf(content, this.config.webOrigin));
+    return new StreamableFile(content.bytes, {
+      type: content.mediaType,
+      length: content.sizeBytes,
+    });
   }
 
   @Post(`files/:${FILE_ID_PARAM}/attach`)

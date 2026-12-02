@@ -22,6 +22,7 @@ const config = loadAppConfig({
   FILE_STORAGE_BUCKET: 'unused',
   FILE_STORAGE_ACCESS_KEY_ID: 'unused',
   FILE_STORAGE_SECRET_ACCESS_KEY: 'unused',
+  LOCAL_MASTER_KEY: Buffer.alloc(32).toString('base64'),
   CLAMAV_HOST: 'localhost',
 });
 const app = await NestFactory.create<NestExpressApplication>(ApiModule.forRoot(config), {

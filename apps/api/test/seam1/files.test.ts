@@ -12,11 +12,12 @@ import {
   uploadedFile,
 } from './support/files.js';
 import { OmnivaHarness } from './support/omniva-harness.js';
+import { TEST_WEB_ORIGIN } from './support/test-environment.js';
 import { sharedWorkspaceWith } from './support/shared-workspace.js';
 import { currentSessionOf, signedInUser } from './support/users.js';
 import type { Visitor } from './support/visitor.js';
 
-/** The most a signed link may live: short enough that a leaked one soon stops working. */
+/** The most a link may live: short enough that a leaked one soon stops working. */
 const LONGEST_LINK_LIFE_SECONDS = 600;
 const FREE_PLAN_LIMIT_BYTES = 25 * 1024 * 1024;
 
@@ -79,16 +80,19 @@ describe('files', () => {
     expect(afterScan.response.status).toBe(200);
   });
 
-  it('serves an available file through a short-lived signed link that needs no session', async () => {
+  it('serves an available file through a short-lived link, to members of its workspace only', async () => {
     const uploaded = await uploadedFile(me, workspaceId, {
       name: 'Lease agreement.pdf',
       mediaType: 'application/pdf',
       bytes: PDF_BYTES,
     });
     await scannedFile(me, workspaceId, uploaded.id);
+    const stranger = await signedInUser(omniva);
 
     const { data: link } = await downloadLink(uploaded.id);
-    const fetched = await fetch(link?.url ?? '');
+    const fetched = await me.follow(link?.url ?? '');
+    const withoutSession = await omniva.visitor().follow(link?.url ?? '');
+    const byStranger = await stranger.follow(link?.url ?? '');
 
     expect(link?.expiresInSeconds).toBeGreaterThan(0);
     expect(link?.expiresInSeconds).toBeLessThanOrEqual(LONGEST_LINK_LIFE_SECONDS);
@@ -96,38 +100,54 @@ describe('files', () => {
     expect(Buffer.from(await fetched.arrayBuffer())).toEqual(PDF_BYTES);
     expect(fetched.headers.get('content-disposition')).toMatch(/^attachment;/);
     expect(fetched.headers.get('content-disposition')).toContain('Lease%20agreement.pdf');
+    expect(fetched.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(fetched.headers.get('cache-control')).toContain('no-store');
+    expect(withoutSession.status).toBe(401);
+    expect(byStranger.status).toBe(404);
   });
 
-  it('signs each link to stop working when the API says it does', async () => {
+  it('stops each link working once the time the API gave it has passed', async () => {
     const uploaded = await uploadedFile(me, workspaceId, {
       mediaType: 'image/png',
       bytes: PNG_BYTES,
     });
     await scannedFile(me, workspaceId, uploaded.id);
-
     const links = [(await downloadLink(uploaded.id)).data, (await previewLink(uploaded.id)).data];
+    const lifeMs = Math.min(...links.map((link) => link?.expiresInSeconds ?? 0)) * 1000;
 
-    // The storage refuses a signed link once this many seconds have passed since signing.
-    const signedLives = links.map((link) =>
-      Number(new URL(link?.url ?? '').searchParams.get('X-Amz-Expires')),
-    );
-    expect(signedLives).toEqual(links.map((link) => link?.expiresInSeconds));
-    expect(signedLives.every((life) => life > 0 && life <= LONGEST_LINK_LIFE_SECONDS)).toBe(true);
+    omniva.clock.advanceBy(lifeMs - 1000);
+    const justBefore = await Promise.all(links.map((link) => me.follow(link?.url ?? '')));
+    omniva.clock.advanceBy(1000);
+    const once = await Promise.all(links.map((link) => me.follow(link?.url ?? '')));
+
+    expect(justBefore.map(({ status }) => status)).toEqual([200, 200]);
+    expect(once.map(({ status }) => status)).toEqual([403, 403]);
   });
 
   it('refuses to serve the bytes with the link altered', async () => {
-    const uploaded = await uploadedFile(me, workspaceId, {
-      mediaType: 'image/png',
-      bytes: PNG_BYTES,
+    const [uploaded, other] = await Promise.all(
+      [1, 2].map(() => uploadedFile(me, workspaceId, { mediaType: 'image/png', bytes: PNG_BYTES })),
+    );
+    await scannedFile(me, workspaceId, uploaded?.id ?? '');
+    await scannedFile(me, workspaceId, other?.id ?? '');
+    const { data: link } = await downloadLink(uploaded?.id ?? '');
+    const altered = (change: (url: URL) => void) => {
+      const url = new URL(link?.url ?? '');
+      change(url);
+      return me.follow(url.toString());
+    };
+
+    const longer = await altered((url) => {
+      url.searchParams.set('expires', String(Number(url.searchParams.get('expires')) + 3600));
     });
-    await scannedFile(me, workspaceId, uploaded.id);
-    const { data: link } = await downloadLink(uploaded.id);
-    const tampered = new URL(link?.url ?? '');
-    tampered.pathname = `${tampered.pathname}x`;
+    const shownInstead = await altered((url) => {
+      url.searchParams.set('disposition', 'inline');
+    });
+    const anotherFile = await altered((url) => {
+      url.pathname = url.pathname.replace(uploaded?.id ?? '', other?.id ?? '');
+    });
 
-    const fetched = await fetch(tampered);
-
-    expect(fetched.status).toBeGreaterThanOrEqual(400);
+    expect([longer.status, shownInstead.status, anotherFile.status]).toEqual([403, 403, 403]);
   });
 
   it('rejects an infected file, tells the user and throws its bytes away', async () => {
@@ -264,7 +284,7 @@ describe('files', () => {
     await scannedFile(me, workspaceId, uploaded.id);
 
     const { data: link } = await downloadLink(uploaded.id);
-    const fetched = await fetch(link?.url ?? '');
+    const fetched = await me.follow(link?.url ?? '');
 
     expect(fetched.headers.get('content-disposition')).toBe(
       `attachment; filename="Bob's lease (final).pdf"; ` +
@@ -299,8 +319,8 @@ describe('files', () => {
     const refused = await Promise.all(
       [notes, pretender, markup].map(async ({ id }) => (await previewLink(id)).response.status),
     );
-    const shownImage = await fetch(imageLink?.url ?? '');
-    const shownPdf = await fetch(pdfLink?.url ?? '');
+    const shownImage = await me.follow(imageLink?.url ?? '');
+    const shownPdf = await me.follow(pdfLink?.url ?? '');
 
     expect(scanned.map(({ previewType }) => previewType)).toEqual([
       'image/png',
@@ -314,6 +334,10 @@ describe('files', () => {
     expect(shownImage.headers.get('content-disposition')).toMatch(/^inline;/);
     expect(shownPdf.headers.get('content-type')).toBe('application/pdf');
     expect(Buffer.from(await shownPdf.arrayBuffer())).toEqual(PDF_BYTES);
+    // Only the web app may show a preview in its page.
+    expect(shownPdf.headers.get('content-security-policy')).toBe(
+      `frame-ancestors ${TEST_WEB_ORIGIN}`,
+    );
   });
 
   it('attaches a file to any record, when uploading or afterwards, and lists it with the record', async () => {

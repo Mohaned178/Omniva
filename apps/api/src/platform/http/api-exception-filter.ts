@@ -16,6 +16,7 @@ const STATUS_BY_KIND: Readonly<Record<DomainErrorKind, HttpStatus>> = {
   forbidden: HttpStatus.FORBIDDEN,
   'not-found': HttpStatus.NOT_FOUND,
   conflict: HttpStatus.CONFLICT,
+  gone: HttpStatus.GONE,
   'too-large': HttpStatus.PAYLOAD_TOO_LARGE,
   'length-required': HttpStatus.LENGTH_REQUIRED,
   'unsupported-media-type': HttpStatus.UNSUPPORTED_MEDIA_TYPE,

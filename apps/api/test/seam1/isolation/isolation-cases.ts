@@ -966,6 +966,21 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
   getFile: atVictimsFile(),
   getFileDownloadLink: atVictimsFile(),
   getFilePreviewLink: atVictimsFile(),
+  // Aimed with the victim's own valid link, so only the gate can refuse it.
+  getFileContent: async (victim) => {
+    const file = await fileOf(victim);
+    const { data: link } = await victim.user.api.GET(
+      '/v1/workspaces/{workspaceId}/files/{fileId}/download-link',
+      { params: { path: file.params } },
+    );
+    const query = Object.fromEntries(new URL(link?.url ?? '').searchParams);
+    return {
+      params: file.params,
+      query,
+      secrets: file.secrets,
+      expectUnharmed: file.expectUnharmed,
+    };
+  },
   attachFile: atVictimsFile(({ recordId }) => ({ recordId })),
   listRecordFiles: async (victim) => {
     const { params, recordId, secrets, expectUnharmed } = await fileOf(victim);

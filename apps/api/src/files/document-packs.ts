@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { zipSync } from 'fflate';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
-import { FileStorage } from '../platform/storage/file-storage.js';
+import { EncryptedFileStorage } from '../platform/storage/encrypted-file-storage.js';
 import { RecordFileAttachments } from '../records/record-file-attachments.js';
 import { withEntryNames } from './document-pack-names.js';
 
@@ -14,7 +14,7 @@ import { withEntryNames } from './document-pack-names.js';
 export class DocumentPacks {
   constructor(
     private readonly database: ScopedDatabase,
-    private readonly storage: FileStorage,
+    private readonly storage: EncryptedFileStorage,
     private readonly records: RecordFileAttachments,
   ) {}
 
@@ -34,7 +34,7 @@ export class DocumentPacks {
     });
     const entries: Record<string, Uint8Array> = {};
     for (const { entryName, objectKey } of withEntryNames(files)) {
-      entries[entryName] = await bytesOf(await this.storage.read(objectKey));
+      entries[entryName] = await bytesOf(await this.storage.read(access.workspaceId, objectKey));
     }
     return zipSync(entries, { level: 0 });
   }
