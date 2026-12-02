@@ -246,6 +246,7 @@
       "calendar": "Calendar",
       "capture": "Quick add",
       "inbox": "Inbox",
+      "search": "Search",
       "activity": "Activity",
       "recurring": "Recurring"
     }
@@ -287,6 +288,35 @@
     "sort": "Sort",
     "alreadySorted": "This capture is no longer in your Inbox; it may already be sorted.",
     "backToInbox": "Back to the Inbox"
+  },
+  "search": {
+    "heading": "Search",
+    "intro": "Find anything: records by title, kind, tag or detail, records through what they are linked to, and things waiting in your Inbox.",
+    "label": "What are you looking for?",
+    "run": "Search",
+    "searching": "Searching…",
+    "failed": "The search couldn’t be run. Try again.",
+    "nothing": "Nothing found for “{text}”.",
+    "narrowedTo": "Narrowed to: {narrowing}",
+    "resultsLabel": "Search results",
+    "filesLabel": "Files attached",
+    "linksLabel": "Linked records",
+    "archived": "Archived",
+    "inInbox": "Waiting in your Inbox.",
+    "openInbox": "Open the Inbox",
+    "save": {
+      "name": "Save this search as",
+      "hint": "Run it again later by name.",
+      "submit": "Save search",
+      "saved": "Search saved.",
+      "failed": "That couldn’t be saved. Try again."
+    },
+    "saved": {
+      "heading": "Saved searches",
+      "listLabel": "Your saved searches",
+      "remove": "Delete",
+      "delete": "Delete the saved search {name}"
+    }
   },
   "modules": {
     "productivity": "Productivity",

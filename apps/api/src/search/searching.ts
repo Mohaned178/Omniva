@@ -45,29 +45,25 @@ export class Searching {
         ),
       ]);
       const hits: SearchHit[] = [
-        ...records.map(
-          (record): SearchHit => ({
-            kind: 'record',
-            recordId: record.id,
-            title: record.title,
-            typeKey: record.typeKey,
-            homeModule: record.homeModule,
-            isArchived: record.isArchived,
-            tags: [...record.tags],
-            files: [...(filesOfRecords.get(record.id) ?? [])],
-            links: [...record.links],
-          }),
-        ),
-        ...captures.map(
-          (capture): SearchHit => ({
-            kind: 'capture',
-            captureId: capture.id,
-            text: capture.text,
-            emailSubject: capture.emailSubject,
-            files: [...(filesOfCaptures.get(capture.id) ?? [])],
-            capturedAt: capture.capturedAt.toISOString(),
-          }),
-        ),
+        ...records.map((record): SearchHit => ({
+          kind: 'record',
+          recordId: record.id,
+          title: record.title,
+          typeKey: record.typeKey,
+          homeModule: record.homeModule,
+          isArchived: record.isArchived,
+          tags: [...record.tags],
+          files: [...(filesOfRecords.get(record.id) ?? [])],
+          links: [...record.links],
+        })),
+        ...captures.map((capture): SearchHit => ({
+          kind: 'capture',
+          captureId: capture.id,
+          text: capture.text,
+          emailSubject: capture.emailSubject,
+          files: [...(filesOfCaptures.get(capture.id) ?? [])],
+          capturedAt: capture.capturedAt.toISOString(),
+        })),
       ];
       return { hits };
     });
