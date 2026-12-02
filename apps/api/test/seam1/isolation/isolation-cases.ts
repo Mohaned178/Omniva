@@ -860,7 +860,8 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
   confirmTwoFactor: (victim) => atOwnSecurity(victim, { body: { code: '000000' } }),
   renewRecoveryCodes: (victim) => atOwnSecurity(victim, { body: { password: PASSWORD } }),
   turnOffTwoFactor: (victim) => atOwnSecurity(victim, { body: { password: PASSWORD } }),
-  getPasskeyRegistrationOptions: (victim) => atOwnSecurity(victim, { body: { password: PASSWORD } }),
+  getPasskeyRegistrationOptions: (victim) =>
+    atOwnSecurity(victim, { body: { password: PASSWORD } }),
   addPasskey: (victim) =>
     atOwnSecurity(victim, {
       body: { response: new SoftwarePasskey(TEST_WEB_ORIGIN).register({ challenge: 'x' }) },

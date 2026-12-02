@@ -42,7 +42,11 @@ export class SecurityController {
     operationId: 'getSecurityOverview',
     summary: 'Two-factor sign-in, Passkeys and any Second-factor reset under way',
   })
-  @ApiZodResponse({ status: HttpStatus.OK, description: 'Security', schema: SecurityOverviewSchema })
+  @ApiZodResponse({
+    status: HttpStatus.OK,
+    description: 'Security',
+    schema: SecurityOverviewSchema,
+  })
   async getSecurityOverview(@CurrentUser() user: SignedInUser): Promise<SecurityOverview> {
     return this.view.forUser(user.userId);
   }

@@ -136,7 +136,10 @@ const NOTICES: Readonly<Record<NotifiedEvent, NoticeWording>> = {
 };
 
 /** Writes the email for a queued job. */
-export function securityEmailMessage(email: SecurityEmail, webOrigin: string): SecurityEmailMessage {
+export function securityEmailMessage(
+  email: SecurityEmail,
+  webOrigin: string,
+): SecurityEmailMessage {
   const links = new Links(webOrigin);
   switch (email.kind) {
     case 'password-reset-link':

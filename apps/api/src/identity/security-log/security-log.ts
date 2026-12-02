@@ -7,7 +7,10 @@ import {
 import { Clock } from '../../platform/clock/clock.js';
 import type { DatabaseTransaction } from '../../platform/database/database-transaction.js';
 import { ScopedDatabase } from '../../platform/database/scoped-database.js';
-import { NotifiedEventSchema, type SecurityNotice } from '../security-email/security-email-queue.js';
+import {
+  NotifiedEventSchema,
+  type SecurityNotice,
+} from '../security-email/security-email-queue.js';
 import { SecurityEmails } from '../security-email/security-emails.js';
 
 /** The Security log shows the user's most recent entries; older ones stay until deletion. */
