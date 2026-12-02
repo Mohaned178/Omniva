@@ -29,6 +29,7 @@ import { RECORD_CHANGE_QUEUE } from '../../../src/records/change-notifications/r
 import { ReminderDueCheck } from '../../../src/reminders/reminder-due-check.js';
 import { ReminderReconciliation } from '../../../src/reminders/reminder-reconciliation.js';
 import { ScopedDatabase } from '../../../src/platform/database/scoped-database.js';
+import { SecurityLog } from '../../../src/identity/security-log/security-log.js';
 import { WorkspaceKeys } from '../../../src/platform/encryption/workspace-keys.js';
 import { WorkerModule } from '../../../src/worker.module.js';
 import { ControllableClock } from './controllable-clock.js';
@@ -37,7 +38,7 @@ import { withDatabaseAdmin } from './database-admin.js';
 import { MailCatcher } from './mail-catcher.js';
 import { RecordingAlerts } from './recording-alerts.js';
 import { testConfig } from './test-environment.js';
-import { Visitor } from './visitor.js';
+import { Visitor, type VisitorOptions } from './visitor.js';
 
 const HARNESS_START = new Date('2027-03-01T09:00:00.000Z');
 /** The worker passes change notifications on within a poll or two; this is far beyond that. */
@@ -121,8 +122,8 @@ export class OmnivaHarness {
   }
 
   /** A new person using Omniva through the web app, with no session yet. */
-  visitor(): Visitor {
-    return new Visitor(this.apiUrl, this.config.webOrigin);
+  visitor(options: VisitorOptions = {}): Visitor {
+    return new Visitor(this.apiUrl, this.config.webOrigin, options);
   }
 
   /**
@@ -192,6 +193,13 @@ export class OmnivaHarness {
     await this.apiApp.get(JobQueue).send(FILE_SCAN_QUEUE, job);
   }
 
+  /** Records a full export in the user's Security log and announces it, as the export does. */
+  async recordFullExport(userId: string, device: string): Promise<void> {
+    await this.apiApp
+      .get(SecurityLog)
+      .record(userId, { kind: 'full-export-made', device, notice: {} });
+  }
+
   /** The API's own database connection with no scope at all, as a forgetful query would use it. */
   unscopedDatabase(): DatabaseClient {
     return this.apiApp.get(DatabaseClient);
@@ -250,6 +258,25 @@ export class OmnivaHarness {
     try {
       const key = EXCHANGE_RATES_CACHE_KEY;
       return { text: (await redis.get(key)) ?? '', secondsToLive: await redis.ttl(key) };
+    } finally {
+      redis.disconnect();
+    }
+  }
+
+  /** Everything Redis holds under keys matching the pattern, and for how many seconds more. */
+  async redisEntries(
+    pattern: string,
+  ): Promise<readonly { key: string; value: string; secondsToLive: number }[]> {
+    const redis = new Redis(this.config.redisUrl);
+    try {
+      const keys = await redis.keys(pattern);
+      return await Promise.all(
+        keys.map(async (key) => ({
+          key,
+          value: (await redis.get(key)) ?? '',
+          secondsToLive: await redis.ttl(key),
+        })),
+      );
     } finally {
       redis.disconnect();
     }

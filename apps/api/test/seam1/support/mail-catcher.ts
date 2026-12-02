@@ -26,6 +26,13 @@ interface MailpitMessage {
   readonly Text: string;
 }
 
+/** Which message a test waits for. */
+export interface WaitOptions {
+  /** Only a message whose subject contains this text, as when other email reaches the address. */
+  readonly subject?: string;
+  readonly timeoutMs?: number;
+}
+
 /** Email goes out from the worker, so a test waits for it in wall-clock time. */
 const DEFAULT_WAIT_MS = 15_000;
 const POLL_INTERVAL_MS = 200;
@@ -62,10 +69,13 @@ export class MailCatcher {
     return newestFirst.reverse();
   }
 
-  /** Waits until a message to the address arrives, then returns the newest one in full. */
+  /**
+   * Waits until a message to the address arrives, then returns the newest one in full. Every
+   * new sign-in is announced by email, so a test waiting for other mail names its subject.
+   */
   async waitForMessageTo(
     address: string,
-    timeoutMs = DEFAULT_WAIT_MS,
+    { subject, timeoutMs = DEFAULT_WAIT_MS }: WaitOptions = {},
   ): Promise<CaughtMessageWithBody> {
     const query = new URLSearchParams({ query: `to:"${address}"` });
     const deadline = Date.now() + timeoutMs;
@@ -73,7 +83,9 @@ export class MailCatcher {
       const list = (await (
         await this.request('GET', `/api/v1/search?${query.toString()}`)
       ).json()) as MailpitMessageList;
-      const [newest] = list.messages;
+      const [newest] = list.messages.filter(
+        ({ Subject }) => subject === undefined || Subject.includes(subject),
+      );
       if (newest) return this.message(newest.ID);
       await sleep(POLL_INTERVAL_MS);
     }

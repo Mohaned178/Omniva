@@ -29,6 +29,8 @@ export function testConfig(overrides: Readonly<Record<string, string>> = {}): Ap
     // An https address, as in every deployed environment, so session cookies are Secure.
     API_PUBLIC_URL: 'https://api.omniva.test',
     API_PORT: '0',
+    // Each test visitor reports an address of its own, as the proxy in front of the API does.
+    TRUSTED_PROXY_HOPS: '1',
     SMTP_URL: TEST_SMTP_URL,
     REMINDER_CHECK_INTERVAL_MS: String(TEST_REMINDER_CHECK_INTERVAL_MS),
     AUTH_SECRET: 'seam1-test-secret-not-used-anywhere-else-0123456789',

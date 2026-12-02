@@ -17,6 +17,10 @@ const DEFAULT_EXCHANGE_RATES_URL = 'https://api.frankfurter.dev/v2/rates';
 const DEFAULT_FILE_STORAGE_REGION = 'auto';
 /** AWS KMS holds the master key in Frankfurt (ADR 0017). */
 const DEFAULT_KMS_REGION = 'eu-central-1';
+/** Locally nothing stands in front of the API, so the connection's address is the client's. */
+const DEFAULT_TRUSTED_PROXY_HOPS = 0;
+/** Limits per internet address hold as Omniva sets them, unless an operator scales them. */
+const DEFAULT_CLIENT_RATE_LIMIT_SCALE = 1;
 /** A master key for AES-256: 32 bytes. */
 const MASTER_KEY_BYTES = 32;
 
@@ -28,6 +32,22 @@ const EnvironmentSchema = z
     /** The address browsers reach the API at. Session cookies are Secure when it is https. */
     API_PUBLIC_URL: z.url(),
     API_PORT: z.coerce.number().int().min(0).max(65_535).default(DEFAULT_API_PORT),
+    /**
+     * How many proxies in front of the API add the client's address to X-Forwarded-For. Rate
+     * limits per client read it (spec, D3); trusting more hops than there are would let a
+     * client choose its own address.
+     */
+    TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).default(DEFAULT_TRUSTED_PROXY_HOPS),
+    /**
+     * Multiplies the limits on sign-in, sign-up and reset requests from one internet address,
+     * for a place where many people share one, such as browser tests on one machine. The
+     * lockout of one account after wrong passwords never scales.
+     */
+    CLIENT_RATE_LIMIT_SCALE: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(DEFAULT_CLIENT_RATE_LIMIT_SCALE),
     WORKER_PROBE_TIMEOUT_MS: z.coerce
       .number()
       .int()
@@ -127,6 +147,8 @@ export abstract class AppConfig {
   abstract readonly webOrigin: string;
   abstract readonly apiPublicUrl: string;
   abstract readonly apiPort: number;
+  abstract readonly trustedProxyHops: number;
+  abstract readonly clientRateLimitScale: number;
   abstract readonly workerProbeTimeoutMs: number;
   abstract readonly reminderCheckIntervalMs: number;
   abstract readonly smtpUrl: string;
@@ -166,6 +188,8 @@ export function loadAppConfig(
     webOrigin: parsed.WEB_ORIGIN,
     apiPublicUrl: parsed.API_PUBLIC_URL,
     apiPort: parsed.API_PORT,
+    trustedProxyHops: parsed.TRUSTED_PROXY_HOPS,
+    clientRateLimitScale: parsed.CLIENT_RATE_LIMIT_SCALE,
     workerProbeTimeoutMs: parsed.WORKER_PROBE_TIMEOUT_MS,
     reminderCheckIntervalMs: parsed.REMINDER_CHECK_INTERVAL_MS,
     smtpUrl: parsed.SMTP_URL,

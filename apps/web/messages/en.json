@@ -202,7 +202,17 @@
       "invalidCredentials": "That email address and password don’t match. Check them and try again.",
       "emailNotVerified": "Verify your email address first. We’ve sent you a new link.",
       "untrustedOrigin": "Open Omniva from its own address and try again.",
-      "unexpected": "Something went wrong on our side. Try again in a moment."
+      "unexpected": "Something went wrong on our side. Try again in a moment.",
+      "signInLocked": "Sign-in to this account is paused for a few minutes after several wrong passwords or codes. Try again later, or reset your password.",
+      "tooManyAttempts": "That was tried too many times. Wait a few minutes and try again.",
+      "invalidSecondFactor": "That code didn’t work. Check it and try again.",
+      "signInNotStarted": "Your sign-in timed out. Start again with your email address and password.",
+      "passkeyNotRecognised": "That passkey isn’t linked to an Omniva account.",
+      "invalidPasskey": "The passkey couldn’t be confirmed. Try again.",
+      "invalidResetLink": "This link doesn’t work any more. It may have expired or already been used.",
+      "reauthenticationFailed": "That password or code isn’t right. Check them and try again.",
+      "invalidCode": "That code didn’t work. Check the time on your device and try a new code.",
+      "passkeyCancelled": "The passkey wasn’t made. The browser’s prompt was closed or didn’t finish."
     },
     "signUp": {
       "title": "Sign up",
@@ -224,7 +234,8 @@
       "submit": "Sign in",
       "submitting": "Signing in…",
       "newHere": "New to Omniva?",
-      "signUpLink": "Sign up"
+      "signUpLink": "Sign up",
+      "forgotPassword": "Forgot your password?"
     },
     "verifyEmail": {
       "title": "Verify your email",
@@ -232,6 +243,65 @@
       "failedHeading": "This link doesn’t work any more",
       "failedBody": "It may have expired or already been used. Sign in and we’ll send you a new one.",
       "signInLink": "Sign in"
+    },
+    "passkey": {
+      "signIn": "Sign in with a passkey",
+      "cancelled": "The passkey sign-in was cancelled or didn’t finish. Try again, or use your password."
+    },
+    "secondFactor": {
+      "heading": "Confirm it’s you",
+      "authenticatorIntro": "Enter the 6-digit code from your authenticator app.",
+      "recoveryCodeIntro": "Enter one of the recovery codes you saved. Each works once.",
+      "authenticatorCode": "Code from your app",
+      "recoveryCode": "Recovery code",
+      "submit": "Continue",
+      "submitting": "Checking…",
+      "useRecoveryCode": "Use a recovery code instead",
+      "useAuthenticator": "Use your authenticator app instead",
+      "lostBoth": "Lost your app and your recovery codes?",
+      "requestReset": "Reset two-factor sign-in by email",
+      "resetRequested": {
+        "heading": "Check your email",
+        "body": "If two-factor sign-in is on for this account, we’ve emailed a link to confirm the reset. Once confirmed, it completes after 72 hours, and every signed-in device is told so it can be cancelled."
+      },
+      "codeRequired": "Enter the code."
+    },
+    "forgotPassword": {
+      "title": "Forgot your password",
+      "heading": "Reset your password",
+      "intro": "Enter your email address and we’ll send you a link to choose a new password.",
+      "submit": "Send the link",
+      "sentHeading": "Check your email",
+      "sentBody": "If {email} has an Omniva account, a link to reset its password is on its way. The link works for one hour.",
+      "backToSignIn": "Back to sign in"
+    },
+    "resetPassword": {
+      "title": "Choose a new password",
+      "heading": "Choose a new password",
+      "newPassword": "New password",
+      "submit": "Save the new password",
+      "doneHeading": "Your password is changed",
+      "doneBody": "Sign in with your new password.",
+      "signInLink": "Sign in",
+      "newLink": "Need a new link?"
+    },
+    "secondFactorReset": {
+      "confirm": {
+        "title": "Confirm your two-factor reset",
+        "heading": "Confirm your two-factor reset",
+        "body": "Two-factor sign-in will be turned off 72 hours after you confirm. Every device you are signed in on is told, and the reset can be cancelled until then.",
+        "submit": "Confirm the reset",
+        "done": "The reset is confirmed. Two-factor sign-in turns off on {completesAt}; then sign in with your password.",
+        "signInLink": "Go to sign in"
+      },
+      "cancel": {
+        "title": "Cancel the two-factor reset",
+        "heading": "Cancel the two-factor reset",
+        "body": "If you didn’t ask to reset two-factor sign-in, cancel it now. Then change your password, as someone may know it.",
+        "submit": "Cancel the reset",
+        "done": "The reset is cancelled. Two-factor sign-in stays on.",
+        "signInLink": "Go to sign in"
+      }
     }
   },
   "appShell": {
@@ -1322,6 +1392,97 @@
       "autoRenewingHint": "Leave this off if you have to renew it yourself.",
       "needsDate": "Add the exact renewal date so Omniva can work out the cycle.",
       "reminderTooEarly": "That reminder would come before the previous renewal. Choose a shorter one."
+    }
+  },
+  "security": {
+    "heading": "Sign-in and security",
+    "cancel": "Cancel",
+    "reauthentication": {
+      "legend": "Confirm it’s you",
+      "password": "Current password",
+      "code": "Code from your authenticator app",
+      "passwordRequired": "Enter your current password.",
+      "codeRequired": "Enter the code your authenticator app shows."
+    },
+    "signInDetails": {
+      "heading": "Password and email",
+      "changePassword": "Change password",
+      "changePasswordConfirm": "Save the new password",
+      "newPassword": "New password",
+      "newPasswordHint": "At least {min} characters. Your other devices are signed out.",
+      "passwordChanged": "Your password is changed. Your other devices were signed out.",
+      "changeEmail": "Change email address",
+      "changeEmailConfirm": "Send a confirmation link",
+      "newEmail": "New email address",
+      "emailLinkSent": "We’ve sent a link to {address}. Your address changes once you open it."
+    },
+    "twoFactor": {
+      "heading": "Two-factor sign-in",
+      "off": "Off. Turn it on to ask for a code from an authenticator app after your password.",
+      "on": "On. {count, plural, =0 {You have no recovery codes left: get new ones.} one {You have # recovery code left.} other {You have # recovery codes left.}}",
+      "turnOn": "Turn on two-factor sign-in",
+      "continue": "Continue",
+      "setupIntro": "Add Omniva to your authenticator app, then enter the code it shows.",
+      "openInApp": "Open in your authenticator app",
+      "orTypeKey": "Or type this key into the app:",
+      "codeFromApp": "Code from your app",
+      "confirm": "Turn on",
+      "renewCodes": "Get new recovery codes",
+      "renewCodesConfirm": "Get new codes",
+      "turnOff": "Turn off two-factor sign-in",
+      "turnOffConfirm": "Turn off",
+      "codeRequired": "Enter the code your authenticator app shows."
+    },
+    "recoveryCodes": {
+      "heading": "Your recovery codes",
+      "keepSafe": "Save these somewhere safe now: they are shown only once. Each signs you in once if you lose your app. Older codes no longer work."
+    },
+    "passkeys": {
+      "heading": "Passkeys",
+      "none": "No passkeys yet. A passkey signs you in with your fingerprint, face or device PIN.",
+      "add": "Add a passkey",
+      "addConfirm": "Add the passkey",
+      "name": "Name (optional)",
+      "nameHint": "Such as “Laptop” or “Phone”.",
+      "unnamed": "Passkey",
+      "addedAt": "added {date}",
+      "remove": "Remove {name}",
+      "removeConfirm": "Remove the passkey",
+      "unsupported": "This browser can’t create passkeys.",
+      "nameTooLong": "Use a shorter name."
+    },
+    "devices": {
+      "heading": "Where you’re signed in",
+      "thisDevice": "this device",
+      "lastActive": "last active {date}",
+      "signOut": "Sign out {device}",
+      "signOutOthers": "Sign out everywhere else"
+    },
+    "log": {
+      "heading": "Security log",
+      "events": {
+        "signed-in": "Signed in",
+        "sign-in-locked": "Sign-in paused after failed attempts",
+        "device-signed-out": "A device was signed out",
+        "other-devices-signed-out": "Other devices were signed out",
+        "password-changed": "Password changed",
+        "password-reset": "Password reset",
+        "email-changed": "Email address changed",
+        "two-factor-turned-on": "Two-factor sign-in turned on",
+        "two-factor-turned-off": "Two-factor sign-in turned off",
+        "recovery-codes-renewed": "New recovery codes",
+        "recovery-code-used": "Recovery code used",
+        "passkey-added": "Passkey added",
+        "passkey-removed": "Passkey removed",
+        "second-factor-reset-started": "Two-factor reset started",
+        "second-factor-reset-cancelled": "Two-factor reset cancelled",
+        "second-factor-reset-completed": "Two-factor reset completed",
+        "full-export-made": "Full export made"
+      }
+    },
+    "resetNotice": {
+      "body": "Two-factor sign-in will be turned off on {completesAt} because a reset was asked for. If that wasn’t you, cancel it and change your password.",
+      "cancel": "Cancel the reset"
     }
   }
 }

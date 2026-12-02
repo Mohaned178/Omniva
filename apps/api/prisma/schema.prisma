@@ -19,23 +19,29 @@ datasource db {
 
 /// A human who signs in to Omniva.
 model User {
-  id            String   @id
+  id               String   @id
   /// Better Auth requires a name; Omniva asks for none at sign-up, so it starts empty.
-  name          String
-  email         String   @unique
-  emailVerified Boolean  @map("email_verified")
-  image         String?
-  createdAt     DateTime @map("created_at")
-  updatedAt     DateTime @map("updated_at")
+  name             String
+  email            String   @unique
+  emailVerified    Boolean  @map("email_verified")
+  image            String?
+  createdAt        DateTime @map("created_at")
+  updatedAt        DateTime @map("updated_at")
+  /// On once the user has confirmed an authenticator app (GLOSSARY.md, Second factor).
+  twoFactorEnabled Boolean? @default(false) @map("two_factor_enabled")
 
-  sessions          Session[]
-  credentials       UserCredential[]
-  memberships       Member[]
-  deliveryProblems  DeliveryProblem[]
-  forwardingAddress ForwardingAddress?
-  forwardingSenders ForwardingSender[]
-  overviewAreaCards OverviewAreaCard[]
-  smartViews        SmartView[]
+  sessions           Session[]
+  credentials        UserCredential[]
+  memberships        Member[]
+  deliveryProblems   DeliveryProblem[]
+  forwardingAddress  ForwardingAddress?
+  forwardingSenders  ForwardingSender[]
+  overviewAreaCards  OverviewAreaCard[]
+  smartViews         SmartView[]
+  twoFactors         TwoFactor[]
+  passkeys           Passkey[]
+  securityLog        SecurityLogEntry[]
+  secondFactorResets SecondFactorReset[]
 
   @@map("user")
 }
@@ -91,6 +97,86 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+/// A user's authenticator app and Recovery codes (GLOSSARY.md, Second factor), as Better
+/// Auth's two-factor plugin keeps them: both encrypted with the auth secret.
+model TwoFactor {
+  id                      String    @id
+  secret                  String
+  backupCodes             String    @map("backup_codes")
+  userId                  String    @map("user_id")
+  /// False until the user confirms the app with a code it shows.
+  verified                Boolean?  @default(true)
+  failedVerificationCount Int?      @default(0) @map("failed_verification_count")
+  lockedUntil             DateTime? @map("locked_until")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("two_factor")
+}
+
+/// A Passkey a user added, as Better Auth's passkey plugin keeps it: only its public key.
+model Passkey {
+  id           String    @id
+  name         String?
+  publicKey    String    @map("public_key")
+  userId       String    @map("user_id")
+  credentialID String    @map("credential_id")
+  counter      Int
+  deviceType   String    @map("device_type")
+  backedUp     Boolean   @map("backed_up")
+  transports   String?
+  createdAt    DateTime? @map("created_at")
+  aaguid       String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([credentialID])
+  @@map("passkey")
+}
+
+/// One line of a user's Security log (GLOSSARY.md): what happened to their sign-in and when,
+/// from which Device. A user's own, in no workspace, and never anyone's content.
+model SecurityLogEntry {
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id")
+  /// A `SecurityEventKind`.
+  kind       String
+  /// Browser and system, such as "Firefox on Windows"; null when it was not from a Device.
+  device     String?
+  occurredAt DateTime @map("occurred_at")
+  /// Orders entries that share an occurredAt, in the order they were written. The database's
+  /// own clock, never shown; numbering them from a sequence would make them guessable.
+  recordedAt DateTime @default(dbgenerated("clock_timestamp()")) @map("recorded_at") @db.Timestamp(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, occurredAt, recordedAt])
+  @@map("security_log_entry")
+}
+
+/// A Second-factor reset (GLOSSARY.md): asked for after the password, confirmed by an emailed
+/// link, then waiting until `completesAt` unless cancelled. Links are kept only as hashes.
+model SecondFactorReset {
+  id               String    @id @default(uuid())
+  userId           String    @map("user_id")
+  /// The hash of the token in the confirmation link; null once confirmed.
+  confirmationHash String?   @unique @map("confirmation_hash")
+  /// The hash of the token in the link that cancels it; set once confirmed.
+  cancellationHash String?   @unique @map("cancellation_hash")
+  requestedAt      DateTime  @map("requested_at")
+  confirmedAt      DateTime? @map("confirmed_at")
+  completesAt      DateTime? @map("completes_at")
+  cancelledAt      DateTime? @map("cancelled_at")
+  completedAt      DateTime? @map("completed_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("second_factor_reset")
 }
 
 // ── Workspaces & Membership ───────────────────────────────────────────────────────────────
@@ -250,7 +336,7 @@ model Record {
   createdAt          DateTime        @default(now()) @map("created_at")
   updatedAt          DateTime        @updatedAt @map("updated_at")
 
-  workspace          Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspace          Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   member             Member?
   activityEntries    ActivityEntry[]
   keyDates           KeyDate[]
@@ -258,11 +344,11 @@ model Record {
   reminderDeliveries ReminderDelivery[]
   reminderHandlings  ReminderHandling[]
   automaticChanges   AutomaticChange[]
-  linksFrom          Link[]             @relation("LinkFrom")
-  linksTo            Link[]             @relation("LinkTo")
+  linksFrom          Link[]              @relation("LinkFrom")
+  linksTo            Link[]              @relation("LinkTo")
   storedFiles        StoredFile[]
-  capturesHinted     Capture[]          @relation("CaptureHint")
-  capturesSorted     Capture[]          @relation("CaptureSorted")
+  capturesHinted     Capture[]           @relation("CaptureHint")
+  capturesSorted     Capture[]           @relation("CaptureSorted")
   captureSuggestions CaptureSuggestion[]
 
   /// The target of the composite keys that keep a Link inside one workspace.
@@ -710,11 +796,11 @@ model Capture {
   emailSender    String?   @map("email_sender")
   emailSubject   String?   @map("email_subject")
 
-  workspace    Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  hintRecord   Record?      @relation("CaptureHint", fields: [hintRecordId], references: [id], onDelete: SetNull)
-  sortedRecord Record?      @relation("CaptureSorted", fields: [sortedRecordId], references: [id], onDelete: SetNull)
-  files        StoredFile[]
-  suggestions  CaptureSuggestion[] @relation("SuggestionFor")
+  workspace            Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  hintRecord           Record?             @relation("CaptureHint", fields: [hintRecordId], references: [id], onDelete: SetNull)
+  sortedRecord         Record?             @relation("CaptureSorted", fields: [sortedRecordId], references: [id], onDelete: SetNull)
+  files                StoredFile[]
+  suggestions          CaptureSuggestion[] @relation("SuggestionFor")
   duplicateSuggestions CaptureSuggestion[] @relation("SuggestionOfDuplicate")
 
   @@index([workspaceId, sortedAt, capturedAt])

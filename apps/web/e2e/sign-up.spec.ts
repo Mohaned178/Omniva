@@ -33,7 +33,7 @@ test.describe('signing up', () => {
 
     await page.getByLabel('Email address').fill(email);
     await page.getByLabel('Password').fill(PASSWORD);
-    await page.getByRole('button', { name: 'Sign in' }).click();
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     await expect(page).toHaveURL(/\/app$/);
   });
 
@@ -43,7 +43,7 @@ test.describe('signing up', () => {
     await page.goto('/sign-in');
     await page.getByLabel('Email address').fill(`${randomUUID()}@example.test`);
     await page.getByLabel('Password').fill(PASSWORD);
-    await page.getByRole('button', { name: 'Sign in' }).click();
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 
     // Next.js keeps an empty route announcer with the alert role, so match by the message.
     await expect(

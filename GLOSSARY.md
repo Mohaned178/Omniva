@@ -366,6 +366,34 @@ _Avoid_: FX rate, conversion rate
 A human who signs in to Omniva.
 _Avoid_: Account, customer, member
 
+**Device**:
+One place a user is signed in, such as a browser on a phone. The user can see every one and sign any of them out.
+_Avoid_: Session (in wording users see), login, client
+
+**Second factor**:
+What a user who has turned on two-factor sign-in gives after their password: a code from their authenticator app, or a Recovery code.
+_Avoid_: 2FA code, OTP, token
+
+**Recovery code**:
+One of a set of single-use codes a user receives when they turn on two-factor sign-in, to stand in for their authenticator app when it is lost. A new set replaces the old one.
+_Avoid_: Backup code, emergency code
+
+**Passkey**:
+A key held by the user's device or password manager that signs them in on its own, with no password and no Second factor.
+_Avoid_: Security key, biometric login, WebAuthn credential
+
+**Second-factor reset**:
+How a user who has lost their Second factor and their Recovery codes gets back in: after their password and an emailed link, a 72-hour wait that is announced by email, in the app and in the Security log, and that the user can cancel. Two-factor sign-in is turned off only when the wait ends.
+_Avoid_: 2FA recovery, account recovery
+
+**Re-authentication**:
+Proving again who you are, with the password and any Second factor, immediately before a sensitive action: a full export, changing the email address, password or two-factor sign-in, or deleting the account.
+_Avoid_: Step-up, sudo mode, confirm password
+
+**Sign-in lockout**:
+A temporary refusal of every sign-in to one email address after too many wrong passwords or Second factors, even with the right one; the user is emailed when it starts.
+_Avoid_: Account lock, ban, suspension
+
 **Member**:
 A user's participation in a workspace, with a role (Owner, Editor or Viewer). In each workspace, a member is represented by a Person record connected to their User.
 _Avoid_: Participant, collaborator, user

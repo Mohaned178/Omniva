@@ -28,6 +28,16 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Too many sign-ups from this internet address lately",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         },
         "summary": "Sign up with an email address and password",
@@ -53,7 +63,7 @@
         },
         "responses": {
           "204": {
-            "description": "Verified and signed in"
+            "description": "Verified"
           },
           "400": {
             "description": "The token is invalid or expired",
@@ -66,7 +76,7 @@
             }
           }
         },
-        "summary": "Confirm an email address with the emailed token, and sign in",
+        "summary": "Confirm an email address with the emailed token: sign in, or move to a new address",
         "tags": [
           "auth"
         ],
@@ -88,6 +98,16 @@
           }
         },
         "responses": {
+          "202": {
+            "description": "The password is right; the Second factor is still to come",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInChallenge"
+                }
+              }
+            }
+          },
           "204": {
             "description": "Signed in"
           },
@@ -110,9 +130,114 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Sign-in to the address is paused, or this internet address tried too often",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         },
         "summary": "Sign in with email address and password",
+        "tags": [
+          "auth"
+        ],
+        "x-omniva-public": true
+      }
+    },
+    "/v1/auth/sign-in/second-factor": {
+      "post": {
+        "operationId": "completeSignInWithSecondFactor",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecondFactorProof"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Signed in"
+          },
+          "401": {
+            "description": "The code is not right, or the password was not given first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Finish signing in with the authenticator app’s code or a Recovery code",
+        "tags": [
+          "auth"
+        ],
+        "x-omniva-public": true
+      }
+    },
+    "/v1/auth/passkey-sign-in/options": {
+      "post": {
+        "operationId": "getPasskeySignInOptions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "WebAuthn request options",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebAuthnData"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Options for the browser to sign in with a Passkey",
+        "tags": [
+          "auth"
+        ],
+        "x-omniva-public": true
+      }
+    },
+    "/v1/auth/passkey-sign-in": {
+      "post": {
+        "operationId": "signInWithPasskey",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeySignInRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Signed in"
+          },
+          "401": {
+            "description": "The passkey is not one of an account’s, or its answer is not genuine",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sign in with a Passkey",
         "tags": [
           "auth"
         ],
@@ -132,6 +257,193 @@
         "tags": [
           "auth"
         ]
+      }
+    },
+    "/v1/auth/password-reset-request": {
+      "post": {
+        "operationId": "requestPasswordReset",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "A link is on its way if the address has an account"
+          },
+          "429": {
+            "description": "Too many requests from this internet address lately",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Email a password-reset link",
+        "tags": [
+          "auth"
+        ],
+        "x-omniva-public": true
+      }
+    },
+    "/v1/auth/password-reset": {
+      "post": {
+        "operationId": "resetPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordReset"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The password is reset"
+          },
+          "400": {
+            "description": "The link is not genuine, was used already or has expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Choose a new password with the emailed link, signing every Device out",
+        "tags": [
+          "auth"
+        ],
+        "x-omniva-public": true
+      }
+    },
+    "/v1/auth/second-factor-reset-request": {
+      "post": {
+        "operationId": "requestSecondFactorReset",
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": "The link is on its way"
+          },
+          "401": {
+            "description": "The password was not given on this browser first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this internet address lately",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "After the password, email a link that starts a Second-factor reset",
+        "tags": [
+          "auth"
+        ],
+        "x-omniva-public": true
+      }
+    },
+    "/v1/auth/second-factor-reset/confirmation": {
+      "post": {
+        "operationId": "confirmSecondFactorReset",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecondFactorResetLink"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "When two-factor sign-in will be turned off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecondFactorResetWait"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The link is not genuine, was used already or has expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Start the 72-hour wait with the emailed link",
+        "tags": [
+          "auth"
+        ],
+        "x-omniva-public": true
+      }
+    },
+    "/v1/auth/second-factor-reset/cancellation": {
+      "post": {
+        "operationId": "cancelSecondFactorResetByLink",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecondFactorResetLink"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Cancelled"
+          },
+          "400": {
+            "description": "The link is not genuine, or the reset is over",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cancel a Second-factor reset with the link in its announcement",
+        "tags": [
+          "auth"
+        ],
+        "x-omniva-public": true
       }
     },
     "/v1/session": {
@@ -163,6 +475,556 @@
         "summary": "Who is signed in, and their personal workspace",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/v1/security": {
+      "get": {
+        "operationId": "getSecurityOverview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Security",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecurityOverview"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Two-factor sign-in, Passkeys and any Second-factor reset under way",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/security/log": {
+      "get": {
+        "operationId": "getSecurityLog",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Entries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecurityLog"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The user’s own Security log, newest first",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/security/password": {
+      "post": {
+        "operationId": "changePassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Changed"
+          },
+          "403": {
+            "description": "The password, or the Second factor, is not right",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Set a new password, signing every other Device out",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/security/email": {
+      "post": {
+        "operationId": "changeEmail",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeEmailRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "A link is on its way"
+          },
+          "403": {
+            "description": "The password, or the Second factor, is not right",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Move the account to a new address once a link sent to it is followed",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/security/second-factor-reset/cancellation": {
+      "post": {
+        "operationId": "cancelSecondFactorReset",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Cancelled"
+          },
+          "404": {
+            "description": "No reset is under way",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cancel the Second-factor reset under way, from a signed-in Device",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/security/two-factor/setup": {
+      "post": {
+        "operationId": "setUpTwoFactor",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reauthentication"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Setup",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwoFactorSetup"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The password, or the Second factor, is not right",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Two-factor sign-in is already on, or not on",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "A key for an authenticator app, and Recovery codes, to confirm with a code",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/security/two-factor/confirmation": {
+      "post": {
+        "operationId": "confirmTwoFactor",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TwoFactorConfirmation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Two-factor sign-in is on"
+          },
+          "400": {
+            "description": "The code does not match the app",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Two-factor sign-in is already on, or not on",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Turn two-factor sign-in on with a code from the app just set up",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/security/two-factor/recovery-codes": {
+      "post": {
+        "operationId": "renewRecoveryCodes",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reauthentication"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Codes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryCodes"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The password, or the Second factor, is not right",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Two-factor sign-in is already on, or not on",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "New Recovery codes; the old ones stop working",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/security/two-factor/turn-off": {
+      "post": {
+        "operationId": "turnOffTwoFactor",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reauthentication"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Two-factor sign-in is off"
+          },
+          "403": {
+            "description": "The password, or the Second factor, is not right",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Two-factor sign-in is already on, or not on",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Turn two-factor sign-in off",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/security/passkeys/options": {
+      "post": {
+        "operationId": "getPasskeyRegistrationOptions",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reauthentication"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "WebAuthn creation options",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebAuthnData"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The password, or the Second factor, is not right",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Options for the browser to create a new Passkey",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/security/passkeys": {
+      "post": {
+        "operationId": "addPasskey",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddPasskeyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Added",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Passkey"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The passkey could not be verified for this site",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Keep the Passkey the browser created",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/security/passkeys/{passkeyId}": {
+      "delete": {
+        "operationId": "removePasskey",
+        "parameters": [
+          {
+            "name": "passkeyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/PasskeyId"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reauthentication"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "403": {
+            "description": "The password, or the Second factor, is not right",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The user has no such passkey",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Remove one of the user’s Passkeys",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/security/devices": {
+      "get": {
+        "operationId": "listDevices",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Devices",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceList"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Every Device the user is signed in on",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/security/devices/{deviceId}": {
+      "delete": {
+        "operationId": "signOutDevice",
+        "parameters": [
+          {
+            "name": "deviceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/DeviceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Signed out"
+          },
+          "404": {
+            "description": "The user is not signed in on such a Device",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sign one Device out",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/security/devices/sign-out-others": {
+      "post": {
+        "operationId": "signOutOtherDevices",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Signed out"
+          }
+        },
+        "summary": "Sign every Device out except this one",
+        "tags": [
+          "security"
         ]
       }
     },
@@ -5686,6 +6548,513 @@
         ],
         "additionalProperties": false
       },
+      "SignUpRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "additionalProperties": false
+      },
+      "SecondFactorProof": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "authenticator",
+              "recovery-code"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "method",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "Reauthentication": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "secondFactor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecondFactorProof"
+              }
+            ]
+          }
+        },
+        "required": [
+          "password"
+        ],
+        "additionalProperties": false
+      },
+      "SignInChallenge": {
+        "type": "object",
+        "properties": {
+          "secondFactorRequired": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "secondFactorRequired"
+        ],
+        "additionalProperties": false
+      },
+      "WebAuthnData": {
+        "type": "object",
+        "additionalProperties": {},
+        "description": "WebAuthn options or a credential, as JSON"
+      },
+      "PasskeyAssertion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "rawId": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "public-key"
+            ]
+          },
+          "response": {
+            "type": "object",
+            "properties": {
+              "clientDataJSON": {
+                "type": "string"
+              },
+              "authenticatorData": {
+                "type": "string"
+              },
+              "signature": {
+                "type": "string"
+              },
+              "userHandle": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "clientDataJSON",
+              "authenticatorData",
+              "signature"
+            ],
+            "additionalProperties": false
+          },
+          "authenticatorAttachment": {
+            "type": "string",
+            "enum": [
+              "platform",
+              "cross-platform"
+            ]
+          },
+          "clientExtensionResults": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "id",
+          "rawId",
+          "type",
+          "response",
+          "clientExtensionResults"
+        ],
+        "additionalProperties": false
+      },
+      "PasskeySignInRequest": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "$ref": "#/components/schemas/PasskeyAssertion"
+          }
+        },
+        "required": [
+          "response"
+        ],
+        "additionalProperties": false
+      },
+      "AddPasskeyRequest": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "$ref": "#/components/schemas/WebAuthnData"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "response"
+        ],
+        "additionalProperties": false
+      },
+      "Passkey": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "addedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "addedAt"
+        ],
+        "additionalProperties": false
+      },
+      "SecondFactorResetWait": {
+        "type": "object",
+        "properties": {
+          "completesAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "completesAt"
+        ],
+        "additionalProperties": false
+      },
+      "SecurityOverview": {
+        "type": "object",
+        "properties": {
+          "twoFactor": {
+            "type": "object",
+            "properties": {
+              "isOn": {
+                "type": "boolean"
+              },
+              "recoveryCodesLeft": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "isOn",
+              "recoveryCodesLeft"
+            ],
+            "additionalProperties": false
+          },
+          "passkeys": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Passkey"
+            }
+          },
+          "secondFactorReset": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecondFactorResetWait"
+              }
+            ]
+          }
+        },
+        "required": [
+          "twoFactor",
+          "passkeys",
+          "secondFactorReset"
+        ],
+        "additionalProperties": false
+      },
+      "TwoFactorSetup": {
+        "type": "object",
+        "properties": {
+          "setupUri": {
+            "type": "string"
+          },
+          "secret": {
+            "type": "string"
+          },
+          "recoveryCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "setupUri",
+          "secret",
+          "recoveryCodes"
+        ],
+        "additionalProperties": false
+      },
+      "TwoFactorConfirmation": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "RecoveryCodes": {
+        "type": "object",
+        "properties": {
+          "recoveryCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "recoveryCodes"
+        ],
+        "additionalProperties": false
+      },
+      "ChangePasswordRequest": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "secondFactor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecondFactorProof"
+              }
+            ]
+          },
+          "newPassword": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "password",
+          "newPassword"
+        ],
+        "additionalProperties": false
+      },
+      "ChangeEmailRequest": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "secondFactor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecondFactorProof"
+              }
+            ]
+          },
+          "newEmail": {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          }
+        },
+        "required": [
+          "password",
+          "newEmail"
+        ],
+        "additionalProperties": false
+      },
+      "PasswordResetRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "additionalProperties": false
+      },
+      "PasswordReset": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 1
+          },
+          "password": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "token",
+          "password"
+        ],
+        "additionalProperties": false
+      },
+      "SecondFactorResetLink": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "additionalProperties": false
+      },
+      "Device": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "signedInAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "lastActiveAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "isThisDevice": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "signedInAt",
+          "lastActiveAt",
+          "isThisDevice"
+        ],
+        "additionalProperties": false
+      },
+      "DeviceList": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Device"
+        }
+      },
+      "SecurityEventKind": {
+        "type": "string",
+        "enum": [
+          "signed-in",
+          "sign-in-locked",
+          "device-signed-out",
+          "other-devices-signed-out",
+          "password-changed",
+          "password-reset",
+          "email-changed",
+          "two-factor-turned-on",
+          "two-factor-turned-off",
+          "recovery-codes-renewed",
+          "recovery-code-used",
+          "passkey-added",
+          "passkey-removed",
+          "second-factor-reset-started",
+          "second-factor-reset-cancelled",
+          "second-factor-reset-completed",
+          "full-export-made"
+        ]
+      },
+      "SecurityLogEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SecurityEventKind"
+          },
+          "device": {
+            "nullable": true,
+            "type": "string"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "device",
+          "occurredAt"
+        ],
+        "additionalProperties": false
+      },
+      "SecurityLog": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SecurityLogEntry"
+        }
+      },
+      "DeviceId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "description": "A Device, which is one session"
+      },
+      "PasskeyId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64
+      },
       "CurrentSession": {
         "type": "object",
         "properties": {
@@ -5731,11 +7100,20 @@
               "mePersonId"
             ],
             "additionalProperties": false
+          },
+          "pendingSecondFactorReset": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecondFactorResetWait"
+              }
+            ]
           }
         },
         "required": [
           "user",
-          "personalWorkspace"
+          "personalWorkspace",
+          "pendingSecondFactorReset"
         ],
         "additionalProperties": false
       },
@@ -5749,26 +7127,6 @@
         },
         "required": [
           "token"
-        ],
-        "additionalProperties": false
-      },
-      "SignUpRequest": {
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string",
-            "format": "email",
-            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-          },
-          "password": {
-            "type": "string",
-            "minLength": 10,
-            "maxLength": 128
-          }
-        },
-        "required": [
-          "email",
-          "password"
         ],
         "additionalProperties": false
       },

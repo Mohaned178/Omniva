@@ -6,6 +6,9 @@ import { signedEmailEvent } from '../support/email-events.js';
 import { signedInboundEmail } from '../support/inbound-email.js';
 import { MailCatcher } from '../support/mail-catcher.js';
 import type { OmnivaHarness } from '../support/omniva-harness.js';
+import { SoftwarePasskey } from '../support/software-passkey.js';
+import { TEST_WEB_ORIGIN } from '../support/test-environment.js';
+import { PASSWORD } from '../support/users.js';
 import type { RawRequest, Visitor } from '../support/visitor.js';
 
 /** The user whose data an intruder from another workspace tries to reach. */
@@ -101,6 +104,59 @@ const stillSignedIn =
     const { data } = await user.api.GET('/v1/session');
     expect(data?.user.id).toBe(session.user.id);
   };
+
+/** What the victim's sign-in is protected by, unchanged by anyone else's call. */
+const securityUnchanged =
+  ({ user }: Victim, before: unknown) =>
+  async (): Promise<void> => {
+    const { data } = await user.api.GET('/v1/security');
+    expect(data).toEqual(before);
+  };
+
+/** The victim still signs in with their own password and address. */
+const passwordStillWorks = (victim: Victim, omniva: OmnivaHarness) => async (): Promise<void> => {
+  await stillSignedIn(victim)();
+  const { response } = await omniva.visitor().api.POST('/v1/auth/sign-in', {
+    body: { email: victim.session.user.email, password: PASSWORD },
+  });
+  expect(response.status).toBe(204);
+};
+
+/** A passkey of the victim's, named so that only they know the name. */
+async function victimsPasskey(victim: Victim) {
+  const name = `Victim's laptop ${randomUUID()}`;
+  const { data: options } = await victim.user.api.POST('/v1/security/passkeys/options', {
+    body: { password: PASSWORD },
+  });
+  const { data: added } = await victim.user.api.POST('/v1/security/passkeys', {
+    body: { response: new SoftwarePasskey(TEST_WEB_ORIGIN).register(options), name },
+  });
+  if (!added) throw new Error('The victim could not add a passkey');
+  const { data: security } = await victim.user.api.GET('/v1/security');
+  return { passkeyId: added.id, name, security };
+}
+
+/** The ids of the victim's Devices and Security log entries, which name nothing of anyone else's. */
+async function victimsSecurityIds({ user }: Victim): Promise<readonly string[]> {
+  const [{ data: devices }, { data: log }] = await Promise.all([
+    user.api.GET('/v1/security/devices'),
+    user.api.GET('/v1/security/log'),
+  ]);
+  return [...(devices ?? []), ...(log ?? [])].map(({ id }) => id);
+}
+
+/** A call about the caller's own sign-in, which must show and change nothing of the victim's. */
+async function atOwnSecurity(victim: Victim, request: RawRequest = {}) {
+  const { data: before } = await victim.user.api.GET('/v1/security');
+  return {
+    ...request,
+    secrets: await victimsSecurityIds(victim),
+    expectUnharmed: async () => {
+      await stillSignedIn(victim)();
+      await securityUnchanged(victim, before)();
+    },
+  };
+}
 
 interface VictimsVehicle {
   readonly params: { readonly workspaceId: string; readonly recordId: string };
@@ -747,6 +803,81 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
   signOut: (victim) => Promise.resolve({ expectUnharmed: stillSignedIn(victim) }),
 
   getCurrentSession: () => Promise.resolve({}),
+
+  // Signing in, and getting back in, never reaches the victim's account without their secrets.
+  completeSignInWithSecondFactor: (victim) =>
+    Promise.resolve({
+      body: { method: 'recovery-code', code: 'a guessed code' },
+      expectUnharmed: stillSignedIn(victim),
+    }),
+  getPasskeySignInOptions: () => Promise.resolve({}),
+  signInWithPasskey: async (victim) => {
+    await victimsPasskey(victim);
+    const forged = new SoftwarePasskey(TEST_WEB_ORIGIN).signIn({ challenge: randomUUID() });
+    return { body: { response: forged }, expectUnharmed: stillSignedIn(victim) };
+  },
+  requestPasswordReset: (victim, omniva) =>
+    Promise.resolve({
+      body: { email: victim.session.user.email },
+      expectUnharmed: passwordStillWorks(victim, omniva),
+    }),
+  resetPassword: (victim, omniva) =>
+    Promise.resolve({
+      body: { token: randomUUID(), password: INTRUDERS_PASSWORD },
+      expectUnharmed: passwordStillWorks(victim, omniva),
+    }),
+  requestSecondFactorReset: (victim) => atOwnSecurity(victim),
+  confirmSecondFactorReset: (victim) => atOwnSecurity(victim, { body: { token: randomUUID() } }),
+  cancelSecondFactorResetByLink: (victim) =>
+    atOwnSecurity(victim, { body: { token: randomUUID() } }),
+
+  // The account endpoints act on the caller's own sign-in only.
+  getSecurityOverview: async (victim) => {
+    const { name } = await victimsPasskey(victim);
+    const target = await atOwnSecurity(victim);
+    return { ...target, secrets: [...target.secrets, name] };
+  },
+  getSecurityLog: (victim) => atOwnSecurity(victim),
+  listDevices: (victim) => atOwnSecurity(victim),
+  signOutDevice: async (victim) => {
+    const { data: devices } = await victim.user.api.GET('/v1/security/devices');
+    return atOwnSecurity(victim, { params: { deviceId: devices?.[0]?.id ?? '' } });
+  },
+  signOutOtherDevices: (victim) => atOwnSecurity(victim),
+  changePassword: async (victim, omniva) => ({
+    ...(await atOwnSecurity(victim)),
+    body: { password: PASSWORD, newPassword: INTRUDERS_PASSWORD },
+    expectUnharmed: passwordStillWorks(victim, omniva),
+  }),
+  // Taking the victim's address must neither reveal that it is in use nor move it.
+  changeEmail: async (victim, omniva) => ({
+    ...(await atOwnSecurity(victim)),
+    body: { password: PASSWORD, newEmail: victim.session.user.email },
+    expectUnharmed: passwordStillWorks(victim, omniva),
+  }),
+  cancelSecondFactorReset: (victim) => atOwnSecurity(victim),
+  setUpTwoFactor: (victim) => atOwnSecurity(victim, { body: { password: PASSWORD } }),
+  confirmTwoFactor: (victim) => atOwnSecurity(victim, { body: { code: '000000' } }),
+  renewRecoveryCodes: (victim) => atOwnSecurity(victim, { body: { password: PASSWORD } }),
+  turnOffTwoFactor: (victim) => atOwnSecurity(victim, { body: { password: PASSWORD } }),
+  getPasskeyRegistrationOptions: (victim) =>
+    atOwnSecurity(victim, { body: { password: PASSWORD } }),
+  addPasskey: (victim) =>
+    atOwnSecurity(victim, {
+      body: { response: new SoftwarePasskey(TEST_WEB_ORIGIN).register({ challenge: 'x' }) },
+    }),
+  removePasskey: async (victim) => {
+    const { passkeyId, name, security } = await victimsPasskey(victim);
+    const target = await atOwnSecurity(victim, {
+      params: { passkeyId },
+      body: { password: PASSWORD },
+    });
+    return {
+      ...target,
+      secrets: [...target.secrets, name],
+      expectUnharmed: securityUnchanged(victim, security),
+    };
+  },
 
   getWorkspace: ({ session }) =>
     Promise.resolve({ params: { workspaceId: session.personalWorkspace.id } }),

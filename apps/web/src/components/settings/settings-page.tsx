@@ -3,12 +3,13 @@
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { QueryStatus } from '@/components/records/query-status';
+import { SecuritySection } from '@/components/security/security-section';
 import { FocusedHeading } from '@/components/ui/focused-heading';
 import { EmailDeliverySection } from './email-delivery-section';
 import { NotificationTimesForm } from './notification-times-form';
 import { useWorkspaceSettings } from './settings-queries';
 
-/** When Omniva notifies the user, and whether its emails reach them. */
+/** When Omniva notifies the user, whether its emails reach them, and how they sign in. */
 export function SettingsPage() {
   const t = useTranslations('settings');
   const whenHeadingId = useId();
@@ -28,6 +29,7 @@ export function SettingsPage() {
         )}
       </section>
       <EmailDeliverySection />
+      <SecuritySection />
     </div>
   );
 }

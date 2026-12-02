@@ -87,3 +87,6 @@ export function searchPath(query: {
   if (query.tag !== undefined) params.set(SEARCH_TAG_PARAM, query.tag);
   return `${SEARCH_PATH}?${params.toString()}`;
 }
+
+/** Where someone who forgot their password asks for a reset link. */
+export const FORGOT_PASSWORD_PATH = '/forgot-password';
