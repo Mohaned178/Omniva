@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { prefixQueryOf } from '@omniva/domain-rules';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
 
 /** More answers than this are noise: the user narrows the question instead. */
@@ -27,7 +28,7 @@ export class CaptureSearch {
     terms: readonly string[],
   ): Promise<readonly FoundCapture[]> {
     if (terms.length === 0) return [];
-    const query = terms.map((term) => `${term}:*`).join(' & ');
+    const query = prefixQueryOf(terms);
     return transaction.$queryRaw<FoundCapture[]>`
       SELECT c.id,
              c.text,

@@ -9,3 +9,8 @@ export function searchTermsOf(text: string): readonly string[] {
   const words = text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
   return [...new Set(words)].slice(0, MAX_SEARCH_TERMS);
 }
+
+/** The terms as a PostgreSQL prefix query: every term must start a word, so typing "wash" finds "washing". */
+export function prefixQueryOf(terms: readonly string[]): string {
+  return terms.map((term) => `${term}:*`).join(' & ');
+}

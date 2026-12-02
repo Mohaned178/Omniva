@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_SEARCH_TERMS, searchTermsOf } from './search-terms-of.js';
+import { MAX_SEARCH_TERMS, prefixQueryOf, searchTermsOf } from './search-terms-of.js';
 
 describe('the words a search looks for', () => {
   it('are the words typed, in lower case', () => {
@@ -28,5 +28,11 @@ describe('the words a search looks for', () => {
       (_, index) => `word${String(index)}`,
     );
     expect(searchTermsOf(typed.join(' '))).toHaveLength(MAX_SEARCH_TERMS);
+  });
+});
+
+describe('the query a search asks the database', () => {
+  it('needs every word to start a word of the record', () => {
+    expect(prefixQueryOf(['washing', 'mach'])).toBe('washing:* & mach:*');
   });
 });

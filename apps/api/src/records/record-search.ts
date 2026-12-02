@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { prefixQueryOf } from '@omniva/domain-rules';
 import type { LifeModule, LinkedRecord } from '@omniva/schemas';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
 import { LINKED_RECORD_SELECT } from './links/linked-record-select.js';
@@ -44,7 +45,7 @@ export class RecordSearch {
     filters: RecordSearchFilters,
   ): Promise<readonly FoundRecord[]> {
     if (terms.length === 0) return [];
-    const query = terms.map((term) => `${term}:*`).join(' & ');
+    const query = prefixQueryOf(terms);
     const typeKey = filters.typeKey ?? null;
     const tag = filters.tag?.toLowerCase() ?? null;
     const ranked = await transaction.$queryRaw<{ id: string }[]>`
