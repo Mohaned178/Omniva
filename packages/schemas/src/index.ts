@@ -395,3 +395,19 @@ export {
   type SmartView,
   type SmartViews,
 } from './search/search.js';
+export {
+  DigestCadenceSchema,
+  DigestConnectionSuggestionSchema,
+  DigestKeyDateEntrySchema,
+  DigestSchema,
+  DigestSettingsSchema,
+  LatestDigestSchema,
+  UpdateDigestSettingsRequestSchema,
+  type Digest,
+  type DigestCadence,
+  type DigestConnectionSuggestion,
+  type DigestKeyDateEntry,
+  type DigestSettings,
+  type LatestDigest,
+  type UpdateDigestSettingsRequest,
+} from './digest/digest.js';

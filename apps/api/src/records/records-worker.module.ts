@@ -5,6 +5,8 @@ import { RecordChangeAnnouncer } from './change-notifications/record-change-anno
 import { RecordChangeDispatcher } from './change-notifications/record-change-dispatcher.js';
 import { RecordChangeSubscribers } from './change-notifications/record-change-subscribers.js';
 import { KeyDateCollection } from './key-dates/key-date-collection.js';
+import { ConnectionSuggestionRules } from './links/connection-suggestion-rules.js';
+import { UnconnectedRecords } from './links/unconnected-records.js';
 import { KeyDateReader } from './key-dates/key-date-reader.js';
 import { PassedKeyDates } from './key-dates/passed-key-dates.js';
 import { RecordChangeLog } from './record-change-log.js';
@@ -21,6 +23,7 @@ import { RecordNames } from './record-names.js';
   imports: [HistoryModule],
   providers: [
     AutomaticRecordChanges,
+    ConnectionSuggestionRules,
     KeyDateCollection,
     KeyDateReader,
     PassedKeyDates,
@@ -31,13 +34,16 @@ import { RecordNames } from './record-names.js';
     RecordNames,
     RecordViews,
     SensitiveFields,
+    UnconnectedRecords,
   ],
   exports: [
     AutomaticRecordChanges,
+    ConnectionSuggestionRules,
     KeyDateReader,
     PassedKeyDates,
     RecordChangeSubscribers,
     RecordNames,
+    UnconnectedRecords,
   ],
 })
 export class RecordsWorkerModule {}

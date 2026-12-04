@@ -138,3 +138,18 @@ export { duplicateCaptureRule } from './capture/duplicate-capture-rule.js';
 export { knownSenderRule } from './capture/known-sender-rule.js';
 export { suggestForCapture } from './capture/suggest-for-capture.js';
 export { MAX_SEARCH_TERMS, prefixQueryOf, searchTermsOf } from './search/search-terms-of.js';
+export {
+  DIGEST_GRACE_DAYS,
+  DIGEST_SENDS_AT_MINUTE,
+  digestDue,
+  digestLookaheadDays,
+  latestDigestDay,
+  type DigestCadence,
+  type DigestCheck,
+} from './digest/digest-due.js';
+export {
+  isQuietWeek,
+  MAX_CONNECTION_SUGGESTIONS,
+  MAX_ENTRIES_PER_SECTION,
+  type DigestSections,
+} from './digest/digest-contents.js';

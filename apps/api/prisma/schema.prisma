@@ -210,6 +210,10 @@ model Workspace {
   quietHoursEndsAt    Int?          @default(420) @map("quiet_hours_ends_at") @db.SmallInt
   /// The ISO 4217 currency its totals are shown in; null until the user chooses one.
   mainCurrency        String?       @map("main_currency")
+  /// How often the digest comes; weekly until the user chooses.
+  digestCadence       DigestCadence @default(weekly) @map("digest_cadence")
+  digestSuggestsConnections Boolean @default(true) @map("digest_suggests_connections")
+  digestSaysWhenQuiet Boolean       @default(true) @map("digest_says_when_quiet")
 
   members            Member[]
   records            Record[]
@@ -227,6 +231,7 @@ model Workspace {
   workspaceKey       WorkspaceKey?
   captures           Capture[]
   captureSuggestions CaptureSuggestion[]
+  digests            Digest[]
 
   @@map("workspace")
 }
@@ -864,4 +869,35 @@ model SmartView {
 
   @@index([workspaceId, userId, createdAt])
   @@map("smart_view")
+}
+
+// ── Weekly digest ─────────────────────────────────────────────────────────────────────────
+
+enum DigestCadence {
+  weekly
+  fortnightly
+  monthly
+
+  @@map("digest_cadence")
+}
+
+/// A digest built for a digest day (GLOSSARY.md, Digest): what it points at, by reference.
+model Digest {
+  id             String        @id @default(uuid())
+  workspaceId    String        @map("workspace_id")
+  /// The digest day it is for, in the user's time zone.
+  dueOn          DateTime      @map("due_on") @db.Date
+  cadence        DigestCadence
+  /// Which records and Key dates it names, never their content (ADR 0004).
+  entries        Json
+  /// A quiet week the user asked not to hear about.
+  isSuppressed   Boolean       @default(false) @map("is_suppressed")
+  createdAt      DateTime      @map("created_at")
+  emailedAt      DateTime?     @map("emailed_at")
+  emailRefusedAt DateTime?     @map("email_refused_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, dueOn], map: "digest_once")
+  @@map("digest")
 }

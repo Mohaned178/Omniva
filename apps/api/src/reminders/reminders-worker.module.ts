@@ -4,12 +4,14 @@ import { NotificationsWorkerModule } from '../notifications/notifications-worker
 import { RecordChangeSubscribers } from '../records/change-notifications/record-change-subscribers.js';
 import { RecordsWorkerModule } from '../records/records-worker.module.js';
 import { WorkspacesWorkerModule } from '../workspaces/workspaces-worker.module.js';
+import { AttentionList } from './attention-list.js';
 import { ReminderDeliveries } from './reminder-deliveries.js';
 import { ReminderDueCheck } from './reminder-due-check.js';
 import { ReminderEmails } from './reminder-emails.js';
 import { ReminderReconciliation } from './reminder-reconciliation.js';
 import { ReminderReconciliationJob } from './reminder-reconciliation-job.js';
 import { ReminderSchedule } from './reminder-schedule.js';
+import { WorkspaceToday } from './workspace-today.js';
 
 /**
  * Scheduling & Reminders, worker side (ADR 0006, ADR 0012): keeps each record's due notices in
@@ -23,13 +25,16 @@ import { ReminderSchedule } from './reminder-schedule.js';
     NotificationsWorkerModule,
   ],
   providers: [
+    AttentionList,
     ReminderSchedule,
     ReminderDeliveries,
     ReminderEmails,
     ReminderDueCheck,
     ReminderReconciliation,
     ReminderReconciliationJob,
+    WorkspaceToday,
   ],
+  exports: [AttentionList, WorkspaceToday],
 })
 export class RemindersWorkerModule implements OnModuleInit {
   constructor(

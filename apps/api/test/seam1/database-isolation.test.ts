@@ -415,6 +415,108 @@ describe('PostgreSQL row-level security, with the application gate bypassed', ()
     expect(theirSettings).toEqual({ timeZone: null });
   });
 
+  describe('the digest', () => {
+    const DUE_ON = new Date('2027-03-08');
+    let theirDigestId: string;
+
+    async function digestOf(workspaceId: string): Promise<string> {
+      const digest = await scoped.$scopedTransaction({ workspaceId }, (tx) =>
+        tx.digest.create({
+          data: {
+            workspaceId,
+            dueOn: DUE_ON,
+            cadence: 'weekly',
+            entries: {},
+            createdAt: new Date('2027-03-08T08:00:00Z'),
+          },
+          select: { id: true },
+        }),
+      );
+      return digest.id;
+    }
+
+    beforeAll(async () => {
+      await digestOf(mine.id);
+      theirDigestId = await digestOf(theirs.id);
+    });
+
+    it('shows a transaction scoped to one workspace only its own digests, even when asked for another’s by id', async () => {
+      const visible = await scoped.$scopedTransaction({ workspaceId: mine.id }, (tx) =>
+        tx.digest.findMany({
+          where: { workspaceId: { in: [mine.id, theirs.id] } },
+          select: { workspaceId: true },
+        }),
+      );
+
+      expect(visible).toEqual([{ workspaceId: mine.id }]);
+    });
+
+    it('refuses a digest planted in another workspace', async () => {
+      const planting = scoped.$scopedTransaction({ workspaceId: mine.id }, (tx) =>
+        tx.digest.create({
+          data: {
+            workspaceId: theirs.id,
+            dueOn: new Date('2027-03-15'),
+            cadence: 'weekly',
+            entries: {},
+            createdAt: new Date('2027-03-15T08:00:00Z'),
+          },
+        }),
+      );
+
+      await expect(planting).rejects.toThrow(/row-level security/);
+    });
+
+    it('lets Omniva’s check for due digests see how every workspace wants its digest, and nothing else (ADR 0021)', async () => {
+      const visible = await scoped.$scopedTransaction({ task: 'digests.find-due' }, async (tx) => ({
+        workspaces: (
+          await tx.workspace.findMany({
+            where: { id: { in: [mine.id, theirs.id] } },
+            select: { id: true },
+            orderBy: { id: 'asc' },
+          })
+        ).map(({ id }) => id),
+        digests: await tx.digest.count(),
+        records: await tx.record.count({ where: { id: { in: [myCarId, theirCarId] } } }),
+        members: await tx.member.count(),
+      }));
+
+      expect(visible).toEqual({
+        workspaces: [mine.id, theirs.id].sort(),
+        digests: 0,
+        records: 0,
+        members: 0,
+      });
+    });
+
+    it('lets Omniva’s check for due digests change nothing', async () => {
+      const changed = await scoped.$scopedTransaction({ task: 'digests.find-due' }, async (tx) => ({
+        updated: (
+          await tx.workspace.updateMany({
+            where: { id: theirs.id },
+            data: { digestCadence: 'monthly' },
+          })
+        ).count,
+        deleted: (await tx.workspace.deleteMany({ where: { id: theirs.id } })).count,
+      }));
+      const theirDigest = await scoped.$scopedTransaction(
+        { workspaceId: theirs.id },
+        async (tx) => ({
+          cadence: (
+            await tx.workspace.findUniqueOrThrow({
+              where: { id: theirs.id },
+              select: { digestCadence: true },
+            })
+          ).digestCadence,
+          digest: await tx.digest.count({ where: { id: theirDigestId } }),
+        }),
+      );
+
+      expect(changed).toEqual({ updated: 0, deleted: 0 });
+      expect(theirDigest).toEqual({ cadence: 'weekly', digest: 1 });
+    });
+  });
+
   it('lets Omniva’s check for passed dates see the Key dates of every workspace, and nothing else (ADR 0021)', async () => {
     const records = [mySubscriptionId, theirSubscriptionId];
     const visible = await scoped.$scopedTransaction(
