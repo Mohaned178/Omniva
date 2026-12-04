@@ -1440,6 +1440,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workspaces/{workspaceId}/records/{recordId}/trip-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Where a trip is by date, and for each traveller whether their identity document and a policy cover the trip */
+        get: operations["getTripChecks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/email-delivery": {
         parameters: {
             query?: never;
@@ -1641,7 +1658,7 @@ export interface components {
         CaptureSuggestion: {
             id: components["schemas"]["CaptureSuggestionId"];
             /** @enum {string} */
-            kind: "matches_record" | "possible_duplicate";
+            kind: "matches_record" | "possible_duplicate" | "create_trip";
             reason: string;
             record: components["schemas"]["LinkedRecord"] | null;
             otherCaptureId: components["schemas"]["CaptureId"] | null;
@@ -2497,6 +2514,35 @@ export interface components {
         SaveSmartViewRequest: {
             name: string;
             query: components["schemas"]["SearchQuery"];
+        };
+        TripCheckRecord: {
+            id: components["schemas"]["RecordId"];
+            title: string;
+        };
+        /** @enum {string} */
+        TripStatus: "upcoming" | "in_progress" | "past" | "undated";
+        TripDocumentCheck: {
+            /** @enum {string} */
+            outcome: "valid" | "expires_too_soon" | "cannot_tell" | "no_document";
+            /** Format: date */
+            requiredThrough: string | null;
+            document: components["schemas"]["TripCheckRecord"] | null;
+        };
+        TripInsuranceCheck: {
+            /** @enum {string} */
+            outcome: "covered" | "cannot_tell" | "none_found";
+            policy: components["schemas"]["TripCheckRecord"] | null;
+        };
+        TravellerChecks: {
+            person: components["schemas"]["TripCheckRecord"];
+            identityDocument: components["schemas"]["TripDocumentCheck"];
+            insurance: components["schemas"]["TripInsuranceCheck"];
+        };
+        TripChecks: {
+            status: components["schemas"]["TripStatus"];
+            destination: string | null;
+            marginMonths: number;
+            travellers: components["schemas"]["TravellerChecks"][];
         };
         /**
          * @example weekly
@@ -6263,6 +6309,51 @@ export interface operations {
              *     The workspace does not exist, or the user is not a member of it
              */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getTripChecks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: components["schemas"]["RecordId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The trip checks, with a traveller for each person the trip involves */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripChecks"];
+                };
+            };
+            /**
+             * @description No such record in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The record is not a trip */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

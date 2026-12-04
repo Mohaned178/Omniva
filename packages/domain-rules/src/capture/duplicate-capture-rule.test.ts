@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { duplicateCaptureRule } from './duplicate-capture-rule.js';
 
-const capture = (id: string, text: string | null) => ({ id, text, emailSender: null });
+const capture = (id: string, text: string | null) => ({
+  id,
+  text,
+  emailSender: null,
+  emailSubject: null,
+});
 
 function suggestFor(text: string | null, others: ReturnType<typeof capture>[]) {
   return duplicateCaptureRule.suggest({

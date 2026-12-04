@@ -28,6 +28,7 @@ import { FormAlert } from '@/components/ui/form-alert';
 import { HolderSection } from '@/components/people/holder-section';
 import { RecordLinksSection } from '@/components/links/record-links-section';
 import { RecordRecurring } from '@/components/recurring/record-recurring';
+import { RecordTrip } from '@/components/trips/record-trip';
 import { api } from '@/lib/api';
 import { editRecordPath } from '@/lib/routes';
 import { QueryStatus } from './query-status';
@@ -39,6 +40,9 @@ interface RecordPageProps {
   /** A link the user confirmed while creating the record could not be made. */
   readonly hasUnmadeLinks: boolean;
 }
+
+/** The Type whose page shows the trip checks. */
+const TRIP_TYPE_KEY = 'trip';
 
 /** A record's own page: what it is, where it stands, its details, links and history. */
 export function RecordPage({ recordId, hasUnmadeLinks }: RecordPageProps) {
@@ -100,6 +104,7 @@ function RecordPageContent({
       </header>
       <RecordDetails record={record} />
       <RecordCosts recordId={record.id} />
+      {record.typeKey === TRIP_TYPE_KEY ? <RecordTrip recordId={record.id} /> : null}
       <RecordCoverage recordId={record.id} />
       <RecordRecurring record={record} />
       {isItem ? <RecordItem record={record} /> : null}

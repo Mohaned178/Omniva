@@ -36,13 +36,13 @@ export const CaptureSuggestionIdSchema = z.uuid().meta({ id: 'CaptureSuggestionI
 
 /**
  * What Omniva suggests about a Capture, which the user confirms or dismisses (spec F75, F76):
- * it may belong with a record already there, or duplicate another Capture. Nothing happens
- * until they confirm.
+ * it may belong with a record already there, duplicate another Capture, or be a booking worth
+ * starting a Trip for. Nothing happens until they confirm.
  */
 export const CaptureSuggestionSchema = z
   .object({
     id: CaptureSuggestionIdSchema,
-    kind: z.enum(['matches_record', 'possible_duplicate']),
+    kind: z.enum(['matches_record', 'possible_duplicate', 'create_trip']),
     /** Why Omniva asks, so the user can judge it. */
     reason: z.string(),
     /** For `matches_record`: the record it may belong with. */

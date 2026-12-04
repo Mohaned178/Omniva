@@ -1324,6 +1324,55 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
     return { params: { workspaceId, recordId: washer }, secrets: Object.values(titles) };
   },
 
+  // The victim's trip, its travellers' names, passports and policies, and the destination stay theirs.
+  getTripChecks: async ({ user, session }) => {
+    const workspaceId = session.personalWorkspace.id;
+    const unique = randomUUID();
+    const titles = {
+      traveller: `Victim traveller ${unique}`,
+      passport: `Victim passport ${unique}`,
+      policy: `Victim policy ${unique}`,
+    };
+    const destination = `Victim destination ${unique}`;
+    const create = async (
+      typeKey: string,
+      title: string,
+      fields: Record<string, string | number> = {},
+    ) => {
+      const { data } = await user.api.POST('/v1/workspaces/{workspaceId}/records', {
+        params: { path: { workspaceId } },
+        body: { typeKey, title, fields },
+      });
+      if (!data) throw new Error('The victim’s record was not created');
+      return data.id;
+    };
+    const trip = await create('trip', `Victim trip ${unique}`, {
+      destination,
+      startsOn: '2027-03-10',
+      endsOn: '2027-03-17',
+    });
+    const traveller = await create('person', titles.traveller);
+    const passport = await create('passport', titles.passport, { expiresOn: '2030-01-01' });
+    const policy = await create('insurance_policy', titles.policy, {
+      startedOn: '2027-01-01',
+      renewsOn: '2028-01-01',
+    });
+    for (const [fromId, toId, relationship] of [
+      [trip, traveller, 'involves'],
+      [passport, traveller, 'involves'],
+      [policy, traveller, 'covers'],
+    ] as const) {
+      await user.api.POST('/v1/workspaces/{workspaceId}/records/{recordId}/links', {
+        params: { path: { workspaceId, recordId: fromId } },
+        body: { toRecordId: toId, relationship },
+      });
+    }
+    return {
+      params: { workspaceId, recordId: trip },
+      secrets: [...Object.values(titles), destination],
+    };
+  },
+
   // What the victim is committed to, what it costs and how to cancel it stay theirs, and no one
   // else can start, confirm or withdraw a cancellation or add subscriptions to their workspace.
   getRecurring: async (victim) => {

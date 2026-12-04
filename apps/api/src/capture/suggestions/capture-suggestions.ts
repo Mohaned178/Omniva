@@ -29,7 +29,7 @@ export class CaptureSuggestions {
         where: { workspaceId, sortedAt: null },
         orderBy: [{ capturedAt: 'desc' }, { id: 'asc' }],
         take: CAPTURES_COMPARED,
-        select: { id: true, text: true, emailSender: true },
+        select: { id: true, text: true, emailSender: true, emailSubject: true },
       });
       const capture = waiting.find(({ id }) => id === captureId);
       // A Capture already sorted, or gone, needs no suggestion.

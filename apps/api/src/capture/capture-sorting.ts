@@ -11,6 +11,8 @@ import { CaptureNotFound } from './errors/capture-not-found.js';
 
 /** What a hint at capture becomes when the user sorts: the new record relates to the likely one. */
 const HINTED_RECORD_RELATIONSHIP: Relationship = 'related_to';
+/** ...unless the likely record is a Plan, which what is sorted into it is part of (spec H7 118). */
+const HINTED_PLAN_RELATIONSHIP: Relationship = 'part_of';
 
 /** A member sorting a Capture into a record of a Type they choose. */
 @Injectable()
@@ -54,7 +56,9 @@ export class CaptureSorting {
         await this.records.link(transaction, access, {
           fromRecordId: record.id,
           toRecordId: hintRecordId,
-          relationship: HINTED_RECORD_RELATIONSHIP,
+          relationship: (await this.records.isPlan(transaction, access.workspaceId, hintRecordId))
+            ? HINTED_PLAN_RELATIONSHIP
+            : HINTED_RECORD_RELATIONSHIP,
         });
       }
       return record;

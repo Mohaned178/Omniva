@@ -1,9 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import type { CaptureSuggestion } from '@omniva/schemas';
+import { CaptureSuggestionSchema, type CaptureSuggestion } from '@omniva/schemas';
 import type { DatabaseTransaction } from '../../platform/database/database-transaction.js';
 import { CaptureRecords } from '../../records/capture-records.js';
 
-const SUGGESTION_KINDS = ['matches_record', 'possible_duplicate'] as const;
+/** Every kind the API describes, so a new one cannot be left out of the Inbox unseen. */
+const SUGGESTION_KINDS = CaptureSuggestionSchema.shape.kind.options;
 
 /** Reading the suggestions the Inbox shows beside each Capture. */
 @Injectable()
