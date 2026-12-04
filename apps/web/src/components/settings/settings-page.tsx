@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
+import { DigestSettingsSection } from '@/components/digest/digest-settings-section';
 import { QueryStatus } from '@/components/records/query-status';
 import { SecuritySection } from '@/components/security/security-section';
 import { FocusedHeading } from '@/components/ui/focused-heading';
@@ -28,6 +29,7 @@ export function SettingsPage() {
           <NotificationTimesForm settings={settings.data} />
         )}
       </section>
+      <DigestSettingsSection />
       <EmailDeliverySection />
       <SecuritySection />
     </div>

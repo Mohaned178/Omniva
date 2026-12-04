@@ -15,6 +15,9 @@ export const ACTIVITY_PATH = '/app/activity';
 /** Quick add: where the user captures text, a photo or a file in a moment. */
 export const CAPTURE_PATH = '/app/capture';
 
+/** The latest digest, with each entry to act on. */
+export const DIGEST_PATH = '/app/digest';
+
 /** The Inbox: the captures waiting to be sorted. */
 export const INBOX_PATH = '/app/inbox';
 

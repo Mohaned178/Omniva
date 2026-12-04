@@ -1491,6 +1491,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workspaces/{workspaceId}/digest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The latest digest, with each entry the user can act on */
+        get: operations["getLatestDigest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/digest/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How the digest comes: its cadence, connection suggestions and quiet-week line */
+        get: operations["getDigestSettings"];
+        /** Choose how often the digest comes and what it may contain */
+        put: operations["updateDigestSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workspaces/{workspaceId}/automatic-changes/{automaticChangeId}/undo": {
         parameters: {
             query?: never;
@@ -2462,6 +2497,54 @@ export interface components {
         SaveSmartViewRequest: {
             name: string;
             query: components["schemas"]["SearchQuery"];
+        };
+        /**
+         * @example weekly
+         * @enum {string}
+         */
+        DigestCadence: "weekly" | "fortnightly" | "monthly";
+        DigestSettings: {
+            cadence: components["schemas"]["DigestCadence"];
+            /** @description Whether the digest offers connection suggestions */
+            suggestsConnections: boolean;
+            /** @description Whether a week with nothing for the user still sends its one line */
+            saysWhenQuiet: boolean;
+        };
+        UpdateDigestSettingsRequest: components["schemas"]["DigestSettings"];
+        DigestKeyDateEntry: {
+            recordId: components["schemas"]["RecordId"];
+            recordTitle: string;
+            fieldKey: components["schemas"]["FieldKey"];
+            /** @enum {string} */
+            precision: "exact" | "month";
+            /** Format: date */
+            date: string;
+            daysUntil: number;
+        };
+        DigestConnectionSuggestion: {
+            recordId: components["schemas"]["RecordId"];
+            recordTitle: string;
+            ruleId: string;
+            relationship: components["schemas"]["Relationship"];
+        };
+        Digest: {
+            id: string;
+            /** Format: date */
+            dueOn: string;
+            cadence: components["schemas"]["DigestCadence"];
+            isQuietWeek: boolean;
+            comingUp: components["schemas"]["DigestKeyDateEntry"][];
+            decisions: components["schemas"]["DigestKeyDateEntry"][];
+            inboxCaptures: number;
+            connectionSuggestions: components["schemas"]["DigestConnectionSuggestion"][];
+            insight: string | null;
+            leftOut: {
+                comingUp: number;
+                decisions: number;
+            };
+        };
+        LatestDigest: {
+            digest: components["schemas"]["Digest"] | null;
         };
     };
     responses: never;
@@ -6251,6 +6334,112 @@ export interface operations {
             };
             /** @description Not signed by the mail provider, or signed too long ago */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getLatestDigest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The latest digest, or none yet */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LatestDigest"];
+                };
+            };
+            /** @description The workspace does not exist, or the user is not a member of it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getDigestSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The digest settings */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DigestSettings"];
+                };
+            };
+            /** @description The workspace does not exist, or the user is not a member of it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    updateDigestSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateDigestSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description The digest settings now */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DigestSettings"];
+                };
+            };
+            /** @description The user’s role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The workspace does not exist, or the user is not a member of it */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

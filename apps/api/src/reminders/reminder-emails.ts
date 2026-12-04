@@ -1,11 +1,10 @@
 import { createHash } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { isoDayOf, type DatedKeyDate } from '@omniva/domain-rules';
-import { UserEmailAddresses } from '../identity/user-email-addresses.js';
 import { TrackedEmail, type SendOutcome } from '../notifications/tracked-email.js';
 import type { UserAddress } from '../notifications/user-address.js';
 import { AppConfig } from '../platform/config/app-config.js';
-import { WorkspaceMembers } from '../workspaces/workspace-members.js';
+import { WorkspaceRecipients } from '../notifications/workspace-recipients.js';
 import { reminderEmailMessage } from './reminder-email-message.js';
 
 /** The web app's page for a record, which the email links to. */
@@ -26,20 +25,14 @@ export interface UrgentReminder {
 @Injectable()
 export class ReminderEmails {
   constructor(
-    private readonly members: WorkspaceMembers,
-    private readonly addresses: UserEmailAddresses,
+    private readonly workspaceRecipients: WorkspaceRecipients,
     private readonly email: TrackedEmail,
     private readonly config: AppConfig,
   ) {}
 
   /** Where the workspace's reminders go: each member's verified address. */
   async recipientsOf(workspaceId: string): Promise<readonly UserAddress[]> {
-    const recipients: UserAddress[] = [];
-    for (const userId of await this.members.userIdsOf(workspaceId)) {
-      const address = await this.addresses.addressOf(userId);
-      if (address !== undefined) recipients.push({ userId, address });
-    }
-    return recipients;
+    return this.workspaceRecipients.of(workspaceId);
   }
 
   /**

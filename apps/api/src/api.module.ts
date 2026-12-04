@@ -7,6 +7,7 @@ import { HealthModule } from './health/health.module.js';
 import { IdentityModule } from './identity/identity.module.js';
 import { InsightsModule } from './insights/insights.module.js';
 import { LifeModulesModule } from './life-modules/life-modules.module.js';
+import { DigestModule } from './notifications/digest/digest.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import type { AppConfig } from './platform/config/app-config.js';
 import { PlatformModule } from './platform/platform.module.js';
@@ -35,6 +36,7 @@ export class ApiModule {
         LifeModulesModule,
         InsightsModule,
         NotificationsModule,
+        DigestModule,
         AutomationModule,
       ],
     };

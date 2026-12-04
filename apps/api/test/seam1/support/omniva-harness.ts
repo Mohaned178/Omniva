@@ -26,6 +26,7 @@ import { ScriptedExchangeRates } from './scripted-exchange-rates.js';
 import { JobQueue } from '../../../src/platform/jobs/job-queue.js';
 import type { RecordChangeNotification } from '../../../src/records/change-notifications/record-change-notification.js';
 import { RECORD_CHANGE_QUEUE } from '../../../src/records/change-notifications/record-change-queue.js';
+import { DigestDueCheck } from '../../../src/notifications/digest/digest-due-check.js';
 import { ReminderDueCheck } from '../../../src/reminders/reminder-due-check.js';
 import { ReminderReconciliation } from '../../../src/reminders/reminder-reconciliation.js';
 import { ScopedDatabase } from '../../../src/platform/database/scoped-database.js';
@@ -232,6 +233,12 @@ export class OmnivaHarness {
   async remindersChecked(): Promise<void> {
     if (!this.worker) throw new Error('The worker is not running');
     await remindersCheckedIn(this.worker);
+  }
+
+  /** Runs one full check for due digests in the worker after any in progress, and waits for it. */
+  async digestsChecked(): Promise<void> {
+    if (!this.worker) throw new Error('The worker is not running');
+    await this.worker.get(DigestDueCheck, { strict: false }).runNow();
   }
 
   /**

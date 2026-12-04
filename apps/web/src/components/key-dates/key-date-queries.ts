@@ -24,11 +24,14 @@ export function useKeyDateAttention() {
   });
 }
 
+/** The Key date occurrence a reminder action is about: the attention list's and the digest's entries both name it. */
+type ReminderTarget = Pick<KeyDateAttentionItem, 'recordId' | 'fieldKey' | 'date'>;
+
 /** What the user does about a date on the attention list (spec D57). */
 type ReminderAction = 'handled' | 'snoozed';
 
 /** Marks a date's reminder handled, or snoozes it for a week, then refreshes the list. */
-export function useReminderAction(item: KeyDateAttentionItem) {
+export function useReminderAction(item: ReminderTarget) {
   const workspaceId = useWorkspaceId();
   const queryClient = useQueryClient();
   return useMutation({

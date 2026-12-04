@@ -8,6 +8,7 @@ export type DatabaseTransaction = Prisma.TransactionClient;
  * read-only policy naming it, and no other table does.
  */
 export type CrossWorkspaceTask =
+  | 'digests.find-due'
   | 'reminders.find-due'
   | 'reminders.reconcile'
   | 'automation.find-passed'
