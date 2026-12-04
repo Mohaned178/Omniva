@@ -19,6 +19,7 @@ const DAYS_PER_WEEK = 7;
 /** Day number 0 is 1970-01-01, a Thursday; this makes a Monday weekday 0. */
 const MONDAY_SHIFT = 3;
 const FORTNIGHT_WEEKS = 2;
+const MONTHLY_LOOKAHEAD_DAYS = 31;
 
 export interface DigestCheck {
   readonly cadence: DigestCadence;
@@ -83,8 +84,6 @@ export function digestLookaheadDays(cadence: DigestCadence): number {
       return assertNever(cadence);
   }
 }
-
-const MONTHLY_LOOKAHEAD_DAYS = 31;
 
 function weekdayOf(day: CalendarDate): number {
   return (dayNumberOf(day) + MONDAY_SHIFT) % DAYS_PER_WEEK;

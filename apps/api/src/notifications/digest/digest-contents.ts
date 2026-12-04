@@ -67,7 +67,8 @@ export class DigestContents {
       // the user handles it (spec D52); the rest come up within the digest's own period.
       const lookahead = digestLookaheadDays(choices.cadence);
       const comingUp = upcoming.filter(
-        (item) => !isDecision(item) && (item.daysUntil <= lookahead || item.remindedVia !== null),
+        (item) =>
+          !isDecision(item) && (item.daysUntil <= lookahead || item.remindedVia === 'digest'),
       );
       return {
         comingUp: comingUp.slice(0, MAX_ENTRIES_PER_SECTION).map(entryOf),
