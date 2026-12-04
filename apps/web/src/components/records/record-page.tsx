@@ -41,10 +41,10 @@ interface RecordPageProps {
   readonly hasUnmadeLinks: boolean;
 }
 
-/** A record's own page: what it is, where it stands, its details, links and history. */
 /** The Type whose page shows the trip checks. */
 const TRIP_TYPE_KEY = 'trip';
 
+/** A record's own page: what it is, where it stands, its details, links and history. */
 export function RecordPage({ recordId, hasUnmadeLinks }: RecordPageProps) {
   const t = useTranslations('records');
   const record = useRecord(recordId);

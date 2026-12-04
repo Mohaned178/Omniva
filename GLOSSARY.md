@@ -185,6 +185,7 @@ _Avoid_: Journey, holiday, itinerary
 **Traveller**:
 A Person a Trip involves. The Trip checks are made for each Traveller.
 _Avoid_: Passenger, guest
+
 **Measurement**:
 A value recorded over time, such as mileage or a meter reading. Shown to users as "Readings".
 _Avoid_: Metric, log entry
@@ -352,8 +353,9 @@ An Insight on a record: what it costs, summed from the Money records and Obligat
 _Avoid_: Total cost, TCO, expenses
 
 **Trip check**:
-An Insight on a Trip, made again whenever it is looked at. For each Traveller it says whether their Identity document is valid through the Trip plus a margin (six months unless the Trip sets another), and whether a policy that covers them spans the Trip dates, or that no such policy was found. It says what it rested on, and says "can't tell" rather than guess when a date is missing or only a month. It also always prompts the user to check the official entry requirements for the destination, and never states them.
+An Insight on a Trip, made again whenever it is looked at. For each Traveller it says whether their Identity document is valid through the Trip plus a margin (six months unless the Trip sets another), and whether a policy that covers them spans the Trip dates, or says "no travel insurance found". It says what it rested on, and says "can't tell" rather than guess when a date is missing or only a month. It also always prompts the user to check the official entry requirements for the destination, and never states them.
 _Avoid_: Travel advice, visa check, entry requirements
+
 **All recurring**:
 The view of every Obligation in use across modules (subscriptions, insurance, rent or mortgage, utilities, loans, memberships) with monthly and yearly totals and a timeline of renewals. Each commitment counts at its current price, as often as its cycle repeats, until it is ended; one with no price or cycle yet is listed and said not to be counted. A Free trial is not in it, having an end and no cycle.
 _Avoid_: Subscriptions overview, bills list

@@ -1523,7 +1523,7 @@
     },
     "insurance": {
       "covered": "{policy} covers them for the trip dates.",
-      "cannot_tell": "A policy covers them, but Omniva can’t tell from its dates whether it spans the trip. Check the policy.",
+      "cannot_tell": "A policy covers them, but Omniva can’t tell from the dates whether it spans the trip. Check the policy.",
       "none_found": "No travel insurance found."
     },
     "entryRequirements": {

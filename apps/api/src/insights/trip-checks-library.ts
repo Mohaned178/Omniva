@@ -7,6 +7,7 @@ import {
   tripDocumentMarginMonths,
   tripInsuranceCheck,
   tripStatusOf,
+  type TripDates,
 } from '@omniva/domain-rules';
 import type { TripChecks } from '@omniva/schemas';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
@@ -71,7 +72,7 @@ export class TripChecksLibrary {
 
   private checksOf(
     { person, identityDocuments, covering }: TripTraveller,
-    dates: { readonly startsOn: string | undefined; readonly endsOn: string | undefined },
+    dates: TripDates,
     marginMonths: number,
   ): TripChecks['travellers'][number] {
     const document = tripDocumentCheck({

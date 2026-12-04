@@ -11,14 +11,16 @@ const TRAVEL_WORDS =
  * receipt that says "confirmation" or a newsletter about flights is left alone: a wrong
  * question costs the user more calm than a missed one.
  */
+const RULE_ID = 'booking-confirmation-suggests-trip';
+
 export const bookingConfirmationRule: CaptureSuggestionRule = {
-  id: 'booking-confirmation-suggests-trip',
+  id: RULE_ID,
   suggest({ capture }) {
     const words = [capture.emailSubject, capture.text].filter((part) => part !== null).join('\n');
     if (!BOOKING_WORDS.test(words) || !TRAVEL_WORDS.test(words)) return [];
     return [
       {
-        ruleId: 'booking-confirmation-suggests-trip',
+        ruleId: RULE_ID,
         kind: 'create_trip',
         reason: 'This looks like a booking confirmation for travel.',
       },

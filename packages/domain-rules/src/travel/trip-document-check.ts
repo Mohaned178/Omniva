@@ -85,5 +85,6 @@ export function tripDocumentCheck({
     const { id, title } = found.document;
     return { outcome: verdict, requiredThrough, document: { id, title } };
   }
+  // Every document has one of the three verdicts, so the loop always answers.
   throw new Error('A traveller with documents has a verdict for each.');
 }

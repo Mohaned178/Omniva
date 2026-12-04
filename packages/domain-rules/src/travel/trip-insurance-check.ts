@@ -31,8 +31,9 @@ function verdictOf(policy: CoveringPolicy, first: number, last: number): PolicyV
 
 /**
  * Whether a policy that covers the Traveller spans the Trip's dates, from its first day through
- * its last (spec H7 120, GLOSSARY.md, Trip check). Policies are named by what they are linked
- * to, not by a kind of insurance, so it says "a policy" and never claims it is travel insurance.
+ * its last (spec H7 120, GLOSSARY.md, Trip check). No Type marks a policy as
+ * travel insurance, so any policy that covers the Traveller counts and is named, so the user can
+ * see what the answer rests on; "none found" is said of what Omniva holds (spec H7 120).
  */
 export function tripInsuranceCheck({
   trip,
