@@ -134,7 +134,23 @@ export type {
   CaptureSuggestionRule,
   KnownRecord,
 } from './capture/capture-suggestion.js';
+export { bookingConfirmationRule } from './capture/booking-confirmation-rule.js';
 export { duplicateCaptureRule } from './capture/duplicate-capture-rule.js';
 export { knownSenderRule } from './capture/known-sender-rule.js';
 export { suggestForCapture } from './capture/suggest-for-capture.js';
 export { MAX_SEARCH_TERMS, prefixQueryOf, searchTermsOf } from './search/search-terms-of.js';
+
+export {
+  DEFAULT_TRIP_DOCUMENT_MARGIN_MONTHS,
+  tripDocumentCheck,
+  tripDocumentMarginMonths,
+  type TravellerDocument,
+  type TripDocumentCheck,
+  type TripDocumentOutcome,
+} from './travel/trip-document-check.js';
+export {
+  tripInsuranceCheck,
+  type CoveringPolicy,
+  type TripInsuranceCheck,
+} from './travel/trip-insurance-check.js';
+export { tripStatusOf, type TripDates, type TripStatus } from './travel/trip-status.js';

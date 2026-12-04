@@ -115,7 +115,7 @@ A saved question that answers by what things are, never by where they were put. 
 _Avoid_: Folder, filter, collection
 
 **Document pack**:
-The available stored files of one record and of the Documents linked to it, downloaded together as one ZIP: a claim pack from an Item, a trip pack from a Plan.
+The available stored files of one record and of the Documents linked to it, downloaded together as one ZIP: a claim pack from an Item, a trip pack from a Plan, which also holds the files of the Events that are part of it.
 _Avoid_: Bundle, export
 
 **Identity document**:
@@ -178,6 +178,13 @@ _Avoid_: Comment, memo
 A time-bound life situation that groups records from several modules, such as a trip or a move. Its home module comes from its Type (a Trip lives in Travel).
 _Avoid_: Project, collection, folder
 
+**Trip**:
+A Plan for time away from home, with a start and an end day, whose bookings (Events) and Documents are part of it. Its home module is Travel. It is upcoming before its start day, in progress from its start day through its end day, and past after, by date alone and never stored; one missing a date has no status. What it cost is its Cost of ownership.
+_Avoid_: Journey, holiday, itinerary
+
+**Traveller**:
+A Person a Trip involves. The Trip checks are made for each Traveller.
+_Avoid_: Passenger, guest
 **Measurement**:
 A value recorded over time, such as mileage or a meter reading. Shown to users as "Readings".
 _Avoid_: Metric, log entry
@@ -344,6 +351,9 @@ _Avoid_: Analytics, report, stat
 An Insight on a record: what it costs, summed from the Money records and Obligations that cost it. It names what it includes, labels the projected parts, and is marked approximate when any part was converted.
 _Avoid_: Total cost, TCO, expenses
 
+**Trip check**:
+An Insight on a Trip, made again whenever it is looked at. For each Traveller it says whether their Identity document is valid through the Trip plus a margin (six months unless the Trip sets another), and whether a policy that covers them spans the Trip dates, or that no such policy was found. It says what it rested on, and says "can't tell" rather than guess when a date is missing or only a month. It also always prompts the user to check the official entry requirements for the destination, and never states them.
+_Avoid_: Travel advice, visa check, entry requirements
 **All recurring**:
 The view of every Obligation in use across modules (subscriptions, insurance, rent or mortgage, utilities, loans, memberships) with monthly and yearly totals and a timeline of renewals. Each commitment counts at its current price, as often as its cycle repeats, until it is ended; one with no price or cycle yet is listed and said not to be counted. A Free trial is not in it, having an end and no cycle.
 _Avoid_: Subscriptions overview, bills list

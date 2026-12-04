@@ -357,7 +357,25 @@
     "chooseType": "Choose a kind of record",
     "sort": "Sort",
     "alreadySorted": "This capture is no longer in your Inbox; it may already be sorted.",
-    "backToInbox": "Back to the Inbox"
+    "backToInbox": "Back to the Inbox",
+    "suggestions": {
+      "label": "Suggestions",
+      "why": "Why Omniva asks: {reason}",
+      "dismiss": "No thanks",
+      "failed": "That didn’t work. Try again.",
+      "matches_record": {
+        "question": "Does this belong with {record}?",
+        "confirm": "Yes, it does"
+      },
+      "possible_duplicate": {
+        "question": "Is this a duplicate of another capture?",
+        "confirm": "Merge them"
+      },
+      "create_trip": {
+        "question": "Create a trip?",
+        "confirm": "Create a trip"
+      }
+    }
   },
   "search": {
     "heading": "Search",
@@ -890,7 +908,8 @@
       "fields": {
         "destination": "Destination",
         "startsOn": "Starts on",
-        "endsOn": "Ends on"
+        "endsOn": "Ends on",
+        "validityMarginMonths": "Months your documents must stay valid after the trip"
       }
     },
     "booking": {
@@ -1483,6 +1502,33 @@
     "resetNotice": {
       "body": "Two-factor sign-in will be turned off on {completesAt} because a reset was asked for. If that wasn’t you, cancel it and change your password.",
       "cancel": "Cancel the reset"
+    }
+  },
+  "tripChecks": {
+    "heading": "Before you go",
+    "status": {
+      "upcoming": "This trip is upcoming.",
+      "in_progress": "This trip is in progress.",
+      "past": "This trip is over.",
+      "undated": "Give this trip a start and an end date to see where it is."
+    },
+    "noTravellers": "Link the people travelling to this trip as “involves” to check their documents and cover.",
+    "travellersLabel": "Travellers",
+    "identityDocument": {
+      "valid": "{document} is valid through {date}, the end of the trip plus {months, plural, one {# month} other {# months}}.",
+      "expires_too_soon": "{document} runs out before {date}, the end of the trip plus {months, plural, one {# month} other {# months}}.",
+      "cannot_tell": "Omniva can’t tell whether {document} lasts through {date}, the end of the trip plus {months, plural, one {# month} other {# months}}: its expiry is missing or only a month. Check it.",
+      "noEndDate": "Give this trip an end date to check their documents.",
+      "no_document": "No passport, ID card or residence permit found for them. Add one and make them its holder."
+    },
+    "insurance": {
+      "covered": "{policy} covers them for the trip dates.",
+      "cannot_tell": "A policy covers them, but Omniva can’t tell from its dates whether it spans the trip. Check the policy.",
+      "none_found": "No travel insurance found."
+    },
+    "entryRequirements": {
+      "destination": "Omniva doesn’t state entry requirements, which change. Check the official requirements for {destination} before you travel.",
+      "anywhere": "Omniva doesn’t state entry requirements, which change. Check the official requirements for where you’re going before you travel."
     }
   }
 }

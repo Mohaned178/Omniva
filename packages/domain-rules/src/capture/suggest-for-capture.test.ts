@@ -3,7 +3,7 @@ import type { CaptureSuggestionRule } from './capture-suggestion.js';
 import { suggestForCapture } from './suggest-for-capture.js';
 
 const INPUT = {
-  capture: { id: 'c1', text: null, emailSender: null },
+  capture: { id: 'c1', text: null, emailSender: null, emailSubject: null },
   otherCaptures: [],
   knownRecords: [],
 };

@@ -23,6 +23,7 @@ import { RecordSummaries } from './record-summaries.js';
 import { RecordViews } from './record-views.js';
 import { SensitiveFields } from './sensitive-fields.js';
 import { RecordsController } from './records.controller.js';
+import { TripRecords } from './trip-records.js';
 import { TypeCatalog } from './type-catalog.js';
 import { TypesController } from './types.controller.js';
 import { WorkspaceTypes } from './workspace-types.js';
@@ -53,6 +54,7 @@ import { WorkspaceTypes } from './workspace-types.js';
     RecordSummaries,
     RecordViews,
     SensitiveFields,
+    TripRecords,
     TypeCatalog,
     WorkspaceTypes,
   ],
@@ -72,6 +74,7 @@ import { WorkspaceTypes } from './workspace-types.js';
     RecordLookup,
     RecordSearch,
     RecordSummaries,
+    TripRecords,
     TypeCatalog,
   ],
 })

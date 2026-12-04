@@ -395,3 +395,12 @@ export {
   type SmartView,
   type SmartViews,
 } from './search/search.js';
+export {
+  TravellerChecksSchema,
+  TripCheckRecordSchema,
+  TripChecksSchema,
+  TripDocumentCheckSchema,
+  TripInsuranceCheckSchema,
+  TripStatusSchema,
+  type TripChecks,
+} from './insights/trip-checks.js';

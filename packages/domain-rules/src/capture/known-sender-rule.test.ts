@@ -8,7 +8,7 @@ function suggestFor(
   records: readonly { id: string; names: readonly string[] }[],
 ) {
   return knownSenderRule.suggest({
-    capture: { id: 'c1', text, emailSender: FORWARDER },
+    capture: { id: 'c1', text, emailSender: FORWARDER, emailSubject: null },
     otherCaptures: [],
     knownRecords: records,
   });

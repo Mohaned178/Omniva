@@ -11,6 +11,9 @@ import { CaptureSuggestionNotFound } from './errors/capture-suggestion-not-found
 
 type SuggestionKind = CaptureSuggestion['kind'];
 
+/** What a Trip started from a booking is called until the user names it. */
+const NEW_TRIP_TITLE = 'New trip';
+
 interface StoredSuggestion {
   readonly id: string;
   readonly captureId: string;
@@ -38,6 +41,8 @@ export class SuggestionDecisions {
       this.setLikelyRecord(transaction, access, suggestion),
     possible_duplicate: (transaction, access, suggestion) =>
       this.mergeIntoOther(transaction, access, suggestion),
+    create_trip: (transaction, access, suggestion) =>
+      this.startTrip(transaction, access, suggestion),
   };
 
   constructor(
@@ -107,6 +112,31 @@ export class SuggestionDecisions {
     });
     await transaction.captureSuggestion.deleteMany({
       where: { captureId: suggestion.captureId, kind: 'matches_record' },
+    });
+    return suggestion.captureId;
+  }
+
+  /**
+   * Makes the Trip the user agreed to and names it as the record the Capture likely belongs
+   * with, so sorting the booking into a record makes it part of the trip. Only the Trip is
+   * made: the Capture stays in the Inbox until the user sorts it (ADR 0005).
+   */
+  private async startTrip(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    suggestion: StoredSuggestion,
+  ): Promise<string> {
+    const trip = await this.records.create(transaction, access, {
+      typeKey: 'trip',
+      title: NEW_TRIP_TITLE,
+      fields: {},
+    });
+    await transaction.capture.update({
+      where: { id: suggestion.captureId },
+      data: { hintRecordId: trip.id },
+    });
+    await transaction.captureSuggestion.deleteMany({
+      where: { captureId: suggestion.captureId, kind: 'create_trip' },
     });
     return suggestion.captureId;
   }

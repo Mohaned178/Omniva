@@ -5,9 +5,18 @@ import type {
 } from './capture-suggestion.js';
 
 function aboutWhat(suggestion: CaptureSuggestion): string {
-  return suggestion.kind === 'matches_record'
-    ? `${suggestion.kind}:${suggestion.recordId}`
-    : `${suggestion.kind}:${suggestion.captureId}`;
+  switch (suggestion.kind) {
+    case 'matches_record':
+      return `${suggestion.kind}:${suggestion.recordId}`;
+    case 'possible_duplicate':
+      return `${suggestion.kind}:${suggestion.captureId}`;
+    case 'create_trip':
+      return suggestion.kind;
+    default: {
+      const unknownKind: never = suggestion;
+      throw new Error(`Unknown suggestion ${JSON.stringify(unknownKind)}`);
+    }
+  }
 }
 
 /**

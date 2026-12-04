@@ -4,6 +4,8 @@ export interface CaptureFacts {
   readonly text: string | null;
   /** The address that forwarded it, when it arrived as an email. */
   readonly emailSender: string | null;
+  /** The subject it carried, when it arrived as an email. */
+  readonly emailSubject: string | null;
 }
 
 /** A record already there, with every name the user may have given what it stands for. */
@@ -38,6 +40,12 @@ export type CaptureSuggestion =
       readonly ruleId: string;
       readonly kind: 'possible_duplicate';
       readonly captureId: string;
+      readonly reason: string;
+    }
+  | {
+      readonly ruleId: string;
+      /** The Capture looks like a booking, so a Trip may be worth starting for it (spec H7 117). */
+      readonly kind: 'create_trip';
       readonly reason: string;
     };
 

@@ -5350,6 +5350,74 @@
         "x-omniva-minimum-role": "viewer"
       }
     },
+    "/v1/workspaces/{workspaceId}/records/{recordId}/trip-checks": {
+      "get": {
+        "operationId": "getTripChecks",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The trip checks, with a traveller for each person the trip involves",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripChecks"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The record is not a trip",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Where a trip is by date, and for each traveller whether their identity document and a policy cover the trip",
+        "tags": [
+          "insights"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      }
+    },
     "/v1/email-delivery": {
       "get": {
         "operationId": "getEmailDelivery",
@@ -5952,7 +6020,8 @@
             "type": "string",
             "enum": [
               "matches_record",
-              "possible_duplicate"
+              "possible_duplicate",
+              "create_trip"
             ]
           },
           "reason": {
@@ -9795,6 +9864,143 @@
         "required": [
           "name",
           "query"
+        ],
+        "additionalProperties": false
+      },
+      "TripCheckRecord": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/RecordId"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "TripStatus": {
+        "type": "string",
+        "enum": [
+          "upcoming",
+          "in_progress",
+          "past",
+          "undated"
+        ]
+      },
+      "TripDocumentCheck": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "valid",
+              "expires_too_soon",
+              "cannot_tell",
+              "no_document"
+            ]
+          },
+          "requiredThrough": {
+            "nullable": true,
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "document": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TripCheckRecord"
+              }
+            ]
+          }
+        },
+        "required": [
+          "outcome",
+          "requiredThrough",
+          "document"
+        ],
+        "additionalProperties": false
+      },
+      "TripInsuranceCheck": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "covered",
+              "cannot_tell",
+              "none_found"
+            ]
+          },
+          "policy": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TripCheckRecord"
+              }
+            ]
+          }
+        },
+        "required": [
+          "outcome",
+          "policy"
+        ],
+        "additionalProperties": false
+      },
+      "TravellerChecks": {
+        "type": "object",
+        "properties": {
+          "person": {
+            "$ref": "#/components/schemas/TripCheckRecord"
+          },
+          "identityDocument": {
+            "$ref": "#/components/schemas/TripDocumentCheck"
+          },
+          "insurance": {
+            "$ref": "#/components/schemas/TripInsuranceCheck"
+          }
+        },
+        "required": [
+          "person",
+          "identityDocument",
+          "insurance"
+        ],
+        "additionalProperties": false
+      },
+      "TripChecks": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/TripStatus"
+          },
+          "destination": {
+            "nullable": true,
+            "type": "string"
+          },
+          "marginMonths": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "travellers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TravellerChecks"
+            }
+          }
+        },
+        "required": [
+          "status",
+          "destination",
+          "marginMonths",
+          "travellers"
         ],
         "additionalProperties": false
       }
