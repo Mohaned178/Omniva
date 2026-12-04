@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import type { MemberRole } from '@omniva/schemas';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
+import { Clock } from '../platform/clock/clock.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
 import { PersonRecords } from '../records/person-records.js';
 
@@ -17,6 +18,7 @@ export class PersonalWorkspaces {
   constructor(
     private readonly database: ScopedDatabase,
     private readonly personRecords: PersonRecords,
+    private readonly clock: Clock,
   ) {}
 
   /**
@@ -33,7 +35,13 @@ export class PersonalWorkspaces {
     try {
       await this.database.$scopedTransaction({ workspaceId }, async (transaction) => {
         await transaction.workspace.create({
-          data: { id: workspaceId, kind: 'personal', personalOwnerUserId: userId },
+          // Its start comes from the clock, so the digest's first day follows the same time as the rest.
+          data: {
+            id: workspaceId,
+            kind: 'personal',
+            personalOwnerUserId: userId,
+            createdAt: this.clock.now(),
+          },
         });
         const mePersonId = await this.personRecords.createMe(transaction, workspaceId);
         await transaction.member.create({

@@ -154,3 +154,18 @@ export {
   type TripInsuranceCheck,
 } from './travel/trip-insurance-check.js';
 export { tripStatusOf, type TripDates, type TripStatus } from './travel/trip-status.js';
+export {
+  DIGEST_GRACE_DAYS,
+  DIGEST_SENDS_AT_MINUTE,
+  digestDue,
+  digestLookaheadDays,
+  latestDigestDay,
+  type DigestCadence,
+  type DigestCheck,
+} from './digest/digest-due.js';
+export {
+  isQuietWeek,
+  MAX_CONNECTION_SUGGESTIONS,
+  MAX_ENTRIES_PER_SECTION,
+  type DigestSections,
+} from './digest/digest-contents.js';

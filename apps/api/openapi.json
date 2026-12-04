@@ -5498,6 +5498,162 @@
         "x-omniva-public": true
       }
     },
+    "/v1/workspaces/{workspaceId}/digest": {
+      "get": {
+        "operationId": "getLatestDigest",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The latest digest, or none yet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LatestDigest"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The latest digest, with each entry the user can act on",
+        "tags": [
+          "digest"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/digest/settings": {
+      "get": {
+        "operationId": "getDigestSettings",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The digest settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DigestSettings"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "How the digest comes: its cadence, connection suggestions and quiet-week line",
+        "tags": [
+          "digest"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      },
+      "put": {
+        "operationId": "updateDigestSettings",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDigestSettingsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The digest settings now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DigestSettings"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Choose how often the digest comes and what it may contain",
+        "tags": [
+          "digest"
+        ],
+        "x-omniva-minimum-role": "owner"
+      }
+    },
     "/v1/workspaces/{workspaceId}/automatic-changes/{automaticChangeId}/undo": {
       "post": {
         "operationId": "undoAutomaticChange",
@@ -10001,6 +10157,205 @@
           "destination",
           "marginMonths",
           "travellers"
+        ],
+        "additionalProperties": false
+      },
+      "DigestCadence": {
+        "type": "string",
+        "enum": [
+          "weekly",
+          "fortnightly",
+          "monthly"
+        ],
+        "example": "weekly"
+      },
+      "DigestSettings": {
+        "type": "object",
+        "properties": {
+          "cadence": {
+            "$ref": "#/components/schemas/DigestCadence"
+          },
+          "suggestsConnections": {
+            "type": "boolean",
+            "description": "Whether the digest offers connection suggestions"
+          },
+          "saysWhenQuiet": {
+            "type": "boolean",
+            "description": "Whether a week with nothing for the user still sends its one line"
+          }
+        },
+        "required": [
+          "cadence",
+          "suggestsConnections",
+          "saysWhenQuiet"
+        ],
+        "additionalProperties": false
+      },
+      "UpdateDigestSettingsRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/DigestSettings"
+          }
+        ]
+      },
+      "DigestKeyDateEntry": {
+        "type": "object",
+        "properties": {
+          "recordId": {
+            "$ref": "#/components/schemas/RecordId"
+          },
+          "recordTitle": {
+            "type": "string"
+          },
+          "fieldKey": {
+            "$ref": "#/components/schemas/FieldKey"
+          },
+          "precision": {
+            "type": "string",
+            "enum": [
+              "exact",
+              "month"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "daysUntil": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "recordId",
+          "recordTitle",
+          "fieldKey",
+          "precision",
+          "date",
+          "daysUntil"
+        ],
+        "additionalProperties": false
+      },
+      "DigestConnectionSuggestion": {
+        "type": "object",
+        "properties": {
+          "recordId": {
+            "$ref": "#/components/schemas/RecordId"
+          },
+          "recordTitle": {
+            "type": "string"
+          },
+          "ruleId": {
+            "type": "string"
+          },
+          "relationship": {
+            "$ref": "#/components/schemas/Relationship"
+          }
+        },
+        "required": [
+          "recordId",
+          "recordTitle",
+          "ruleId",
+          "relationship"
+        ],
+        "additionalProperties": false
+      },
+      "Digest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "dueOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "cadence": {
+            "$ref": "#/components/schemas/DigestCadence"
+          },
+          "isQuietWeek": {
+            "type": "boolean"
+          },
+          "comingUp": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DigestKeyDateEntry"
+            }
+          },
+          "decisions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DigestKeyDateEntry"
+            }
+          },
+          "inboxCaptures": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "connectionSuggestions": {
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DigestConnectionSuggestion"
+            }
+          },
+          "insight": {
+            "nullable": true,
+            "type": "string"
+          },
+          "leftOut": {
+            "type": "object",
+            "properties": {
+              "comingUp": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "decisions": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "comingUp",
+              "decisions"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "dueOn",
+          "cadence",
+          "isQuietWeek",
+          "comingUp",
+          "decisions",
+          "inboxCaptures",
+          "connectionSuggestions",
+          "insight",
+          "leftOut"
+        ],
+        "additionalProperties": false
+      },
+      "LatestDigest": {
+        "type": "object",
+        "properties": {
+          "digest": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Digest"
+              }
+            ]
+          }
+        },
+        "required": [
+          "digest"
         ],
         "additionalProperties": false
       }

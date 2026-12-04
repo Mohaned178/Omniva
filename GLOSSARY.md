@@ -294,6 +294,14 @@ _Avoid_: Sync, audit, repair job
 The periodic summary that gathers what is coming up, decisions to make and items to sort.
 _Avoid_: Newsletter, report
 
+**Digest day**:
+The day a Digest is for: a Monday in the user's time zone, every Monday, every other Monday, or the first Monday of the month, by the cadence the user chose. Its Digest goes out that morning, outside quiet hours; quiet hours that hold it back send it within two days, and never after.
+_Avoid_: Send day, due date
+
+**Quiet week**:
+A Digest period in which nothing is coming up, nothing to decide, nothing to sort and nothing to connect. Omniva sends one line saying so, unless the user turned that off.
+_Avoid_: Empty digest
+
 **Inbox**:
 Where captures wait until they are sorted.
 _Avoid_: Drafts, unsorted

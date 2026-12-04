@@ -16,6 +16,7 @@ import {
   APP_HOME_PATH,
   CALENDAR_PATH,
   CAPTURE_PATH,
+  DIGEST_PATH,
   INBOX_PATH,
   modulePath,
   RECURRING_PATH,
@@ -85,6 +86,11 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
               <li>
                 <Link href={INBOX_PATH} className="underline-offset-4 hover:underline">
                   {t('nav.inbox')}
+                </Link>
+              </li>
+              <li>
+                <Link href={DIGEST_PATH} className="underline-offset-4 hover:underline">
+                  {t('nav.digest')}
                 </Link>
               </li>
               <li>

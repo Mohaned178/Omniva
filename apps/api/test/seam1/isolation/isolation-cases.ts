@@ -62,6 +62,66 @@ async function settingsOf({ user, session }: Victim) {
   };
 }
 
+/** A cadence few would choose, so finding it in a response gives the victim's digest settings away. */
+const VICTIMS_DIGEST_CADENCE = 'fortnightly';
+const MONDAY = 1;
+const DIGEST_MORNING_HOUR = 9;
+const MILLISECONDS_PER_DAY = 86_400_000;
+
+/** The victim's digest settings, made their own, and a check that they stay so. */
+async function digestSettingsOf({ user, session }: Victim) {
+  const params = { workspaceId: session.personalWorkspace.id };
+  const chosen = {
+    cadence: VICTIMS_DIGEST_CADENCE,
+    suggestsConnections: false,
+    saysWhenQuiet: false,
+  } as const;
+  await user.api.PUT('/v1/workspaces/{workspaceId}/digest/settings', {
+    params: { path: params },
+    body: chosen,
+  });
+  return {
+    params,
+    secrets: [VICTIMS_DIGEST_CADENCE],
+    expectUnharmed: async () => {
+      const { data } = await user.api.GET('/v1/workspaces/{workspaceId}/digest/settings', {
+        params: { path: params },
+      });
+      expect(data).toEqual(chosen);
+    },
+  };
+}
+
+/** The victim has a digest naming one of their records, the way the worker sends it on a Monday. */
+async function victimsDigest({ user, session }: Victim, omniva: OmnivaHarness) {
+  const workspaceId = session.personalWorkspace.id;
+  const title = `Victim's car ${randomUUID()}`;
+  const before = omniva.clock.now();
+  const nextMonday = new Date(
+    Math.floor(before.getTime() / MILLISECONDS_PER_DAY) * MILLISECONDS_PER_DAY,
+  );
+  do {
+    nextMonday.setTime(nextMonday.getTime() + MILLISECONDS_PER_DAY);
+  } while (nextMonday.getUTCDay() !== MONDAY);
+  nextMonday.setUTCHours(DIGEST_MORNING_HOUR);
+  const expiry = new Date(nextMonday.getTime() + 3 * MILLISECONDS_PER_DAY)
+    .toISOString()
+    .slice(0, 10);
+  await user.api.POST('/v1/workspaces/{workspaceId}/records', {
+    params: { path: { workspaceId } },
+    body: { typeKey: 'vehicle', title, fields: { registrationExpiresOn: expiry } },
+  });
+  await omniva.recordChangesPassedOn();
+  omniva.clock.setTo(nextMonday);
+  await omniva.digestsChecked();
+  omniva.clock.setTo(before);
+  const { data } = await user.api.GET('/v1/workspaces/{workspaceId}/digest', {
+    params: { path: { workspaceId } },
+  });
+  expect(data?.digest?.comingUp.map((entry) => entry.recordTitle)).toEqual([title]);
+  return { params: { workspaceId }, secrets: [title] };
+}
+
 /** The victim's email delivery stays as it was: no problem planted, none cleared. */
 const deliveryUnharmed =
   ({ user }: Victim) =>
@@ -994,6 +1054,14 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
   },
 
   getWorkspaceSettings: settingsOf,
+
+  // The digest is the victim's own: its settings, and the records it names.
+  getDigestSettings: digestSettingsOf,
+  updateDigestSettings: async (victim) => ({
+    ...(await digestSettingsOf(victim)),
+    body: { cadence: 'monthly', suggestsConnections: true, saysWhenQuiet: true },
+  }),
+  getLatestDigest: victimsDigest,
 
   // Changing the victim's time zone or quiet hours must fail and leave them as they chose.
   updateWorkspaceSettings: async (victim) => ({

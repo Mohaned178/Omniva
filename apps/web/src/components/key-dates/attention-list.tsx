@@ -114,7 +114,8 @@ function UpcomingItem({ item }: { readonly item: KeyDateAttentionItem }) {
   );
 }
 
-function UpcomingWords({
+/** How far off a date is, in words. */
+export function UpcomingWords({
   daysUntil,
   precision,
 }: {

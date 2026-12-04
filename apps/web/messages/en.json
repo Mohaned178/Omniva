@@ -316,6 +316,7 @@
       "calendar": "Calendar",
       "capture": "Quick add",
       "inbox": "Inbox",
+      "digest": "Digest",
       "search": "Search",
       "activity": "Activity",
       "recurring": "Recurring"
@@ -975,6 +976,39 @@
       "refused": "Emails to {address} aren’t reaching you: the mail server refused the address. Your reminders still show here.",
       "bounced": "Emails to {address} aren’t reaching you: they came back undelivered. Your reminders still show here.",
       "link": "Check your email settings"
+    }
+  },
+  "digest": {
+    "heading": "Your digest",
+    "none": "No digest yet. Your first one comes on its next day, at the pace you choose in Settings.",
+    "sentFor": "Digest for {date}",
+    "quiet": "Nothing needs you this week. Omniva is still watching.",
+    "comingUp": "Coming up",
+    "decisions": "Keep or cancel?",
+    "leftOut": "{count, plural, one {And one more in Omniva.} other {And # more in Omniva.}}",
+    "inbox": "Inbox",
+    "inboxCaptures": "{count, plural, one {One item waits to be sorted.} other {# items wait to be sorted.}}",
+    "openInbox": "Open the Inbox",
+    "connections": "Connections",
+    "connectionSuggestion": "{title} may belong with another record.",
+    "open": "Open it to connect them",
+    "done": "Done",
+    "snooze": "Snooze for a week",
+    "actionDone": "Saved.",
+    "actionFailed": "That didn’t work. Try again in a moment.",
+    "settingsLink": "Change how your digest comes",
+    "settings": {
+      "heading": "Your digest",
+      "cadence": "How often it comes",
+      "cadences": {
+        "weekly": "Every week",
+        "fortnightly": "Every two weeks",
+        "monthly": "Every month"
+      },
+      "suggestsConnections": "Suggest records to connect",
+      "saysWhenQuiet": "Say so in a week with nothing for me",
+      "saved": "Saved.",
+      "failed": "That didn’t work. Try again in a moment."
     }
   },
   "overview": {
