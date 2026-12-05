@@ -1054,7 +1054,8 @@
         "unlinked": "link removed",
         "file_attached": "file attached",
         "imported": "imported from a spreadsheet",
-        "import_undone": "import undone"
+        "import_undone": "import undone",
+        "deleted": "deleted"
       }
     }
   },
@@ -1085,7 +1086,8 @@
       "unlinked": "Link removed",
       "file_attached": "File attached to",
       "imported": "Imported from a spreadsheet:",
-      "import_undone": "Import undone:"
+      "import_undone": "Import undone:",
+      "deleted": "A record was deleted"
     }
   },
   "calendar": {

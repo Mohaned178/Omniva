@@ -1,8 +1,9 @@
 import { Controller, Get, Header, HttpCode, HttpStatus, Param, Patch, Post } from '@nestjs/common';
-import { ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiNoContentResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import {
   ApiErrorSchema,
   CreateRecordRequestSchema,
+  DeleteRecordRequestSchema,
   LifeModuleSchema,
   RecordListQuerySchema,
   RecordHistorySchema,
@@ -11,6 +12,7 @@ import {
   RecordSchema,
   UpdateRecordRequestSchema,
   type CreateRecordRequest,
+  type DeleteRecordRequest,
   type RecordHistory,
   type RecordList,
   type RecordListQuery,
@@ -26,6 +28,7 @@ import { ApiZodBody, ZodBody } from '../platform/http/zod-body.js';
 import { zodComponentRef } from '../platform/http/zod-openapi-components.js';
 import { ZodQuery } from '../platform/http/zod-query.js';
 import { RecordChanges } from './record-changes.js';
+import { RecordDeletion } from './record-deletion.js';
 import { RecordLibrary } from './record-library.js';
 
 const INVALID_INPUT_RESPONSE = {
@@ -48,13 +51,14 @@ function ApiRecordIdParam(): MethodDecorator {
   return ApiSchemaParam(RECORD_ID_PARAM, RecordIdSchema);
 }
 
-/** Records in a workspace: creating, finding and changing them. */
+/** Records in a workspace: creating, finding, changing and deleting them. */
 @ApiTags('records')
 @Controller('workspaces/:workspaceId/records')
 export class RecordsController {
   constructor(
     private readonly changes: RecordChanges,
     private readonly library: RecordLibrary,
+    private readonly deletion: RecordDeletion,
   ) {}
 
   @Post()
@@ -187,5 +191,32 @@ export class RecordsController {
     @Param(RECORD_ID_PARAM) recordId: string,
   ): Promise<RecordView> {
     return this.changes.unarchive(access, recordId);
+  }
+
+  @Post(`:${RECORD_ID_PARAM}/deletion`)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @RequiresRole('editor')
+  @ApiOperation({
+    operationId: 'deleteRecord',
+    summary:
+      'Delete a record for good, once its links have been shown: they go with it, the records ' +
+      'at their other ends stay, and its history keeps only that a record was deleted',
+  })
+  @ApiRecordIdParam()
+  @ApiZodBody(DeleteRecordRequestSchema)
+  @ApiNoContentResponse({ description: 'Deleted' })
+  @ApiZodResponse(INVALID_INPUT_RESPONSE)
+  @ApiZodResponse(RECORD_NOT_FOUND_RESPONSE)
+  @ApiZodResponse({
+    status: HttpStatus.CONFLICT,
+    description: 'The record is Me, or its links are no longer the ones shown',
+    schema: ApiErrorSchema,
+  })
+  async deleteRecord(
+    @CurrentWorkspace() access: WorkspaceAccess,
+    @Param(RECORD_ID_PARAM) recordId: string,
+    @ZodBody(DeleteRecordRequestSchema) body: DeleteRecordRequest,
+  ): Promise<void> {
+    await this.deletion.delete(access, recordId, body);
   }
 }

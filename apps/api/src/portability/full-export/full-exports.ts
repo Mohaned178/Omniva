@@ -120,6 +120,19 @@ export class FullExports {
     };
   }
 
+  /**
+   * Ends, inside the caller's transaction, every export of the workspace still downloadable, as
+   * a record's Deletion does: each ZIP made before it still holds the record (ADR 0004). The
+   * sweep then takes the ZIPs out of storage.
+   */
+  async endDownloadableIn(transaction: DatabaseTransaction, workspaceId: string): Promise<void> {
+    const now = this.clock.now();
+    await transaction.fullExport.updateMany({
+      where: { workspaceId, status: 'ready', removedAt: null, expiresAt: { gt: now } },
+      data: { expiresAt: now },
+    });
+  }
+
   /** The export, if it is ready and its time has not passed. */
   private async downloadable(access: WorkspaceAccess, exportId: string): Promise<StoredFullExport> {
     const row = await this.database.$scopedTransaction(access, (transaction) =>

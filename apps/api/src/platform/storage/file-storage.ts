@@ -14,4 +14,7 @@ export abstract class FileStorage {
 
   /** Removes the object; removing one that is already gone is not an error. */
   abstract remove(key: string): Promise<void>;
+
+  /** Removes every object whose key starts with the prefix; none there is not an error. */
+  abstract removeAllUnder(prefix: string): Promise<void>;
 }

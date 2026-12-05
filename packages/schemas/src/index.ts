@@ -190,6 +190,10 @@ export {
   type LinkedRecord,
   type RecordLinks,
 } from './records/link.js';
+export {
+  DeleteRecordRequestSchema,
+  type DeleteRecordRequest,
+} from './records/delete-record-request.js';
 export { RelationshipSchema } from './records/relationship.js';
 export {
   RecordFieldsSchema,

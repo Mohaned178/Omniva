@@ -16,6 +16,10 @@ _Avoid_: Category, class, kind
 A record the user has put away: hidden from the Overview, still searchable, with its links and history kept. Any record can be archived.
 _Avoid_: Deleted, hidden, inactive
 
+**Deletion**:
+Taking a record out of Omniva for good, once the user has seen everything linked to it. Its files and the Capture it was sorted from go with it; its links go while the records at their other end stay; the Activity Timeline keeps only that a record was deleted. Archiving is the way to put a record away and keep it.
+_Avoid_: Removal, trashing, archiving
+
 **Lifecycle state**:
 Where a record stands in its own life, specific to its building block: an Item is owned or disposed; an Obligation is active, ending, ended or expired; a Document is valid or expired; a Task is open or done; a Plan is upcoming, in progress or past.
 _Avoid_: Status (too vague), stage
@@ -357,7 +361,7 @@ The key one workspace's stored files and Sensitive fields are encrypted with, it
 _Avoid_: Encryption key, user key
 
 **Crypto-shredding**:
-Destroying a Workspace key, so that the workspace's stored files and Sensitive fields can no longer be read: at once in Omniva itself, and in every backup once the backup window has passed. Account deletion ends with it.
+Destroying a Workspace key, so that the workspace's stored files and Sensitive fields can no longer be read: at once in Omniva itself, and in every backup once the backup window has passed. User deletion begins with it.
 _Avoid_: Key deletion, wiping
 
 **Vault**:
@@ -397,6 +401,10 @@ _Avoid_: FX rate, conversion rate
 **User**:
 A human who signs in to Omniva.
 _Avoid_: Account, customer, member
+
+**User deletion**:
+A user leaving Omniva with everything of theirs, after Re-authentication: their personal workspace with all it holds, their sign-in and their Security log are deleted, and the workspace's key is destroyed by Crypto-shredding. Users see it as deleting their account.
+_Avoid_: Account deletion (outside wording users see), deactivation, closing
 
 **Device**:
 One place a user is signed in, such as a browser on a phone. The user can see every one and sign any of them out.

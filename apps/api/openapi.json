@@ -1028,6 +1028,41 @@
         ]
       }
     },
+    "/v1/user/deletion": {
+      "post": {
+        "operationId": "deleteUser",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reauthentication"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Deleted and signed out"
+          },
+          "403": {
+            "description": "The password, or the Second factor, is not right",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Delete the signed-in user with everything of theirs, shredding their workspace’s key, and sign every Device out",
+        "tags": [
+          "user"
+        ]
+      }
+    },
     "/v1/health": {
       "get": {
         "operationId": "getHealth",
@@ -1554,6 +1589,97 @@
           }
         },
         "summary": "Bring an archived record back into use",
+        "tags": [
+          "records"
+        ],
+        "x-omniva-minimum-role": "editor"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/records/{recordId}/deletion": {
+      "post": {
+        "operationId": "deleteRecord",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteRecordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "description": "Invalid input, such as a field the Type does not have",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The record is Me, or its links are no longer the ones shown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Delete a record for good, once its links have been shown: they go with it, the records at their other ends stay, and its history keeps only that a record was deleted",
         "tags": [
           "records"
         ],
@@ -7594,7 +7720,8 @@
               "unlinked",
               "file_attached",
               "imported",
-              "import_undone"
+              "import_undone",
+              "deleted"
             ]
           },
           "actorUserId": {
@@ -7662,7 +7789,8 @@
               "unlinked",
               "file_attached",
               "imported",
-              "import_undone"
+              "import_undone",
+              "deleted"
             ]
           },
           "recordId": {
@@ -8950,6 +9078,22 @@
         ],
         "additionalProperties": false
       },
+      "DeleteRecordRequest": {
+        "type": "object",
+        "properties": {
+          "shownLinkIds": {
+            "maxItems": 10000,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LinkId"
+            }
+          }
+        },
+        "required": [
+          "shownLinkIds"
+        ],
+        "additionalProperties": false
+      },
       "Occurrence": {
         "type": "object",
         "properties": {
@@ -9795,7 +9939,8 @@
               "unlinked",
               "file_attached",
               "imported",
-              "import_undone"
+              "import_undone",
+              "deleted"
             ]
           },
           "isAutomatic": {
