@@ -1052,7 +1052,9 @@
         "undone": "change undone",
         "linked": "linked",
         "unlinked": "link removed",
-        "file_attached": "file attached"
+        "file_attached": "file attached",
+        "imported": "imported from a spreadsheet",
+        "import_undone": "import undone"
       }
     }
   },
@@ -1069,6 +1071,7 @@
     },
     "undo": "Undo",
     "undoLabel": "Undo the change to {title}",
+    "importedCount": "{count, plural, one {# record} other {# records}}",
     "undoFailed": "That change can’t be undone any more. The record was changed after it.",
     "action": {
       "created": "Added",
@@ -1080,7 +1083,9 @@
       "undone": "Change undone for",
       "linked": "Linked",
       "unlinked": "Link removed",
-      "file_attached": "File attached to"
+      "file_attached": "File attached to",
+      "imported": "Imported from a spreadsheet:",
+      "import_undone": "Import undone:"
     }
   },
   "calendar": {
