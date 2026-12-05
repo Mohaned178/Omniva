@@ -762,6 +762,8 @@ describe('PostgreSQL row-level security, with the application gate bypassed', ()
         select: { recordId: true },
       }),
     );
+    const unscopedCount = await unscoped.automaticChange.count();
+    // Nothing is awaited between making a planting and expecting it to fail, or its rejection goes unhandled.
     const planting = scoped.$scopedTransaction({ workspaceId: mine.id }, (tx) =>
       tx.automaticChange.create({
         data: {
@@ -775,7 +777,6 @@ describe('PostgreSQL row-level security, with the application gate bypassed', ()
         },
       }),
     );
-    const unscopedCount = await unscoped.automaticChange.count();
 
     expect(visible).toEqual([{ recordId: mySubscriptionId }]);
     await expect(planting).rejects.toThrow(/row-level security/);
@@ -978,8 +979,11 @@ describe('PostgreSQL row-level security, with the application gate bypassed', ()
         seenInTheirWorkspace: nothing,
         seenUnscoped: nothing,
       });
-      await expect(plantingAnEntry).rejects.toThrow(/row-level security/);
-      await expect(plantingAReset).rejects.toThrow(/row-level security/);
+      // Both at once: awaiting one first would leave the other's rejection unhandled.
+      await Promise.all([
+        expect(plantingAnEntry).rejects.toThrow(/row-level security/),
+        expect(plantingAReset).rejects.toThrow(/row-level security/),
+      ]);
     });
 
     it('lets Omniva find a Second-factor reset by its link, and see and change nothing else (ADR 0021)', async () => {

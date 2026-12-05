@@ -1,5 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { ActivityTimeline, type TimelineChange } from '../history/activity-timeline.js';
+import {
+  ActivityTimeline,
+  type TimelineChange,
+  type TimelineDeletion,
+} from '../history/activity-timeline.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
 import { RecordChangeAnnouncer } from './change-notifications/record-change-announcer.js';
 import type { RecordChangeNotification } from './change-notifications/record-change-notification.js';
@@ -37,6 +41,20 @@ export class RecordChangeLog {
     await this.announcer.announce(transaction, {
       ...notification,
       occurredAt: notification.occurredAt.toISOString(),
+    });
+  }
+
+  /**
+   * Notes a record's Deletion: the timeline keeps only that a record was deleted, and the
+   * notification, which carries ids alone, lets what derives from the record let it go.
+   */
+  async noteDeletion(transaction: DatabaseTransaction, deletion: TimelineDeletion): Promise<void> {
+    await this.timeline.noteDeletion(transaction, deletion);
+    await this.announcer.announce(transaction, {
+      workspaceId: deletion.workspaceId,
+      recordId: deletion.recordId,
+      action: 'deleted',
+      occurredAt: deletion.occurredAt.toISOString(),
     });
   }
 }

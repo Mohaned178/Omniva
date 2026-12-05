@@ -14,3 +14,25 @@ export async function withDatabaseAdmin<T>(work: (admin: pg.Client) => Promise<T
     await admin.end();
   }
 }
+
+/**
+ * The tables of Omniva's own data with any row holding the text anywhere in it, read as a
+ * superuser past row-level security: where something deleted could still be lying around.
+ */
+export async function tablesHolding(text: string): Promise<readonly string[]> {
+  return withDatabaseAdmin(async (admin) => {
+    const { rows: tables } = await admin.query<{ name: string }>(
+      `SELECT table_name AS name FROM information_schema.tables
+       WHERE table_schema = 'public' AND table_type = 'BASE TABLE'`,
+    );
+    const holding: string[] = [];
+    for (const { name } of tables) {
+      const { rows } = await admin.query<{ isHolding: boolean }>(
+        `SELECT EXISTS (SELECT 1 FROM "${name}" AS row WHERE row::text LIKE $1) AS "isHolding"`,
+        [`%${text}%`],
+      );
+      if (rows[0]?.isHolding === true) holding.push(name);
+    }
+    return holding;
+  });
+}

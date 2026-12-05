@@ -23,7 +23,10 @@ export const TimelineEntrySchema = z
   .object({
     id: z.string(),
     action: z.enum(ACTIVITY_ACTIONS),
-    /** The record changed; null for an import, which made many (see `importBatchId`). */
+    /**
+     * The record changed; null for an import, which made many (see `importBatchId`), and once
+     * the record is deleted, when the entry says only that a record was.
+     */
     recordId: z.string().nullable(),
     recordTitle: z.string().nullable(),
     /** The import batch an import or its undoing is of; null for any other change. */
