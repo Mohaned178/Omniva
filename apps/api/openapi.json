@@ -1567,6 +1567,347 @@
         "x-omniva-minimum-role": "viewer"
       }
     },
+    "/v1/workspaces/{workspaceId}/imports/preview": {
+      "post": {
+        "operationId": "previewSpreadsheetImport",
+        "parameters": [
+          {
+            "name": "mapping",
+            "required": false,
+            "in": "query",
+            "description": "Which column fills the title and each field, as JSON: {\"title\":0,\"fields\":{\"expiresOn\":2}}",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "csv",
+                "xlsx"
+              ]
+            }
+          },
+          {
+            "name": "typeKey",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The spreadsheet’s bytes",
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What the file would import",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportPreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input, or a file that is not a readable spreadsheet of the kind named",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The spreadsheet holds more than an import reads",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body was not sent as application/octet-stream",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Check a spreadsheet, whose bytes are the body, against a Type: its columns, and each row as it would import. Saves nothing",
+        "tags": [
+          "imports"
+        ],
+        "x-omniva-minimum-role": "editor"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/imports": {
+      "post": {
+        "operationId": "importSpreadsheet",
+        "parameters": [
+          {
+            "name": "idempotencyKey",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "mapping",
+            "required": true,
+            "in": "query",
+            "description": "Which column fills the title and each field, as JSON: {\"title\":0,\"fields\":{\"expiresOn\":2}}",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "csv",
+                "xlsx"
+              ]
+            }
+          },
+          {
+            "name": "typeKey",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The spreadsheet’s bytes",
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The import batch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportBatch"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input, or a file that is not a readable spreadsheet of the kind named, or no row that can be imported",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The spreadsheet holds more than an import reads",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body was not sent as application/octet-stream",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Import a spreadsheet, whose bytes are the body, into a Type as one batch, skipping rows with a problem. Sent again with the same key, it changes nothing",
+        "tags": [
+          "imports"
+        ],
+        "x-omniva-minimum-role": "editor"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/imports/{importBatchId}/undo": {
+      "post": {
+        "operationId": "undoSpreadsheetImport",
+        "parameters": [
+          {
+            "name": "importBatchId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ImportBatchId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The import batch, now undone",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportBatch"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such import in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The import was undone already, or a record it made has been changed since",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Undo an import as a whole, taking away the records it made",
+        "tags": [
+          "imports"
+        ],
+        "x-omniva-minimum-role": "editor"
+      }
+    },
     "/v1/workspaces/{workspaceId}/overview": {
       "get": {
         "operationId": "getOverview",
@@ -2655,7 +2996,9 @@
               "undone",
               "linked",
               "unlinked",
-              "file_attached"
+              "file_attached",
+              "imported",
+              "import_undone"
             ]
           },
           "actorUserId": {
@@ -2721,14 +3064,28 @@
               "undone",
               "linked",
               "unlinked",
-              "file_attached"
+              "file_attached",
+              "imported",
+              "import_undone"
             ]
           },
           "recordId": {
+            "nullable": true,
             "type": "string"
           },
           "recordTitle": {
+            "nullable": true,
             "type": "string"
+          },
+          "importBatchId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "importedCount": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "actorUserId": {
             "nullable": true,
@@ -2752,6 +3109,8 @@
           "action",
           "recordId",
           "recordTitle",
+          "importBatchId",
+          "importedCount",
           "actorUserId",
           "occurredAt",
           "automaticChangeId",
@@ -4377,7 +4736,9 @@
               "undone",
               "linked",
               "unlinked",
-              "file_attached"
+              "file_attached",
+              "imported",
+              "import_undone"
             ]
           },
           "isAutomatic": {
@@ -4450,6 +4811,214 @@
         },
         "required": [
           "areas"
+        ],
+        "additionalProperties": false
+      },
+      "ImportBatchId": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
+      "ImportMapping": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "required": [
+          "title",
+          "fields"
+        ],
+        "additionalProperties": false
+      },
+      "ImportColumn": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "heading": {
+            "type": "string"
+          },
+          "suggestedTarget": {
+            "nullable": true,
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "title"
+                ]
+              },
+              {
+                "$ref": "#/components/schemas/FieldKey"
+              }
+            ]
+          }
+        },
+        "required": [
+          "index",
+          "heading",
+          "suggestedTarget"
+        ],
+        "additionalProperties": false
+      },
+      "ImportRowProblem": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "title"
+                ]
+              },
+              {
+                "$ref": "#/components/schemas/FieldKey"
+              }
+            ]
+          },
+          "problem": {
+            "type": "string",
+            "enum": [
+              "missing",
+              "too_long",
+              "not_a_number",
+              "not_a_date",
+              "looks_like_a_typo",
+              "invalid"
+            ]
+          }
+        },
+        "required": [
+          "target",
+          "problem"
+        ],
+        "additionalProperties": false
+      },
+      "ImportRow": {
+        "type": "object",
+        "properties": {
+          "rowNumber": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "nullable": true,
+            "type": "string"
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportRowProblem"
+            }
+          }
+        },
+        "required": [
+          "rowNumber",
+          "title",
+          "problems"
+        ],
+        "additionalProperties": false
+      },
+      "ImportPreview": {
+        "type": "object",
+        "properties": {
+          "columns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportColumn"
+            }
+          },
+          "mapping": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ImportMapping"
+              }
+            ]
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportRow"
+            }
+          },
+          "rowCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "readyCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "skippedCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "columns",
+          "mapping",
+          "rows",
+          "rowCount",
+          "readyCount",
+          "skippedCount"
+        ],
+        "additionalProperties": false
+      },
+      "ImportBatch": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ImportBatchId"
+          },
+          "typeKey": {
+            "$ref": "#/components/schemas/TypeKey"
+          },
+          "recordCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "skippedCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "importedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "isUndone": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "typeKey",
+          "recordCount",
+          "skippedCount",
+          "importedAt",
+          "isUndone"
         ],
         "additionalProperties": false
       }

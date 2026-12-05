@@ -16,6 +16,7 @@ import { RecordLibrary } from './record-library.js';
 import { RecordSummaries } from './record-summaries.js';
 import { RecordsController } from './records.controller.js';
 import { TypeCatalog } from './type-catalog.js';
+import { UntouchedRecordRemoval } from './untouched-record-removal.js';
 import { TypesController } from './types.controller.js';
 import { WorkspaceTypes } from './workspace-types.js';
 
@@ -38,6 +39,7 @@ import { WorkspaceTypes } from './workspace-types.js';
     RecordLinks,
     RecordSummaries,
     TypeCatalog,
+    UntouchedRecordRemoval,
     WorkspaceTypes,
   ],
   exports: [
@@ -45,9 +47,12 @@ import { WorkspaceTypes } from './workspace-types.js';
     ConnectionSuggestionRules,
     KeyDateReader,
     PersonRecords,
+    RecordChanges,
     RecordFileAttachments,
     RecordSummaries,
     TypeCatalog,
+    UntouchedRecordRemoval,
+    WorkspaceTypes,
   ],
 })
 export class RecordsModule {}

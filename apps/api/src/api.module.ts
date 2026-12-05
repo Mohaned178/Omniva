@@ -8,6 +8,7 @@ import { LifeModulesModule } from './life-modules/life-modules.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import type { AppConfig } from './platform/config/app-config.js';
 import { PlatformModule } from './platform/platform.module.js';
+import { PortabilityModule } from './portability/portability.module.js';
 import { RecordsModule } from './records/records.module.js';
 import { OverviewModule } from './overview/overview.module.js';
 import { RemindersModule } from './reminders/reminders.module.js';
@@ -24,6 +25,7 @@ export class ApiModule {
         HealthModule,
         RecordsModule,
         FilesModule,
+        PortabilityModule,
         OverviewModule,
         ActivityModule,
         RemindersModule,

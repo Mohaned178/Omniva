@@ -50,44 +50,73 @@ export class RecordChanges {
   /** Creates a record of a Type; it lives in the Type's home module from the start. */
   async create(access: WorkspaceAccess, request: CreateRecordRequest): Promise<RecordView> {
     return this.database.$scopedTransaction(access, async (transaction) => {
-      const type = await this.typeCalled(transaction, access, request.typeKey);
-      const fields = validFields(type, request.fields);
-      const recurrence = recurrenceForChange({ type, fields, requested: request.recurrence });
-      // Omniva sets the Type's default reminders on a new record unless the user chose their own
-      // (spec D23, D47).
-      const reminderRules =
-        request.reminderRules === undefined
-          ? defaultRemindersWithinCycle({
-              type,
-              recurrence,
-              reminderRules: type.defaultReminderRules,
-            })
-          : validReminderRules(type, request.reminderRules);
-      assertRemindersWithinCycle({ type, recurrence, reminderRules });
-      const now = this.clock.now();
-      if (request.acknowledgeImplausibleDates !== true) {
-        assertPlausibleDates({ type, fields, today: calendarDateOf(now) });
-      }
-      const record = await transaction.record.create({
-        data: {
-          workspaceId: access.workspaceId,
-          block: type.block,
-          typeKey: type.key,
-          homeModule: type.homeModule,
-          title: request.title,
-          lifecycleState: initialLifecycleState(type.block) ?? null,
-          fields,
-          tags: [...normalizedTags(request.tags ?? [])],
-          customFields: request.customFields ?? [],
-          reminderRules,
-          ...recurrenceColumnsOf(recurrence),
-          createdAt: now,
-          updatedAt: now,
-        },
-        select: STORED_RECORD_SELECT,
-      });
+      const record = await this.insert(transaction, access, request);
       await this.noteChange(transaction, access, record, 'created');
       return toRecordView(record);
+    });
+  }
+
+  /**
+   * Creates a record as one of a batch the caller notes as a whole, inside the caller's
+   * transaction: the record's Key dates and change notification are kept as for any new record,
+   * but its Activity Timeline entry is the caller's to write, once for the batch (spec L136).
+   */
+  async createInBatch(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    request: CreateRecordRequest,
+  ): Promise<string> {
+    const record = await this.insert(transaction, access, request);
+    await this.keepKeyDatesInStep(transaction, access, record);
+    await this.changeLog.announce(transaction, {
+      workspaceId: access.workspaceId,
+      recordId: record.id,
+      action: 'created',
+      occurredAt: record.updatedAt,
+    });
+    return record.id;
+  }
+
+  private async insert(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    request: CreateRecordRequest,
+  ): Promise<StoredRecord> {
+    const type = await this.typeCalled(transaction, access, request.typeKey);
+    const fields = validFields(type, request.fields);
+    const recurrence = recurrenceForChange({ type, fields, requested: request.recurrence });
+    // Omniva sets the Type's default reminders on a new record unless the user chose their own
+    // (spec D23, D47).
+    const reminderRules =
+      request.reminderRules === undefined
+        ? defaultRemindersWithinCycle({
+            type,
+            recurrence,
+            reminderRules: type.defaultReminderRules,
+          })
+        : validReminderRules(type, request.reminderRules);
+    assertRemindersWithinCycle({ type, recurrence, reminderRules });
+    const now = this.clock.now();
+    if (request.acknowledgeImplausibleDates !== true) {
+      assertPlausibleDates({ type, fields, today: calendarDateOf(now) });
+    }
+    return transaction.record.create({
+      data: {
+        workspaceId: access.workspaceId,
+        block: type.block,
+        typeKey: type.key,
+        homeModule: type.homeModule,
+        title: request.title,
+        lifecycleState: initialLifecycleState(type.block) ?? null,
+        fields,
+        tags: [...normalizedTags(request.tags ?? [])],
+        customFields: request.customFields ?? [],
+        reminderRules,
+        ...recurrenceColumnsOf(recurrence),
+        createdAt: now,
+        updatedAt: now,
+      },
+      select: STORED_RECORD_SELECT,
     });
   }
 
@@ -183,6 +212,22 @@ export class RecordChanges {
     action: ActivityAction,
     changes: readonly FieldChange[] = [],
   ): Promise<void> {
+    await this.keepKeyDatesInStep(transaction, access, record);
+    await this.changeLog.note(transaction, {
+      workspaceId: access.workspaceId,
+      recordId: record.id,
+      action,
+      actorUserId: access.userId,
+      occurredAt: record.updatedAt,
+      changes,
+    });
+  }
+
+  private async keepKeyDatesInStep(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    record: StoredRecord,
+  ): Promise<void> {
     const view = toRecordView(record);
     await this.keyDates.keepInStepWith(transaction, {
       workspaceId: access.workspaceId,
@@ -194,14 +239,6 @@ export class RecordChanges {
       isArchived: record.isArchived,
       recurrence: keptRecurrenceOf(record),
       now: record.updatedAt,
-    });
-    await this.changeLog.note(transaction, {
-      workspaceId: access.workspaceId,
-      recordId: record.id,
-      action,
-      actorUserId: access.userId,
-      occurredAt: record.updatedAt,
-      changes,
     });
   }
 

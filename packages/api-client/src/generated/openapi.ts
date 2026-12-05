@@ -365,6 +365,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workspaces/{workspaceId}/imports/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check a spreadsheet, whose bytes are the body, against a Type: its columns, and each row as it would import. Saves nothing */
+        post: operations["previewSpreadsheetImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import a spreadsheet, whose bytes are the body, into a Type as one batch, skipping rows with a problem. Sent again with the same key, it changes nothing */
+        post: operations["importSpreadsheet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/imports/{importBatchId}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Undo an import as a whole, taking away the records it made */
+        post: operations["undoSpreadsheetImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workspaces/{workspaceId}/overview": {
         parameters: {
             query?: never;
@@ -645,7 +696,7 @@ export interface components {
         ActivityEntry: {
             id: string;
             /** @enum {string} */
-            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone" | "linked" | "unlinked" | "file_attached";
+            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone" | "linked" | "unlinked" | "file_attached" | "imported" | "import_undone";
             actorUserId: string | null;
             /** Format: date-time */
             occurredAt: string;
@@ -658,9 +709,11 @@ export interface components {
         TimelineEntry: {
             id: string;
             /** @enum {string} */
-            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone" | "linked" | "unlinked" | "file_attached";
-            recordId: string;
-            recordTitle: string;
+            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone" | "linked" | "unlinked" | "file_attached" | "imported" | "import_undone";
+            recordId: string | null;
+            recordTitle: string | null;
+            importBatchId: string | null;
+            importedCount: number | null;
             actorUserId: string | null;
             /** Format: date-time */
             occurredAt: string;
@@ -1036,7 +1089,7 @@ export interface components {
             recordId: components["schemas"]["RecordId"];
             recordTitle: string;
             /** @enum {string} */
-            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone" | "linked" | "unlinked" | "file_attached";
+            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone" | "linked" | "unlinked" | "file_attached" | "imported" | "import_undone";
             isAutomatic: boolean;
             /** Format: date-time */
             occurredAt: string;
@@ -1051,6 +1104,46 @@ export interface components {
                 module: components["schemas"]["LifeModule"];
                 isHidden: boolean;
             }[];
+        };
+        /** Format: uuid */
+        ImportBatchId: string;
+        ImportMapping: {
+            title: number;
+            fields: {
+                [key: string]: number;
+            };
+        };
+        ImportColumn: {
+            index: number;
+            heading: string;
+            suggestedTarget: ("title" | components["schemas"]["FieldKey"]) | null;
+        };
+        ImportRowProblem: {
+            target: "title" | components["schemas"]["FieldKey"];
+            /** @enum {string} */
+            problem: "missing" | "too_long" | "not_a_number" | "not_a_date" | "looks_like_a_typo" | "invalid";
+        };
+        ImportRow: {
+            rowNumber: number;
+            title: string | null;
+            problems: components["schemas"]["ImportRowProblem"][];
+        };
+        ImportPreview: {
+            columns: components["schemas"]["ImportColumn"][];
+            mapping: components["schemas"]["ImportMapping"] | null;
+            rows: components["schemas"]["ImportRow"][];
+            rowCount: number;
+            readyCount: number;
+            skippedCount: number;
+        };
+        ImportBatch: {
+            id: components["schemas"]["ImportBatchId"];
+            typeKey: components["schemas"]["TypeKey"];
+            recordCount: number;
+            skippedCount: number;
+            /** Format: date-time */
+            importedAt: string;
+            isUndone: boolean;
         };
     };
     responses: never;
@@ -2119,6 +2212,215 @@ export interface operations {
              *     The workspace does not exist, or the user is not a member of it
              */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    previewSpreadsheetImport: {
+        parameters: {
+            query: {
+                /** @description Which column fills the title and each field, as JSON: {"title":0,"fields":{"expiresOn":2}} */
+                mapping?: string;
+                format: "csv" | "xlsx";
+                typeKey: string;
+            };
+            header?: never;
+            path: {
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /** @description The spreadsheet’s bytes */
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description What the file would import */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportPreview"];
+                };
+            };
+            /** @description Invalid input, or a file that is not a readable spreadsheet of the kind named */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The user’s role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The workspace does not exist, or the user is not a member of it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The spreadsheet holds more than an import reads */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The body was not sent as application/octet-stream */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    importSpreadsheet: {
+        parameters: {
+            query: {
+                idempotencyKey: string;
+                /** @description Which column fills the title and each field, as JSON: {"title":0,"fields":{"expiresOn":2}} */
+                mapping: string;
+                format: "csv" | "xlsx";
+                typeKey: string;
+            };
+            header?: never;
+            path: {
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /** @description The spreadsheet’s bytes */
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description The import batch */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportBatch"];
+                };
+            };
+            /** @description Invalid input, or a file that is not a readable spreadsheet of the kind named, or no row that can be imported */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The user’s role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The workspace does not exist, or the user is not a member of it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The spreadsheet holds more than an import reads */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The body was not sent as application/octet-stream */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    undoSpreadsheetImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                importBatchId: components["schemas"]["ImportBatchId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The import batch, now undone */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportBatch"];
+                };
+            };
+            /** @description The user’s role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /**
+             * @description No such import in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The import was undone already, or a record it made has been changed since */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

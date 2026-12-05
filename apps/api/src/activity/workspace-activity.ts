@@ -1,11 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { isRoleAtLeast } from '@omniva/domain-rules';
-import type { WorkspaceActivity } from '@omniva/schemas';
+import type { TimelineEntry, WorkspaceActivity } from '@omniva/schemas';
 import { AutomaticChangeLog } from '../automation/automatic-change-log.js';
 import { UNDO_MINIMUM_ROLE } from '../automation/undo-minimum-role.js';
-import { ActivityTimeline } from '../history/activity-timeline.js';
+import { ActivityTimeline, type WorkspaceTimelineEntry } from '../history/activity-timeline.js';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
+import { ImportBatchLog } from '../portability/import-batch-log.js';
 import { RecordSummaries } from '../records/record-summaries.js';
 
 /**
@@ -19,6 +20,7 @@ export class WorkspaceActivityView {
     private readonly timeline: ActivityTimeline,
     private readonly automaticChanges: AutomaticChangeLog,
     private readonly summaries: RecordSummaries,
+    private readonly importBatches: ImportBatchLog,
   ) {}
 
   async latest(access: WorkspaceAccess, limit: number): Promise<WorkspaceActivity> {
@@ -27,29 +29,62 @@ export class WorkspaceActivityView {
       const titles = await this.summaries.titlesOf(
         transaction,
         access.workspaceId,
-        changes.map(({ recordId }) => recordId),
+        changes.flatMap(({ recordId }) => recordId ?? []),
       );
       const notUndone = await this.automaticChanges.notUndoneAmong(
         transaction,
         access.workspaceId,
         changes.flatMap(({ automaticChangeId }) => automaticChangeId ?? []),
       );
+      const batches = await this.importBatches.among(
+        transaction,
+        access.workspaceId,
+        changes.flatMap(({ importBatchId }) => importBatchId ?? []),
+      );
       const mayUndo = isRoleAtLeast(access.role, UNDO_MINIMUM_ROLE);
       return {
-        entries: changes.flatMap(({ occurredAt, recordId, ...change }) => {
+        entries: changes.flatMap((change): TimelineEntry[] => {
+          const { recordId, importBatchId, occurredAt, ...entry } = change;
+          const occurred = { ...entry, occurredAt: occurredAt.toISOString() };
+          if (recordId === null) {
+            const batch = importBatchId === null ? undefined : batches.get(importBatchId);
+            if (importBatchId === null || batch === undefined) return [];
+            // An import can be undone once, as a whole.
+            const isUndoable = mayUndo && change.action === 'imported' && !batch.isUndone;
+            return [
+              {
+                ...occurred,
+                recordId: null,
+                recordTitle: null,
+                importBatchId,
+                importedCount: batch.recordCount,
+                isUndoable,
+              },
+            ];
+          }
           const recordTitle = titles.get(recordId);
           if (recordTitle === undefined) return [];
-          // Omniva's change can be undone once; the user's own undo of it cannot be.
-          const isUndoable =
-            mayUndo &&
-            change.action !== 'undone' &&
-            change.automaticChangeId !== null &&
-            notUndone.has(change.automaticChangeId);
           return [
-            { ...change, recordId, recordTitle, occurredAt: occurredAt.toISOString(), isUndoable },
+            {
+              ...occurred,
+              recordId,
+              recordTitle,
+              importBatchId: null,
+              importedCount: null,
+              isUndoable: isAutomaticChangeUndoable(change, mayUndo, notUndone),
+            },
           ];
         }),
       };
     });
   }
+}
+
+/** Omniva's change can be undone once; the user's own undo of it cannot be. */
+function isAutomaticChangeUndoable(
+  { action, automaticChangeId }: WorkspaceTimelineEntry,
+  mayUndo: boolean,
+  notUndone: ReadonlySet<string>,
+): boolean {
+  return mayUndo && action !== 'undone' && automaticChangeId !== null && notUndone.has(automaticChangeId);
 }

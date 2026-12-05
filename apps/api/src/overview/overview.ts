@@ -140,11 +140,12 @@ export class OverviewOfWorkspace {
     const titles = await this.summaries.titlesOf(
       transaction,
       workspaceId,
-      changes.map(({ recordId }) => recordId),
+      changes.flatMap(({ recordId }) => recordId ?? []),
     );
     return changes.flatMap(({ recordId, action, actorUserId, occurredAt }) => {
-      const recordTitle = titles.get(recordId);
-      if (recordTitle === undefined) return [];
+      // An import is not one record's change, so it is not among the recent ones shown here.
+      const recordTitle = recordId === null ? undefined : titles.get(recordId);
+      if (recordId === null || recordTitle === undefined) return [];
       return [
         {
           recordId,
