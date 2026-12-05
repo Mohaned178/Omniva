@@ -16,5 +16,6 @@ import { OverviewController } from './overview.controller.js';
   imports: [HistoryModule, RecordsModule, RemindersModule],
   controllers: [OverviewController, CalendarController],
   providers: [AreaCards, OverviewOfWorkspace, WorkspaceCalendar],
+  exports: [WorkspaceCalendar],
 })
 export class OverviewModule {}

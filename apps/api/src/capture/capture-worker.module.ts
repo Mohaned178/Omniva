@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { RecordsWorkerModule } from '../records/records-worker.module.js';
+import { ExportedCaptures } from './exported-captures.js';
 import { InboxSize } from './inbox-size.js';
 import { SenderVerificationHandler } from './email-forwarding/sender-verification-handler.js';
 import { CaptureSuggestionHandler } from './suggestions/capture-suggestion-handler.js';
@@ -16,9 +17,10 @@ import { CaptureSuggestions } from './suggestions/capture-suggestions.js';
     CaptureSuggestionHandler,
     CaptureSuggestionRules,
     CaptureSuggestions,
+    ExportedCaptures,
     InboxSize,
     SenderVerificationHandler,
   ],
-  exports: [InboxSize],
+  exports: [ExportedCaptures, InboxSize],
 })
 export class CaptureWorkerModule {}

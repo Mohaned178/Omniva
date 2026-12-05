@@ -32,6 +32,8 @@ interface Target extends RawRequest {
  */
 type IsolationCase = (victim: Victim, omniva: OmnivaHarness) => Promise<Target>;
 
+/** The length of the secret in a feed's link. */
+const CALENDAR_FEED_TOKEN_LENGTH = 43;
 const INTRUDERS_PASSWORD = 'an intruder chose this password';
 /** A time zone few would choose, so finding it in a response gives the victim's settings away. */
 const VICTIMS_TIME_ZONE = 'Pacific/Chatham';
@@ -840,6 +842,81 @@ async function searchablesOf({ user, session }: Victim): Promise<VictimsSearchab
  * fails while any endpoint lacks one, so a new endpoint cannot ship without it. Each case
  * aims the endpoint at the victim's data as precisely as an intruder could.
  */
+
+/** A word few would choose, so finding it in a response gives the victim's records away. */
+async function victimsCarTitle({ user, session }: Victim): Promise<string> {
+  const title = `Victim's feed car ${randomUUID()}`;
+  await user.api.POST('/v1/workspaces/{workspaceId}/records', {
+    params: { path: { workspaceId: session.personalWorkspace.id } },
+    body: { typeKey: 'vehicle', title, fields: { registrationExpiresOn: '2027-03-10' } },
+  });
+  return title;
+}
+
+/** The victim's calendar feed, on with full titles, and a check that it stays so. */
+async function victimsCalendarFeed(victim: Victim) {
+  const { user, session } = victim;
+  const params = { workspaceId: session.personalWorkspace.id };
+  const title = await victimsCarTitle(victim);
+  const { data: before } = await user.api.PUT('/v1/workspaces/{workspaceId}/calendar-feed', {
+    params: { path: params },
+    body: { isOn: true, titles: 'full' },
+  });
+  const secret = new URL(before?.url ?? '').pathname.split('/').pop() ?? '';
+  return {
+    params,
+    secrets: [title, secret],
+    expectUnharmed: async () => {
+      const { data } = await user.api.GET('/v1/workspaces/{workspaceId}/calendar-feed', {
+        params: { path: params },
+      });
+      expect(data).toEqual(before);
+    },
+  };
+}
+
+/** The victim's full export, once the worker has made it. */
+async function victimsExport({ user, session }: Victim) {
+  const workspaceId = session.personalWorkspace.id;
+  const title = `Victim's exported car ${randomUUID()}`;
+  await user.api.POST('/v1/workspaces/{workspaceId}/records', {
+    params: { path: { workspaceId } },
+    body: { typeKey: 'vehicle', title, fields: {} },
+  });
+  const requested = await user.raw('POST', '/v1/workspaces/{workspaceId}/exports', {
+    params: { workspaceId },
+    body: { password: PASSWORD },
+  });
+  const { id: exportId } = (await requested.json()) as { id: string };
+  const params = { workspaceId, exportId };
+  const deadline = Date.now() + EXPORT_TIMEOUT_MS;
+  for (;;) {
+    const { data } = await user.api.GET('/v1/workspaces/{workspaceId}/exports/{exportId}', {
+      params: { path: params },
+    });
+    if (data?.status === 'ready') break;
+    if (Date.now() > deadline) throw new Error('The victim’s export was not made in time');
+    await new Promise((resolve) => setTimeout(resolve, EXPORT_POLL_MS));
+  }
+  const exportsNow = async () =>
+    (
+      await user.api.GET('/v1/workspaces/{workspaceId}/exports', {
+        params: { path: { workspaceId } },
+      })
+    ).data;
+  const before = await exportsNow();
+  return {
+    params,
+    secrets: [title],
+    expectUnharmed: async () => {
+      expect(await exportsNow()).toEqual(before);
+    },
+  };
+}
+
+const EXPORT_TIMEOUT_MS = 30_000;
+const EXPORT_POLL_MS = 100;
+
 export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
   getHealth: () => Promise.resolve({}),
 
@@ -1463,6 +1540,53 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
   deleteSmartView: async (victim) => {
     const { workspaceId, viewId, secrets, expectUnharmed } = await searchablesOf(victim);
     return { params: { workspaceId, viewId }, secrets, expectUnharmed };
+  },
+
+  // The victim's secret link, and the dates it shows, stay theirs: not read, not turned off or
+  // replaced.
+  getCalendarFeed: async (victim) => victimsCalendarFeed(victim),
+  updateCalendarFeed: async (victim) => ({
+    ...(await victimsCalendarFeed(victim)),
+    body: { isOn: false, titles: 'minimal' },
+  }),
+  replaceCalendarFeedLink: async (victim) => victimsCalendarFeed(victim),
+  // A link no one made opens nothing, and nothing of the victim's is in the answer.
+  readCalendarFeed: async (victim) => {
+    const { secrets } = await victimsCalendarFeed(victim);
+    return { params: { token: 'a'.repeat(CALENDAR_FEED_TOKEN_LENGTH) }, secrets };
+  },
+
+  // The victim's exports stay theirs: not asked for in their name, listed, read or downloaded.
+  requestFullExport: async (victim) => {
+    const { params, secrets } = await victimsExport(victim);
+    const { workspaceId } = params;
+    return {
+      params: { workspaceId },
+      body: { password: PASSWORD },
+      secrets,
+      expectUnharmed: async () => {
+        const { data } = await victim.user.api.GET('/v1/workspaces/{workspaceId}/exports', {
+          params: { path: { workspaceId } },
+        });
+        expect(data?.exports).toHaveLength(1);
+      },
+    };
+  },
+  listFullExports: async (victim) => {
+    const { params, secrets } = await victimsExport(victim);
+    return { params: { workspaceId: params.workspaceId }, secrets };
+  },
+  getFullExport: async (victim) => victimsExport(victim),
+  getFullExportDownloadLink: async (victim) => victimsExport(victim),
+  // Aimed with the victim's own valid link, so only the gate can refuse it.
+  getFullExportContent: async (victim) => {
+    const exported = await victimsExport(victim);
+    const { data: link } = await victim.user.api.GET(
+      '/v1/workspaces/{workspaceId}/exports/{exportId}/download-link',
+      { params: { path: exported.params } },
+    );
+    const query = Object.fromEntries(new URL(link?.url ?? '').searchParams);
+    return { ...exported, query };
   },
 
   markTaskDone: atVictimsTask({ isDone: false }),

@@ -26,6 +26,7 @@ import { ScriptedExchangeRates } from './scripted-exchange-rates.js';
 import { JobQueue } from '../../../src/platform/jobs/job-queue.js';
 import type { RecordChangeNotification } from '../../../src/records/change-notifications/record-change-notification.js';
 import { RECORD_CHANGE_QUEUE } from '../../../src/records/change-notifications/record-change-queue.js';
+import { FullExportSweep } from '../../../src/portability/full-export/full-export-sweep.js';
 import { DigestDueCheck } from '../../../src/notifications/digest/digest-due-check.js';
 import { ReminderDueCheck } from '../../../src/reminders/reminder-due-check.js';
 import { ReminderReconciliation } from '../../../src/reminders/reminder-reconciliation.js';
@@ -239,6 +240,12 @@ export class OmnivaHarness {
   async digestsChecked(): Promise<void> {
     if (!this.worker) throw new Error('The worker is not running');
     await this.worker.get(DigestDueCheck, { strict: false }).runNow();
+  }
+
+  /** Runs one sweep of the worker that takes exports past their time out of storage, and waits. */
+  async fullExportsSwept(): Promise<void> {
+    if (!this.worker) throw new Error('The worker is not running');
+    await this.worker.get(FullExportSweep, { strict: false }).runNow();
   }
 
   /**

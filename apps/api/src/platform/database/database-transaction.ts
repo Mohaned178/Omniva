@@ -13,7 +13,9 @@ export type CrossWorkspaceTask =
   | 'reminders.reconcile'
   | 'automation.find-passed'
   | 'email-intake.find'
-  | 'second-factor-reset.find';
+  | 'second-factor-reset.find'
+  | 'calendar-feed.find'
+  | 'full-exports.find-expired';
 
 /**
  * Which rows a scoped transaction may reach under row-level security (ADR 0009). A request
