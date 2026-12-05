@@ -24,9 +24,29 @@ _Avoid_: Status (too vague), stage
 The lifecycle state of an Item that is no longer owned: sold, given away or discarded.
 _Avoid_: Deleted, removed, archived
 
+**Disposal**:
+What the user does to an Item that is no longer theirs: they say whether it was sold, given away or discarded, with the sale price if it was sold, and it becomes Disposed. Omniva then asks about each Obligation linked to the Item ("Have you cancelled the insurance?") and marks it ended only when the user confirms; until then the Obligation and its reminders stay as they were. The Item's own Key dates and the reminders of its warranty end with it.
+_Avoid_: Closing, write-off, deletion
+
+**Warranty status**:
+Whether an Item is under warranty today, read from the date its warranty ends: under warranty until that date, past it, not recorded, or ended with the Item once it is Disposed.
+_Avoid_: Guarantee status, coverage
+
+**Maintenance**:
+A service or repair done to an Item, logged as an Event that maintains it, with what it cost as a Money record that costs the Item and the Person who did it, if the user says so. A repair that is still to be done is a Task that maintains the Item.
+_Avoid_: Service record, repair ticket
+
+**Claim**:
+A request to a warranty or an insurer, tracked as a Task linked to the Item it is about, with the user's notes (such as the reference number) and a follow-up date. Omniva prepares and tracks a claim; it never files one.
+_Avoid_: Case, ticket, claim record
+
 **Ending**:
 The lifecycle state of an Obligation whose cancellation is pending until the user confirms it has really ended.
 _Avoid_: Cancelled, closing
+
+**Cancellation**:
+What the user starts on an Obligation to stop it: Omniva shows how to cancel from the user's own notes on the record, creates a Task to do it and marks the Obligation Ending. It becomes ended only when the user confirms it; the user can also withdraw it, and the Obligation is active again.
+_Avoid_: Unsubscribe, termination
 
 **Expired**:
 The lifecycle state of a Document or Obligation whose action-required renewal date has passed, until the user enters the new date. Omniva does not claim it has ended.
@@ -90,6 +110,22 @@ _Avoid_: File, attachment, upload
 The bytes of one uploaded file, kept apart from the database, attached to one record and scanned for malware before anyone can open it. It is scanning, available or infected; an infected file is thrown away and the user is told. A Document is a record about a file, while any record can have stored files attached.
 _Avoid_: Attachment, blob, upload
 
+**Smart view**:
+A saved question that answers by what things are, never by where they were put. Over Documents Omniva ships three: expiring soon (valid, with an expiry within the next 90 days), without a link (connected to no record, a Holder not counting as a connection) and recently added. A member can also save any search (its words, and optionally one Type or tag) under a name; it keeps the question, never the answer, and is the member's own. Omniva has no folder tree.
+_Avoid_: Folder, filter, collection
+
+**Document pack**:
+The available stored files of one record and of the Documents linked to it, downloaded together as one ZIP: a claim pack from an Item, a trip pack from a Plan, which also holds the files of the Events that are part of it.
+_Avoid_: Bundle, export
+
+**Full export**:
+Everything a user has in a workspace, taken out as one ZIP: a complete JSON file Omniva can read back in, a CSV for each Type, every available stored file and a README. It is prepared in the background, needs Re-authentication, is announced in the Security log and by email, and can be downloaded only for a limited time. Records deleted before it was made are not in it.
+_Avoid_: Backup, dump, data download
+
+**Calendar feed**:
+A read-only list of a workspace's Key dates and Events that the user's own calendar app subscribes to by a secret link. It is off by default; Omniva says in plain words what leaves it when it is on. Titles are generic unless the user chooses full titles, and turning the feed off or making a new link makes the old link stop working at once.
+_Avoid_: Sync, calendar sharing, subscription (a Subscription is a Type)
+
 **Identity document**:
 A Document that identifies a person and usually expires, such as a passport, ID card or driving licence. Its home module is Documents & Files.
 
@@ -149,6 +185,14 @@ _Avoid_: Comment, memo
 **Plan**:
 A time-bound life situation that groups records from several modules, such as a trip or a move. Its home module comes from its Type (a Trip lives in Travel).
 _Avoid_: Project, collection, folder
+
+**Trip**:
+A Plan for time away from home, with a start and an end day, whose bookings (Events) and Documents are part of it. Its home module is Travel. It is upcoming before its start day, in progress from its start day through its end day, and past after, by date alone and never stored; one missing a date has no status. What it cost is its Cost of ownership.
+_Avoid_: Journey, holiday, itinerary
+
+**Traveller**:
+A Person a Trip involves. The Trip checks are made for each Traveller.
+_Avoid_: Passenger, guest
 
 **Measurement**:
 A value recorded over time, such as mileage or a meter reading. Shown to users as "Readings".
@@ -258,13 +302,33 @@ _Avoid_: Sync, audit, repair job
 The periodic summary that gathers what is coming up, decisions to make and items to sort.
 _Avoid_: Newsletter, report
 
+**Digest day**:
+The day a Digest is for: a Monday in the user's time zone, every Monday, every other Monday, or the first Monday of the month, by the cadence the user chose. Its Digest goes out that morning, outside quiet hours; quiet hours that hold it back send it within two days, and never after.
+_Avoid_: Send day, due date
+
+**Quiet week**:
+A Digest period in which nothing is coming up, nothing to decide, nothing to sort and nothing to connect. Omniva sends one line saying so, unless the user turned that off.
+_Avoid_: Empty digest
+
 **Inbox**:
 Where captures wait until they are sorted.
 _Avoid_: Drafts, unsorted
 
 **Capture**:
-Raw input (a file, a forwarded email, some text) waiting in the Inbox. A capture is searchable but is not a record: it creates no reminders, calendar entries or totals until sorted into a record.
+Raw input (a file, a forwarded email, some text) waiting in the Inbox. A capture is searchable but is not a record: it creates no reminders, calendar entries or totals until sorted into a record. A user may add two optional hints when capturing: a record it likely belongs with and a date it likely concerns. A hint only helps the sorting; it is never a Link or a Key date.
 _Avoid_: Draft record, unsorted item, inbox item
+
+**Capture suggestion**:
+What Omniva works out, by fixed rules in the background, that a capture may be: it may belong with a record already there (an email from a known sender matches a subscription), or it may duplicate another capture in the Inbox. The user confirms or dismisses it; confirming a duplicate merges the two, and nothing is merged or linked unasked.
+_Avoid_: Auto-sort, smart sort, auto-merge
+
+**Forwarding address**:
+A user's own private email address with a random, unguessable name. An email sent to it from one of the user's verified senders becomes a capture. The user can replace it at any time; the old one stops working at once.
+_Avoid_: Inbox address, intake address, alias
+
+**Verified sender**:
+An email address the user has proved is theirs, so Omniva accepts mail from it at their forwarding address. The address they signed up with is one from the start; any other, such as a work mailbox, is added and then confirmed by a link Omniva emails to it. Mail from any other address is discarded, never put in the Inbox.
+_Avoid_: Allowed sender, whitelist, trusted address
 
 ## History and trust
 
@@ -284,6 +348,18 @@ _Avoid_: Import job, bulk import
 A user's record of sign-ins, devices, exports and sharing changes, visible only to that user.
 _Avoid_: Audit log, activity log
 
+**Sensitive field**:
+A field a Type designates as needing extra protection, such as an Identity document's number or a policy number. Its value is encrypted with the Workspace key, so it cannot be searched, and a change to it appears on the Activity Timeline without its values.
+_Avoid_: Secret field, private field, encrypted field
+
+**Workspace key**:
+The key one workspace's stored files and Sensitive fields are encrypted with, itself protected by Omniva's master key in a managed key service. Omniva holds it, so this is not end-to-end encryption.
+_Avoid_: Encryption key, user key
+
+**Crypto-shredding**:
+Destroying a Workspace key, so that the workspace's stored files and Sensitive fields can no longer be read: at once in Omniva itself, and in every backup once the backup window has passed. Account deletion ends with it.
+_Avoid_: Key deletion, wiping
+
 **Vault**:
 An optional end-to-end encrypted area for sensitive files and notes, excluded from search, insights, automation and AI.
 _Avoid_: Safe, locker, secure folder
@@ -292,11 +368,63 @@ _Avoid_: Safe, locker, secure folder
 A fact Omniva derives from records and shows in context, such as a cost of ownership or a yearly total. It always states what it includes.
 _Avoid_: Analytics, report, stat
 
+**Cost of ownership**:
+An Insight on a record: what it costs, summed from the Money records and Obligations that cost it. It names what it includes, labels the projected parts, and is marked approximate when any part was converted.
+_Avoid_: Total cost, TCO, expenses
+
+**Trip check**:
+An Insight on a Trip, made again whenever it is looked at. For each Traveller it says whether their Identity document is valid through the Trip plus a margin (six months unless the Trip sets another), and whether a policy that covers them spans the Trip dates, or says "no travel insurance found". It says what it rested on, and says "can't tell" rather than guess when a date is missing or only a month. It also always prompts the user to check the official entry requirements for the destination, and never states them.
+_Avoid_: Travel advice, visa check, entry requirements
+
+**All recurring**:
+The view of every Obligation in use across modules (subscriptions, insurance, rent or mortgage, utilities, loans, memberships) with monthly and yearly totals and a timeline of renewals. Each commitment counts at its current price, as often as its cycle repeats, until it is ended; one with no price or cycle yet is listed and said not to be counted. A Free trial is not in it, having an end and no cycle.
+_Avoid_: Subscriptions overview, bills list
+
+**Price history**:
+The prices an Obligation has had, oldest first, starting from the price it was first recorded at, read from the record's own history, so each is dated by the day the user recorded it, not the day it took effect. Its year-on-year change compares today's price with the one a year ago, in the same currency; a price that was only first set is not a change.
+_Avoid_: Price log, price update
+
+**Checklist**:
+The common categories and named services Omniva offers so many subscriptions can be added at once. It holds names only, never prices; each service ticked becomes a Subscription with no price yet.
+_Avoid_: Catalogue, template
+
+**Exchange rate**:
+The rate an amount is converted at into the main currency, kept with the date it was published and where it came from. Any amount converted with one is approximate.
+_Avoid_: FX rate, conversion rate
+
 ## People and access
 
 **User**:
 A human who signs in to Omniva.
 _Avoid_: Account, customer, member
+
+**Device**:
+One place a user is signed in, such as a browser on a phone. The user can see every one and sign any of them out.
+_Avoid_: Session (in wording users see), login, client
+
+**Second factor**:
+What a user who has turned on two-factor sign-in gives after their password: a code from their authenticator app, or a Recovery code.
+_Avoid_: 2FA code, OTP, token
+
+**Recovery code**:
+One of a set of single-use codes a user receives when they turn on two-factor sign-in, to stand in for their authenticator app when it is lost. A new set replaces the old one.
+_Avoid_: Backup code, emergency code
+
+**Passkey**:
+A key held by the user's device or password manager that signs them in on its own, with no password and no Second factor.
+_Avoid_: Security key, biometric login, WebAuthn credential
+
+**Second-factor reset**:
+How a user who has lost their Second factor and their Recovery codes gets back in: after their password and an emailed link, a 72-hour wait that is announced by email, in the app and in the Security log, and that the user can cancel. Two-factor sign-in is turned off only when the wait ends.
+_Avoid_: 2FA recovery, account recovery
+
+**Re-authentication**:
+Proving again who you are, with the password and any Second factor, immediately before a sensitive action: a full export, changing the email address, password or two-factor sign-in, or deleting the account.
+_Avoid_: Step-up, sudo mode, confirm password
+
+**Sign-in lockout**:
+A temporary refusal of every sign-in to one email address after too many wrong passwords or Second factors, even with the right one; the user is emailed when it starts.
+_Avoid_: Account lock, ban, suspension
 
 **Member**:
 A user's participation in a workspace, with a role (Owner, Editor or Viewer). In each workspace, a member is represented by a Person record connected to their User.

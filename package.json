@@ -22,6 +22,7 @@
     "test:seam1": "pnpm --filter @omniva/api test:seam1",
     "test:seam2": "pnpm --filter @omniva/domain-rules test",
     "check:migrations": "node scripts/check-migrations-forward-only.mjs",
+    "check:wording": "node scripts/check-encryption-wording.mjs",
     "check:generated": "pnpm generate && git diff --exit-code -- apps/api/openapi.json packages/api-client/src/generated",
     "postinstall": "pnpm --filter @omniva/api db:generate"
   },

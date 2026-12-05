@@ -21,5 +21,7 @@ export default defineConfig({
     fileParallelism: false,
     testTimeout: 30_000,
     hookTimeout: 60_000,
+    // Emails go out through the worker's queue, which takes longer than the default second.
+    expect: { poll: { timeout: 10_000 } },
   },
 });

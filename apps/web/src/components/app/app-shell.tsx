@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type ReactNode, useEffect, useState } from 'react';
+import { SecondFactorResetNotice } from '@/components/security/second-factor-reset-notice';
 import { DeliveryProblemNotice } from '@/components/settings/delivery-problem-notice';
 import { TimeZonePrompt } from '@/components/settings/time-zone-prompt';
 import { Button } from '@/components/ui/button';
@@ -14,7 +15,12 @@ import {
   ACTIVITY_PATH,
   APP_HOME_PATH,
   CALENDAR_PATH,
+  CAPTURE_PATH,
+  DIGEST_PATH,
+  INBOX_PATH,
   modulePath,
+  RECURRING_PATH,
+  SEARCH_PATH,
   SETTINGS_PATH,
   SIGN_IN_PATH,
 } from '@/lib/routes';
@@ -73,6 +79,26 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
                 </Link>
               </li>
               <li>
+                <Link href={CAPTURE_PATH} className="underline-offset-4 hover:underline">
+                  {t('nav.capture')}
+                </Link>
+              </li>
+              <li>
+                <Link href={INBOX_PATH} className="underline-offset-4 hover:underline">
+                  {t('nav.inbox')}
+                </Link>
+              </li>
+              <li>
+                <Link href={DIGEST_PATH} className="underline-offset-4 hover:underline">
+                  {t('nav.digest')}
+                </Link>
+              </li>
+              <li>
+                <Link href={SEARCH_PATH} className="underline-offset-4 hover:underline">
+                  {t('nav.search')}
+                </Link>
+              </li>
+              <li>
                 <Link href={CALENDAR_PATH} className="underline-offset-4 hover:underline">
                   {t('nav.calendar')}
                 </Link>
@@ -84,6 +110,11 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link href={RECURRING_PATH} className="underline-offset-4 hover:underline">
+                  {t('nav.recurring')}
+                </Link>
+              </li>
               <li>
                 <Link href={ACTIVITY_PATH} className="underline-offset-4 hover:underline">
                   {t('nav.activity')}
@@ -112,6 +143,7 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
         </div>
       </header>
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 py-10">
+        <SecondFactorResetNotice session={session} />
         <DeliveryProblemNotice />
         <TimeZonePrompt />
         <div>{children}</div>

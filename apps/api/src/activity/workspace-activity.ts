@@ -86,5 +86,7 @@ function isAutomaticChangeUndoable(
   mayUndo: boolean,
   notUndone: ReadonlySet<string>,
 ): boolean {
-  return mayUndo && action !== 'undone' && automaticChangeId !== null && notUndone.has(automaticChangeId);
+  return (
+    mayUndo && action !== 'undone' && automaticChangeId !== null && notUndone.has(automaticChangeId)
+  );
 }

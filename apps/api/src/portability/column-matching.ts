@@ -36,9 +36,7 @@ function targetNamedBy(type: TypeDefinition, heading: string): string | undefine
 }
 
 /** The mapping the suggested targets make; null when no column is the title. */
-export function suggestedMapping(
-  targets: readonly (string | null)[],
-): ImportMapping | null {
+export function suggestedMapping(targets: readonly (string | null)[]): ImportMapping | null {
   const title = targets.indexOf(TITLE_TARGET);
   if (title < 0) return null;
   const fields = Object.fromEntries(

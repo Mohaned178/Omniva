@@ -1,14 +1,25 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { implausibleDatesIn, type RecordView, type TypeDefinition } from '@omniva/schemas';
+import {
+  implausibleDatesIn,
+  isCurrencyField,
+  moneyFieldOf,
+  type RecordView,
+  type TypeDefinition,
+} from '@omniva/schemas';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { calendarDateOf, type ImplausibleDate } from '@omniva/domain-rules';
+import {
+  calendarDateOf,
+  longestReminderLead,
+  parseRecurrenceRule,
+  type ImplausibleDate,
+} from '@omniva/domain-rules';
 import { useWorkspaceId } from '@/components/app/use-workspace-id';
 import { Button } from '@/components/ui/button';
 import { FormAlert } from '@/components/ui/form-alert';
@@ -20,6 +31,8 @@ import {
   type ConfirmedLink,
 } from '@/components/links/connection-suggestion-fields';
 import { useCreateLink } from '@/components/links/link-queries';
+import { captureKeys } from '@/components/capture/capture-queries';
+import { CycleField } from '@/components/recurring/cycle-field';
 import { api } from '@/lib/api';
 import { recordPath, recordPathWithUnmadeLinks } from '@/lib/routes';
 import {
@@ -40,13 +53,25 @@ interface RecordFormProps {
   readonly record?: RecordView;
   /** Where Cancel goes. */
   readonly cancelPath: string;
+  /** The Capture the new record sorts, which then leaves the Inbox; a new record only. */
+  readonly captureId?: string;
+  /** What the name starts as, such as the first line of the Capture being sorted. */
+  readonly initialTitle?: string;
 }
 
 /** Creates or edits a record of any Type: one input for its name and one per field. */
-export function RecordForm({ type, heading, record, cancelPath }: RecordFormProps) {
+export function RecordForm({
+  type,
+  heading,
+  record,
+  cancelPath,
+  captureId,
+  initialTitle,
+}: RecordFormProps) {
   const t = useTranslations('records.form');
+  const tCycle = useTranslations('recurring.cycleField');
   const wording = useTypeWording();
-  const save = useSaveRecord(type, record);
+  const save = useSaveRecord(type, record, captureId);
   const [hasFailed, setHasFailed] = useState(false);
   const [implausible, setImplausible] = useState<readonly ImplausibleDate[]>([]);
   // The links the user confirmed from Omniva's suggestions; a new record only.
@@ -54,11 +79,16 @@ export function RecordForm({ type, heading, record, cancelPath }: RecordFormProp
   const {
     register,
     control,
+    getValues,
+    setValue,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<RecordFormValues, unknown, RecordFormOutput>({
     resolver: zodResolver(recordFormSchemaFor(type, record)),
-    defaultValues: recordFormValuesOf(type, record),
+    defaultValues: {
+      ...recordFormValuesOf(type, record),
+      ...(initialTitle !== undefined && { title: initialTitle }),
+    },
   });
 
   /** Warns about dates that look like typos, and saves only once the user confirms them. */
@@ -73,6 +103,16 @@ export function RecordForm({ type, heading, record, cancelPath }: RecordFormProp
     setImplausible(found);
     if (found.length > 0) return;
     setHasFailed(!(await save(values, { acknowledgeImplausibleDates: false, confirmedLinks })));
+  }
+
+  /** A reminder longer than the cycle would come before the previous renewal, so it is dropped. */
+  function dropReminderBeyond(rule: string): void {
+    const field = type.recurringKeyDateField;
+    const cycle = parseRecurrenceRule(rule);
+    if (field === undefined || cycle === undefined) return;
+    const lead = getValues(`reminders.${field}`);
+    if (lead !== '' && Number(lead) > longestReminderLead(cycle))
+      setValue(`reminders.${field}`, '');
   }
 
   async function saveAsGiven(values: RecordFormOutput): Promise<void> {
@@ -119,7 +159,13 @@ export function RecordForm({ type, heading, record, cancelPath }: RecordFormProp
                         value={typeof field.value === 'string' ? field.value : ''}
                         onChange={field.onChange}
                         onBlur={field.onBlur}
-                        error={errors.fields?.[key] ? t(`errors.${errorMessage}`) : undefined}
+                        error={
+                          errors.fields?.[key]
+                            ? t(`errors.${errorMessage}`)
+                            : errors.reminders?.[key]
+                              ? tCycle('reminderTooEarly')
+                              : undefined
+                        }
                         reminder={{ daysBefore: reminder.value, onChange: reminder.onChange }}
                       />
                     )}
@@ -146,18 +192,47 @@ export function RecordForm({ type, heading, record, cancelPath }: RecordFormProp
               />
             );
           }
+          // An amount is typed as a person writes it, so it is text with a decimal keyboard.
+          const isAmount = moneyFieldOf(type, key) !== undefined;
+          const message = fieldErrorKey(type, key, errorMessage);
           return (
             <FormField
               key={key}
               label={wording.fieldLabel(type.key, key)}
-              type={inputType}
+              type={isAmount ? 'text' : inputType}
               autoComplete="off"
-              {...(inputMode !== undefined && { inputMode })}
-              error={errors.fields?.[key] ? t(`errors.${errorMessage}`) : undefined}
+              {...(isAmount
+                ? { inputMode: 'decimal' as const }
+                : inputMode !== undefined && { inputMode })}
+              error={errors.fields?.[key] ? t(`errors.${message}`) : undefined}
               {...register(`fields.${key}`)}
             />
           );
         })}
+        {type.cycleCost === undefined ? null : (
+          <Controller
+            control={control}
+            name="cycle"
+            render={({ field: cycle }) => (
+              <Controller
+                control={control}
+                name="isAutoRenewing"
+                render={({ field: autoRenewing }) => (
+                  <CycleField
+                    rule={cycle.value}
+                    onRuleChange={(rule) => {
+                      cycle.onChange(rule);
+                      dropReminderBeyond(rule);
+                    }}
+                    isAutoRenewing={autoRenewing.value}
+                    onAutoRenewingChange={autoRenewing.onChange}
+                    error={errors.cycle ? tCycle('needsDate') : undefined}
+                  />
+                )}
+              />
+            )}
+          />
+        )}
         {record ? null : (
           <ConnectionSuggestionFields
             typeKey={type.key}
@@ -189,7 +264,11 @@ export function RecordForm({ type, heading, record, cancelPath }: RecordFormProp
  * Saves the form's record, then shows it. Resolves to whether it saved; the API checks the
  * fields against the Type again, so a refusal is still possible.
  */
-function useSaveRecord(type: TypeDefinition, record: RecordView | undefined) {
+function useSaveRecord(
+  type: TypeDefinition,
+  record: RecordView | undefined,
+  captureId: string | undefined,
+) {
   const workspaceId = useWorkspaceId();
   const queryClient = useQueryClient();
   const router = useRouter();
@@ -212,19 +291,34 @@ function useSaveRecord(type: TypeDefinition, record: RecordView | undefined) {
             title: values.title,
             fields: values.fields,
             reminderRules: [...values.reminderRules],
+            ...(values.recurrence !== undefined && { recurrence: values.recurrence }),
             acknowledgeImplausibleDates,
           },
         })
-      : await api.POST('/v1/workspaces/{workspaceId}/records', {
-          params: { path: { workspaceId } },
-          body: {
-            typeKey: type.key,
-            title: values.title,
-            fields: values.fields,
-            reminderRules: [...values.reminderRules],
-            acknowledgeImplausibleDates,
-          },
-        });
+      : captureId !== undefined
+        ? await api.POST('/v1/workspaces/{workspaceId}/captures/{captureId}/sort', {
+            params: { path: { workspaceId, captureId } },
+            body: {
+              typeKey: type.key,
+              title: values.title,
+              fields: values.fields,
+              reminderRules: [...values.reminderRules],
+              acknowledgeImplausibleDates,
+            },
+          })
+        : await api.POST('/v1/workspaces/{workspaceId}/records', {
+            params: { path: { workspaceId } },
+            body: {
+              typeKey: type.key,
+              title: values.title,
+              fields: values.fields,
+              reminderRules: [...values.reminderRules],
+              // A new record has no cycle to clear, so it names one only when it has one.
+              ...(values.recurrence !== undefined &&
+                values.recurrence !== null && { recurrence: values.recurrence }),
+              acknowledgeImplausibleDates,
+            },
+          });
     if (!data) return false;
     // The record is saved by now, so the user goes to its page whatever happens to the links
     // they confirmed; one that was not made is said there, where they can add it again.
@@ -235,8 +329,23 @@ function useSaveRecord(type: TypeDefinition, record: RecordView | undefined) {
           : createLink(candidateId, { relationship, toRecordId: data.id }),
       ),
     );
-    await queryClient.invalidateQueries({ queryKey: recordKeys.all(workspaceId) });
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: recordKeys.all(workspaceId) }),
+      // A sorted capture has left the Inbox.
+      queryClient.invalidateQueries({ queryKey: captureKeys.all(workspaceId) }),
+    ]);
     router.push(made.every(Boolean) ? recordPath(data.id) : recordPathWithUnmadeLinks(data.id));
     return true;
   };
+}
+
+/** Which of the form's error messages a field's problem is told in. */
+function fieldErrorKey(
+  type: TypeDefinition,
+  key: string,
+  ofKind: 'tooLong' | 'number' | 'date',
+): 'amount' | 'currency' | 'tooLong' | 'number' | 'date' {
+  if (moneyFieldOf(type, key) !== undefined) return 'amount';
+  if (isCurrencyField(type, key)) return 'currency';
+  return ofKind;
 }

@@ -6,6 +6,8 @@ export { dayNumberOf } from './calendar/day-number.js';
 export { dayOfIso } from './calendar/day-of-iso.js';
 export { daysTodayCanBe, type DaysOnEarth } from './calendar/days-today-can-be.js';
 export { isoDayOf } from './calendar/iso-day-of.js';
+export { csvOf, type CsvCell } from './portability/csv-of.js';
+export { icalendarFeed, type FeedEntry, type ICalendarFeed } from './calendar/icalendar-feed.js';
 export { ATTENTION_LOOKAHEAD_DAYS, ATTENTION_LOOKBACK_DAYS } from './key-dates/attention-window.js';
 export { collectKeyDates, type CollectedKeyDate } from './key-dates/collect-key-dates.js';
 export {
@@ -19,6 +21,7 @@ export {
   type DateOrder,
   type ImplausibleDate,
 } from './key-dates/find-implausible-dates.js';
+export { EXPIRING_SOON_DAYS, isExpiringSoon } from './key-dates/is-expiring-soon.js';
 export { keyDateValueOf } from './key-dates/key-date-value-of.js';
 export {
   outcomeOfPassing,
@@ -79,3 +82,92 @@ export {
   type LocalStart,
   type TimedValue,
 } from './timed/timed-value.js';
+export { convertMoney, type ConvertedMoney, type ExchangeRate } from './money/convert-money.js';
+export {
+  costOfOwnership,
+  type CostOfOwnership,
+  type CostOfOwnershipInput,
+  type CostPart,
+  type IncludedSource,
+} from './money/cost-of-ownership.js';
+export { type Subtotal } from './money/subtotal-in-main-currency.js';
+export { minorUnitDigits } from './money/minor-unit-digits.js';
+export type { Money } from './money/money.js';
+export {
+  projectedCharges,
+  type ChargingObligation,
+  type ProjectedCharge,
+} from './money/projected-charges.js';
+export { sumMoney } from './money/sum-money.js';
+export { monthlyCostOf, yearlyCostOf } from './money/recurring-cost.js';
+export {
+  recurringTotals,
+  type Commitment,
+  type RecurringTotals,
+  type RecurringTotalsInput,
+} from './money/recurring-totals.js';
+export {
+  priceHistory,
+  type PriceEdit,
+  type PriceHistory,
+  type PriceSince,
+  type YearOnYearChange,
+} from './money/price-history.js';
+export {
+  lifecycleAfterCancellationStep,
+  type CancellationStep,
+} from './records/cancellation-step.js';
+export { crossRate, type PublishedRates } from './money/cross-rate.js';
+export { lastDayOf } from './key-dates/last-day-of.js';
+export { amountTextOf } from './money/amount-text-of.js';
+export { minorUnitsOfAmountText } from './money/minor-units-of-amount-text.js';
+export { COVERS, LOCATED_AT, type CoverLink } from './connections/cover-link.js';
+export { isCoverInForce } from './connections/is-cover-in-force.js';
+export { overlappingCover } from './connections/overlapping-cover.js';
+export { possiblyCoveredBy, type PossibleCover } from './connections/possibly-covered-by.js';
+export { lifecycleAfterDisposal } from './assets/disposal-step.js';
+export { lifecycleAfterDone, lifecycleAfterReopening } from './tasks/task-step.js';
+export { nextDueAfterDone } from './recurrence/next-due-after-done.js';
+export { warrantyStatusOf, type WarrantyStatus } from './assets/warranty-status.js';
+export type {
+  CaptureFacts,
+  CaptureSuggestion,
+  CaptureSuggestionInput,
+  CaptureSuggestionRule,
+  KnownRecord,
+} from './capture/capture-suggestion.js';
+export { bookingConfirmationRule } from './capture/booking-confirmation-rule.js';
+export { duplicateCaptureRule } from './capture/duplicate-capture-rule.js';
+export { knownSenderRule } from './capture/known-sender-rule.js';
+export { suggestForCapture } from './capture/suggest-for-capture.js';
+export { MAX_SEARCH_TERMS, prefixQueryOf, searchTermsOf } from './search/search-terms-of.js';
+
+export {
+  DEFAULT_TRIP_DOCUMENT_MARGIN_MONTHS,
+  tripDocumentCheck,
+  tripDocumentMarginMonths,
+  type TravellerDocument,
+  type TripDocumentCheck,
+  type TripDocumentOutcome,
+} from './travel/trip-document-check.js';
+export {
+  tripInsuranceCheck,
+  type CoveringPolicy,
+  type TripInsuranceCheck,
+} from './travel/trip-insurance-check.js';
+export { tripStatusOf, type TripDates, type TripStatus } from './travel/trip-status.js';
+export {
+  DIGEST_GRACE_DAYS,
+  DIGEST_SENDS_AT_MINUTE,
+  digestDue,
+  digestLookaheadDays,
+  latestDigestDay,
+  type DigestCadence,
+  type DigestCheck,
+} from './digest/digest-due.js';
+export {
+  isQuietWeek,
+  MAX_CONNECTION_SUGGESTIONS,
+  MAX_ENTRIES_PER_SECTION,
+  type DigestSections,
+} from './digest/digest-contents.js';

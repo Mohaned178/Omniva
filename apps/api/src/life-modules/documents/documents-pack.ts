@@ -26,10 +26,11 @@ function expiringDocument(
 function identityDocument(key: string): TypeDefinition {
   return {
     ...expiringDocument(key, IDENTITY_DOCUMENT_REMINDER_DAYS, [
-      { key: 'documentNumber', kind: 'text' },
+      { key: 'documentNumber', kind: 'text', isSensitive: true },
       { key: 'issuingCountry', kind: 'text' },
     ]),
     alsoShownIn: ['social'],
+    hasHolder: true,
   };
 }
 
@@ -61,6 +62,8 @@ const RECEIPT_OR_INVOICE: TypeDefinition = {
     { key: 'amount', kind: 'number' },
     { key: 'currency', kind: 'text' },
   ],
+  // What a receipt shows, kept as written; the Cost it is evidence of is what counts.
+  moneyFields: [{ amountField: 'amount', currencyField: 'currency' }],
   keyDateFields: [],
   defaultReminderRules: [],
   dateOrder: [],

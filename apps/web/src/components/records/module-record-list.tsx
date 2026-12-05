@@ -3,10 +3,12 @@
 import type { LifeModule } from '@omniva/schemas';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
+import { DocumentList } from '@/components/documents/document-list';
 import { ButtonLink } from '@/components/ui/button-link';
-import { newRecordPath, recordPath } from '@/lib/routes';
+import { newRecordPath } from '@/lib/routes';
 import { QueryStatus } from './query-status';
 import { useModuleRecords, useTypes } from './record-queries';
+import { RecordRows } from './record-rows';
 import { useTypeWording } from './use-type-wording';
 
 interface ModuleRecordListProps {
@@ -26,7 +28,18 @@ export function ModuleRecordList({ module, otherListPath, archived }: ModuleReco
   const wording = useTypeWording();
   const records = useModuleRecords(module, archived);
   const types = useTypes();
-  const moduleTypes = (types.data ?? []).filter(({ homeModule }) => homeModule === module);
+  // Documents are found by smart views, not by listing a module's records.
+  const showsSmartViews = module === 'documents' && !archived;
+  // A Type only Omniva makes records of, such as a disposal, is not one the user adds, and its
+  // records are reached from the Item they are about, so the list stays the user's own.
+  const madeByOmniva = new Set(
+    (types.data ?? [])
+      .filter(({ isMadeByOmniva }) => isMadeByOmniva === true)
+      .map(({ key }) => key),
+  );
+  const moduleTypes = (types.data ?? []).filter(
+    ({ key, homeModule }) => homeModule === module && !madeByOmniva.has(key),
+  );
 
   return (
     <section>
@@ -46,23 +59,12 @@ export function ModuleRecordList({ module, otherListPath, archived }: ModuleReco
       </div>
 
       <div className="mt-8">
-        {records.data === undefined ? (
+        {showsSmartViews ? (
+          <DocumentList />
+        ) : records.data === undefined ? (
           <QueryStatus isError={records.isError} />
-        ) : records.data.length === 0 ? (
-          <p className="text-muted-foreground">{t('list.empty')}</p>
         ) : (
-          <ul className="divide-y rounded-md border">
-            {records.data.map((record) => (
-              <li key={record.id} className="flex flex-wrap items-baseline gap-x-3 px-4 py-3">
-                <Link href={recordPath(record.id)} className="font-medium underline">
-                  {record.title}
-                </Link>
-                <span className="text-muted-foreground text-sm">
-                  {wording.typeName(record.typeKey)}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <RecordRows records={records.data.filter(({ typeKey }) => !madeByOmniva.has(typeKey))} />
         )}
       </div>
 

@@ -118,7 +118,7 @@ describe('Reminders', () => {
     await daysPass(1);
 
     expect(dayBefore).toEqual([]);
-    const reminder = await omniva.mail.waitForMessageTo(user.email);
+    const reminder = await omniva.mail.waitForMessageTo(user.email, { subject: 'Reminder:' });
     expect(reminder.subject).toBe('Reminder: Van');
     expect(reminder.text).toContain('Van has an important date in 3 days, on 20 March 2027.');
     expect(reminder.text).toContain(`http://localhost:3000/app/records/${recordId}`);
@@ -151,7 +151,7 @@ describe('Reminders', () => {
     await daysPass(1);
 
     expect(dayBefore).toEqual([]);
-    const reminder = await omniva.mail.waitForMessageTo(user.email);
+    const reminder = await omniva.mail.waitForMessageTo(user.email, { subject: 'Reminder:' });
     expect(reminder.text).toContain('Hatchback has an important date sometime in April 2027.');
   });
 
@@ -204,6 +204,8 @@ describe('Reminders', () => {
       expect(data?.reminderRules).toEqual([
         { keyDateField: 'registrationExpiresOn', daysBefore: 30 },
         { keyDateField: 'inspectionDueOn', daysBefore: 30 },
+        { keyDateField: 'serviceDueOn', daysBefore: 30 },
+        { keyDateField: 'warrantyExpiresOn', daysBefore: 30 },
       ]);
     });
 
@@ -222,7 +224,9 @@ describe('Reminders', () => {
         { keyDateField: 'registrationExpiresOn', daysBefore: 3 },
       ]);
       await expect.poll(() => remindersTo(user), { timeout: DELIVERY_TIMEOUT_MS }).toHaveLength(1);
-      expect((await omniva.mail.waitForMessageTo(user.email)).text).toContain('in 3 days');
+      expect(
+        (await omniva.mail.waitForMessageTo(user.email, { subject: 'Reminder:' })).text,
+      ).toContain('in 3 days');
     });
 
     it.each([

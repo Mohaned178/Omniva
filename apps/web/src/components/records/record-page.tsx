@@ -15,13 +15,20 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { useCurrentSession } from '@/components/app/use-current-session';
 import { useWorkspaceId } from '@/components/app/use-workspace-id';
+import { RecordItem } from '@/components/assets/record-item';
+import { RecordCosts } from '@/components/costs/record-costs';
+import { RecordCoverage } from '@/components/cover/record-coverage';
+import { useAmountText } from '@/components/costs/use-amount-text';
 import { RecordFiles } from '@/components/files/record-files';
 import { useKeyDateText, useKeyDateWords } from '@/components/key-dates/use-key-date-words';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ButtonLink } from '@/components/ui/button-link';
 import { FormAlert } from '@/components/ui/form-alert';
+import { HolderSection } from '@/components/people/holder-section';
 import { RecordLinksSection } from '@/components/links/record-links-section';
+import { RecordRecurring } from '@/components/recurring/record-recurring';
+import { RecordTrip } from '@/components/trips/record-trip';
 import { api } from '@/lib/api';
 import { editRecordPath } from '@/lib/routes';
 import { QueryStatus } from './query-status';
@@ -33,6 +40,9 @@ interface RecordPageProps {
   /** A link the user confirmed while creating the record could not be made. */
   readonly hasUnmadeLinks: boolean;
 }
+
+/** The Type whose page shows the trip checks. */
+const TRIP_TYPE_KEY = 'trip';
 
 /** A record's own page: what it is, where it stands, its details, links and history. */
 export function RecordPage({ recordId, hasUnmadeLinks }: RecordPageProps) {
@@ -52,8 +62,14 @@ function RecordPageContent({
   readonly hasUnmadeLinks: boolean;
 }) {
   const t = useTranslations('records');
+  const tPeople = useTranslations('people');
   const wording = useTypeWording();
   const archive = useArchiveToggle(record);
+  const { data: session } = useCurrentSession();
+  const isMe = record.id === session?.personalWorkspace.mePersonId;
+  const type = useTypes().data?.find(({ key }) => key === record.typeKey);
+  const hasHolder = type?.hasHolder === true;
+  const isItem = type?.block === 'item';
   const state = record.lifecycleState === null ? null : t(`lifecycle.${record.lifecycleState}`);
   const typeName = wording.typeName(record.typeKey);
 
@@ -71,19 +87,28 @@ function RecordPageContent({
           <ButtonLink href={editRecordPath(record.id)} variant="outline">
             {t('page.edit')}
           </ButtonLink>
-          <Button
-            variant="outline"
-            onClick={() => {
-              archive.mutate();
-            }}
-            disabled={archive.isPending}
-          >
-            {record.isArchived ? t('page.unarchive') : t('page.archive')}
-          </Button>
+          {isMe ? null : (
+            <Button
+              variant="outline"
+              onClick={() => {
+                archive.mutate();
+              }}
+              disabled={archive.isPending}
+            >
+              {record.isArchived ? t('page.unarchive') : t('page.archive')}
+            </Button>
+          )}
         </div>
+        {isMe ? <p className="text-muted-foreground">{tPeople('meNote')}</p> : null}
         {archive.isError ? <FormAlert>{t('page.actionFailed')}</FormAlert> : null}
       </header>
       <RecordDetails record={record} />
+      <RecordCosts recordId={record.id} />
+      {record.typeKey === TRIP_TYPE_KEY ? <RecordTrip recordId={record.id} /> : null}
+      <RecordCoverage recordId={record.id} />
+      <RecordRecurring record={record} />
+      {isItem ? <RecordItem record={record} /> : null}
+      {hasHolder ? <HolderSection recordId={record.id} /> : null}
       <RecordLinksSection recordId={record.id} hasUnmadeLinks={hasUnmadeLinks} />
       <RecordFiles recordId={record.id} />
       <RecordHistoryList record={record} />
@@ -199,6 +224,8 @@ function RecordFieldDetails({
   const t = useTranslations('records');
   const wording = useTypeWording();
   const formatValue = useFieldValueFormat();
+  const amountText = useAmountText();
+  const type = useTypes().data?.find(({ key }) => key === record.typeKey);
 
   return (
     <section aria-labelledby="record-details" className="space-y-3">
@@ -212,7 +239,10 @@ function RecordFieldDetails({
           {filled.map(({ key, kind }) => (
             <div key={key} className="contents">
               <dt className="text-muted-foreground">{wording.fieldLabel(record.typeKey, key)}</dt>
-              <dd>{formatValue(kind, record.fields[key] ?? '')}</dd>
+              <dd>
+                {amountText(type, record.fields, key, record.fields[key] ?? '') ??
+                  formatValue(kind, record.fields[key] ?? '')}
+              </dd>
             </div>
           ))}
         </dl>
@@ -258,6 +288,7 @@ function useChangeWording(record: RecordView) {
   const wording = useTypeWording();
   const type = useTypes().data?.find(({ key }) => key === record.typeKey);
   const formatValue = useFieldValueFormat();
+  const amountText = useAmountText();
   const dateText = useKeyDateText();
 
   function labelOf(field: string): string {
@@ -275,6 +306,8 @@ function useChangeWording(record: RecordView) {
     if (type?.keyDateFields.includes(key) === true && typeof value === 'string') {
       return dateText(value);
     }
+    const amount = amountText(type, record.fields, key, value);
+    if (amount !== undefined) return amount;
     const kind = type?.fields.find((definition) => definition.key === key)?.kind;
     return kind === undefined ? String(value) : formatValue(kind, value);
   }
@@ -327,11 +360,13 @@ function RecordHistoryList({ record }: { readonly record: RecordView }) {
               {entry.changes.map((change) => (
                 // Not list items, so the history stays one item per change.
                 <span key={change.field} className="text-muted-foreground ms-4 block text-sm">
-                  {t('history.change', {
-                    field: labelOf(change.field),
-                    before: valueOf(change.field, change.before),
-                    after: valueOf(change.field, change.after),
-                  })}
+                  {change.isWithheld === true
+                    ? t('history.changeWithheld', { field: labelOf(change.field) })
+                    : t('history.change', {
+                        field: labelOf(change.field),
+                        before: valueOf(change.field, change.before),
+                        after: valueOf(change.field, change.after),
+                      })}
                 </span>
               ))}
             </li>

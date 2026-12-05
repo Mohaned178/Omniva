@@ -26,7 +26,9 @@ export class UntouchedRecordRemoval {
       transaction.storedFile.count({ where: { workspaceId, recordId: { in: ids } } }),
     ]);
     if (changes + links + files > 0) {
-      throw new RecordsChangedSince('Some of these records have been changed since they were made.');
+      throw new RecordsChangedSince(
+        'Some of these records have been changed since they were made.',
+      );
     }
     await transaction.record.deleteMany({ where: { workspaceId, id: { in: ids } } });
   }

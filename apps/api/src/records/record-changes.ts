@@ -1,9 +1,11 @@
+import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { calendarDateOf, initialLifecycleState, normalizedTags } from '@omniva/domain-rules';
 import type {
   ActivityAction,
   CreateRecordRequest,
   FieldChange,
+  LifecycleState,
   RecordView,
   TypeDefinition,
   UpdateRecordRequest,
@@ -14,9 +16,12 @@ import type { DatabaseTransaction } from '../platform/database/database-transact
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
 import { changedRecordOf, isUnchanged } from './changed-record.js';
 import { fieldChangesOf } from './record-field-changes.js';
+import { LifecycleChangeRefused } from './errors/lifecycle-change-refused.js';
+import { MeCannotBeArchived } from './errors/me-cannot-be-archived.js';
 import { UnknownType } from './errors/unknown-type.js';
 import { assertPlausibleDates } from './key-dates/plausible-dates.js';
 import { KeyDateCollection } from './key-dates/key-date-collection.js';
+import { lockRecord } from './lock-record.js';
 import { RecordChangeLog } from './record-change-log.js';
 import { keptRecurrenceOf, recurrenceColumnsOf } from './recurrence/kept-recurrence.js';
 import { recurrenceForChange } from './recurrence/recurrence-for-change.js';
@@ -24,8 +29,11 @@ import {
   assertRemindersWithinCycle,
   defaultRemindersWithinCycle,
 } from './recurrence/reminders-within-cycle.js';
+import { RecordViews } from './record-views.js';
+import { SensitiveFields, sensitiveKeysOf } from './sensitive-fields.js';
 import {
   STORED_RECORD_SELECT,
+  reminderRulesOf,
   storedRecordOf,
   toRecordView,
   type StoredRecord,
@@ -44,16 +52,28 @@ export class RecordChanges {
     private readonly types: WorkspaceTypes,
     private readonly changeLog: RecordChangeLog,
     private readonly keyDates: KeyDateCollection,
+    private readonly sensitiveFields: SensitiveFields,
+    private readonly views: RecordViews,
     private readonly clock: Clock,
   ) {}
 
   /** Creates a record of a Type; it lives in the Type's home module from the start. */
   async create(access: WorkspaceAccess, request: CreateRecordRequest): Promise<RecordView> {
-    return this.database.$scopedTransaction(access, async (transaction) => {
-      const record = await this.insert(transaction, access, request);
-      await this.noteChange(transaction, access, record, 'created');
-      return toRecordView(record);
-    });
+    return this.database.$scopedTransaction(access, (transaction) =>
+      this.createIn(transaction, access, request),
+    );
+  }
+
+  /** As `create`, inside the caller's transaction, so it is saved with what else the caller does. */
+  async createIn(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    request: CreateRecordRequest,
+  ): Promise<RecordView> {
+    const { record, fields } = await this.insert(transaction, access, request);
+    const view = toRecordView(record, fields);
+    await this.noteChange(transaction, access, view, record, 'created');
+    return view;
   }
 
   /**
@@ -66,8 +86,8 @@ export class RecordChanges {
     access: WorkspaceAccess,
     request: CreateRecordRequest,
   ): Promise<string> {
-    const record = await this.insert(transaction, access, request);
-    await this.keepKeyDatesInStep(transaction, access, record);
+    const { record, fields } = await this.insert(transaction, access, request);
+    await this.keepKeyDatesInStep(transaction, access, toRecordView(record, fields), record);
     await this.changeLog.announce(transaction, {
       workspaceId: access.workspaceId,
       recordId: record.id,
@@ -81,7 +101,7 @@ export class RecordChanges {
     transaction: DatabaseTransaction,
     access: WorkspaceAccess,
     request: CreateRecordRequest,
-  ): Promise<StoredRecord> {
+  ): Promise<{ readonly record: StoredRecord; readonly fields: RecordView['fields'] }> {
     const type = await this.typeCalled(transaction, access, request.typeKey);
     const fields = validFields(type, request.fields);
     const recurrence = recurrenceForChange({ type, fields, requested: request.recurrence });
@@ -100,15 +120,18 @@ export class RecordChanges {
     if (request.acknowledgeImplausibleDates !== true) {
       assertPlausibleDates({ type, fields, today: calendarDateOf(now) });
     }
-    return transaction.record.create({
+    const id = randomUUID();
+    const stored = await this.sensitiveFields.seal(transaction, { ...access, id, type }, fields);
+    const record = await transaction.record.create({
       data: {
+        id,
         workspaceId: access.workspaceId,
         block: type.block,
         typeKey: type.key,
         homeModule: type.homeModule,
         title: request.title,
         lifecycleState: initialLifecycleState(type.block) ?? null,
-        fields,
+        ...stored,
         tags: [...normalizedTags(request.tags ?? [])],
         customFields: request.customFields ?? [],
         reminderRules,
@@ -118,6 +141,59 @@ export class RecordChanges {
       },
       select: STORED_RECORD_SELECT,
     });
+    return { record, fields };
+  }
+
+  /**
+   * Moves a record to the lifecycle state `decide` picks for the one it is in, as the member's
+   * own change, inside the caller's transaction. The record is locked first, so two changes
+   * never cross; `decide` returning nothing means the change does not apply, which is refused,
+   * and returning the state it is in leaves it as it is.
+   */
+  async changeLifecycleState(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    recordId: string,
+    decide: (current: LifecycleState | null) => LifecycleState | undefined,
+  ): Promise<RecordView> {
+    await lockRecord(transaction, access.workspaceId, recordId);
+    const stored = await storedRecordOf(transaction, access, recordId);
+    const to = decide(stored.lifecycleState);
+    if (to === undefined)
+      throw new LifecycleChangeRefused('The record is not in a state this applies to.');
+    // Staying where it is changes nothing, so nothing is noted.
+    if (to === stored.lifecycleState) return this.views.of(transaction, access.workspaceId, stored);
+    const record = await transaction.record.update({
+      where: { id: recordId },
+      data: { lifecycleState: to, updatedAt: this.clock.now() },
+      select: STORED_RECORD_SELECT,
+    });
+    const view = await this.views.of(transaction, access.workspaceId, record);
+    await this.noteChange(transaction, access, view, record, 'updated', [
+      { field: 'lifecycleState', before: stored.lifecycleState, after: to },
+    ]);
+    return view;
+  }
+
+  /**
+   * Takes away the record's reminder rules, as the member's own change inside the caller's
+   * transaction, so none of its Key dates remind any more. A record without any is left as it is.
+   */
+  async stopRemindersIn(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    recordId: string,
+  ): Promise<void> {
+    await lockRecord(transaction, access.workspaceId, recordId);
+    const stored = await storedRecordOf(transaction, access, recordId);
+    if (reminderRulesOf(stored).length === 0) return;
+    const record = await transaction.record.update({
+      where: { id: recordId },
+      data: { reminderRules: [], updatedAt: this.clock.now() },
+      select: STORED_RECORD_SELECT,
+    });
+    const view = await this.views.of(transaction, access.workspaceId, record);
+    await this.noteChange(transaction, access, view, record, 'updated');
   }
 
   /**
@@ -129,42 +205,53 @@ export class RecordChanges {
     recordId: string,
     request: UpdateRecordRequest,
   ): Promise<RecordView> {
-    return this.database.$scopedTransaction(access, async (transaction) => {
-      const stored = await storedRecordOf(transaction, access, recordId);
-      const current = toRecordView(stored);
-      const type = await this.typeCalled(transaction, access, current.typeKey);
-      const changed = changedRecordOf(type, stored, request);
-      if (isUnchanged(current, stored, changed)) return current;
-      const now = this.clock.now();
-      if (request.acknowledgeImplausibleDates !== true) {
-        assertPlausibleDates({
-          type,
-          fields: changed.fields,
-          today: calendarDateOf(now),
-          previousFields: current.fields,
-        });
-      }
-      const { recurrence, ...anatomy } = changed;
-      const record = await transaction.record.update({
-        where: { id: recordId },
-        data: {
-          ...anatomy,
-          tags: [...anatomy.tags],
-          ...recurrenceColumnsOf(recurrence),
-          updatedAt: now,
-        },
-        select: STORED_RECORD_SELECT,
+    return this.database.$scopedTransaction(access, (transaction) =>
+      this.updateIn(transaction, access, recordId, request),
+    );
+  }
+
+  /** As `update`, inside the caller's transaction, so it is saved with what else the caller does. */
+  async updateIn(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    recordId: string,
+    request: UpdateRecordRequest,
+  ): Promise<RecordView> {
+    const stored = await storedRecordOf(transaction, access, recordId);
+    const current = await this.views.of(transaction, access.workspaceId, stored);
+    const type = await this.typeCalled(transaction, access, current.typeKey);
+    const changed = changedRecordOf(type, stored, current, request);
+    if (isUnchanged(current, stored, changed)) return current;
+    const now = this.clock.now();
+    if (request.acknowledgeImplausibleDates !== true) {
+      assertPlausibleDates({
+        type,
+        fields: changed.fields,
+        today: calendarDateOf(now),
+        previousFields: current.fields,
       });
-      const updated = toRecordView(record);
-      await this.noteChange(
-        transaction,
-        access,
-        record,
-        'updated',
-        fieldChangesOf(current, updated),
-      );
-      return updated;
+    }
+    const { recurrence, fields, ...anatomy } = changed;
+    const sealed = await this.sensitiveFields.seal(
+      transaction,
+      { ...access, id: recordId, type },
+      fields,
+    );
+    const record = await transaction.record.update({
+      where: { id: recordId },
+      data: {
+        ...anatomy,
+        ...sealed,
+        tags: [...anatomy.tags],
+        ...recurrenceColumnsOf(recurrence),
+        updatedAt: now,
+      },
+      select: STORED_RECORD_SELECT,
     });
+    const updated = toRecordView(record, fields);
+    const changes = fieldChangesOf(current, updated, { withheld: sensitiveKeysOf(type) });
+    await this.noteChange(transaction, access, updated, record, 'updated', changes);
+    return updated;
   }
 
   /**
@@ -188,16 +275,29 @@ export class RecordChanges {
   ): Promise<RecordView> {
     return this.database.$scopedTransaction(access, async (transaction) => {
       const existing = await storedRecordOf(transaction, access, recordId);
-      if (existing.isArchived === isArchived) return toRecordView(existing);
+      if (existing.isArchived === isArchived) {
+        return this.views.of(transaction, access.workspaceId, existing);
+      }
+      if (isArchived) await this.assertNotMe(transaction, recordId);
       const record = await transaction.record.update({
         where: { id: recordId },
         data: { isArchived, updatedAt: this.clock.now() },
         select: STORED_RECORD_SELECT,
       });
+      const view = await this.views.of(transaction, access.workspaceId, record);
       // Omniva leaves an archived record's dates alone, and takes them up again once it is back.
-      await this.noteChange(transaction, access, record, action);
-      return toRecordView(record);
+      await this.noteChange(transaction, access, view, record, action);
+      return view;
     });
+  }
+
+  /** Me is a member's own Person record; it cannot be put away. */
+  private async assertNotMe(transaction: DatabaseTransaction, recordId: string): Promise<void> {
+    const member = await transaction.member.findFirst({
+      where: { personRecordId: recordId },
+      select: { id: true },
+    });
+    if (member) throw new MeCannotBeArchived('Me cannot be archived.');
   }
 
   /**
@@ -208,11 +308,12 @@ export class RecordChanges {
   private async noteChange(
     transaction: DatabaseTransaction,
     access: WorkspaceAccess,
+    view: RecordView,
     record: StoredRecord,
     action: ActivityAction,
     changes: readonly FieldChange[] = [],
   ): Promise<void> {
-    await this.keepKeyDatesInStep(transaction, access, record);
+    await this.keepKeyDatesInStep(transaction, access, view, record);
     await this.changeLog.note(transaction, {
       workspaceId: access.workspaceId,
       recordId: record.id,
@@ -226,9 +327,9 @@ export class RecordChanges {
   private async keepKeyDatesInStep(
     transaction: DatabaseTransaction,
     access: WorkspaceAccess,
+    view: RecordView,
     record: StoredRecord,
   ): Promise<void> {
-    const view = toRecordView(record);
     await this.keyDates.keepInStepWith(transaction, {
       workspaceId: access.workspaceId,
       recordId: record.id,

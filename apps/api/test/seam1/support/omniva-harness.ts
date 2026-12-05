@@ -1,11 +1,12 @@
-import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { DynamicModule, INestApplication, Type } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { createApiClient, type ApiClient } from '@omniva/api-client';
 import type { OpenAPIObject } from '@nestjs/swagger';
 import { ApiModule } from '../../../src/api.module.js';
+import { ExchangeRateRefreshJob } from '../../../src/life-modules/finance/exchange-rate-refresh-job.js';
 import { PassedDateCheck } from '../../../src/automation/passed-date-check.js';
 import { configureApi } from '../../../src/configure-api.js';
 import { buildOpenApiDocument } from '../../../src/openapi/build-openapi-document.js';
@@ -18,19 +19,28 @@ import { EmailSender } from '../../../src/platform/email/email-sender.js';
 import { FILE_SCAN_QUEUE, type FileScanJob } from '../../../src/files/scan/file-scan-queue.js';
 import { MalwareScanner } from '../../../src/platform/scanning/malware-scanner.js';
 import { FileStorage } from '../../../src/platform/storage/file-storage.js';
+import { EXCHANGE_RATES_CACHE_KEY } from '../../../src/platform/rates/exchange-rates-cache-key.js';
+import { ExchangeRateSource } from '../../../src/platform/rates/exchange-rate-source.js';
+import { Redis } from 'ioredis';
+import { ScriptedExchangeRates } from './scripted-exchange-rates.js';
 import { JobQueue } from '../../../src/platform/jobs/job-queue.js';
 import type { RecordChangeNotification } from '../../../src/records/change-notifications/record-change-notification.js';
 import { RECORD_CHANGE_QUEUE } from '../../../src/records/change-notifications/record-change-queue.js';
+import { FullExportSweep } from '../../../src/portability/full-export/full-export-sweep.js';
+import { DigestDueCheck } from '../../../src/notifications/digest/digest-due-check.js';
 import { ReminderDueCheck } from '../../../src/reminders/reminder-due-check.js';
 import { ReminderReconciliation } from '../../../src/reminders/reminder-reconciliation.js';
 import { ScopedDatabase } from '../../../src/platform/database/scoped-database.js';
+import { SecurityLog } from '../../../src/identity/security-log/security-log.js';
+import { WorkspaceKeys } from '../../../src/platform/encryption/workspace-keys.js';
 import { WorkerModule } from '../../../src/worker.module.js';
 import { ControllableClock } from './controllable-clock.js';
+import { inboundRequestBody, type InboundPost } from './inbound-email.js';
 import { withDatabaseAdmin } from './database-admin.js';
 import { MailCatcher } from './mail-catcher.js';
 import { RecordingAlerts } from './recording-alerts.js';
 import { testConfig } from './test-environment.js';
-import { Visitor } from './visitor.js';
+import { Visitor, type VisitorOptions } from './visitor.js';
 
 const HARNESS_START = new Date('2027-03-01T09:00:00.000Z');
 /** The worker passes change notifications on within a poll or two; this is far beyond that. */
@@ -50,6 +60,8 @@ export interface HarnessOptions {
   readonly workerScanner?: MalwareScanner;
   /** Sends the API's own email, such as test notifications, in place of the real sender. */
   readonly apiEmailSender?: EmailSender;
+  /** The provider of exchange rates the worker fetches from; by default one that is down. */
+  readonly exchangeRates?: ScriptedExchangeRates;
 }
 
 /** A further worker process, as during a deploy when the old and new workers overlap. */
@@ -77,21 +89,24 @@ export class OmnivaHarness {
       HarnessOptions,
       'workerModules' | 'workerEmailSender' | 'workerScanner'
     >,
+    private readonly exchangeRates: ScriptedExchangeRates,
   ) {}
 
   static async start(options: HarnessOptions = {}): Promise<OmnivaHarness> {
     const clock = new ControllableClock(HARNESS_START);
     const config = testConfig(options.environment);
+    const exchangeRates = options.exchangeRates ?? new ScriptedExchangeRates();
 
     const apiApp = (
       await compile([ApiModule.forRoot(config), ...(options.apiModules ?? [])], {
         clock,
         emailSender: options.apiEmailSender,
+        exchangeRates,
       })
-    ).createNestApplication({ logger: false });
+    ).createNestApplication<NestExpressApplication>({ logger: false });
     configureApi(apiApp, config);
     await apiApp.listen(0, '127.0.0.1');
-    const { port } = (apiApp.getHttpServer() as Server).address() as AddressInfo;
+    const { port } = apiApp.getHttpServer().address() as AddressInfo;
 
     const apiUrl = `http://127.0.0.1:${String(port)}`;
     const harness = new OmnivaHarness(
@@ -101,6 +116,7 @@ export class OmnivaHarness {
       apiApp,
       apiUrl,
       options,
+      exchangeRates,
     );
     await harness.startWorker();
     await harness.mail.clear();
@@ -108,8 +124,8 @@ export class OmnivaHarness {
   }
 
   /** A new person using Omniva through the web app, with no session yet. */
-  visitor(): Visitor {
-    return new Visitor(this.apiUrl, this.config.webOrigin);
+  visitor(options: VisitorOptions = {}): Visitor {
+    return new Visitor(this.apiUrl, this.config.webOrigin, options);
   }
 
   /**
@@ -121,6 +137,14 @@ export class OmnivaHarness {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
+    });
+  }
+
+  /** Posts an email to the intake webhook as the mail provider would. */
+  async postInboundEmail(post: InboundPost): Promise<Response> {
+    return fetch(new URL('/v1/email-intake', this.apiUrl), {
+      method: 'POST',
+      ...inboundRequestBody(post),
     });
   }
 
@@ -142,12 +166,40 @@ export class OmnivaHarness {
     return this.apiApp.get(FileStorage);
   }
 
+  /** The bytes object storage holds for a file, exactly as kept there. */
+  async storedBytesOf(fileId: string): Promise<Buffer> {
+    const objectKey = await withDatabaseAdmin(async (admin) => {
+      const { rows } = await admin.query<{ objectKey: string }>(
+        'SELECT object_key AS "objectKey" FROM stored_file WHERE id = $1',
+        [fileId],
+      );
+      return rows[0]?.objectKey;
+    });
+    if (objectKey === undefined) throw new Error('No such file');
+    const chunks: Buffer[] = [];
+    for await (const chunk of await this.fileStorage().read(objectKey))
+      chunks.push(chunk as Buffer);
+    return Buffer.concat(chunks);
+  }
+
+  /** Destroys the workspace's key, as account deletion does (GLOSSARY.md, Crypto-shredding). */
+  async shredWorkspaceKey(workspaceId: string): Promise<void> {
+    await this.apiApp.get(WorkspaceKeys).shred(workspaceId);
+  }
+
   /**
    * Queues a file's scan again, as when pg-boss delivers a job a second time (it delivers at
    * least once).
    */
   async queueFileScanAgain(job: FileScanJob): Promise<void> {
     await this.apiApp.get(JobQueue).send(FILE_SCAN_QUEUE, job);
+  }
+
+  /** Records a full export in the user's Security log and announces it, as the export does. */
+  async recordFullExport(userId: string, device: string): Promise<void> {
+    await this.apiApp
+      .get(SecurityLog)
+      .record(userId, { kind: 'full-export-made', device, notice: {} });
   }
 
   /** The API's own database connection with no scope at all, as a forgetful query would use it. */
@@ -184,6 +236,18 @@ export class OmnivaHarness {
     await remindersCheckedIn(this.worker);
   }
 
+  /** Runs one full check for due digests in the worker after any in progress, and waits for it. */
+  async digestsChecked(): Promise<void> {
+    if (!this.worker) throw new Error('The worker is not running');
+    await this.worker.get(DigestDueCheck, { strict: false }).runNow();
+  }
+
+  /** Runs one sweep of the worker that takes exports past their time out of storage, and waits. */
+  async fullExportsSwept(): Promise<void> {
+    if (!this.worker) throw new Error('The worker is not running');
+    await this.worker.get(FullExportSweep, { strict: false }).runNow();
+  }
+
   /**
    * Runs one full check for Key dates that have passed in the worker, after any in progress,
    * and waits for it: the worker also checks on its own timer.
@@ -191,6 +255,45 @@ export class OmnivaHarness {
   async passedDatesChecked(): Promise<void> {
     if (!this.worker) throw new Error('The worker is not running');
     await this.worker.get(PassedDateCheck, { strict: false }).runNow();
+  }
+
+  /**
+   * Runs the refresh of the cached exchange rates in the worker now, and waits for it; it
+   * rejects when the provider cannot be reached, as the job would, to be retried.
+   */
+  async exchangeRatesRefreshed(): Promise<void> {
+    if (!this.worker) throw new Error('The worker is not running');
+    await this.worker.get(ExchangeRateRefreshJob, { strict: false }).refresh();
+  }
+
+  /** What Redis holds of the exchange rates, and for how many seconds more it will. */
+  async cachedExchangeRates(): Promise<{ text: string; secondsToLive: number }> {
+    const redis = new Redis(this.config.redisUrl);
+    try {
+      const key = EXCHANGE_RATES_CACHE_KEY;
+      return { text: (await redis.get(key)) ?? '', secondsToLive: await redis.ttl(key) };
+    } finally {
+      redis.disconnect();
+    }
+  }
+
+  /** Everything Redis holds under keys matching the pattern, and for how many seconds more. */
+  async redisEntries(
+    pattern: string,
+  ): Promise<readonly { key: string; value: string; secondsToLive: number }[]> {
+    const redis = new Redis(this.config.redisUrl);
+    try {
+      const keys = await redis.keys(pattern);
+      return await Promise.all(
+        keys.map(async (key) => ({
+          key,
+          value: (await redis.get(key)) ?? '',
+          secondsToLive: await redis.ttl(key),
+        })),
+      );
+    } finally {
+      redis.disconnect();
+    }
   }
 
   /** Runs the daily reconciliation of the reminder schedule in the worker now, and waits for it. */
@@ -236,6 +339,7 @@ export class OmnivaHarness {
         emailSender,
         alerts: this.alerts,
         scanner: this.workerOptions.workerScanner,
+        exchangeRates: this.exchangeRates,
       },
     );
     worker.useLogger(false);
@@ -265,15 +369,18 @@ interface Overrides {
   readonly emailSender?: EmailSender | undefined;
   readonly alerts?: OperationalAlerts;
   readonly scanner?: MalwareScanner | undefined;
+  readonly exchangeRates: ExchangeRateSource;
 }
 
 function compile(
   modules: readonly (DynamicModule | Type)[],
-  { clock, emailSender, alerts, scanner }: Overrides,
+  { clock, emailSender, alerts, scanner, exchangeRates }: Overrides,
 ): Promise<TestingModule> {
   const withClock = Test.createTestingModule({ imports: [...modules] })
     .overrideProvider(Clock)
-    .useValue(clock);
+    .useValue(clock)
+    .overrideProvider(ExchangeRateSource)
+    .useValue(exchangeRates);
   const withAlerts =
     alerts === undefined
       ? withClock

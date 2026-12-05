@@ -96,7 +96,9 @@ describe('Spreadsheet import', () => {
         bytes: fleetCsv(),
       });
 
-      expect(preview.columns.map(({ heading, suggestedTarget }) => [heading, suggestedTarget])).toEqual([
+      expect(
+        preview.columns.map(({ heading, suggestedTarget }) => [heading, suggestedTarget]),
+      ).toEqual([
         ['Name', 'title'],
         ['Make', 'make'],
         ['Year', 'year'],
@@ -338,13 +340,15 @@ describe('Spreadsheet import', () => {
           importBatchId: batch.id,
           importedCount: 3,
           isUndoable: true,
-          actorUserId: expect.any(String),
+          actorUserId: expect.stringMatching(/./) as unknown,
         }),
       ]);
     });
 
     it('gives each imported record its Key dates and reminders like any new record', async () => {
       await newMember();
+      // Both dates fall within the attention list's window of this day.
+      omniva.clock.setTo(new Date('2027-10-20T09:00:00.000Z'));
 
       await importedSpreadsheet(me, workspaceId, fleetUpload());
       await omniva.recordChangesPassedOn();
@@ -420,7 +424,9 @@ describe('Spreadsheet import', () => {
       await undo(batch);
 
       const entries = await timeline();
-      expect(entries.map(({ action, importBatchId, isUndoable }) => [action, importBatchId, isUndoable])).toEqual([
+      expect(
+        entries.map(({ action, importBatchId, isUndoable }) => [action, importBatchId, isUndoable]),
+      ).toEqual([
         ['import_undone', batch.id, false],
         ['imported', batch.id, false],
       ]);

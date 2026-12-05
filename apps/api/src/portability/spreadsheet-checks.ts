@@ -1,11 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { calendarDateOf } from '@omniva/domain-rules';
-import type {
-  ImportColumn,
-  ImportFormat,
-  ImportMapping,
-  TypeDefinition,
-} from '@omniva/schemas';
+import type { ImportColumn, ImportFormat, ImportMapping, TypeDefinition } from '@omniva/schemas';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { Clock } from '../platform/clock/clock.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
@@ -61,7 +56,12 @@ export class SpreadsheetChecks {
     if (chosen === null) return { type, columns, mapping: null, rows: [] };
     assertMappingFits(type, chosen, columns.length);
     const today = calendarDateOf(this.clock.now());
-    return { type, columns, mapping: chosen, rows: checkedRowsOf(grid, { type, mapping: chosen, today }) };
+    return {
+      type,
+      columns,
+      mapping: chosen,
+      rows: checkedRowsOf(grid, { type, mapping: chosen, today }),
+    };
   }
 
   private async typeCalled(access: WorkspaceAccess, typeKey: string): Promise<TypeDefinition> {
@@ -74,7 +74,11 @@ export class SpreadsheetChecks {
 }
 
 /** The mapping may name only columns the file has and fields the Type has. */
-function assertMappingFits(type: TypeDefinition, mapping: ImportMapping, columnCount: number): void {
+function assertMappingFits(
+  type: TypeDefinition,
+  mapping: ImportMapping,
+  columnCount: number,
+): void {
   const columns = [mapping.title, ...Object.values(mapping.fields)];
   if (columns.some((column) => column >= columnCount)) {
     throw new InvalidImportMapping('The mapping names a column the file does not have.');

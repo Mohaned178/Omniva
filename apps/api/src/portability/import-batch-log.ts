@@ -121,11 +121,7 @@ export class ImportBatchLog {
     return records.map(({ recordId }) => recordId);
   }
 
-  async markUndone(
-    transaction: DatabaseTransaction,
-    id: string,
-    at: Date,
-  ): Promise<ImportBatch> {
+  async markUndone(transaction: DatabaseTransaction, id: string, at: Date): Promise<ImportBatch> {
     return viewOf(
       await transaction.importBatch.update({
         where: { id },

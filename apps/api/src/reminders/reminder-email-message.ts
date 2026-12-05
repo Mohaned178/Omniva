@@ -1,20 +1,6 @@
-import { distanceInWords, type DatedKeyDate } from '@omniva/domain-rules';
+import type { DatedKeyDate } from '@omniva/domain-rules';
+import { whenInWords } from '../notifications/when-in-words.js';
 import type { EmailMessage } from '../platform/email/email-sender.js';
-
-const MONTH_NAMES = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-] as const;
 
 /** An urgent reminder, as its email tells it. */
 export interface ReminderEmailContent {
@@ -38,7 +24,7 @@ export function reminderEmailMessage(content: ReminderEmailContent): EmailMessag
     to: content.to,
     subject: `Reminder: ${content.recordTitle}`,
     text: [
-      `${content.recordTitle} has an important date ${whenOf(content.keyDate, content.daysLeft)}.`,
+      `${content.recordTitle} has an important date ${whenInWords(content.keyDate, content.daysLeft)}.`,
       '',
       `See it in Omniva: ${content.recordUrl}`,
       '',
@@ -46,15 +32,4 @@ export function reminderEmailMessage(content: ReminderEmailContent): EmailMessag
     ].join('\n'),
     messageId: content.messageId,
   };
-}
-
-/** "in 5 days, on 6 March 2027", "today, 6 March 2027" or "sometime in March 2027". */
-function whenOf({ precision, day }: DatedKeyDate, daysLeft: number): string {
-  const month = MONTH_NAMES[day.month - 1] ?? String(day.month);
-  if (precision === 'month') return `sometime in ${month} ${String(day.year)}`;
-  const onDay = `${String(day.day)} ${month} ${String(day.year)}`;
-  const distance = distanceInWords(daysLeft);
-  if (distance.unit === 'today') return `today, ${onDay}`;
-  const unit = distance.count === 1 ? distance.unit.slice(0, -1) : distance.unit;
-  return `in ${String(distance.count)} ${unit}, on ${onDay}`;
 }

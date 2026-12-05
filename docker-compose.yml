@@ -68,6 +68,13 @@ services:
     volumes:
       - clamav-data:/var/lib/clamav
 
+  # Serves AWS KMS's API, so the key service's contract tests run against the adapter used in
+  # production (ADR 0013). Development itself uses the local fake key service.
+  kms:
+    image: nsmithuk/local-kms:3
+    ports:
+      - '${OMNIVA_KMS_PORT:-54599}:8080'
+
 volumes:
   postgres-data:
   minio-data:

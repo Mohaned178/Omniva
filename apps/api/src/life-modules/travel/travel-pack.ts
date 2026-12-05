@@ -10,6 +10,9 @@ const TRIP: TypeDefinition = {
     { key: 'destination', kind: 'text' },
     { key: 'startsOn', kind: 'date' },
     { key: 'endsOn', kind: 'date' },
+    // Months after the trip that a traveller's Identity document must still be valid; absent
+    // means the default (spec H7 119).
+    { key: 'validityMarginMonths', kind: 'number' },
   ],
   keyDateFields: ['startsOn', 'endsOn'],
   defaultReminderRules: [{ keyDateField: 'startsOn', daysBefore: TRIP_REMINDER_DAYS }],

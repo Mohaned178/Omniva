@@ -3,6 +3,9 @@
 import type { StoredFile } from '@omniva/schemas';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
+import { useWorkspaceId } from '@/components/app/use-workspace-id';
+import { buttonClassName } from '@/components/ui/button-styles';
+import { API_URL } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { FormAlert } from '@/components/ui/form-alert';
 import { Input } from '@/components/ui/input';
@@ -24,12 +27,27 @@ export function RecordFiles({ recordId }: { readonly recordId: string }) {
         {t('heading')}
       </h2>
       <AddFile recordId={recordId} />
+      <DocumentPackLink recordId={recordId} />
       {files.data === undefined ? (
         <QueryStatus isError={files.isError} />
       ) : (
         <FileList files={files.data} />
       )}
     </section>
+  );
+}
+
+/** Saves the record's files, and those of the Documents linked to it, together as one ZIP. */
+function DocumentPackLink({ recordId }: { readonly recordId: string }) {
+  const t = useTranslations('files');
+  const workspaceId = useWorkspaceId();
+  return (
+    <a
+      href={`${API_URL}/v1/workspaces/${workspaceId}/records/${recordId}/files.zip`}
+      className={buttonClassName('outline')}
+    >
+      {t('downloadAll')}
+    </a>
   );
 }
 

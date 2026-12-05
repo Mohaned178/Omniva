@@ -29,6 +29,8 @@ export default defineConfig({
         WEB_ORIGIN,
         REMINDER_CHECK_INTERVAL_MS: '1000',
         EMAIL_EVENTS_SIGNING_KEY,
+        // Every journey signs up and in from this one machine.
+        CLIENT_RATE_LIMIT_SCALE: '100',
       },
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,

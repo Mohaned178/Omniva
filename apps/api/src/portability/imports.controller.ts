@@ -76,7 +76,11 @@ export class ImportsController {
       'Check a spreadsheet, whose bytes are the body, against a Type: its columns, and each row as it would import. Saves nothing',
   })
   @ApiQuery({ name: 'typeKey', required: true, schema: { type: 'string' } })
-  @ApiQuery({ name: 'format', required: true, schema: { type: 'string', enum: [...IMPORT_FORMATS] } })
+  @ApiQuery({
+    name: 'format',
+    required: true,
+    schema: { type: 'string', enum: [...IMPORT_FORMATS] },
+  })
   @ApiQuery({ name: 'mapping', required: false, ...MAPPING_QUERY })
   @ApiConsumes(SPREADSHEET_MEDIA_TYPE)
   @ApiBody(SPREADSHEET_BODY)
@@ -105,7 +109,11 @@ export class ImportsController {
       'Import a spreadsheet, whose bytes are the body, into a Type as one batch, skipping rows with a problem. Sent again with the same key, it changes nothing',
   })
   @ApiQuery({ name: 'typeKey', required: true, schema: { type: 'string' } })
-  @ApiQuery({ name: 'format', required: true, schema: { type: 'string', enum: [...IMPORT_FORMATS] } })
+  @ApiQuery({
+    name: 'format',
+    required: true,
+    schema: { type: 'string', enum: [...IMPORT_FORMATS] },
+  })
   @ApiQuery({ name: 'mapping', required: true, ...MAPPING_QUERY })
   @ApiQuery({ name: 'idempotencyKey', required: true, schema: { type: 'string', format: 'uuid' } })
   @ApiConsumes(SPREADSHEET_MEDIA_TYPE)

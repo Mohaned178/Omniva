@@ -23,6 +23,8 @@ const SPEC_TYPES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     appliance: 'item',
     furniture: 'item',
     valuable: 'item',
+    maintenance: 'event',
+    disposal: 'event',
   },
   subscriptions: {
     subscription: 'obligation',

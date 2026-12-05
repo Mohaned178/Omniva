@@ -40,4 +40,38 @@ export class RecordFileAttachments {
       occurredAt: this.clock.now(),
     });
   }
+
+  /**
+   * The ids of the records whose files make up the record's Document pack: the record itself
+   * and the Documents linked to it, in either direction (a policy of a car), and the Events that are
+   * part of it (a booking of a trip).
+   */
+  async packRecordIds(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    recordId: string,
+  ): Promise<readonly string[]> {
+    await this.requireRecord(transaction, access, recordId);
+    const linked = await transaction.record.findMany({
+      where: {
+        workspaceId: access.workspaceId,
+        OR: [
+          {
+            block: 'document',
+            OR: [
+              { linksFrom: { some: { toRecordId: recordId } } },
+              { linksTo: { some: { fromRecordId: recordId } } },
+            ],
+          },
+          // What is part of a Plan, such as the Booking of a Trip, brings its files along.
+          {
+            block: 'event',
+            linksFrom: { some: { toRecordId: recordId, relationship: 'part_of' } },
+          },
+        ],
+      },
+      select: { id: true },
+    });
+    return [recordId, ...linked.map(({ id }) => id).filter((id) => id !== recordId)];
+  }
 }

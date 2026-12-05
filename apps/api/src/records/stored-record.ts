@@ -1,9 +1,10 @@
 import {
   CustomFieldsSchema,
-  RecordFieldsSchema,
   RecordTagsSchema,
   ReminderRuleSchema,
+  type RecordFields,
   type RecordView,
+  type ReminderRule,
 } from '@omniva/schemas';
 import { z } from 'zod';
 import type { Prisma } from '../generated/prisma/client.js';
@@ -22,6 +23,7 @@ export const STORED_RECORD_SELECT = {
   lifecycleState: true,
   isArchived: true,
   fields: true,
+  sealedFields: true,
   tags: true,
   customFields: true,
   reminderRules: true,
@@ -53,8 +55,18 @@ export async function storedRecordOf(
 
 const ReminderRulesColumnSchema = z.array(ReminderRuleSchema);
 
-/** A stored record as the API shows it. */
-export function toRecordView(record: StoredRecord): RecordView {
+/** The record's own reminder rules. */
+export function reminderRulesOf(
+  record: Pick<StoredRecord, 'reminderRules'>,
+): readonly ReminderRule[] {
+  return ReminderRulesColumnSchema.parse(record.reminderRules);
+}
+
+/**
+ * A stored record as the API shows it, with the fields it is shown with: its Sensitive fields
+ * are not in the stored ones, so they come opened from RecordViews.
+ */
+export function toRecordView(record: StoredRecord, fields: RecordFields): RecordView {
   return {
     id: record.id,
     typeKey: record.typeKey,
@@ -62,11 +74,10 @@ export function toRecordView(record: StoredRecord): RecordView {
     homeModule: record.homeModule,
     lifecycleState: record.lifecycleState,
     isArchived: record.isArchived,
-    // Written only after validation against the Type, but JSON comes back untyped (§4).
-    fields: RecordFieldsSchema.parse(record.fields),
+    fields,
     tags: RecordTagsSchema.parse(record.tags),
     customFields: CustomFieldsSchema.parse(record.customFields),
-    reminderRules: ReminderRulesColumnSchema.parse(record.reminderRules),
+    reminderRules: [...reminderRulesOf(record)],
     recurrence: recurrenceViewOf(keptRecurrenceOf(record)),
     createdAt: record.createdAt.toISOString(),
     updatedAt: record.updatedAt.toISOString(),

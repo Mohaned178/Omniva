@@ -13,7 +13,9 @@ export function csvBytes(
 ): Uint8Array {
   const quoted = (cell: string | number | null): string => {
     const text = cell === null ? '' : String(cell);
-    return /["\r\n]/.test(text) || text.includes(delimiter) ? `"${text.replaceAll('"', '""')}"` : text;
+    return /["\r\n]/.test(text) || text.includes(delimiter)
+      ? `"${text.replaceAll('"', '""')}"`
+      : text;
   };
   const text = rows.map((row) => row.map(quoted).join(delimiter)).join('\r\n') + '\r\n';
   return new TextEncoder().encode((byteOrderMark ? '﻿' : '') + text);
@@ -59,7 +61,8 @@ export async function previewedImport(
   upload: SpreadsheetUpload,
 ): Promise<ImportPreview> {
   const response = await previewImport(user, workspaceId, upload);
-  if (response.status !== 200) throw new Error(`The preview was refused: ${String(response.status)}`);
+  if (response.status !== 200)
+    throw new Error(`The preview was refused: ${String(response.status)}`);
   return (await response.json()) as ImportPreview;
 }
 
@@ -84,6 +87,7 @@ export async function importedSpreadsheet(
   idempotencyKey?: string,
 ): Promise<ImportBatch> {
   const response = await importSpreadsheet(user, workspaceId, upload, idempotencyKey);
-  if (response.status !== 201) throw new Error(`The import was refused: ${String(response.status)}`);
+  if (response.status !== 201)
+    throw new Error(`The import was refused: ${String(response.status)}`);
   return (await response.json()) as ImportBatch;
 }

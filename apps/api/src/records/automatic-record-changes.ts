@@ -19,7 +19,8 @@ import type { KeyDateKey } from './key-dates/passed-key-dates.js';
 import { lockRecord } from './lock-record.js';
 import { RecordChangeLog } from './record-change-log.js';
 import { oneFieldChange } from './record-field-changes.js';
-import { STORED_RECORD_SELECT, storedRecordOf, toRecordView } from './stored-record.js';
+import { RecordViews } from './record-views.js';
+import { STORED_RECORD_SELECT, storedRecordOf } from './stored-record.js';
 
 /** An automatic change being undone, and what puts the record back as it was. */
 interface Restoring extends KeyDateKey {
@@ -41,6 +42,7 @@ export class AutomaticRecordChanges {
     private readonly keyDates: KeyDateCollection,
     private readonly changeLog: RecordChangeLog,
     private readonly announcer: RecordChangeAnnouncer,
+    private readonly views: RecordViews,
     private readonly clock: Clock,
   ) {}
 
@@ -204,7 +206,7 @@ export class AutomaticRecordChanges {
       automaticChangeId,
       changes,
     });
-    return toRecordView(restored);
+    return this.views.of(transaction, workspaceId, restored);
   }
 }
 

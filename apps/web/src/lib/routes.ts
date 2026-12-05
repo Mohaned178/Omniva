@@ -12,6 +12,26 @@ export const CALENDAR_PATH = '/app/calendar';
 /** The Activity Timeline of changes in the workspace. */
 export const ACTIVITY_PATH = '/app/activity';
 
+/** Quick add: where the user captures text, a photo or a file in a moment. */
+export const CAPTURE_PATH = '/app/capture';
+
+/** The latest digest, with each entry to act on. */
+export const DIGEST_PATH = '/app/digest';
+
+/** The Inbox: the captures waiting to be sorted. */
+export const INBOX_PATH = '/app/inbox';
+
+/** The search parameter that tells a new record's page which Capture it sorts. */
+export const SORTED_CAPTURE_PARAM = 'capture';
+
+/** A new record of a Type, made by sorting a Capture. */
+export function newRecordFromCapturePath(typeKey: string, captureId: string): string {
+  return `${newRecordPath(typeKey)}?${SORTED_CAPTURE_PARAM}=${encodeURIComponent(captureId)}`;
+}
+
+/** Everything the user is committed to on a cycle, with what it comes to. */
+export const RECURRING_PATH = '/app/recurring';
+
 /** When the user is notified, and whether their email gets through. */
 export const SETTINGS_PATH = '/app/settings';
 
@@ -50,3 +70,26 @@ export function editRecordPath(recordId: string): string {
 export function newRecordPath(typeKey: string): string {
   return `/app/records/new/${encodeURIComponent(typeKey)}`;
 }
+
+/** The search parameter that holds the words of a search. */
+export const SEARCH_TEXT_PARAM = 'q';
+const SEARCH_TYPE_PARAM = 'typeKey';
+const SEARCH_TAG_PARAM = 'tag';
+
+/** Finding records and Captures; with a query it shows what was found. */
+export const SEARCH_PATH = '/app/search';
+
+/** A search page asking one question, which a smart view keeps and runs again. */
+export function searchPath(query: {
+  readonly q: string;
+  readonly typeKey?: string | undefined;
+  readonly tag?: string | undefined;
+}): string {
+  const params = new URLSearchParams({ [SEARCH_TEXT_PARAM]: query.q });
+  if (query.typeKey !== undefined) params.set(SEARCH_TYPE_PARAM, query.typeKey);
+  if (query.tag !== undefined) params.set(SEARCH_TAG_PARAM, query.tag);
+  return `${SEARCH_PATH}?${params.toString()}`;
+}
+
+/** Where someone who forgot their password asks for a reset link. */
+export const FORGOT_PASSWORD_PATH = '/forgot-password';
