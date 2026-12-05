@@ -15,6 +15,8 @@ export const ACTIVITY_ACTIONS = [
   'linked',
   'unlinked',
   'file_attached',
+  'imported',
+  'import_undone',
   /** The user deleted a record; the entry keeps nothing of it but that fact (ADR 0004). */
   'deleted',
 ] as const;

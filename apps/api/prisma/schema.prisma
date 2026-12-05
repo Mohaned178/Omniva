@@ -198,22 +198,22 @@ enum MemberRole {
 
 /// The space that owns a set of records (ADR 0002).
 model Workspace {
-  id                  String        @id @default(uuid())
-  kind                WorkspaceKind
+  id                        String        @id @default(uuid())
+  kind                      WorkspaceKind
   /// Set only on a personal workspace, so each User has exactly one.
-  personalOwnerUserId String?       @unique @map("personal_owner_user_id")
-  createdAt           DateTime      @default(now()) @map("created_at")
+  personalOwnerUserId       String?       @unique @map("personal_owner_user_id")
+  createdAt                 DateTime      @default(now()) @map("created_at")
   /// The IANA time zone reminders count days in; null until the user chooses one (UTC).
-  timeZone            String?       @map("time_zone")
+  timeZone                  String?       @map("time_zone")
   /// Quiet hours, as minutes after local midnight; both null when the user keeps none.
-  quietHoursStartsAt  Int?          @default(1320) @map("quiet_hours_starts_at") @db.SmallInt
-  quietHoursEndsAt    Int?          @default(420) @map("quiet_hours_ends_at") @db.SmallInt
+  quietHoursStartsAt        Int?          @default(1320) @map("quiet_hours_starts_at") @db.SmallInt
+  quietHoursEndsAt          Int?          @default(420) @map("quiet_hours_ends_at") @db.SmallInt
   /// The ISO 4217 currency its totals are shown in; null until the user chooses one.
-  mainCurrency        String?       @map("main_currency")
+  mainCurrency              String?       @map("main_currency")
   /// How often the digest comes; weekly until the user chooses.
-  digestCadence       DigestCadence @default(weekly) @map("digest_cadence")
-  digestSuggestsConnections Boolean @default(true) @map("digest_suggests_connections")
-  digestSaysWhenQuiet Boolean       @default(true) @map("digest_says_when_quiet")
+  digestCadence             DigestCadence @default(weekly) @map("digest_cadence")
+  digestSuggestsConnections Boolean       @default(true) @map("digest_suggests_connections")
+  digestSaysWhenQuiet       Boolean       @default(true) @map("digest_says_when_quiet")
 
   members            Member[]
   records            Record[]
@@ -228,6 +228,8 @@ model Workspace {
   smartViews         SmartView[]
   links              Link[]
   storedFiles        StoredFile[]
+  importBatches      ImportBatch[]
+  importBatchRecords ImportBatchRecord[]
   workspaceKey       WorkspaceKey?
   captures           Capture[]
   captureSuggestions CaptureSuggestion[]
@@ -354,6 +356,7 @@ model Record {
   linksFrom          Link[]              @relation("LinkFrom")
   linksTo            Link[]              @relation("LinkTo")
   storedFiles        StoredFile[]
+  importBatchRecords ImportBatchRecord[]
   capturesHinted     Capture[]           @relation("CaptureHint")
   capturesSorted     Capture[]           @relation("CaptureSorted")
   captureSuggestions CaptureSuggestion[]
@@ -402,6 +405,10 @@ enum ActivityAction {
   unlinked
   /// A stored file was attached to the record.
   file_attached
+  /// The user imported a spreadsheet; the entry names the import batch, not a record.
+  imported
+  /// The user undid an import, removing the records it made.
+  import_undone
   /// The user deleted a record. The entry names no record: it is all that is left of it (ADR 0004).
   deleted
 
@@ -424,6 +431,8 @@ model ActivityEntry {
   recordedAt        DateTime       @default(dbgenerated("clock_timestamp()")) @map("recorded_at") @db.Timestamp(6)
   /// The automatic change this entry made or undid, so the user can undo it from here.
   automaticChangeId String?        @map("automatic_change_id")
+  /// The import batch an entry for an import or its undoing is about; such an entry has no record.
+  importBatchId     String?        @map("import_batch_id")
   /// What the change altered, as `{ field, before, after }` entries, for the record's own
   /// history. Cleared when the record is deleted, by a trigger, so no content outlives it (ADR 0004).
   changes           Json           @default("[]")
@@ -431,6 +440,7 @@ model ActivityEntry {
   workspace       Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   record          Record?          @relation(fields: [recordId], references: [id], onDelete: SetNull)
   automaticChange AutomaticChange? @relation(fields: [automaticChangeId], references: [id], onDelete: SetNull)
+  importBatch     ImportBatch?     @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
 
   @@index([workspaceId, occurredAt])
   @@index([recordId])
@@ -775,6 +785,44 @@ model StoredFile {
   @@index([workspaceId, recordId])
   @@index([captureId])
   @@map("stored_file")
+}
+
+// ── Portability ───────────────────────────────────────────────────────────────────────────
+
+/// The records one spreadsheet import made (GLOSSARY.md, Import batch). It keeps counts and
+/// ids only, never what the spreadsheet held (ADR 0004).
+model ImportBatch {
+  id             String    @id @default(uuid())
+  workspaceId    String    @map("workspace_id")
+  typeKey        String    @map("type_key")
+  /// Sent with the import, so sending it twice makes one batch (ADR 0012).
+  idempotencyKey String    @map("idempotency_key")
+  recordCount    Int       @map("record_count")
+  skippedCount   Int       @map("skipped_count")
+  importedAt     DateTime  @map("imported_at")
+  undoneAt       DateTime? @map("undone_at")
+
+  workspace       Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  records         ImportBatchRecord[]
+  activityEntries ActivityEntry[]
+
+  @@unique([workspaceId, idempotencyKey])
+  @@map("import_batch")
+}
+
+/// Which records a batch made. Deleting a record, or its batch, drops the row.
+model ImportBatchRecord {
+  importBatchId String @map("import_batch_id")
+  recordId      String @map("record_id")
+  workspaceId   String @map("workspace_id")
+
+  importBatch ImportBatch @relation(fields: [importBatchId], references: [id], onDelete: Cascade)
+  record      Record      @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  workspace   Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@id([importBatchId, recordId])
+  @@index([recordId])
+  @@map("import_batch_record")
 }
 
 // ── Capture & Ingestion ───────────────────────────────────────────────────────────────────

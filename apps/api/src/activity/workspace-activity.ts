@@ -3,9 +3,10 @@ import { isRoleAtLeast } from '@omniva/domain-rules';
 import type { TimelineEntry, WorkspaceActivity } from '@omniva/schemas';
 import { AutomaticChangeLog } from '../automation/automatic-change-log.js';
 import { UNDO_MINIMUM_ROLE } from '../automation/undo-minimum-role.js';
-import { ActivityTimeline } from '../history/activity-timeline.js';
+import { ActivityTimeline, type WorkspaceTimelineEntry } from '../history/activity-timeline.js';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
+import { ImportBatchLog } from '../portability/import-batch-log.js';
 import { RecordSummaries } from '../records/record-summaries.js';
 
 /**
@@ -19,6 +20,7 @@ export class WorkspaceActivityView {
     private readonly timeline: ActivityTimeline,
     private readonly automaticChanges: AutomaticChangeLog,
     private readonly summaries: RecordSummaries,
+    private readonly importBatches: ImportBatchLog,
   ) {}
 
   async latest(access: WorkspaceAccess, limit: number): Promise<WorkspaceActivity> {
@@ -34,27 +36,70 @@ export class WorkspaceActivityView {
         access.workspaceId,
         changes.flatMap(({ automaticChangeId }) => automaticChangeId ?? []),
       );
+      const batches = await this.importBatches.among(
+        transaction,
+        access.workspaceId,
+        changes.flatMap(({ importBatchId }) => importBatchId ?? []),
+      );
       const mayUndo = isRoleAtLeast(access.role, UNDO_MINIMUM_ROLE);
       return {
-        entries: changes.flatMap(({ occurredAt, recordId, ...change }): TimelineEntry[] => {
-          const occurred = occurredAt.toISOString();
+        entries: changes.flatMap((change): TimelineEntry[] => {
+          const { recordId, importBatchId, occurredAt, ...entry } = change;
+          const occurred = { ...entry, occurredAt: occurredAt.toISOString() };
           // A Deletion's entry names no record, and nothing of it is left to show (ADR 0004).
-          if (recordId === null) {
+          if (change.action === 'deleted') {
             return [
-              { ...change, recordId, recordTitle: null, occurredAt: occurred, isUndoable: false },
+              {
+                ...occurred,
+                recordId: null,
+                recordTitle: null,
+                importBatchId: null,
+                importedCount: null,
+                isUndoable: false,
+              },
+            ];
+          }
+          if (recordId === null) {
+            const batch = importBatchId === null ? undefined : batches.get(importBatchId);
+            if (importBatchId === null || batch === undefined) return [];
+            // An import can be undone once, as a whole.
+            const isUndoable = mayUndo && change.action === 'imported' && !batch.isUndone;
+            return [
+              {
+                ...occurred,
+                recordId: null,
+                recordTitle: null,
+                importBatchId,
+                importedCount: batch.recordCount,
+                isUndoable,
+              },
             ];
           }
           const recordTitle = titles.get(recordId);
           if (recordTitle === undefined) return [];
-          // Omniva's change can be undone once; the user's own undo of it cannot be.
-          const isUndoable =
-            mayUndo &&
-            change.action !== 'undone' &&
-            change.automaticChangeId !== null &&
-            notUndone.has(change.automaticChangeId);
-          return [{ ...change, recordId, recordTitle, occurredAt: occurred, isUndoable }];
+          return [
+            {
+              ...occurred,
+              recordId,
+              recordTitle,
+              importBatchId: null,
+              importedCount: null,
+              isUndoable: isAutomaticChangeUndoable(change, mayUndo, notUndone),
+            },
+          ];
         }),
       };
     });
   }
+}
+
+/** Omniva's change can be undone once; the user's own undo of it cannot be. */
+function isAutomaticChangeUndoable(
+  { action, automaticChangeId }: WorkspaceTimelineEntry,
+  mayUndo: boolean,
+  notUndone: ReadonlySet<string>,
+): boolean {
+  return (
+    mayUndo && action !== 'undone' && automaticChangeId !== null && notUndone.has(automaticChangeId)
+  );
 }

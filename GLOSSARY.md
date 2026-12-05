@@ -344,6 +344,10 @@ _Avoid_: Audit log, feed, history (history is a record's own changes)
 A change Omniva makes to a record on its own, such as an auto-roll or an expiry, shown on the Activity Timeline as "by Omniva". The user can undo it; once undone, Omniva does not make it again for that occurrence.
 _Avoid_: System change, automation
 
+**Import batch**:
+The records one spreadsheet import created, kept together so the import is a single entry on the Activity Timeline and can be undone as a whole. Undoing removes the batch's records, and is refused once any of them has been changed, linked or given a file, so the user's later work is never lost silently.
+_Avoid_: Import job, bulk import
+
 **Security log**:
 A user's record of sign-ins, devices, exports and sharing changes, visible only to that user.
 _Avoid_: Audit log, activity log

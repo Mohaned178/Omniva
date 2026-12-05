@@ -56,13 +56,7 @@ function TimelineRow({ entry }: { readonly entry: TimelineEntry }) {
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-1">
       <span>
-        {t(`action.${entry.action}`)}{' '}
-        {/* A deleted record leaves nothing to name or open (ADR 0004). */}
-        {entry.recordId !== null ? (
-          <Link href={recordPath(entry.recordId)} className="underline">
-            {entry.recordTitle}
-          </Link>
-        ) : null}{' '}
+        {t(`action.${entry.action}`)} <EntrySubject entry={entry} />{' '}
         {t(`by.${actorOf(entry.actorUserId, session?.user.id)}`)}
       </span>
       <span className="text-muted-foreground text-sm">
@@ -83,6 +77,23 @@ function TimelineRow({ entry }: { readonly entry: TimelineEntry }) {
       {undo.isError ? <span role="alert">{t('undoFailed')}</span> : null}
     </li>
   );
+}
+
+/** What the entry is of: a record to open, an import's size, or, for a Deletion, nothing. */
+function EntrySubject({ entry }: { readonly entry: TimelineEntry }) {
+  const t = useTranslations('activity');
+  if (entry.recordId !== null) {
+    return (
+      <Link href={recordPath(entry.recordId)} className="underline">
+        {entry.recordTitle}
+      </Link>
+    );
+  }
+  if (entry.importBatchId !== null) {
+    return t('importedCount', { count: entry.importedCount ?? 0 });
+  }
+  // A deleted record leaves nothing to name or open (ADR 0004).
+  return null;
 }
 
 function actorOf(actorUserId: string | null, currentUserId: string | undefined) {

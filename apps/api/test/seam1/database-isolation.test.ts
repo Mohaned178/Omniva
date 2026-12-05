@@ -284,6 +284,43 @@ describe('PostgreSQL row-level security, with the application gate bypassed', ()
     await expect(intrusion).rejects.toThrow(/row-level security/);
   });
 
+  it('shows a transaction only its own workspace’s import batches, and refuses to plant one in another’s', async () => {
+    const batch = (workspaceId: string, idempotencyKey: string) => ({
+      workspaceId,
+      typeKey: 'vehicle',
+      idempotencyKey,
+      recordCount: 1,
+      skippedCount: 0,
+      importedAt: new Date(),
+    });
+    const made = async (workspaceId: string, recordId: string) =>
+      scoped.$scopedTransaction({ workspaceId }, async (tx) => {
+        const { id } = await tx.importBatch.create({
+          data: batch(workspaceId, `rls-${workspaceId}`),
+          select: { id: true },
+        });
+        await tx.importBatchRecord.create({
+          data: { importBatchId: id, workspaceId, recordId },
+        });
+      });
+    await made(mine.id, myCarId);
+    await made(theirs.id, theirCarId);
+
+    const visible = await scoped.$scopedTransaction({ workspaceId: mine.id }, async (tx) => ({
+      batches: await tx.importBatch.findMany({ select: { workspaceId: true } }),
+      records: await tx.importBatchRecord.findMany({ select: { workspaceId: true } }),
+    }));
+    const intrusion = scoped.$scopedTransaction({ workspaceId: mine.id }, (tx) =>
+      tx.importBatch.create({ data: batch(theirs.id, `rls-planted-${theirs.id}`) }),
+    );
+
+    expect(visible).toEqual({
+      batches: [{ workspaceId: mine.id }],
+      records: [{ workspaceId: mine.id }],
+    });
+    await expect(intrusion).rejects.toThrow(/row-level security/);
+  });
+
   it('shows nothing to a query that names no workspace', async () => {
     const [records, members, workspaces, storedFiles] = await Promise.all([
       unscoped.record.count(),

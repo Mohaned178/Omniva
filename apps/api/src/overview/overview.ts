@@ -144,9 +144,9 @@ export class OverviewOfWorkspace {
     );
     // The Overview points at records; a Deletion's entry names none.
     return changes.flatMap(({ recordId, action, actorUserId, occurredAt }) => {
-      if (recordId === null) return [];
-      const recordTitle = titles.get(recordId);
-      if (recordTitle === undefined) return [];
+      // An import, or a Deletion, is not one record's change, so it is not among those shown here.
+      const recordTitle = recordId === null ? undefined : titles.get(recordId);
+      if (recordId === null || recordTitle === undefined) return [];
       return [
         {
           recordId,
