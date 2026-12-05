@@ -70,6 +70,38 @@ export class RecordChanges {
     access: WorkspaceAccess,
     request: CreateRecordRequest,
   ): Promise<RecordView> {
+    const { record, fields } = await this.insert(transaction, access, request);
+    const view = toRecordView(record, fields);
+    await this.noteChange(transaction, access, view, record, 'created');
+    return view;
+  }
+
+  /**
+   * Creates a record as one of a batch the caller notes as a whole, inside the caller's
+   * transaction: the record's Key dates and change notification are kept as for any new record,
+   * but its Activity Timeline entry is the caller's to write, once for the batch (spec L136).
+   */
+  async createInBatch(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    request: CreateRecordRequest,
+  ): Promise<string> {
+    const { record, fields } = await this.insert(transaction, access, request);
+    await this.keepKeyDatesInStep(transaction, access, toRecordView(record, fields), record);
+    await this.changeLog.announce(transaction, {
+      workspaceId: access.workspaceId,
+      recordId: record.id,
+      action: 'created',
+      occurredAt: record.updatedAt,
+    });
+    return record.id;
+  }
+
+  private async insert(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    request: CreateRecordRequest,
+  ): Promise<{ readonly record: StoredRecord; readonly fields: RecordView['fields'] }> {
     const type = await this.typeCalled(transaction, access, request.typeKey);
     const fields = validFields(type, request.fields);
     const recurrence = recurrenceForChange({ type, fields, requested: request.recurrence });
@@ -109,9 +141,7 @@ export class RecordChanges {
       },
       select: STORED_RECORD_SELECT,
     });
-    const view = toRecordView(record, fields);
-    await this.noteChange(transaction, access, view, record, 'created');
-    return view;
+    return { record, fields };
   }
 
   /**
@@ -283,6 +313,23 @@ export class RecordChanges {
     action: ActivityAction,
     changes: readonly FieldChange[] = [],
   ): Promise<void> {
+    await this.keepKeyDatesInStep(transaction, access, view, record);
+    await this.changeLog.note(transaction, {
+      workspaceId: access.workspaceId,
+      recordId: record.id,
+      action,
+      actorUserId: access.userId,
+      occurredAt: record.updatedAt,
+      changes,
+    });
+  }
+
+  private async keepKeyDatesInStep(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    view: RecordView,
+    record: StoredRecord,
+  ): Promise<void> {
     await this.keyDates.keepInStepWith(transaction, {
       workspaceId: access.workspaceId,
       recordId: record.id,
@@ -293,14 +340,6 @@ export class RecordChanges {
       isArchived: record.isArchived,
       recurrence: keptRecurrenceOf(record),
       now: record.updatedAt,
-    });
-    await this.changeLog.note(transaction, {
-      workspaceId: access.workspaceId,
-      recordId: record.id,
-      action,
-      actorUserId: access.userId,
-      occurredAt: record.updatedAt,
-      changes,
     });
   }
 

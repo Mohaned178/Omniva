@@ -6,6 +6,7 @@ import { signedEmailEvent } from '../support/email-events.js';
 import { signedInboundEmail } from '../support/inbound-email.js';
 import { MailCatcher } from '../support/mail-catcher.js';
 import type { OmnivaHarness } from '../support/omniva-harness.js';
+import { csvBytes, importedSpreadsheet } from '../support/spreadsheets.js';
 import { SoftwarePasskey } from '../support/software-passkey.js';
 import { TEST_WEB_ORIGIN } from '../support/test-environment.js';
 import { PASSWORD } from '../support/users.js';
@@ -424,6 +425,48 @@ const atVictimsFile =
       ...(body !== undefined && { body: body(file) }),
     };
   };
+
+interface VictimsImport {
+  readonly workspaceId: string;
+  readonly importBatchId: string;
+  /** The title of a record the import made, which no response to anyone else may contain. */
+  readonly title: string;
+  /** Fails when the victim's records, import or timeline are not exactly as they left them. */
+  readonly expectUnharmed: () => Promise<void>;
+}
+
+/** Gives the victim a spreadsheet import, whose record has a title only they know. */
+async function importOf({ user, session }: Victim): Promise<VictimsImport> {
+  const workspaceId = session.personalWorkspace.id;
+  const title = `Victim's imported car ${randomUUID()}`;
+  const batch = await importedSpreadsheet(user, workspaceId, {
+    typeKey: 'vehicle',
+    format: 'csv',
+    bytes: csvBytes([['Name'], [title]]),
+    mapping: { title: 0, fields: {} },
+  });
+  const stateNow = async () => ({
+    records: (
+      await user.api.GET('/v1/workspaces/{workspaceId}/records', {
+        params: { path: { workspaceId } },
+      })
+    ).data,
+    timeline: (
+      await user.api.GET('/v1/workspaces/{workspaceId}/activity', {
+        params: { path: { workspaceId } },
+      })
+    ).data,
+  });
+  const before = await stateNow();
+  return {
+    workspaceId,
+    importBatchId: batch.id,
+    title,
+    expectUnharmed: async () => {
+      expect(await stateNow()).toEqual(before);
+    },
+  };
+}
 
 /** A day no one else's records hold, so finding it in a response gives the victim's away. */
 const VICTIMS_RENEWAL = '2027-03-07';
@@ -1508,6 +1551,41 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
   getActivityTimeline: async (victim) => {
     const { params, secrets } = await vehicleOf(victim);
     return { params: { workspaceId: params.workspaceId }, secrets };
+  },
+
+  // Previewing a file in the victim's workspace must fail, and show nothing of theirs.
+  previewSpreadsheetImport: async (victim) => {
+    const { workspaceId, title, expectUnharmed } = await importOf(victim);
+    return {
+      params: { workspaceId },
+      query: { typeKey: 'vehicle', format: 'csv' },
+      bytes: csvBytes([['Name'], ['Planted car']]),
+      secrets: [title],
+      expectUnharmed,
+    };
+  },
+
+  // Importing into the victim's workspace must fail and plant no record.
+  importSpreadsheet: async (victim) => {
+    const { workspaceId, title, expectUnharmed } = await importOf(victim);
+    return {
+      params: { workspaceId },
+      query: {
+        typeKey: 'vehicle',
+        format: 'csv',
+        mapping: JSON.stringify({ title: 0, fields: {} }),
+        idempotencyKey: randomUUID(),
+      },
+      bytes: csvBytes([['Name'], ['Planted car']]),
+      secrets: [title],
+      expectUnharmed,
+    };
+  },
+
+  // Undoing the victim's import must fail and leave their records where they are.
+  undoSpreadsheetImport: async (victim) => {
+    const { workspaceId, importBatchId, title, expectUnharmed } = await importOf(victim);
+    return { params: { workspaceId, importBatchId }, secrets: [title], expectUnharmed };
   },
 
   getRecord: atVictimsVehicle(),
