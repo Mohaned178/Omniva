@@ -16,7 +16,7 @@ import { APP_HOME_PATH } from '@/lib/routes';
  * Document upload is optional in the first session (spec B25): a file given here waits in the
  * Inbox to be sorted later, so no one is asked for an ID scan before they trust Omniva.
  */
-export function DocumentStep() {
+export function DocumentScreen() {
   const t = useTranslations('firstSession.document');
   const workspaceId = useWorkspaceId();
   const createCapture = useCreateCapture();

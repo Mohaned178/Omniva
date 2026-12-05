@@ -9,20 +9,26 @@ import { useTypes } from '@/components/records/record-queries';
 import { useTypeWording } from '@/components/records/use-type-wording';
 import { Button } from '@/components/ui/button';
 import { ButtonLink } from '@/components/ui/button-link';
+import { FocusedHeading } from '@/components/ui/focused-heading';
 import { FormAlert } from '@/components/ui/form-alert';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
 import { ACTIVITY_PATH, APP_HOME_PATH } from '@/lib/routes';
-import { ImportColumns, LEAVE_OUT } from './import-columns';
+import { ImportColumns } from './import-columns';
 import { ImportProblems } from './import-problems';
 import {
+  IMPORT_FILE_ACCEPT,
   ImportRefused,
+  LEAVE_OUT,
   importFormatOf,
   mappingOf,
   usePreviewImport,
   useRunImport,
 } from './import-queries';
+
+/** The choice in the list of Types before one is chosen. */
+const NO_TYPE_CHOSEN = '';
 
 /** Bringing an existing spreadsheet in as one batch: choose, check, then import (spec B26, L136). */
 export function ImportPage() {
@@ -33,7 +39,7 @@ export function ImportPage() {
   const fileId = useId();
   const preview = usePreviewImport();
   const run = useRunImport();
-  const [typeKey, setTypeKey] = useState('');
+  const [typeKey, setTypeKey] = useState(NO_TYPE_CHOSEN);
   const [file, setFile] = useState<File | undefined>();
   const [isFormatWrong, setIsFormatWrong] = useState(false);
   const [targets, setTargets] = useState<readonly string[]>([]);
@@ -51,26 +57,32 @@ export function ImportPage() {
   const checked = preview.data;
   const batch = run.data;
 
-  async function check(nextTargets?: readonly string[]): Promise<void> {
+  /** Checks the file the first time, with the columns Omniva matches from its headings. */
+  async function checkFile(): Promise<void> {
     if (request === undefined) {
       setIsFormatWrong(file !== undefined);
       return;
     }
     setIsFormatWrong(false);
     setAttemptKey(crypto.randomUUID());
-    const mapping = nextTargets === undefined ? null : mappingOf(nextTargets);
+    const result = await preview.mutateAsync({ request, mapping: null }).catch(() => undefined);
+    if (result === undefined) return;
+    setTargets(result.columns.map(({ suggestedTarget }) => suggestedTarget ?? LEAVE_OUT));
+  }
+
+  /** Checks the file again with the columns the user chose. */
+  async function checkWithColumns(chosen: readonly string[]): Promise<void> {
+    const mapping = mappingOf(chosen);
     // Without a column for the name there is nothing to check yet: the user chooses one first.
-    if (nextTargets !== undefined && mapping === null) return;
-    const result = await preview.mutateAsync({ request, mapping }).catch(() => undefined);
-    if (result !== undefined && nextTargets === undefined) {
-      setTargets(result.columns.map(({ suggestedTarget }) => suggestedTarget ?? LEAVE_OUT));
-    }
+    if (request === undefined || mapping === null) return;
+    setAttemptKey(crypto.randomUUID());
+    await preview.mutateAsync({ request, mapping }).catch(() => undefined);
   }
 
   function changeColumn(columnIndex: number, target: string): void {
     const next = targets.map((current, index) => (index === columnIndex ? target : current));
     setTargets(next);
-    void check(next);
+    void checkWithColumns(next);
   }
 
   async function runImport(): Promise<void> {
@@ -85,14 +97,14 @@ export function ImportPage() {
   return (
     <section className="max-w-xl space-y-8">
       <div className="space-y-2">
-        <h1 className="text-3xl font-semibold">{t('heading')}</h1>
+        <FocusedHeading>{t('heading')}</FocusedHeading>
         <p className="text-muted-foreground">{t('intro')}</p>
       </div>
       <form
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
-          void check();
+          void checkFile();
         }}
         className="space-y-5"
       >
@@ -106,7 +118,7 @@ export function ImportPage() {
               preview.reset();
             }}
           >
-            <option value="">{t('chooseType')}</option>
+            <option value={NO_TYPE_CHOSEN}>{t('chooseType')}</option>
             {importable.map(({ key }) => (
               <option key={key} value={key}>
                 {wording.typeName(key)}
@@ -119,7 +131,7 @@ export function ImportPage() {
           <Input
             id={fileId}
             type="file"
-            accept=".csv,.xlsx"
+            accept={IMPORT_FILE_ACCEPT}
             onChange={(event) => {
               setFile(event.target.files?.[0]);
               setIsFormatWrong(false);
@@ -210,7 +222,7 @@ function Imported({ batch }: { readonly batch: ImportBatch }) {
   const t = useTranslations('spreadsheetImport.done');
   return (
     <section className="max-w-xl space-y-4">
-      <h1 className="text-3xl font-semibold">{t('heading')}</h1>
+      <FocusedHeading>{t('heading')}</FocusedHeading>
       <p role="status">{t('imported', { count: batch.recordCount })}</p>
       {batch.skippedCount > 0 ? (
         <p className="text-muted-foreground">{t('skipped', { count: batch.skippedCount })}</p>

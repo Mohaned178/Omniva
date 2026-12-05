@@ -98,6 +98,78 @@ test.describe('first session', () => {
     await expect(linksSection.getByRole('listitem')).toHaveText([/covers\s*Family car/]);
   });
 
+  // Every question of every Starting point makes a real record, and at least one connection
+  // is offered and made in plain words, whichever way the user came.
+  const ANSWERS: Record<string, readonly { name: string; dateLabel: string }[]> = {
+    'What am I paying for?': [
+      { name: 'Netflix', dateLabel: 'Renews on' },
+      { name: 'Spotify', dateLabel: 'Renews on' },
+      { name: 'Home insurance', dateLabel: 'Renews on' },
+      { name: 'Climbing gym', dateLabel: 'Renews on' },
+      { name: 'Home internet', dateLabel: 'Next bill on' },
+      { name: 'Flat rent', dateLabel: 'Next payment on' },
+    ],
+    'My car / my things': [
+      { name: 'Family car', dateLabel: 'Next inspection due' },
+      { name: 'Car insurance', dateLabel: 'Renews on' },
+      { name: 'Driving licence', dateLabel: 'Expires on' },
+      { name: 'Washing machine', dateLabel: 'Warranty ends on' },
+      { name: 'Laptop', dateLabel: 'Warranty ends on' },
+      { name: 'Contents insurance', dateLabel: 'Renews on' },
+    ],
+    'Getting organized': [
+      { name: 'Passport', dateLabel: 'Expires on' },
+      { name: 'Driving licence', dateLabel: 'Expires on' },
+      { name: 'Family car', dateLabel: 'Next inspection due' },
+      { name: 'Car insurance', dateLabel: 'Renews on' },
+      { name: 'Netflix', dateLabel: 'Renews on' },
+      { name: 'Phone contract', dateLabel: 'Ends on' },
+    ],
+    'Upcoming trip': [
+      { name: 'Lisbon in spring', dateLabel: 'Starts on' },
+      { name: 'Passport', dateLabel: 'Expires on' },
+      { name: 'ID card', dateLabel: 'Expires on' },
+      { name: 'Travel insurance', dateLabel: 'Renews on' },
+      { name: 'Driving licence', dateLabel: 'Expires on' },
+      { name: 'Book the hotel', dateLabel: 'Due on' },
+    ],
+  };
+  for (const [choice, answers] of Object.entries(ANSWERS)) {
+    test(`a new user answers every question and connects something (${choice})`, async ({
+      page,
+    }) => {
+      await signUpAndVerify(page);
+      await page.getByRole('button', { name: 'Continue' }).click();
+      await page.getByRole('button', { name: choice, exact: true }).click();
+
+      let connected: string | undefined;
+      for (const [index, { name, dateLabel }] of answers.entries()) {
+        await expect(page.getByText(`Question ${String(index + 1)} of 6`)).toBeVisible();
+        await page.getByLabel('Name').fill(name);
+        await page.getByLabel(dateLabel).fill(dayFromNow(100 + index));
+        // Omniva asks and the user decides: the first suggestion offered is ticked.
+        const offered = page.getByRole('checkbox');
+        if ((await offered.count()) > 0) {
+          await offered.first().check();
+          connected ??= name;
+        }
+        await page.getByRole('button', { name: 'Save and continue' }).click();
+      }
+      expect(connected).toBeDefined();
+
+      await page.getByRole('link', { name: 'Go to my Overview' }).click();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Overview');
+      await expectNoAccessibilityViolations(page);
+      await page.getByRole('link', { name: 'Recurring', exact: true }).click();
+      await page
+        .getByRole('link', { name: connected ?? '' })
+        .first()
+        .click();
+      const linksSection = page.getByRole('region', { name: 'Links', exact: true });
+      await expect(linksSection.getByRole('listitem')).toHaveText([/covers\s*\S+/]);
+    });
+  }
+
   // Whatever brought them here, the questions are 5–8, each can be skipped, and each has its words.
   for (const choice of [
     'What am I paying for?',

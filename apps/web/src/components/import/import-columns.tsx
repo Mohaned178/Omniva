@@ -5,9 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useTypeWording } from '@/components/records/use-type-wording';
 import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
-
-/** The value of a column's choice that leaves it out of the import. */
-export const LEAVE_OUT = '';
+import { LEAVE_OUT } from './import-queries';
 
 interface ImportColumnsProps {
   readonly type: TypeDefinition;

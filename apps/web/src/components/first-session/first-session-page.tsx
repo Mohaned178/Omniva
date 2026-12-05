@@ -1,75 +1,80 @@
 'use client';
 
 import { useState } from 'react';
-import { DocumentStep } from './document-step';
+import { DocumentScreen } from './document-screen';
 import {
   DEFAULT_STARTING_POINT,
   PROMPTS_BY_STARTING_POINT,
+  type PromptDefinition,
   type StartingPoint,
 } from './first-session-prompts';
-import { PromiseStep } from './promise-step';
-import { PromptStep } from './prompt-step';
-import { StartingPointStep } from './starting-point-step';
+import { PromiseScreen } from './promise-screen';
+import { PromptQuestion } from './prompt-question';
+import { StartingPointScreen } from './starting-point-screen';
 
-type Step =
+type Screen =
   | { readonly kind: 'promise' }
   | { readonly kind: 'startingPoint' }
-  | { readonly kind: 'prompt'; readonly startingPoint: StartingPoint; readonly index: number }
+  | {
+      readonly kind: 'prompt';
+      readonly startingPoint: StartingPoint;
+      readonly index: number;
+      readonly prompt: PromptDefinition;
+    }
   | { readonly kind: 'document' };
+
+/** The screen for a Starting point's Prompt, or the document screen once there are no more. */
+function screenForPrompt(startingPoint: StartingPoint, index: number): Screen {
+  const prompt = PROMPTS_BY_STARTING_POINT[startingPoint][index];
+  return prompt === undefined
+    ? { kind: 'document' }
+    : { kind: 'prompt', startingPoint, index, prompt };
+}
 
 /**
  * A new user's first session (spec B19–B27): the privacy promise, an optional Starting point,
  * a few Prompts, an optional document, then the Overview. It keeps nothing but where the user
- * is: every Prompt answered is already a record, so leaving at any step loses nothing.
+ * is: every Prompt answered is already a record, so leaving at any screen loses nothing.
  */
 export function FirstSessionPage() {
-  const [step, setStep] = useState<Step>({ kind: 'promise' });
+  const [screen, setScreen] = useState<Screen>({ kind: 'promise' });
 
-  switch (step.kind) {
+  switch (screen.kind) {
     case 'promise':
       return (
-        <PromiseStep
+        <PromiseScreen
           onContinue={() => {
-            setStep({ kind: 'startingPoint' });
+            setScreen({ kind: 'startingPoint' });
           }}
         />
       );
     case 'startingPoint':
       return (
-        <StartingPointStep
+        <StartingPointScreen
           onChoose={(startingPoint) => {
-            setStep({ kind: 'prompt', startingPoint, index: 0 });
+            setScreen(screenForPrompt(startingPoint, 0));
           }}
           onSkip={() => {
-            setStep({ kind: 'prompt', startingPoint: DEFAULT_STARTING_POINT, index: 0 });
+            setScreen(screenForPrompt(DEFAULT_STARTING_POINT, 0));
           }}
         />
       );
-    case 'prompt': {
-      const prompts = PROMPTS_BY_STARTING_POINT[step.startingPoint];
-      const prompt = prompts[step.index];
-      if (prompt === undefined) return <DocumentStep />;
-      const next = step.index + 1;
+    case 'prompt':
       return (
-        <PromptStep
-          prompt={prompt}
-          number={next}
-          count={prompts.length}
+        <PromptQuestion
+          prompt={screen.prompt}
+          number={screen.index + 1}
+          count={PROMPTS_BY_STARTING_POINT[screen.startingPoint].length}
           onDone={() => {
-            setStep(
-              next < prompts.length
-                ? { kind: 'prompt', startingPoint: step.startingPoint, index: next }
-                : { kind: 'document' },
-            );
+            setScreen(screenForPrompt(screen.startingPoint, screen.index + 1));
           }}
         />
       );
-    }
     case 'document':
-      return <DocumentStep />;
+      return <DocumentScreen />;
     default: {
-      const unknownStep: never = step;
-      return unknownStep;
+      const unknownScreen: never = screen;
+      return unknownScreen;
     }
   }
 }

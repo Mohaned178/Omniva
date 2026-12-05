@@ -8,7 +8,7 @@ import { APP_HOME_PATH } from '@/lib/routes';
 import { STARTING_POINTS, type StartingPoint } from './first-session-prompts';
 
 /** "What brought you here?": optional, and only decides which Prompts come first (spec B20). */
-export function StartingPointStep({
+export function StartingPointScreen({
   onChoose,
   onSkip,
 }: {

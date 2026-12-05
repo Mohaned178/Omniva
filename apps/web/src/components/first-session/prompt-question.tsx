@@ -5,9 +5,8 @@ import { calendarDateOf, type ImplausibleDate } from '@omniva/domain-rules';
 import { implausibleDatesIn, type TypeDefinition } from '@omniva/schemas';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { ImplausibleDatesWarning } from '@/components/key-dates/implausible-dates-warning';
-import { KeyDateField } from '@/components/key-dates/key-date-field';
 import {
   ConnectionSuggestionFields,
   type ConfirmedLink,
@@ -26,9 +25,10 @@ import { FocusedHeading } from '@/components/ui/focused-heading';
 import { FormAlert } from '@/components/ui/form-alert';
 import { FormField } from '@/components/ui/form-field';
 import type { PromptDefinition } from './first-session-prompts';
+import { KeyDateAnswer } from './key-date-answer';
 import { useSavePromptRecord } from './use-save-prompt-record';
 
-interface PromptStepProps {
+interface PromptQuestionProps {
   readonly prompt: PromptDefinition;
   /** Which Prompt this is, counting from 1, and how many there are. */
   readonly number: number;
@@ -38,12 +38,13 @@ interface PromptStepProps {
 }
 
 /** One question of the First session: what the thing is and the one Key date that matters. */
-export function PromptStep(props: PromptStepProps) {
+export function PromptQuestion(props: PromptQuestionProps) {
   const types = useTypes();
   const type = types.data?.find(({ key }) => key === props.prompt.typeKey);
-  // Types that loaded without the Prompt's Type are as unusable as Types that failed to load.
   if (type === undefined) {
-    return <QueryStatus isError={types.isError || types.data !== undefined} />;
+    // Types that loaded without the Prompt's Type are as unusable as Types that failed to load.
+    const hasLoadedWithoutIt = types.data !== undefined;
+    return <QueryStatus isError={types.isError || hasLoadedWithoutIt} />;
   }
   return <PromptForm key={props.prompt.id} type={type} {...props} />;
 }
@@ -65,18 +66,22 @@ function startingValuesOf(type: TypeDefinition, keyDateField: string): RecordFor
   };
 }
 
+/** Which of the form's messages tells what is wrong with the name. */
+function nameErrorOf(problem: string): 'tooLong' | 'nameRequired' {
+  return problem === 'too_big' ? 'tooLong' : 'nameRequired';
+}
+
 function PromptForm({
   type,
   prompt,
   number,
   count,
   onDone,
-}: PromptStepProps & { readonly type: TypeDefinition }) {
+}: PromptQuestionProps & { readonly type: TypeDefinition }) {
   const t = useTranslations('firstSession.prompt');
   const form = useTranslations('records.form');
   const words = useTranslations('firstSession.prompts');
-  // Prompt ids are data, so their words are looked up by id at run time.
-  const wordsOf = (part: 'question' | 'hint') => words(`${prompt.id}.${part}` as never);
+  const wordsOf = (part: 'question' | 'hint') => words(`${prompt.id}.${part}`);
   const wording = useTypeWording();
   const save = useSavePromptRecord(type);
   const [hasFailed, setHasFailed] = useState(false);
@@ -142,41 +147,14 @@ function PromptForm({
         <FormField
           label={form('name')}
           autoComplete="off"
-          error={
-            errors.title
-              ? errors.title.type === 'too_big'
-                ? form('errors.tooLong')
-                : form('errors.nameRequired')
-              : undefined
-          }
+          error={errors.title ? form(`errors.${nameErrorOf(errors.title.type)}`) : undefined}
           {...register('title')}
         />
-        <Controller
+        <KeyDateAnswer
           control={control}
-          name={`fields.${prompt.keyDateField}`}
-          render={({ field }) => (
-            <Controller
-              control={control}
-              name={`reminders.${prompt.keyDateField}`}
-              render={({ field: reminder }) => (
-                <div className="space-y-2">
-                  <KeyDateField
-                    label={dateLabel}
-                    value={typeof field.value === 'string' ? field.value : ''}
-                    onChange={field.onChange}
-                    onBlur={field.onBlur}
-                    error={errors.fields?.[prompt.keyDateField] ? form('errors.date') : undefined}
-                    reminder={{ daysBefore: reminder.value, onChange: reminder.onChange }}
-                  />
-                  <p aria-live="polite" className="text-muted-foreground text-sm">
-                    {reminder.value === ''
-                      ? t('noReminder')
-                      : t('reminderNote', { days: Number(reminder.value) })}
-                  </p>
-                </div>
-              )}
-            />
-          )}
+          keyDateField={prompt.keyDateField}
+          label={dateLabel}
+          error={errors.fields?.[prompt.keyDateField] ? form('errors.date') : undefined}
         />
         <ConnectionSuggestionFields
           typeKey={type.key}

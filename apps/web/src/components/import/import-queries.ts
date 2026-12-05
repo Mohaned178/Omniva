@@ -1,4 +1,5 @@
 import {
+  IMPORT_FORMATS,
   ImportBatchSchema,
   ImportPreviewSchema,
   TITLE_TARGET,
@@ -21,13 +22,20 @@ export class ImportRefused extends Error {
   }
 }
 
+/** What each kind of spreadsheet's file name ends with: the one list the page and the check share. */
+const FILE_EXTENSIONS: Readonly<Record<ImportFormat, string>> = { csv: '.csv', xlsx: '.xlsx' };
+
+/** The file kinds a file input offers, as its `accept` says them. */
+export const IMPORT_FILE_ACCEPT = Object.values(FILE_EXTENSIONS).join(',');
+
 /** The kind of spreadsheet a file is by its name, or undefined for anything an import cannot read. */
 export function importFormatOf(fileName: string): ImportFormat | undefined {
   const lower = fileName.toLowerCase();
-  if (lower.endsWith('.csv')) return 'csv';
-  if (lower.endsWith('.xlsx')) return 'xlsx';
-  return undefined;
+  return IMPORT_FORMATS.find((format) => lower.endsWith(FILE_EXTENSIONS[format]));
 }
+
+/** The choice for a column that fills nothing in. */
+export const LEAVE_OUT = '';
 
 /** What a spreadsheet's columns fill in, as the API takes it. */
 export function mappingOf(targets: readonly string[]): ImportMapping | null {
@@ -35,7 +43,7 @@ export function mappingOf(targets: readonly string[]): ImportMapping | null {
   if (title < 0) return null;
   const fields = Object.fromEntries(
     targets.flatMap((target, index) =>
-      target === '' || target === TITLE_TARGET ? [] : [[target, index] as const],
+      target === LEAVE_OUT || target === TITLE_TARGET ? [] : [[target, index] as const],
     ),
   );
   return { title, fields };

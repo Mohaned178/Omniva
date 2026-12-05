@@ -10,7 +10,7 @@ import { APP_HOME_PATH, IMPORT_PATH } from '@/lib/routes';
 const PROMISES = ['private', 'noAi', 'shared', 'export'] as const;
 
 /** The first thing a new user sees: the privacy promise, with the ways to skip or import. */
-export function PromiseStep({ onContinue }: { readonly onContinue: () => void }) {
+export function PromiseScreen({ onContinue }: { readonly onContinue: () => void }) {
   const t = useTranslations('firstSession.promise');
   return (
     <section className="max-w-xl space-y-6">
