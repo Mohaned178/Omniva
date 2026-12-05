@@ -48,6 +48,21 @@ export class ActivityTimeline {
     await transaction.activityEntry.create({ data: entry });
   }
 
+  /**
+   * Whether any of these records has a change on the timeline. A link, or a file attached,
+   * is a change, so this also says whether either has happened to the record since it was made.
+   */
+  async hasChangesAmong(
+    transaction: DatabaseTransaction,
+    workspaceId: string,
+    recordIds: readonly string[],
+  ): Promise<boolean> {
+    const changes = await transaction.activityEntry.count({
+      where: { workspaceId, recordId: { in: [...recordIds] } },
+    });
+    return changes > 0;
+  }
+
   /** A record's own changes, oldest first. */
   async entriesFor(
     transaction: DatabaseTransaction,
