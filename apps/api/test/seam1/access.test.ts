@@ -9,7 +9,8 @@ const ANOTHER_SITE = 'https://another-site.example';
  * The only endpoints a visitor may use without a session (spec, D3): signing up and in, and
  * getting back into an account whose password or second factor is lost, which prove the
  * visitor by an emailed link, a pending sign-in or a Passkey instead. And the providers'
- * webhooks, which prove their sender by signature.
+ * webhooks, which prove their sender by signature. And the calendar feed, which proves its reader
+ * by the secret in its link.
  */
 const PUBLIC_OPERATIONS = [
   'getHealth',
@@ -26,6 +27,8 @@ const PUBLIC_OPERATIONS = [
   'cancelSecondFactorResetByLink',
   'receiveEmailEvent',
   'receiveInboundEmail',
+  // A calendar app has no session; the secret in the feed's link is its whole access.
+  'readCalendarFeed',
 ];
 
 describe('access to the API', () => {

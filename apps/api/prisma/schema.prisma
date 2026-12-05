@@ -232,6 +232,8 @@ model Workspace {
   captures           Capture[]
   captureSuggestions CaptureSuggestion[]
   digests            Digest[]
+  calendarFeed       CalendarFeed?
+  fullExports        FullExport[]
 
   @@map("workspace")
 }
@@ -900,4 +902,51 @@ model Digest {
 
   @@unique([workspaceId, dueOn], map: "digest_once")
   @@map("digest")
+}
+
+// ── Portability ───────────────────────────────────────────────────────────────────────────
+
+/// A workspace's Calendar feed (GLOSSARY.md): its secret link and how much its entries say. A
+/// workspace with no row has no feed, which is how it starts; turning the feed off deletes the
+/// row, so the link stops working at once.
+model CalendarFeed {
+  workspaceId     String   @id @map("workspace_id")
+  /// The secret in the link: 32 random bytes as base64url, the whole of its security.
+  token           String   @unique
+  /// Whether entries carry their record's title; otherwise they say only what kind of date it is.
+  showsFullTitles Boolean  @default(false) @map("shows_full_titles")
+  createdAt       DateTime @map("created_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@map("calendar_feed")
+}
+
+enum FullExportStatus {
+  preparing
+  ready
+
+  @@map("full_export_status")
+}
+
+/// A Full export (GLOSSARY.md). The ZIP waits in object storage under `objectKey`, chosen when
+/// the row is made so a retried job overwrites it; `removedAt` says the worker has taken it away.
+model FullExport {
+  id          String           @id @default(uuid())
+  workspaceId String           @map("workspace_id")
+  /// The user who asked, after Re-authentication.
+  requestedBy String           @map("requested_by")
+  status      FullExportStatus
+  requestedAt DateTime         @map("requested_at")
+  readyAt     DateTime?        @map("ready_at")
+  /// Until when the ZIP can be downloaded; set once it is ready.
+  expiresAt   DateTime?        @map("expires_at")
+  objectKey   String           @unique @map("object_key")
+  sizeBytes   Int?             @map("size_bytes")
+  removedAt   DateTime?        @map("removed_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, requestedAt])
+  @@map("full_export")
 }

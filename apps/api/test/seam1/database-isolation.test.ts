@@ -517,6 +517,149 @@ describe('PostgreSQL row-level security, with the application gate bypassed', ()
     });
   });
 
+  describe('the calendar feed and the full exports', () => {
+    const MADE_AT = new Date('2027-03-01T09:00:00Z');
+    let myToken: string;
+    let theirToken: string;
+    let theirExportId: string;
+
+    async function feedOf(workspaceId: string): Promise<string> {
+      const token = randomUUID().replaceAll('-', '');
+      await scoped.$scopedTransaction({ workspaceId }, (tx) =>
+        tx.calendarFeed.create({ data: { workspaceId, token, createdAt: MADE_AT } }),
+      );
+      return token;
+    }
+
+    async function exportOf(workspaceId: string, userId: string): Promise<string> {
+      const made = await scoped.$scopedTransaction({ workspaceId }, (tx) =>
+        tx.fullExport.create({
+          data: {
+            workspaceId,
+            requestedBy: userId,
+            status: 'ready',
+            requestedAt: MADE_AT,
+            expiresAt: MADE_AT,
+            objectKey: `workspaces/${workspaceId}/${randomUUID()}`,
+          },
+          select: { id: true },
+        }),
+      );
+      return made.id;
+    }
+
+    beforeAll(async () => {
+      myToken = await feedOf(mine.id);
+      theirToken = await feedOf(theirs.id);
+      await exportOf(mine.id, myUserId);
+      theirExportId = await exportOf(theirs.id, theirUserId);
+    });
+
+    it('shows a transaction scoped to one workspace only its own feed and exports', async () => {
+      const visible = await scoped.$scopedTransaction({ workspaceId: mine.id }, async (tx) => ({
+        feeds: (await tx.calendarFeed.findMany({ select: { token: true } })).map((f) => f.token),
+        exports: (await tx.fullExport.findMany({ select: { workspaceId: true } })).map(
+          (e) => e.workspaceId,
+        ),
+      }));
+
+      expect(visible).toEqual({ feeds: [myToken], exports: [mine.id] });
+    });
+
+    it('refuses a feed or an export planted in another workspace', async () => {
+      const feed = scoped.$scopedTransaction({ workspaceId: mine.id }, (tx) =>
+        tx.calendarFeed.create({
+          data: { workspaceId: theirs.id, token: randomUUID(), createdAt: MADE_AT },
+        }),
+      );
+      const exported = scoped.$scopedTransaction({ workspaceId: mine.id }, (tx) =>
+        tx.fullExport.create({
+          data: {
+            workspaceId: theirs.id,
+            requestedBy: myUserId,
+            status: 'preparing',
+            requestedAt: MADE_AT,
+            objectKey: randomUUID(),
+          },
+        }),
+      );
+
+      await expect(feed).rejects.toThrow(/row-level security/);
+      await expect(exported).rejects.toThrow(/row-level security/);
+    });
+
+    it('lets the feed lookup find a feed by its secret and see nothing else (ADR 0021)', async () => {
+      const visible = await scoped.$scopedTransaction(
+        { task: 'calendar-feed.find' },
+        async (tx) => ({
+          found: (
+            await tx.calendarFeed.findUnique({
+              where: { token: theirToken },
+              select: { workspaceId: true },
+            })
+          )?.workspaceId,
+          records: await tx.record.count(),
+          exports: await tx.fullExport.count(),
+          members: await tx.member.count(),
+        }),
+      );
+
+      expect(visible).toEqual({ found: theirs.id, records: 0, exports: 0, members: 0 });
+    });
+
+    it('lets the feed lookup change nothing', async () => {
+      const changed = await scoped.$scopedTransaction(
+        { task: 'calendar-feed.find' },
+        async (tx) => ({
+          updated: (
+            await tx.calendarFeed.updateMany({
+              where: { token: theirToken },
+              data: { showsFullTitles: true },
+            })
+          ).count,
+          deleted: (await tx.calendarFeed.deleteMany({ where: { token: theirToken } })).count,
+        }),
+      );
+      const planting = scoped.$scopedTransaction({ task: 'calendar-feed.find' }, (tx) =>
+        tx.calendarFeed.create({
+          data: { workspaceId: theirs.id, token: randomUUID(), createdAt: MADE_AT },
+        }),
+      );
+
+      expect(changed).toEqual({ updated: 0, deleted: 0 });
+      await expect(planting).rejects.toThrow(/row-level security/);
+      const still = await scoped.$scopedTransaction({ workspaceId: theirs.id }, (tx) =>
+        tx.calendarFeed.findUnique({
+          where: { token: theirToken },
+          select: { showsFullTitles: true },
+        }),
+      );
+      expect(still).toEqual({ showsFullTitles: false });
+    });
+
+    it('lets the export sweep see every workspace’s exports and nothing else, and change nothing', async () => {
+      const result = await scoped.$scopedTransaction(
+        { task: 'full-exports.find-expired' },
+        async (tx) => ({
+          exports: await tx.fullExport.count({
+            where: { workspaceId: { in: [mine.id, theirs.id] } },
+          }),
+          feeds: await tx.calendarFeed.count(),
+          records: await tx.record.count(),
+          updated: (
+            await tx.fullExport.updateMany({
+              where: { id: theirExportId },
+              data: { removedAt: MADE_AT },
+            })
+          ).count,
+          deleted: (await tx.fullExport.deleteMany({ where: { id: theirExportId } })).count,
+        }),
+      );
+
+      expect(result).toEqual({ exports: 2, feeds: 0, records: 0, updated: 0, deleted: 0 });
+    });
+  });
+
   it('lets Omniva’s check for passed dates see the Key dates of every workspace, and nothing else (ADR 0021)', async () => {
     const records = [mySubscriptionId, theirSubscriptionId];
     const visible = await scoped.$scopedTransaction(

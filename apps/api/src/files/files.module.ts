@@ -3,6 +3,7 @@ import { RecordsModule } from '../records/records.module.js';
 import { AttachedFiles } from './attached-files.js';
 import { CaptureFiles } from './capture-files.js';
 import { DocumentPacks } from './document-packs.js';
+import { ExportedFiles } from './exported-files.js';
 import { FileAttachments } from './file-attachments.js';
 import { FileLibrary } from './file-library.js';
 import { FileLinks } from './file-links.js';
@@ -19,6 +20,7 @@ import { FilesController } from './files.controller.js';
     AttachedFiles,
     CaptureFiles,
     DocumentPacks,
+    ExportedFiles,
     FileAttachments,
     FileLibrary,
     FileLinks,
@@ -26,6 +28,6 @@ import { FilesController } from './files.controller.js';
     FileUploads,
     InboundFiles,
   ],
-  exports: [AttachedFiles, CaptureFiles, InboundFiles],
+  exports: [AttachedFiles, CaptureFiles, ExportedFiles, InboundFiles],
 })
 export class FilesModule {}

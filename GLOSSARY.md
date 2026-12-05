@@ -118,6 +118,14 @@ _Avoid_: Folder, filter, collection
 The available stored files of one record and of the Documents linked to it, downloaded together as one ZIP: a claim pack from an Item, a trip pack from a Plan, which also holds the files of the Events that are part of it.
 _Avoid_: Bundle, export
 
+**Full export**:
+Everything a user has in a workspace, taken out as one ZIP: a complete JSON file Omniva can read back in, a CSV for each Type, every available stored file and a README. It is prepared in the background, needs Re-authentication, is announced in the Security log and by email, and can be downloaded only for a limited time. Records deleted before it was made are not in it.
+_Avoid_: Backup, dump, data download
+
+**Calendar feed**:
+A read-only list of a workspace's Key dates and Events that the user's own calendar app subscribes to by a secret link. It is off by default; Omniva says in plain words what leaves it when it is on. Titles are generic unless the user chooses full titles, and turning the feed off or making a new link makes the old link stop working at once.
+_Avoid_: Sync, calendar sharing, subscription (a Subscription is a Type)
+
 **Identity document**:
 A Document that identifies a person and usually expires, such as a passport, ID card or driving licence. Its home module is Documents & Files.
 

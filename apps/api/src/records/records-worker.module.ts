@@ -9,6 +9,7 @@ import { ConnectionSuggestionRules } from './links/connection-suggestion-rules.j
 import { UnconnectedRecords } from './links/unconnected-records.js';
 import { KeyDateReader } from './key-dates/key-date-reader.js';
 import { PassedKeyDates } from './key-dates/passed-key-dates.js';
+import { RecordExport } from './record-export.js';
 import { RecordChangeLog } from './record-change-log.js';
 import { RecordViews } from './record-views.js';
 import { SensitiveFields } from './sensitive-fields.js';
@@ -31,6 +32,7 @@ import { RecordNames } from './record-names.js';
     RecordChangeDispatcher,
     RecordChangeLog,
     RecordChangeSubscribers,
+    RecordExport,
     RecordNames,
     RecordViews,
     SensitiveFields,
@@ -42,6 +44,7 @@ import { RecordNames } from './record-names.js';
     KeyDateReader,
     PassedKeyDates,
     RecordChangeSubscribers,
+    RecordExport,
     RecordNames,
     UnconnectedRecords,
   ],

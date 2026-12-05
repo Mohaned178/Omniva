@@ -8,6 +8,7 @@ import { HealthProbeWorkerModule } from './health/health-probe-worker.module.js'
 import { IdentityWorkerModule } from './identity/identity-worker.module.js';
 import type { AppConfig } from './platform/config/app-config.js';
 import { PlatformModule } from './platform/platform.module.js';
+import { PortabilityWorkerModule } from './portability/portability-worker.module.js';
 import { RecordsWorkerModule } from './records/records-worker.module.js';
 import { RemindersWorkerModule } from './reminders/reminders-worker.module.js';
 
@@ -28,6 +29,7 @@ export class WorkerModule {
         DigestWorkerModule,
         AutomationWorkerModule,
         FinanceWorkerModule,
+        PortabilityWorkerModule,
       ],
     };
   }

@@ -420,3 +420,37 @@ export {
   type LatestDigest,
   type UpdateDigestSettingsRequest,
 } from './digest/digest.js';
+export {
+  CalendarFeedSettingsSchema,
+  CalendarFeedTitlesSchema,
+  CalendarFeedTokenSchema,
+  UpdateCalendarFeedRequestSchema,
+  type CalendarFeedSettings,
+  type CalendarFeedTitles,
+  type UpdateCalendarFeedRequest,
+} from './portability/calendar-feed.js';
+export {
+  FullExportContentQuerySchema,
+  FullExportIdSchema,
+  FullExportListSchema,
+  FullExportSchema,
+  FullExportStatusSchema,
+  RequestFullExportSchema,
+  type FullExport,
+  type FullExportContentQuery,
+  type FullExportList,
+  type FullExportStatus,
+  type RequestFullExport,
+} from './portability/full-export.js';
+export {
+  ExportedCaptureSchema,
+  ExportedFileSchema,
+  ExportedLinkSchema,
+  FULL_EXPORT_FORMAT,
+  FULL_EXPORT_FORMAT_VERSION,
+  FullExportDocumentSchema,
+  type ExportedCapture,
+  type ExportedFile,
+  type ExportedLink,
+  type FullExportDocument,
+} from './portability/full-export-document.js';

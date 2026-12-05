@@ -6,6 +6,8 @@ export { dayNumberOf } from './calendar/day-number.js';
 export { dayOfIso } from './calendar/day-of-iso.js';
 export { daysTodayCanBe, type DaysOnEarth } from './calendar/days-today-can-be.js';
 export { isoDayOf } from './calendar/iso-day-of.js';
+export { csvOf, type CsvCell } from './portability/csv-of.js';
+export { icalendarFeed, type FeedEntry, type ICalendarFeed } from './calendar/icalendar-feed.js';
 export { ATTENTION_LOOKAHEAD_DAYS, ATTENTION_LOOKBACK_DAYS } from './key-dates/attention-window.js';
 export { collectKeyDates, type CollectedKeyDate } from './key-dates/collect-key-dates.js';
 export {
