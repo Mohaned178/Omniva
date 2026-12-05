@@ -1,7 +1,7 @@
 import { Injectable, type OnApplicationBootstrap } from '@nestjs/common';
 import { JobQueue } from '../../platform/jobs/job-queue.js';
 import { FileStorage } from '../../platform/storage/file-storage.js';
-import { workspaceObjectPrefix } from '../new-object-key.js';
+import { workspaceObjectPrefix } from '../workspace-object-prefix.js';
 import {
   FILE_REMOVAL_QUEUE,
   FileRemovalJobSchema,

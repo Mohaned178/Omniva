@@ -1,9 +1,5 @@
 import { randomUUID } from 'node:crypto';
-
-/** Where every object of the workspace's is kept in object storage, so all can go at once. */
-export function workspaceObjectPrefix(workspaceId: string): string {
-  return `workspaces/${workspaceId}/`;
-}
+import { workspaceObjectPrefix } from './workspace-object-prefix.js';
 
 /**
  * A new, random key for a file's bytes in object storage. It is never derived from the file's

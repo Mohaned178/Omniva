@@ -202,7 +202,7 @@ export class RecordLinks {
    * Removes every link of the record inside the caller's transaction, as its Deletion does
    * (GLOSSARY.md): the records at the other ends stay, each noting the unlinking.
    */
-  async removeAllOfIn(
+  async removeEveryLinkOfIn(
     transaction: DatabaseTransaction,
     access: WorkspaceAccess,
     recordId: string,

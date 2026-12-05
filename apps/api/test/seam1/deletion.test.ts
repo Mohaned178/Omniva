@@ -156,30 +156,45 @@ describe('real deletion', () => {
     return photo;
   }
 
-  /** Asks for a full export, waits for it and opens it, every entry as text. */
-  async function exportedText({ visitor, workspaceId }: Member): Promise<string> {
-    const requested = await visitor.raw('POST', '/v1/workspaces/{workspaceId}/exports', {
-      params: { workspaceId },
+  /** Asks for a full export and waits until it is ready. */
+  async function readyExport(member: Member): Promise<string> {
+    const requested = await member.visitor.raw('POST', '/v1/workspaces/{workspaceId}/exports', {
+      params: { workspaceId: member.workspaceId },
       body: { password: PASSWORD },
     });
     const { id: exportId } = (await requested.json()) as FullExport;
     const deadline = Date.now() + EXPORT_TIMEOUT_MS;
     for (;;) {
-      const { data } = await visitor.api.GET('/v1/workspaces/{workspaceId}/exports/{exportId}', {
-        params: { path: { workspaceId, exportId } },
-      });
-      if (data?.status === 'ready') break;
+      if ((await exportStatus(member, exportId)) === 'ready') return exportId;
       if (Date.now() > deadline) throw new Error('The export was not made in time');
       await sleep(POLL_MS);
     }
+  }
+
+  async function exportStatus({ visitor, workspaceId }: Member, exportId: string) {
+    const { data } = await visitor.api.GET('/v1/workspaces/{workspaceId}/exports/{exportId}', {
+      params: { path: { workspaceId, exportId } },
+    });
+    return data?.status;
+  }
+
+  /** Opens a ready full export, every entry as text. */
+  async function textOfExport({ visitor, workspaceId }: Member, exportId: string) {
     const { data: link } = await visitor.api.GET(
       '/v1/workspaces/{workspaceId}/exports/{exportId}/download-link',
       { params: { path: { workspaceId, exportId } } },
     );
-    const zip = unzipSync(new Uint8Array(await (await visitor.follow(link?.url ?? '')).arrayBuffer()));
+    const zip = unzipSync(
+      new Uint8Array(await (await visitor.follow(link?.url ?? '')).arrayBuffer()),
+    );
     return Object.values(zip)
       .map((entry) => new TextDecoder().decode(entry))
       .join('\n');
+  }
+
+  /** Asks for a full export, waits for it and opens it, every entry as text. */
+  async function exportedText(member: Member): Promise<string> {
+    return textOfExport(member, await readyExport(member));
   }
 
   async function calendarFeedText({ visitor, workspaceId }: Member): Promise<string> {
@@ -304,6 +319,24 @@ describe('real deletion', () => {
       expect(exported).toContain('Car insurance');
       expect(exported).not.toContain(secret);
       expect(exported).not.toContain(car);
+    });
+
+    it('ends at once every full export made before it, which still holds the record', async () => {
+      const member = await newMember();
+      const secret = `Hidden car ${randomUUID()}`;
+      const car = await create(member, 'vehicle', secret);
+      const exportedBefore = await readyExport(member);
+      expect(await textOfExport(member, exportedBefore)).toContain(secret);
+
+      await deletedAfterSeeingLinks(member, car);
+
+      expect(await exportStatus(member, exportedBefore)).toBe('expired');
+      const link = await member.visitor.raw(
+        'GET',
+        '/v1/workspaces/{workspaceId}/exports/{exportId}/download-link',
+        { params: { workspaceId: member.workspaceId, exportId: exportedBefore } },
+      );
+      expect(link.status).toBe(410);
     });
 
     it('takes along the Capture it was sorted from, so its text is gone too', async () => {

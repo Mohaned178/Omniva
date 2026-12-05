@@ -9,8 +9,9 @@ export interface DeletedRecord {
 
 /**
  * What another module does about a record of its own being deleted, inside the Deletion's
- * transaction and while the record is still there, such as Files queueing the record's stored
- * bytes for removal. It is saved with the Deletion or not at all.
+ * transaction and while the record is still there: Files queues the record's stored bytes for
+ * removal, and Portability ends the full exports that still hold it. It is saved with the
+ * Deletion or not at all.
  */
 export type RecordDeletionStep = (
   transaction: DatabaseTransaction,
@@ -19,8 +20,9 @@ export type RecordDeletionStep = (
 
 /**
  * Every module's part in a record's Deletion (GLOSSARY.md). Modules that keep something of a
- * record outside the database register their step at start-up, so Records core never needs to
- * know them (CODING_STANDARDS §3); what is in the database goes with the record's row.
+ * record outside its row, or made from it, register their step at start-up, so Records core never
+ * needs to know them, and they need not be imported by it (CODING_STANDARDS §2, §3); what is in
+ * the database of the record alone goes with its row.
  */
 @Injectable()
 export class RecordDeletionSteps {
@@ -30,7 +32,7 @@ export class RecordDeletionSteps {
     this.steps.push(step);
   }
 
-  async takeIn(transaction: DatabaseTransaction, record: DeletedRecord): Promise<void> {
+  async runAllIn(transaction: DatabaseTransaction, record: DeletedRecord): Promise<void> {
     for (const step of this.steps) await step(transaction, record);
   }
 }

@@ -18,7 +18,7 @@ import { changedRecordOf, isUnchanged } from './changed-record.js';
 import { fieldChangesOf } from './record-field-changes.js';
 import { LifecycleChangeRefused } from './errors/lifecycle-change-refused.js';
 import { MeCannotBeArchived } from './errors/me-cannot-be-archived.js';
-import { isMe } from './me-record.js';
+import { isMe } from './is-me.js';
 import { UnknownType } from './errors/unknown-type.js';
 import { assertPlausibleDates } from './key-dates/plausible-dates.js';
 import { KeyDateCollection } from './key-dates/key-date-collection.js';

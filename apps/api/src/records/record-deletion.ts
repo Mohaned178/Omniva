@@ -9,17 +9,18 @@ import { MeCannotBeDeleted } from './errors/me-cannot-be-deleted.js';
 import { RecordNotFound } from './errors/record-not-found.js';
 import { RecordLinks } from './links/record-links.js';
 import { lockRecord } from './lock-record.js';
-import { isMe } from './me-record.js';
+import { isMe } from './is-me.js';
 import { RecordChangeLog } from './record-change-log.js';
 import { RecordDeletionSteps } from './record-deletion-steps.js';
 
 /**
  * A member deleting a record for good (GLOSSARY.md, Deletion; spec C36, C37; ADR 0004), in
  * one transaction: its links go once the user has seen every one of them, while the records at
- * their other ends stay; other modules take their part (Files queues its bytes for removal);
- * the timeline keeps only that a record was deleted; and the record's row goes, taking with it
- * everything in the database that is of it alone. What derives from records, such as search,
- * exports and the calendar feed, is read from them, so it no longer has it (ADR 0008).
+ * their other ends stay; other modules take their part (Files queues its bytes for removal,
+ * Portability ends the exports made before); the timeline keeps only that a record was deleted;
+ * and the record's row goes, taking with it everything in the database that is of it alone.
+ * What derives from records, such as search, new exports and the calendar feed, is read from
+ * them, so it no longer has it (ADR 0008).
  */
 @Injectable()
 export class RecordDeletion {
@@ -44,8 +45,8 @@ export class RecordDeletion {
       }
       if (await isMe(transaction, recordId)) throw new MeCannotBeDeleted('Me cannot be deleted.');
       await this.assertLinksShown(transaction, access, recordId, shownLinkIds);
-      await this.links.removeAllOfIn(transaction, access, recordId);
-      await this.steps.takeIn(transaction, { workspaceId, recordId });
+      await this.links.removeEveryLinkOfIn(transaction, access, recordId);
+      await this.steps.runAllIn(transaction, { workspaceId, recordId });
       await this.changeLog.noteDeletion(transaction, {
         workspaceId,
         recordId,
@@ -65,8 +66,7 @@ export class RecordDeletion {
   ): Promise<void> {
     const { links } = await this.links.listIn(transaction, access, recordId);
     const shown = new Set(shownLinkIds);
-    const isEveryLinkShown =
-      links.length === shown.size && links.every(({ id }) => shown.has(id));
+    const isEveryLinkShown = links.length === shown.size && links.every(({ id }) => shown.has(id));
     if (!isEveryLinkShown) {
       throw new LinksChangedSinceShown('The record’s links have changed. Look at them again.');
     }
