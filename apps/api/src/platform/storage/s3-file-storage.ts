@@ -2,8 +2,10 @@ import {
   BucketAlreadyOwnedByYou,
   CreateBucketCommand,
   DeleteObjectCommand,
+  DeleteObjectsCommand,
   GetObjectCommand,
   HeadBucketCommand,
+  ListObjectsV2Command,
   PutObjectCommand,
   S3Client,
   S3ServiceException,
@@ -59,6 +61,23 @@ export class S3FileStorage extends FileStorage implements OnModuleInit {
 
   async remove(key: string): Promise<void> {
     await this.client.send(new DeleteObjectCommand({ Bucket: this.settings.bucket, Key: key }));
+  }
+
+  /** Lists a page of the prefix's objects at a time and deletes it, until none are left. */
+  async removeAllUnder(prefix: string): Promise<void> {
+    const Bucket = this.settings.bucket;
+    for (;;) {
+      const { Contents = [] } = await this.client.send(
+        new ListObjectsV2Command({ Bucket, Prefix: prefix }),
+      );
+      const keys = Contents.flatMap(({ Key }) => (Key === undefined ? [] : [{ Key }]));
+      if (keys.length === 0) return;
+      const { Errors = [] } = await this.client.send(
+        new DeleteObjectsCommand({ Bucket, Delete: { Objects: keys, Quiet: true } }),
+      );
+      // Listing the same objects again would never end; the job is retried instead.
+      if (Errors.length > 0) throw new Error(`${String(Errors.length)} objects were not removed.`);
+    }
   }
 }
 

@@ -140,9 +140,11 @@ export class OverviewOfWorkspace {
     const titles = await this.summaries.titlesOf(
       transaction,
       workspaceId,
-      changes.map(({ recordId }) => recordId),
+      changes.flatMap(({ recordId }) => recordId ?? []),
     );
+    // The Overview points at records; a Deletion's entry names none.
     return changes.flatMap(({ recordId, action, actorUserId, occurredAt }) => {
+      if (recordId === null) return [];
       const recordTitle = titles.get(recordId);
       if (recordTitle === undefined) return [];
       return [

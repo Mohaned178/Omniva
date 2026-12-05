@@ -15,6 +15,8 @@ import { ConnectionSuggestions } from './links/connection-suggestions.js';
 import { LinksController } from './links/links.controller.js';
 import { RecordLinks } from './links/record-links.js';
 import { RecordChanges } from './record-changes.js';
+import { RecordDeletion } from './record-deletion.js';
+import { RecordDeletionSteps } from './record-deletion-steps.js';
 import { RecordFileAttachments } from './record-file-attachments.js';
 import { RecordLibrary } from './record-library.js';
 import { RecordLookup } from './record-lookup.js';
@@ -46,6 +48,8 @@ import { WorkspaceTypes } from './workspace-types.js';
     RecordChangeAnnouncer,
     RecordChangeLog,
     RecordChanges,
+    RecordDeletion,
+    RecordDeletionSteps,
     RecordFileAttachments,
     RecordLibrary,
     RecordLinks,
@@ -68,6 +72,7 @@ import { WorkspaceTypes } from './workspace-types.js';
     MoneyRecords,
     PersonRecords,
     RecordChanges,
+    RecordDeletionSteps,
     RecordFileAttachments,
     RecordLibrary,
     RecordLinks,

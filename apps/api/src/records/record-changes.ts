@@ -18,6 +18,7 @@ import { changedRecordOf, isUnchanged } from './changed-record.js';
 import { fieldChangesOf } from './record-field-changes.js';
 import { LifecycleChangeRefused } from './errors/lifecycle-change-refused.js';
 import { MeCannotBeArchived } from './errors/me-cannot-be-archived.js';
+import { isMe } from './me-record.js';
 import { UnknownType } from './errors/unknown-type.js';
 import { assertPlausibleDates } from './key-dates/plausible-dates.js';
 import { KeyDateCollection } from './key-dates/key-date-collection.js';
@@ -263,11 +264,7 @@ export class RecordChanges {
 
   /** Me is a member's own Person record; it cannot be put away. */
   private async assertNotMe(transaction: DatabaseTransaction, recordId: string): Promise<void> {
-    const member = await transaction.member.findFirst({
-      where: { personRecordId: recordId },
-      select: { id: true },
-    });
-    if (member) throw new MeCannotBeArchived('Me cannot be archived.');
+    if (await isMe(transaction, recordId)) throw new MeCannotBeArchived('Me cannot be archived.');
   }
 
   /**

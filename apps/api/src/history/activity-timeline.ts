@@ -22,6 +22,15 @@ export interface TimelineChange {
   readonly changes?: readonly FieldChange[];
 }
 
+/** A record's Deletion, to note on the timeline. */
+export interface TimelineDeletion {
+  readonly workspaceId: string;
+  readonly recordId: string;
+  /** The user who deleted it: only ever a user, never Omniva. */
+  readonly actorUserId: string;
+  readonly occurredAt: Date;
+}
+
 /**
  * History's interface to the Activity Timeline (GLOSSARY.md). Every method works inside the
  * caller's workspace-scoped transaction, so an entry is saved with the change it describes or
@@ -32,6 +41,18 @@ export class ActivityTimeline {
   async note(transaction: DatabaseTransaction, change: TimelineChange): Promise<void> {
     const { changes = [], ...entry } = change;
     await transaction.activityEntry.create({ data: { ...entry, changes: [...changes] } });
+  }
+
+  /**
+   * Notes a record's Deletion (ADR 0004): the record's own entries go, and one entry is left
+   * that names no record and says only that one was deleted, by whom and when.
+   */
+  async noteDeletion(transaction: DatabaseTransaction, deletion: TimelineDeletion): Promise<void> {
+    const { recordId, ...entry } = deletion;
+    await transaction.activityEntry.deleteMany({
+      where: { workspaceId: deletion.workspaceId, recordId },
+    });
+    await transaction.activityEntry.create({ data: { ...entry, action: 'deleted' } });
   }
 
   /** A record's own changes, oldest first. */
@@ -59,14 +80,14 @@ export class ActivityTimeline {
     }));
   }
 
-  /** The workspace's latest changes to records still there, newest first. */
+  /** The workspace's latest changes to records still there and its Deletions, newest first. */
   async page(
     transaction: DatabaseTransaction,
     workspaceId: string,
     limit: number,
   ): Promise<readonly WorkspaceTimelineEntry[]> {
     const entries = await transaction.activityEntry.findMany({
-      where: { workspaceId, recordId: { not: null } },
+      where: { workspaceId, OR: [{ recordId: { not: null } }, { action: 'deleted' }] },
       orderBy: [{ occurredAt: 'desc' }, { recordedAt: 'desc' }],
       take: limit,
       select: {
@@ -78,16 +99,17 @@ export class ActivityTimeline {
         automaticChangeId: true,
       },
     });
-    return entries.flatMap(({ recordId, ...entry }) =>
-      recordId === null ? [] : [{ ...entry, recordId }],
-    );
+    return entries;
   }
 }
 
-/** An entry of the workspace's timeline, as History knows it: no title, which is Records'. */
+/**
+ * An entry of the workspace's timeline, as History knows it: no title, which is Records'. A
+ * Deletion's entry names no record.
+ */
 export interface WorkspaceTimelineEntry {
   readonly id: string;
-  readonly recordId: string;
+  readonly recordId: string | null;
   readonly action: ActivityAction;
   readonly actorUserId: string | null;
   readonly occurredAt: Date;

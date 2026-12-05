@@ -1052,7 +1052,8 @@
         "undone": "change undone",
         "linked": "linked",
         "unlinked": "link removed",
-        "file_attached": "file attached"
+        "file_attached": "file attached",
+        "deleted": "deleted"
       }
     }
   },
@@ -1080,7 +1081,8 @@
       "undone": "Change undone for",
       "linked": "Linked",
       "unlinked": "Link removed",
-      "file_attached": "File attached to"
+      "file_attached": "File attached to",
+      "deleted": "A record was deleted"
     }
   },
   "calendar": {

@@ -57,9 +57,12 @@ function TimelineRow({ entry }: { readonly entry: TimelineEntry }) {
     <li className="flex flex-wrap items-center gap-x-3 gap-y-1">
       <span>
         {t(`action.${entry.action}`)}{' '}
-        <Link href={recordPath(entry.recordId)} className="underline">
-          {entry.recordTitle}
-        </Link>{' '}
+        {/* A deleted record leaves nothing to name or open (ADR 0004). */}
+        {entry.recordId !== null ? (
+          <Link href={recordPath(entry.recordId)} className="underline">
+            {entry.recordTitle}
+          </Link>
+        ) : null}{' '}
         {t(`by.${actorOf(entry.actorUserId, session?.user.id)}`)}
       </span>
       <span className="text-muted-foreground text-sm">
@@ -68,7 +71,7 @@ function TimelineRow({ entry }: { readonly entry: TimelineEntry }) {
       {entry.isUndoable && automaticChangeId !== null ? (
         <Button
           variant="outline"
-          aria-label={t('undoLabel', { title: entry.recordTitle })}
+          aria-label={t('undoLabel', { title: entry.recordTitle ?? '' })}
           disabled={undo.isPending}
           onClick={() => {
             undo.mutate(automaticChangeId);

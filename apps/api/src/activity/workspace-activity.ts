@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { isRoleAtLeast } from '@omniva/domain-rules';
-import type { WorkspaceActivity } from '@omniva/schemas';
+import type { TimelineEntry, WorkspaceActivity } from '@omniva/schemas';
 import { AutomaticChangeLog } from '../automation/automatic-change-log.js';
 import { UNDO_MINIMUM_ROLE } from '../automation/undo-minimum-role.js';
 import { ActivityTimeline } from '../history/activity-timeline.js';
@@ -27,7 +27,7 @@ export class WorkspaceActivityView {
       const titles = await this.summaries.titlesOf(
         transaction,
         access.workspaceId,
-        changes.map(({ recordId }) => recordId),
+        changes.flatMap(({ recordId }) => recordId ?? []),
       );
       const notUndone = await this.automaticChanges.notUndoneAmong(
         transaction,
@@ -36,7 +36,14 @@ export class WorkspaceActivityView {
       );
       const mayUndo = isRoleAtLeast(access.role, UNDO_MINIMUM_ROLE);
       return {
-        entries: changes.flatMap(({ occurredAt, recordId, ...change }) => {
+        entries: changes.flatMap(({ occurredAt, recordId, ...change }): TimelineEntry[] => {
+          const occurred = occurredAt.toISOString();
+          // A Deletion's entry names no record, and nothing of it is left to show (ADR 0004).
+          if (recordId === null) {
+            return [
+              { ...change, recordId, recordTitle: null, occurredAt: occurred, isUndoable: false },
+            ];
+          }
           const recordTitle = titles.get(recordId);
           if (recordTitle === undefined) return [];
           // Omniva's change can be undone once; the user's own undo of it cannot be.
@@ -45,9 +52,7 @@ export class WorkspaceActivityView {
             change.action !== 'undone' &&
             change.automaticChangeId !== null &&
             notUndone.has(change.automaticChangeId);
-          return [
-            { ...change, recordId, recordTitle, occurredAt: occurredAt.toISOString(), isUndoable },
-          ];
+          return [{ ...change, recordId, recordTitle, occurredAt: occurred, isUndoable }];
         }),
       };
     });

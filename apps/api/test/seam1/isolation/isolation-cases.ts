@@ -940,6 +940,20 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
 
   getCurrentSession: () => Promise.resolve({}),
 
+  // User deletion deletes only the caller, with their own password: the victim, their sign-in
+  // and their records stay.
+  deleteUser: async (victim, omniva) => {
+    const { params, secrets, expectUnharmed } = await vehicleOf(victim);
+    return {
+      body: { password: PASSWORD },
+      secrets: [...secrets, params.recordId],
+      expectUnharmed: async () => {
+        await passwordStillWorks(victim, omniva)();
+        await expectUnharmed();
+      },
+    };
+  },
+
   // Signing in, and getting back in, never reaches the victim's account without their secrets.
   completeSignInWithSecondFactor: (victim) =>
     Promise.resolve({
@@ -1515,6 +1529,8 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
   updateRecord: atVictimsVehicle({ title: 'Renamed by an intruder' }),
   archiveRecord: atVictimsVehicle(),
   unarchiveRecord: atVictimsVehicle(),
+  // Deleting the victim's record, its links seen or not, must fail and leave it as it was.
+  deleteRecord: atVictimsVehicle({ shownLinkIds: [] }),
 
   // What the victim holds, searched by a word only they know, is never found by anyone else.
   search: async (victim) => {

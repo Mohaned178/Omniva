@@ -198,6 +198,27 @@ export class RecordLinks {
     });
   }
 
+  /**
+   * Removes every link of the record inside the caller's transaction, as its Deletion does
+   * (GLOSSARY.md): the records at the other ends stay, each noting the unlinking.
+   */
+  async removeAllOfIn(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    recordId: string,
+  ): Promise<void> {
+    const links = await transaction.link.findMany({
+      where: {
+        workspaceId: access.workspaceId,
+        OR: [{ fromRecordId: recordId }, { toRecordId: recordId }],
+      },
+      select: LINK_SELECT,
+    });
+    await transaction.link.deleteMany({ where: { id: { in: links.map(({ id }) => id) } } });
+    const others = links.map((link) => (link.fromRecordId === recordId ? link.to : link.from));
+    await this.noteOn(transaction, access, 'unlinked', others);
+  }
+
   /** Notes the change on both records' timelines, inside the change's own transaction. */
   private async note(
     transaction: DatabaseTransaction,
@@ -205,8 +226,17 @@ export class RecordLinks {
     action: 'linked' | 'unlinked',
     link: StoredLink,
   ): Promise<void> {
+    await this.noteOn(transaction, access, action, [link.from, link.to]);
+  }
+
+  private async noteOn(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    action: 'linked' | 'unlinked',
+    records: readonly { readonly id: string }[],
+  ): Promise<void> {
     const occurredAt = this.clock.now();
-    for (const { id: recordId } of [link.from, link.to]) {
+    for (const { id: recordId } of records) {
       await this.changeLog.note(transaction, {
         workspaceId: access.workspaceId,
         recordId,

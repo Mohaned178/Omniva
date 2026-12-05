@@ -23,8 +23,9 @@ export const TimelineEntrySchema = z
   .object({
     id: z.string(),
     action: z.enum(ACTIVITY_ACTIONS),
-    recordId: z.string(),
-    recordTitle: z.string(),
+    /** The record changed; null once it is deleted, when the entry says only that a record was. */
+    recordId: z.string().nullable(),
+    recordTitle: z.string().nullable(),
     /** The user who made the change; null when Omniva made it ("by Omniva"). */
     actorUserId: z.string().nullable(),
     occurredAt: z.iso.datetime(),
