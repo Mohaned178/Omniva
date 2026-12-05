@@ -319,12 +319,12 @@ export class OmnivaHarness {
     const worker = await this.newWorker(undefined);
     return {
       remindersChecked: () => remindersCheckedIn(worker),
-      stop: () => worker.close(),
+      stop: () => stopAtOnce(worker),
     };
   }
 
   async stopWorker(): Promise<void> {
-    await this.worker?.close();
+    if (this.worker) await stopAtOnce(this.worker);
     this.worker = undefined;
   }
 
@@ -348,6 +348,30 @@ export class OmnivaHarness {
     await worker.init();
     return worker;
   }
+}
+
+/** A check the worker repeats on a timer; stopping it waits for the one in progress. */
+interface TimedCheck {
+  onModuleDestroy(): Promise<void>;
+}
+
+const TIMED_CHECKS: readonly Type<TimedCheck>[] = [
+  ReminderDueCheck,
+  DigestDueCheck,
+  FullExportSweep,
+  PassedDateCheck,
+];
+
+/**
+ * Stops a worker as its process ending would: every timed check is told to stop at once, before
+ * any is waited for. Closing alone stops them module by module, so one check could start again,
+ * and send, while the worker waited for another to finish.
+ */
+async function stopAtOnce(worker: TestingModule): Promise<void> {
+  await Promise.all(
+    TIMED_CHECKS.map((check) => worker.get(check, { strict: false }).onModuleDestroy()),
+  );
+  await worker.close();
 }
 
 async function remindersCheckedIn(worker: TestingModule): Promise<void> {
