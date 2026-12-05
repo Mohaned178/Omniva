@@ -1,0 +1,237 @@
+import { expect, test } from '@playwright/test';
+import { expectNoAccessibilityViolations } from './support/accessibility';
+import { signUpAndVerify } from './support/session';
+
+const MILLISECONDS_PER_DAY = 86_400_000;
+
+/** A calendar date this many days from now, so a date is always ahead whenever this runs. */
+function dayFromNow(days: number): string {
+  return new Date(Date.now() + days * MILLISECONDS_PER_DAY).toISOString().slice(0, 10);
+}
+
+/** A real one-pixel PNG. */
+const PNG_BYTES = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==',
+  'base64',
+);
+
+test.describe('first session', () => {
+  test('a new user goes from sign-up to an Overview with real dates and a working connection', async ({
+    page,
+  }) => {
+    await signUpAndVerify(page);
+
+    // The privacy promise comes before anything can be entered.
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Before you add anything');
+    await expect(page.getByText('We never sell your data or show you ads.')).toBeVisible();
+    await expect(page.getByLabel('Name')).toHaveCount(0);
+    await expectNoAccessibilityViolations(page);
+    await page.getByRole('button', { name: 'Continue' }).click();
+
+    // What brought them here is optional and decides which questions come first.
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('What brought you here?');
+    await expect(page.getByRole('button', { name: 'What am I paying for?' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Getting organized' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Upcoming trip' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Skip this question' })).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+    await page.getByRole('button', { name: 'My car / my things' }).click();
+
+    // Each question asks for one thing and the one date that matters, and says what reminder
+    // Omniva will set, which can be changed.
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('What car do you drive?');
+    await expect(page.getByText('Question 1 of 6')).toBeVisible();
+    await page.getByLabel('Name').fill('Family car');
+    await page.getByLabel('Next inspection due').fill(dayFromNow(60));
+    await expect(page.getByLabel('Remind me')).toHaveValue('30');
+    await expect(page.getByText('Omniva will remind you 30 days before')).toBeVisible();
+    await page.getByLabel('Remind me').selectOption({ label: '14 days before' });
+    await expect(page.getByText('Omniva will remind you 14 days before')).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+    await page.getByRole('button', { name: 'Save and continue' }).click();
+
+    // The insurance asks in plain words whether it is for the car just added.
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Who insures it?');
+    await expect(page.getByText('Question 2 of 6')).toBeVisible();
+    await page.getByLabel('Name').fill('Car insurance');
+    await page.getByLabel('Renews on').fill(dayFromNow(120));
+    await expect(page.getByText('Is this insurance for your car?')).toBeVisible();
+    // Omniva suggests; the user decides, so nothing is ticked beforehand.
+    await expect(page.getByRole('checkbox', { name: /Family car/ })).not.toBeChecked();
+    await page.getByRole('checkbox', { name: /Family car/ }).check();
+    await expectNoAccessibilityViolations(page);
+    await page.getByRole('button', { name: 'Save and continue' }).click();
+
+    // Any question can be skipped, and one that is skipped makes nothing.
+    for (const number of [3, 4, 5, 6]) {
+      await expect(page.getByText(`Question ${String(number)} of 6`)).toBeVisible();
+      await page.getByRole('button', { name: 'Skip this one' }).click();
+    }
+
+    // A document is optional, and goes to the Inbox when given.
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Add a document?');
+    await page.getByLabel('Choose a photo or file').setInputFiles({
+      name: 'insurance-card.png',
+      mimeType: 'image/png',
+      buffer: PNG_BYTES,
+    });
+    await expect(page.getByRole('status').filter({ hasText: 'insurance-card.png' })).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+    await page.getByRole('link', { name: 'Go to my Overview' }).click();
+
+    // The Overview shows real dates, and only the areas that were used.
+    await expect(page).toHaveURL(/\/app$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Overview');
+    const areas = page.getByRole('region', { name: 'Your areas' });
+    await expect(areas.getByRole('heading', { name: 'Assets & Possessions' })).toBeVisible();
+    await expect(areas.getByRole('heading', { name: 'Subscriptions & Services' })).toBeVisible();
+    await expect(areas).toContainText('Next: Family car, Next inspection due');
+    await expect(areas.getByRole('heading', { name: 'Travel & Experiences' })).toHaveCount(0);
+    await expect(areas.getByRole('heading', { name: 'Home Management' })).toHaveCount(0);
+    await expectNoAccessibilityViolations(page);
+
+    // The connection the user confirmed is there on the policy's page.
+    await areas.getByRole('link', { name: 'Subscriptions & Services' }).click();
+    // The policy is listed with the records and again among the important dates.
+    await page.getByRole('link', { name: 'Car insurance' }).first().click();
+    const linksSection = page.getByRole('region', { name: 'Links', exact: true });
+    await expect(linksSection.getByRole('listitem')).toHaveText([/covers\s*Family car/]);
+  });
+
+  // Every question of every Starting point makes a real record, and at least one connection
+  // is offered and made in plain words, whichever way the user came.
+  const ANSWERS: Record<string, readonly { name: string; dateLabel: string }[]> = {
+    'What am I paying for?': [
+      { name: 'Netflix', dateLabel: 'Renews on' },
+      { name: 'Spotify', dateLabel: 'Renews on' },
+      { name: 'Home insurance', dateLabel: 'Renews on' },
+      { name: 'Climbing gym', dateLabel: 'Renews on' },
+      { name: 'Home internet', dateLabel: 'Next bill on' },
+      { name: 'Flat rent', dateLabel: 'Next payment on' },
+    ],
+    'My car / my things': [
+      { name: 'Family car', dateLabel: 'Next inspection due' },
+      { name: 'Car insurance', dateLabel: 'Renews on' },
+      { name: 'Driving licence', dateLabel: 'Expires on' },
+      { name: 'Washing machine', dateLabel: 'Warranty ends on' },
+      { name: 'Laptop', dateLabel: 'Warranty ends on' },
+      { name: 'Contents insurance', dateLabel: 'Renews on' },
+    ],
+    'Getting organized': [
+      { name: 'Passport', dateLabel: 'Expires on' },
+      { name: 'Driving licence', dateLabel: 'Expires on' },
+      { name: 'Family car', dateLabel: 'Next inspection due' },
+      { name: 'Car insurance', dateLabel: 'Renews on' },
+      { name: 'Netflix', dateLabel: 'Renews on' },
+      { name: 'Phone contract', dateLabel: 'Ends on' },
+    ],
+    'Upcoming trip': [
+      { name: 'Lisbon in spring', dateLabel: 'Starts on' },
+      { name: 'Passport', dateLabel: 'Expires on' },
+      { name: 'ID card', dateLabel: 'Expires on' },
+      { name: 'Travel insurance', dateLabel: 'Renews on' },
+      { name: 'Driving licence', dateLabel: 'Expires on' },
+      { name: 'Book the hotel', dateLabel: 'Due on' },
+    ],
+  };
+  for (const [choice, answers] of Object.entries(ANSWERS)) {
+    test(`a new user answers every question and connects something (${choice})`, async ({
+      page,
+    }) => {
+      await signUpAndVerify(page);
+      await page.getByRole('button', { name: 'Continue' }).click();
+      await page.getByRole('button', { name: choice, exact: true }).click();
+
+      let connected: string | undefined;
+      for (const [index, { name, dateLabel }] of answers.entries()) {
+        await expect(page.getByText(`Question ${String(index + 1)} of 6`)).toBeVisible();
+        await page.getByLabel('Name').fill(name);
+        await page.getByLabel(dateLabel).fill(dayFromNow(100 + index));
+        // Omniva asks and the user decides: the first suggestion offered is ticked.
+        const offered = page.getByRole('checkbox');
+        if ((await offered.count()) > 0) {
+          await offered.first().check();
+          connected ??= name;
+        }
+        await page.getByRole('button', { name: 'Save and continue' }).click();
+      }
+      expect(connected).toBeDefined();
+
+      await page.getByRole('link', { name: 'Go to my Overview' }).click();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Overview');
+      await expectNoAccessibilityViolations(page);
+      await page.getByRole('link', { name: 'Recurring', exact: true }).click();
+      await page
+        .getByRole('link', { name: connected ?? '' })
+        .first()
+        .click();
+      const linksSection = page.getByRole('region', { name: 'Links', exact: true });
+      await expect(linksSection.getByRole('listitem')).toHaveText([/covers\s*\S+/]);
+    });
+  }
+
+  // Whatever brought them here, the questions are 5–8, each can be skipped, and each has its words.
+  for (const choice of [
+    'What am I paying for?',
+    'My car / my things',
+    'Getting organized',
+    'Upcoming trip',
+    undefined,
+  ]) {
+    test(`a new user can skip every question and the document (${choice ?? 'no starting point'})`, async ({
+      page,
+    }) => {
+      await signUpAndVerify(page);
+      await page.getByRole('button', { name: 'Continue' }).click();
+      await page.getByRole('button', { name: choice ?? 'Skip this question', exact: true }).click();
+
+      // With no starting point, the questions are those for getting organized.
+      await expect(page.getByText('Question 1 of 6')).toBeVisible();
+      for (let number = 1; number <= 6; number += 1) {
+        await expect(page.getByText(`Question ${String(number)} of 6`)).toBeVisible();
+        await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(/firstSession./);
+        await page.getByRole('button', { name: 'Skip this one' }).click();
+      }
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Add a document?');
+      await page.getByRole('link', { name: 'Go to my Overview' }).click();
+
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Overview');
+      await expect(
+        page.getByText('Add your first record and its area will appear here.'),
+      ).toBeVisible();
+      // Nothing was made, so the first session is still on offer.
+      await page.getByRole('link', { name: 'Start the first session' }).click();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Before you add anything');
+    });
+  }
+
+  test('a new user with a spreadsheet imports it instead of retyping it', async ({ page }) => {
+    await signUpAndVerify(page);
+    await page.getByRole('link', { name: 'I already have a spreadsheet' }).click();
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Import a spreadsheet');
+    await page.getByLabel('What is in it?').selectOption({ label: 'Subscription' });
+    await page.getByLabel('Spreadsheet file').setInputFiles({
+      name: 'subscriptions.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(
+        `Name,Renews on\nNetflix,${dayFromNow(40)}\nSpotify,${dayFromNow(70)}\nBroken,not a date\n`,
+      ),
+    });
+    await page.getByRole('button', { name: 'Check the file' }).click();
+
+    // The columns are matched from their headings, and the user sees what would happen.
+    await expect(page.getByLabel('Column “Name” fills')).toHaveValue('title');
+    await expect(page.getByLabel('Column “Renews on” fills')).toHaveValue('renewsOn');
+    await expect(page.getByText('2 of 3 rows are ready to import.')).toBeVisible();
+    await expect(page.getByText('Row 4: Renews on is not a date')).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+    await page.getByRole('button', { name: 'Import 2 rows' }).click();
+
+    await expect(page.getByRole('status').filter({ hasText: 'Imported 2 records' })).toBeVisible();
+    await page.getByRole('link', { name: 'Go to my Overview' }).click();
+    const areas = page.getByRole('region', { name: 'Your areas' });
+    await expect(areas.getByRole('heading', { name: 'Subscriptions & Services' })).toBeVisible();
+    await expect(areas).toContainText('2 records');
+  });
+});

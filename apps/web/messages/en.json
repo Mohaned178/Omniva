@@ -1036,7 +1036,8 @@
       "hideShort": "Hide",
       "showShort": "Show",
       "hiddenHeading": "Hidden areas",
-      "failed": "That didn’t work. Try again in a moment."
+      "failed": "That didn’t work. Try again in a moment.",
+      "startFirstSession": "Start the first session"
     },
     "recent": {
       "heading": "Recent changes",
@@ -1570,6 +1571,182 @@
     "entryRequirements": {
       "destination": "Omniva doesn’t state entry requirements, which change. Check the official requirements for {destination} before you travel.",
       "anywhere": "Omniva doesn’t state entry requirements, which change. Check the official requirements for where you’re going before you travel."
+    }
+  },
+  "firstSession": {
+    "title": "Get started",
+    "promise": {
+      "heading": "Before you add anything",
+      "intro": "Here is how Omniva treats what you put in it.",
+      "items": {
+        "private": "Your records are yours. We never sell your data or show you ads.",
+        "noAi": "We never use your data to train AI models.",
+        "shared": "Nothing is shared unless you share it.",
+        "export": "You can export everything, anytime."
+      },
+      "continue": "Continue",
+      "import": "I already have a spreadsheet",
+      "skip": "Skip setup"
+    },
+    "startingPoint": {
+      "heading": "What brought you here?",
+      "hint": "Choose one, or skip. It only decides which questions come first.",
+      "choices": {
+        "payingFor": "What am I paying for?",
+        "carAndThings": "My car / my things",
+        "gettingOrganized": "Getting organized",
+        "trip": "Upcoming trip"
+      },
+      "skip": "Skip this question",
+      "finishLater": "Finish later"
+    },
+    "prompt": {
+      "progress": "Question {number} of {count}",
+      "save": "Save and continue",
+      "skip": "Skip this one",
+      "continue": "Continue",
+      "reminderNote": "{days, plural, =0 {Omniva will remind you on the day.} one {Omniva will remind you 1 day before.} other {Omniva will remind you # days before.}} You can change this.",
+      "noReminder": "Omniva will not remind you about this date.",
+      "unmadeLinks": "Your answer is saved, but a connection could not be made. You can add it later from the record’s page."
+    },
+    "prompts": {
+      "streamingService": {
+        "question": "Which streaming service do you pay for?",
+        "hint": "Its name and the day it renews."
+      },
+      "anotherSubscription": {
+        "question": "Is there another subscription you pay for?",
+        "hint": "Music, storage, software, a magazine: its name and the day it renews."
+      },
+      "insurance": {
+        "question": "Do you have an insurance policy?",
+        "hint": "Its name and the day it renews."
+      },
+      "gymOrClub": {
+        "question": "Are you a member of a gym or club?",
+        "hint": "Its name and the day your membership renews."
+      },
+      "phoneOrInternet": {
+        "question": "What do you pay for your phone or internet?",
+        "hint": "The provider and the day of your next bill."
+      },
+      "rentOrMortgage": {
+        "question": "Do you pay rent or a mortgage?",
+        "hint": "A name for it and the day of your next payment."
+      },
+      "car": {
+        "question": "What car do you drive?",
+        "hint": "Its name, and when its next inspection is due."
+      },
+      "carInsurance": {
+        "question": "Who insures it?",
+        "hint": "The policy’s name and the day it renews."
+      },
+      "drivingLicence": {
+        "question": "When does your driving licence expire?",
+        "hint": "A name for it and its expiry date."
+      },
+      "appliance": {
+        "question": "Is there an appliance still under warranty?",
+        "hint": "What it is and the day its warranty ends."
+      },
+      "electronics": {
+        "question": "Is there a gadget still under warranty?",
+        "hint": "A phone, a laptop, a television: what it is and the day its warranty ends."
+      },
+      "homeInsurance": {
+        "question": "Do you have home insurance?",
+        "hint": "The policy’s name and the day it renews."
+      },
+      "passport": {
+        "question": "When does your passport expire?",
+        "hint": "A name for it and its expiry date."
+      },
+      "contract": {
+        "question": "Is there a contract that ends or renews?",
+        "hint": "What it is and the day it ends."
+      },
+      "tripItself": {
+        "question": "Where are you going?",
+        "hint": "The trip’s name and the day it starts."
+      },
+      "idCard": {
+        "question": "When does your ID card expire?",
+        "hint": "A name for it and its expiry date."
+      },
+      "travelInsurance": {
+        "question": "Do you have travel insurance?",
+        "hint": "The policy’s name and the day it renews."
+      },
+      "beforeYouGo": {
+        "question": "Is there something to do before you go?",
+        "hint": "A visa, a booking, a vaccination: what it is and the day it is due."
+      },
+      "subscription": {
+        "question": "Is there a subscription you pay for?",
+        "hint": "Its name and the day it renews."
+      }
+    },
+    "document": {
+      "heading": "Add a document?",
+      "hint": "This is optional. A photo or file goes to your Inbox, and you can sort it into a record later.",
+      "choose": "Choose a photo or file",
+      "uploading": "Adding it to your Inbox…",
+      "added": "Added to your Inbox: {name}",
+      "finish": "Go to my Overview",
+      "errors": {
+        "tooLarge": "That file is too large.",
+        "failed": "That didn’t work. Try again."
+      }
+    }
+  },
+  "spreadsheetImport": {
+    "heading": "Import a spreadsheet",
+    "intro": "Bring in what you already keep in a spreadsheet. You see what would happen before anything is saved, and you can undo the import as a whole.",
+    "type": "What is in it?",
+    "chooseType": "Choose a kind of record",
+    "file": "Spreadsheet file",
+    "fileHint": "A CSV or Excel (.xlsx) file, with the headings in its first row.",
+    "check": "Check the file",
+    "checking": "Checking…",
+    "needsName": "Choose which column holds each record’s name.",
+    "summary": "{ready} of {total} rows are ready to import.",
+    "import": "{count, plural, one {Import # row} other {Import # rows}}",
+    "importing": "Importing…",
+    "errors": {
+      "format": "Use a CSV or Excel (.xlsx) file.",
+      "tooLarge": "That file is too large to import.",
+      "unreadable": "That file could not be read as a spreadsheet of that kind, or it has no row that can be imported.",
+      "failed": "That didn’t work. Try again."
+    },
+    "columns": {
+      "heading": "What each column fills in",
+      "hint": "Omniva matched the headings it recognised. Change any of them.",
+      "title": "Name",
+      "leaveOut": "Leave this column out",
+      "fills": "Column “{heading}” fills"
+    },
+    "problems": {
+      "heading": "Rows that will be skipped",
+      "hint": "Fix these in your spreadsheet and check it again, or import the rest.",
+      "row": "Row {row}: {part} {problem}",
+      "name": "Name",
+      "kinds": {
+        "missing": "is missing",
+        "too_long": "is too long",
+        "not_a_number": "is not a number",
+        "not_a_date": "is not a date",
+        "looks_like_a_typo": "looks like a typo",
+        "invalid": "is not valid"
+      }
+    },
+    "done": {
+      "heading": "Import done",
+      "imported": "{count, plural, one {Imported # record} other {Imported # records}}",
+      "skipped": "{count, plural, one {# row was skipped.} other {# rows were skipped.}}",
+      "undoHint": "Changed your mind? You can undo the whole import on the",
+      "activity": "Activity page.",
+      "overview": "Go to my Overview"
     }
   }
 }

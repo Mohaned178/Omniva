@@ -16,6 +16,7 @@ export const linkKeys = {
   suggestions: (workspaceId: string, typeKey: string) =>
     ['connection-suggestions', workspaceId, typeKey] as const,
   records: (workspaceId: string) => ['links', workspaceId, 'records'] as const,
+  allSuggestions: (workspaceId: string) => ['connection-suggestions', workspaceId] as const,
 };
 
 /** Every link of a record, seen from its side. */

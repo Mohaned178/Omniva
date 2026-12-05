@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { FocusedHeading } from '@/components/ui/focused-heading';
 import { api } from '@/lib/api';
-import { SIGN_IN_PATH } from '@/lib/routes';
+import { FIRST_SESSION_PATH, SIGN_IN_PATH } from '@/lib/routes';
 import { useEnterApp } from './use-enter-app';
 
 /**
@@ -16,7 +16,8 @@ import { useEnterApp } from './use-enter-app';
 export function EmailVerification() {
   const t = useTranslations('auth.verifyEmail');
   const token = useSearchParams().get('token') ?? '';
-  const enterApp = useEnterApp();
+  // Verifying is how a new user first enters the app, so it opens their first session.
+  const enterApp = useEnterApp(FIRST_SESSION_PATH);
   const [hasFailed, setHasFailed] = useState(false);
   const hasStarted = useRef(false);
 

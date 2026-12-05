@@ -9,6 +9,12 @@ export const SIGN_IN_PATH = '/sign-in';
 /** The calendar of Events and Key dates. */
 export const CALENDAR_PATH = '/app/calendar';
 
+/** The first session: a new user's guided first visit, ending on the Overview. */
+export const FIRST_SESSION_PATH = '/app/welcome';
+
+/** Bringing a spreadsheet in as records, as one batch that can be undone. */
+export const IMPORT_PATH = '/app/import';
+
 /** The Activity Timeline of changes in the workspace. */
 export const ACTIVITY_PATH = '/app/activity';
 

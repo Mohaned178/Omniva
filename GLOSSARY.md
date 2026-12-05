@@ -449,3 +449,17 @@ _Avoid_: Using it for users, logins or subscriptions to Omniva
 **Managed profile**:
 A Person whose records are managed by a user on their behalf, such as a child, without that person having access.
 _Avoid_: Dependant account, child account, sub-user
+
+## First session
+
+**First session**:
+A new user's guided first visit: the privacy promise, an optional Starting point, a few Prompts, and a landing on the Overview with real dates. Every step can be skipped, and nothing is saved before the user confirms it.
+_Avoid_: Onboarding, setup wizard, tutorial
+
+**Starting point**:
+The optional answer to "What brought you here?" (What am I paying for?, My car / my things, Getting organized, Upcoming trip) that decides which Prompts the First session shows. It is never required and is not kept on the user.
+_Avoid_: Trigger, persona, goal
+
+**Prompt**:
+One short question in the First session that asks only what a thing is and the one Key date that matters for it, and makes a record of the Type when answered. A Prompt can be skipped.
+_Avoid_: Step, form, quiz question

@@ -6,7 +6,7 @@ import { verificationLinkFor } from './support/mail';
 const PASSWORD = 'correct horse battery staple';
 
 test.describe('signing up', () => {
-  test('a visitor signs up, verifies their email and lands in the app, then signs out and back in', async ({
+  test('a visitor signs up, verifies their email and starts in the first session, then signs out and back in', async ({
     page,
   }) => {
     const email = `${randomUUID()}@example.test`;
@@ -21,6 +21,9 @@ test.describe('signing up', () => {
     await expectNoAccessibilityViolations(page);
 
     await page.goto(await verificationLinkFor(email));
+    // A new user's first visit is the first session; it can be skipped at once.
+    await expect(page).toHaveURL(/\/app\/welcome$/);
+    await page.getByRole('link', { name: 'Skip setup' }).click();
     await expect(page).toHaveURL(/\/app$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Overview');
     await expect(page.getByText(email)).toBeVisible();
