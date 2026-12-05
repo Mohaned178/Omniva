@@ -17,6 +17,8 @@ export const ACTIVITY_ACTIONS = [
   'file_attached',
   'imported',
   'import_undone',
+  /** The user deleted a record; the entry keeps nothing of it but that fact (ADR 0004). */
+  'deleted',
 ] as const;
 export type ActivityAction = (typeof ACTIVITY_ACTIONS)[number];
 

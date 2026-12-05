@@ -480,6 +480,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/user/deletion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Delete the signed-in user with everything of theirs, shredding their workspace’s key, and sign every Device out */
+        post: operations["deleteUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/health": {
         parameters: {
             query?: never;
@@ -578,6 +595,23 @@ export interface paths {
         put?: never;
         /** Bring an archived record back into use */
         post: operations["unarchiveRecord"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/records/{recordId}/deletion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Delete a record for good, once its links have been shown: they go with it, the records at their other ends stay, and its history keeps only that a record was deleted */
+        post: operations["deleteRecord"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1927,7 +1961,7 @@ export interface components {
         ActivityEntry: {
             id: string;
             /** @enum {string} */
-            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone" | "linked" | "unlinked" | "file_attached" | "imported" | "import_undone";
+            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone" | "linked" | "unlinked" | "file_attached" | "imported" | "import_undone" | "deleted";
             actorUserId: string | null;
             /** Format: date-time */
             occurredAt: string;
@@ -1940,7 +1974,7 @@ export interface components {
         TimelineEntry: {
             id: string;
             /** @enum {string} */
-            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone" | "linked" | "unlinked" | "file_attached" | "imported" | "import_undone";
+            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone" | "linked" | "unlinked" | "file_attached" | "imported" | "import_undone" | "deleted";
             recordId: string | null;
             recordTitle: string | null;
             importBatchId: string | null;
@@ -2224,6 +2258,9 @@ export interface components {
         ConnectionSuggestionList: {
             suggestions: components["schemas"]["ConnectionSuggestion"][];
         };
+        DeleteRecordRequest: {
+            shownLinkIds: components["schemas"]["LinkId"][];
+        };
         Occurrence: {
             fieldKey: components["schemas"]["FieldKey"];
             /** Format: date */
@@ -2428,7 +2465,7 @@ export interface components {
             recordId: components["schemas"]["RecordId"];
             recordTitle: string;
             /** @enum {string} */
-            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone" | "linked" | "unlinked" | "file_attached" | "imported" | "import_undone";
+            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone" | "linked" | "unlinked" | "file_attached" | "imported" | "import_undone" | "deleted";
             isAutomatic: boolean;
             /** Format: date-time */
             occurredAt: string;
@@ -3737,6 +3774,37 @@ export interface operations {
             };
         };
     };
+    deleteUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reauthentication"];
+            };
+        };
+        responses: {
+            /** @description Deleted and signed out */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The password, or the Second factor, is not right */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     getHealth: {
         parameters: {
             query?: never;
@@ -4082,6 +4150,71 @@ export interface operations {
              *     The workspace does not exist, or the user is not a member of it
              */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    deleteRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: components["schemas"]["RecordId"];
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteRecordRequest"];
+            };
+        };
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid input, such as a field the Type does not have */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The user’s role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /**
+             * @description No such record in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The record is Me, or its links are no longer the ones shown */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

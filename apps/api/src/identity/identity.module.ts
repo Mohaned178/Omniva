@@ -31,6 +31,8 @@ import { SignInLimits } from './sign-in-limits.js';
 import { SignInRecords } from './sign-in-records.js';
 import { UserEmailAddresses } from './user-email-addresses.js';
 import { VerificationEmails } from './verification-email/verification-emails.js';
+import { UserDeletion } from './user-deletion.js';
+import { UserDeletionController } from './user-deletion.controller.js';
 import { WorkspaceAccessGuard } from './workspace-access.guard.js';
 
 /**
@@ -50,6 +52,7 @@ import { WorkspaceAccessGuard } from './workspace-access.guard.js';
     TwoFactorController,
     PasskeysController,
     DevicesController,
+    UserDeletionController,
   ],
   providers: [
     authEngineProvider,
@@ -73,11 +76,12 @@ import { WorkspaceAccessGuard } from './workspace-access.guard.js';
     Devices,
     SignInDetails,
     SecurityView,
+    UserDeletion,
     { provide: APP_GUARD, useClass: TrustedOriginGuard },
     { provide: APP_GUARD, useClass: SessionGuard },
     { provide: APP_GUARD, useClass: WorkspaceAccessGuard },
   ],
-  // The full export and account deletion confirm with Reauthentication, and the export is
+  // The full export confirms with Reauthentication, as User deletion does here, and is
   // recorded in the Security log and announced (spec A15, A17).
   exports: [UserEmailAddresses, Reauthentication, SecurityLog],
 })
