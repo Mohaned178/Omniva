@@ -3,8 +3,9 @@ import { Clock } from '../../platform/clock/clock.js';
 import { ScopedDatabase } from '../../platform/database/scoped-database.js';
 import { RepeatingCheck } from '../../platform/jobs/repeating-check.js';
 import { EncryptedFileStorage } from '../../platform/storage/encrypted-file-storage.js';
+import { MS_PER_MINUTE } from './full-export-policy.js';
 
-const SWEEP_INTERVAL_MS = 10 * 60_000;
+const SWEEP_INTERVAL_MS = 10 * MS_PER_MINUTE;
 
 /**
  * The worker's sweep that takes a ZIP out of storage once its time has passed. A download is

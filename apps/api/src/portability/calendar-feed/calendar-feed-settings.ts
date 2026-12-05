@@ -57,7 +57,7 @@ export class CalendarFeedSettingsStore {
         select: { token: true, showsFullTitles: true },
       });
     });
-    return this.viewOf(feed ?? undefined, titles);
+    return this.viewOf(feed ?? undefined);
   }
 
   /** A new link; the old one stops working at once. */
@@ -85,13 +85,11 @@ export class CalendarFeedSettingsStore {
     return feed ?? undefined;
   }
 
-  private viewOf(
-    feed: StoredFeed | undefined,
-    titlesWhenOff: CalendarFeedSettings['titles'] = 'minimal',
-  ): CalendarFeedSettings {
+  /** A feed that is off starts again with minimal titles, whatever they were when it was on. */
+  private viewOf(feed: StoredFeed | undefined): CalendarFeedSettings {
     return {
       isOn: feed !== undefined,
-      titles: feed === undefined ? titlesWhenOff : feed.showsFullTitles ? 'full' : 'minimal',
+      titles: feed?.showsFullTitles === true ? 'full' : 'minimal',
       url: feed === undefined ? null : calendarFeedUrlOf(this.config.apiPublicUrl, feed.token),
       notice: CALENDAR_FEED_NOTICE,
     };

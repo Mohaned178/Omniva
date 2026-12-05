@@ -9,8 +9,8 @@ import { CalendarFeedNotFound } from './errors/calendar-feed-not-found.js';
 
 /** How far back the feed reaches, so a calendar app still shows what just passed. */
 const FEED_DAYS_BEHIND = 30;
-/** How far ahead: with the days behind, within the longest range the calendar answers. */
-const FEED_DAYS_AHEAD = 370;
+/** How far ahead: far enough to show a passport that expires in a few years. */
+const FEED_DAYS_AHEAD = 3 * 366;
 const FEED_NAME = 'Omniva';
 const MINIMAL_EVENT_TITLE = 'Event';
 const MINIMAL_KEY_DATE_TITLE = 'Important date';

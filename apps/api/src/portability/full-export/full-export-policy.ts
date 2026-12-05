@@ -1,5 +1,5 @@
-const MS_PER_MINUTE = 60_000;
-const MS_PER_HOUR = 60 * MS_PER_MINUTE;
+export const MS_PER_MINUTE = 60_000;
+export const MS_PER_HOUR = 60 * MS_PER_MINUTE;
 
 /**
  * How long a ready export can be downloaded. A day is time enough to fetch it, and the ZIP

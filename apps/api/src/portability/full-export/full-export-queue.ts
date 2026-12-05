@@ -12,8 +12,10 @@ export type FullExportJob = z.infer<typeof FullExportJobSchema>;
 
 const FULL_EXPORT_RETRY_LIMIT = 5;
 /** Reading every file and zipping them can take a while. */
-const FULL_EXPORT_EXPIRY_SECONDS = 20 * 60;
-const FULL_EXPORT_RETENTION_SECONDS = 24 * 60 * 60;
+const SECONDS_PER_MINUTE = 60;
+const SECONDS_PER_DAY = 24 * 60 * SECONDS_PER_MINUTE;
+const FULL_EXPORT_EXPIRY_SECONDS = 20 * SECONDS_PER_MINUTE;
+const FULL_EXPORT_RETENTION_SECONDS = SECONDS_PER_DAY;
 
 const FULL_EXPORT_POLICY: QueuePolicy = {
   retryLimit: FULL_EXPORT_RETRY_LIMIT,

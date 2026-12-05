@@ -29,8 +29,11 @@ What is not in this ZIP
 -----------------------
 
 Things Omniva works out from your records are left out, since it builds them again from the
-records: Key dates and reminder schedules, the search index, Insights and digests. Files
-that were still being scanned, or that were found to hold malware, are left out too.
+records: Key dates and reminder schedules, the search index, Insights and digests.
+
+Some of what you did in Omniva is not in this ZIP either: the Activity Timeline, what you
+snoozed or marked handled on a reminder, your saved searches and your workspace settings.
+Files that were still being scanned, or that were found to hold malware, are left out too.
 
 Keep this ZIP safe
 ------------------

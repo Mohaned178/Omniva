@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PNG_BYTES, scannedFile, uploadedFile } from './support/files.js';
 import { OmnivaHarness } from './support/omniva-harness.js';
 import { withDatabaseAdmin } from './support/database-admin.js';
-import { securityLogKinds } from './support/sign-in-security.js';
+import { securityLogKinds, turnOnTwoFactor } from './support/sign-in-security.js';
 import { PASSWORD, currentSessionOf, signedInUser } from './support/users.js';
 import type { Visitor } from './support/visitor.js';
 
@@ -136,6 +136,30 @@ describe('the full export', () => {
     });
     expect(data?.exports).toEqual([]);
     expect(await securityLogKinds(member.visitor)).not.toContain('full-export-made');
+  });
+
+  it('asks for the authenticator code as well when two-factor sign-in is on', async () => {
+    const member = await newMember();
+    const { app } = await turnOnTwoFactor(member.visitor);
+    const post = (body: unknown) =>
+      member.visitor.raw('POST', '/v1/workspaces/{workspaceId}/exports', {
+        params: { workspaceId: member.workspaceId },
+        body,
+      });
+
+    const passwordOnly = await post({ password: PASSWORD });
+    const wrongCode = await post({
+      password: PASSWORD,
+      secondFactor: { method: 'authenticator', code: app.staleCode() },
+    });
+    const complete = await post({
+      password: PASSWORD,
+      secondFactor: { method: 'authenticator', code: app.code() },
+    });
+
+    expect(passwordOnly.status).toBe(403);
+    expect(wrongCode.status).toBe(403);
+    expect(complete.status).toBe(202);
   });
 
   it('is prepared in the background, and notes itself in the Security log and by email', async () => {

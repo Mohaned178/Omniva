@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { FilesModule } from '../files/files.module.js';
 import { IdentityModule } from '../identity/identity.module.js';
 import { OverviewModule } from '../overview/overview.module.js';
 import { CalendarFeedController } from './calendar-feed/calendar-feed.controller.js';
@@ -15,7 +16,7 @@ import { PublishedCalendarFeed } from './calendar-feed/published-calendar-feed.j
  * calendar feed, and the full export.
  */
 @Module({
-  imports: [IdentityModule, OverviewModule],
+  imports: [FilesModule, IdentityModule, OverviewModule],
   controllers: [CalendarFeedController, CalendarFeedSettingsController, FullExportsController],
   providers: [
     CalendarFeedSettingsStore,

@@ -34,6 +34,9 @@ type IsolationCase = (victim: Victim, omniva: OmnivaHarness) => Promise<Target>;
 
 /** The length of the secret in a feed's link. */
 const CALENDAR_FEED_TOKEN_LENGTH = 43;
+/** How long the victim's export may take, and how often it is looked at meanwhile. */
+const EXPORT_TIMEOUT_MS = 30_000;
+const EXPORT_POLL_MS = 100;
 const INTRUDERS_PASSWORD = 'an intruder chose this password';
 /** A time zone few would choose, so finding it in a response gives the victim's settings away. */
 const VICTIMS_TIME_ZONE = 'Pacific/Chatham';
@@ -837,12 +840,6 @@ async function searchablesOf({ user, session }: Victim): Promise<VictimsSearchab
   };
 }
 
-/**
- * The isolation test of every API endpoint, by operationId (ADR 0018). The isolation suite
- * fails while any endpoint lacks one, so a new endpoint cannot ship without it. Each case
- * aims the endpoint at the victim's data as precisely as an intruder could.
- */
-
 /** A word few would choose, so finding it in a response gives the victim's records away. */
 async function victimsCarTitle({ user, session }: Victim): Promise<string> {
   const title = `Victim's feed car ${randomUUID()}`;
@@ -914,9 +911,11 @@ async function victimsExport({ user, session }: Victim) {
   };
 }
 
-const EXPORT_TIMEOUT_MS = 30_000;
-const EXPORT_POLL_MS = 100;
-
+/**
+ * The isolation test of every API endpoint, by operationId (ADR 0018). The isolation suite
+ * fails while any endpoint lacks one, so a new endpoint cannot ship without it. Each case
+ * aims the endpoint at the victim's data as precisely as an intruder could.
+ */
 export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
   getHealth: () => Promise.resolve({}),
 

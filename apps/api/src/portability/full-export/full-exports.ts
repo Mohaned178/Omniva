@@ -8,7 +8,7 @@ import type {
   RequestFullExport,
 } from '@omniva/schemas';
 import type { Readable } from 'node:stream';
-import { newObjectKey } from '../../files/new-object-key.js';
+import { ExportedFiles } from '../../files/exported-files.js';
 import type { ClientContext } from '../../identity/client-context.js';
 import type { SignedInUser } from '../../identity/authentication.js';
 import { Reauthentication } from '../../identity/reauthentication.js';
@@ -24,7 +24,7 @@ import { FullExportNotFound } from './errors/full-export-not-found.js';
 import { FullExportNotReady } from './errors/full-export-not-ready.js';
 import { FULL_EXPORT_QUEUE, type FullExportJob } from './full-export-queue.js';
 import { FullExportLinks } from './full-export-links.js';
-import { FULL_EXPORT_PREPARING_LIMIT_MS, FULL_EXPORTS_SHOWN } from './full-export-policy.js';
+import { FULL_EXPORTS_SHOWN } from './full-export-policy.js';
 import { fullExportViewOf } from './full-export-view.js';
 import { FULL_EXPORT_SELECT, type StoredFullExport } from './stored-full-export.js';
 
@@ -49,6 +49,7 @@ export class FullExports {
     private readonly links: FullExportLinks,
     private readonly reauthentication: Reauthentication,
     private readonly securityLog: SecurityLog,
+    private readonly files: ExportedFiles,
   ) {}
 
   async request(
@@ -66,7 +67,7 @@ export class FullExports {
           requestedBy: access.userId,
           status: 'preparing',
           requestedAt: this.clock.now(),
-          objectKey: newObjectKey(access.workspaceId),
+          objectKey: this.files.newObjectKey(access.workspaceId),
         },
         select: FULL_EXPORT_SELECT,
       });
@@ -144,6 +145,6 @@ export class FullExports {
   }
 
   private viewOf(row: StoredFullExport): FullExport {
-    return fullExportViewOf(row, this.clock.now(), FULL_EXPORT_PREPARING_LIMIT_MS);
+    return fullExportViewOf(row, this.clock.now());
   }
 }

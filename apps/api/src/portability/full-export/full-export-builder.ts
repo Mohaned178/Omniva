@@ -7,7 +7,6 @@ import {
   type FullExportDocument,
 } from '@omniva/schemas';
 import { ExportedCaptures } from '../../capture/exported-captures.js';
-import { withEntryNames } from '../../files/document-pack-names.js';
 import { ExportedFiles, type ExportedFileRow } from '../../files/exported-files.js';
 import { Clock } from '../../platform/clock/clock.js';
 import { ScopedDatabase } from '../../platform/database/scoped-database.js';
@@ -51,7 +50,7 @@ export class FullExportBuilder {
       { timeoutMs: READ_TIMEOUT_MS },
     );
 
-    const placed = placedFiles(held.files);
+    const placed = placedFiles(this.files, held.files);
     const document: FullExportDocument = {
       format: FULL_EXPORT_FORMAT,
       version: FULL_EXPORT_FORMAT_VERSION,
@@ -108,14 +107,17 @@ interface PlacedFile {
 }
 
 /** Each file's place in the ZIP: in the folder of its record or Capture, under a name of its own. */
-function placedFiles(files: readonly ExportedFileRow[]): readonly PlacedFile[] {
+function placedFiles(
+  exportedFiles: ExportedFiles,
+  files: readonly ExportedFileRow[],
+): readonly PlacedFile[] {
   const byFolder = new Map<string, { file: ExportedFileRow; name: string }[]>();
   for (const file of files) {
     const folder = folderOf(file);
     byFolder.set(folder, [...(byFolder.get(folder) ?? []), { file, name: safeNameOf(file.name) }]);
   }
   return [...byFolder].flatMap(([folder, inFolder]) =>
-    withEntryNames(inFolder).map(({ file, entryName }) => ({
+    exportedFiles.withEntryNames(inFolder).map(({ file, entryName }) => ({
       file,
       path: `${folder}/${entryName}`,
     })),

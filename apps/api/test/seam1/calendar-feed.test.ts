@@ -141,6 +141,25 @@ describe('the calendar feed', () => {
     expect(text).toContain('DTSTART:20270326T170000Z');
   });
 
+  it('shows a date years ahead, such as a passport that expires in two years', async () => {
+    const member = await newMember();
+    await create(member, 'passport', 'My passport', { expiresOn: '2029-02-01' });
+    const { url } = await chooseFeed(member, { isOn: true, titles: 'full' });
+
+    expect(await feedText(url)).toContain('DTSTART;VALUE=DATE:20290201');
+  });
+
+  it('starts again with minimal titles once it has been off', async () => {
+    const member = await newMember();
+    await chooseFeed(member, { isOn: true, titles: 'full' });
+
+    const off = await chooseFeed(member, { isOn: false, titles: 'full' });
+
+    expect(off.titles).toBe('minimal');
+    expect((await settingsOf(member)).titles).toBe('minimal');
+    expect((await chooseFeed(member, { isOn: true, titles: 'minimal' })).titles).toBe('minimal');
+  });
+
   it('keeps the same link when the titles change, so the calendar app keeps its subscription', async () => {
     const member = await newMember();
     await create(member, 'vehicle', 'Family car', { registrationExpiresOn: '2027-03-10' });
