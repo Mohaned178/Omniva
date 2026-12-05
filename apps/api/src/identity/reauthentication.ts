@@ -12,7 +12,7 @@ import { TwoFactorStatus } from './two-factor-status.js';
  * Re-authentication (GLOSSARY.md; spec A14): before a sensitive change, the signed-in user
  * gives their password again, and their Second factor as well when two-factor sign-in is on,
  * so a session left open on a shared computer cannot make it. Exported for the other modules'
- * sensitive actions, such as a full export and account deletion.
+ * sensitive actions, such as a full export, as well as for User deletion.
  */
 @Injectable()
 export class Reauthentication {

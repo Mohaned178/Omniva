@@ -46,6 +46,19 @@ export class WorkspaceActivityView {
         entries: changes.flatMap((change): TimelineEntry[] => {
           const { recordId, importBatchId, occurredAt, ...entry } = change;
           const occurred = { ...entry, occurredAt: occurredAt.toISOString() };
+          // A Deletion's entry names no record, and nothing of it is left to show (ADR 0004).
+          if (change.action === 'deleted') {
+            return [
+              {
+                ...occurred,
+                recordId: null,
+                recordTitle: null,
+                importBatchId: null,
+                importedCount: null,
+                isUndoable: false,
+              },
+            ];
+          }
           if (recordId === null) {
             const batch = importBatchId === null ? undefined : batches.get(importBatchId);
             if (importBatchId === null || batch === undefined) return [];

@@ -198,22 +198,22 @@ enum MemberRole {
 
 /// The space that owns a set of records (ADR 0002).
 model Workspace {
-  id                  String        @id @default(uuid())
-  kind                WorkspaceKind
+  id                        String        @id @default(uuid())
+  kind                      WorkspaceKind
   /// Set only on a personal workspace, so each User has exactly one.
-  personalOwnerUserId String?       @unique @map("personal_owner_user_id")
-  createdAt           DateTime      @default(now()) @map("created_at")
+  personalOwnerUserId       String?       @unique @map("personal_owner_user_id")
+  createdAt                 DateTime      @default(now()) @map("created_at")
   /// The IANA time zone reminders count days in; null until the user chooses one (UTC).
-  timeZone            String?       @map("time_zone")
+  timeZone                  String?       @map("time_zone")
   /// Quiet hours, as minutes after local midnight; both null when the user keeps none.
-  quietHoursStartsAt  Int?          @default(1320) @map("quiet_hours_starts_at") @db.SmallInt
-  quietHoursEndsAt    Int?          @default(420) @map("quiet_hours_ends_at") @db.SmallInt
+  quietHoursStartsAt        Int?          @default(1320) @map("quiet_hours_starts_at") @db.SmallInt
+  quietHoursEndsAt          Int?          @default(420) @map("quiet_hours_ends_at") @db.SmallInt
   /// The ISO 4217 currency its totals are shown in; null until the user chooses one.
-  mainCurrency        String?       @map("main_currency")
+  mainCurrency              String?       @map("main_currency")
   /// How often the digest comes; weekly until the user chooses.
-  digestCadence       DigestCadence @default(weekly) @map("digest_cadence")
-  digestSuggestsConnections Boolean @default(true) @map("digest_suggests_connections")
-  digestSaysWhenQuiet Boolean       @default(true) @map("digest_says_when_quiet")
+  digestCadence             DigestCadence @default(weekly) @map("digest_cadence")
+  digestSuggestsConnections Boolean       @default(true) @map("digest_suggests_connections")
+  digestSaysWhenQuiet       Boolean       @default(true) @map("digest_says_when_quiet")
 
   members            Member[]
   records            Record[]
@@ -409,6 +409,8 @@ enum ActivityAction {
   imported
   /// The user undid an import, removing the records it made.
   import_undone
+  /// The user deleted a record. The entry names no record: it is all that is left of it (ADR 0004).
+  deleted
 
   @@map("activity_action")
 }
@@ -827,7 +829,7 @@ model ImportBatchRecord {
 
 /// Raw input waiting in the Inbox until the user sorts it into a record (ADR 0005). It is not
 /// a record: nothing derives a reminder, calendar entry or total from it, and the hints are
-/// only hints. Once sorted it stays, saying which record it became.
+/// only hints. Once sorted it stays, saying which record it became, until that record is deleted.
 model Capture {
   id             String    @id @default(uuid())
   workspaceId    String    @map("workspace_id")
@@ -842,7 +844,8 @@ model Capture {
   capturedAt     DateTime  @map("captured_at")
   /// Set when the capture was sorted; it then leaves the Inbox.
   sortedAt       DateTime? @map("sorted_at")
-  /// The record the capture became; null while unsorted, or once that record is deleted.
+  /// The record the capture became; null while unsorted. Deleting that record deletes the
+  /// capture too, as what it held lives on in the record (GLOSSARY.md, Deletion).
   sortedRecordId String?   @map("sorted_record_id")
   /// For a Capture that arrived as a forwarded email: the message's own id, so the provider
   /// delivering it twice makes one Capture. Null for any other Capture.
@@ -853,7 +856,7 @@ model Capture {
 
   workspace            Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   hintRecord           Record?             @relation("CaptureHint", fields: [hintRecordId], references: [id], onDelete: SetNull)
-  sortedRecord         Record?             @relation("CaptureSorted", fields: [sortedRecordId], references: [id], onDelete: SetNull)
+  sortedRecord         Record?             @relation("CaptureSorted", fields: [sortedRecordId], references: [id], onDelete: Cascade)
   files                StoredFile[]
   suggestions          CaptureSuggestion[] @relation("SuggestionFor")
   duplicateSuggestions CaptureSuggestion[] @relation("SuggestionOfDuplicate")

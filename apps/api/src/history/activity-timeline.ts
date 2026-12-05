@@ -22,6 +22,15 @@ export interface TimelineChange {
   readonly changes?: readonly FieldChange[];
 }
 
+/** A record's Deletion, to note on the timeline. */
+export interface TimelineDeletion {
+  readonly workspaceId: string;
+  readonly recordId: string;
+  /** The user who deleted it: only ever a user, never Omniva. */
+  readonly actorUserId: string;
+  readonly occurredAt: Date;
+}
+
 /** An import, or the undoing of one, to note on the timeline: one entry for the whole batch. */
 export interface TimelineImport {
   readonly workspaceId: string;
@@ -41,6 +50,18 @@ export class ActivityTimeline {
   async note(transaction: DatabaseTransaction, change: TimelineChange): Promise<void> {
     const { changes = [], ...entry } = change;
     await transaction.activityEntry.create({ data: { ...entry, changes: [...changes] } });
+  }
+
+  /**
+   * Notes a record's Deletion (ADR 0004): the record's own entries go, and one entry is left
+   * that names no record and says only that one was deleted, by whom and when.
+   */
+  async noteDeletion(transaction: DatabaseTransaction, deletion: TimelineDeletion): Promise<void> {
+    const { recordId, ...entry } = deletion;
+    await transaction.activityEntry.deleteMany({
+      where: { workspaceId: deletion.workspaceId, recordId },
+    });
+    await transaction.activityEntry.create({ data: { ...entry, action: 'deleted' } });
   }
 
   /** Notes an import batch, inside the caller's transaction: one entry, whatever its size. */
@@ -88,14 +109,20 @@ export class ActivityTimeline {
     }));
   }
 
-  /** The workspace's latest changes to records still there and its imports, newest first. */
+  /**
+   * The workspace's latest changes to records still there, its imports and its Deletions,
+   * newest first.
+   */
   async page(
     transaction: DatabaseTransaction,
     workspaceId: string,
     limit: number,
   ): Promise<readonly WorkspaceTimelineEntry[]> {
     const entries = await transaction.activityEntry.findMany({
-      where: { workspaceId, OR: [{ recordId: { not: null } }, { importBatchId: { not: null } }] },
+      where: {
+        workspaceId,
+        OR: [{ recordId: { not: null } }, { importBatchId: { not: null } }, { action: 'deleted' }],
+      },
       orderBy: [{ occurredAt: 'desc' }, { recordedAt: 'desc' }],
       take: limit,
       select: {
@@ -114,7 +141,7 @@ export class ActivityTimeline {
 
 /**
  * An entry of the workspace's timeline, as History knows it: no title, which is Records'. It is
- * of one record, or of an import batch that made many.
+ * of one record, or of an import batch that made many. A Deletion's entry names neither.
  */
 export interface WorkspaceTimelineEntry {
   readonly id: string;

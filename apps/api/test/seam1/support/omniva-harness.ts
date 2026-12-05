@@ -16,6 +16,7 @@ import type { AppConfig } from '../../../src/platform/config/app-config.js';
 import { Clock } from '../../../src/platform/clock/clock.js';
 import { DatabaseClient } from '../../../src/platform/database/database-client.js';
 import { EmailSender } from '../../../src/platform/email/email-sender.js';
+import { FILE_REMOVAL_QUEUE } from '../../../src/files/removal/file-removal-queue.js';
 import { FILE_SCAN_QUEUE, type FileScanJob } from '../../../src/files/scan/file-scan-queue.js';
 import { MalwareScanner } from '../../../src/platform/scanning/malware-scanner.js';
 import { FileStorage } from '../../../src/platform/storage/file-storage.js';
@@ -43,9 +44,9 @@ import { testConfig } from './test-environment.js';
 import { Visitor, type VisitorOptions } from './visitor.js';
 
 const HARNESS_START = new Date('2027-03-01T09:00:00.000Z');
-/** The worker passes change notifications on within a poll or two; this is far beyond that. */
-const RECORD_CHANGES_TIMEOUT_MS = 15_000;
-const RECORD_CHANGES_POLL_MS = 100;
+/** The worker takes a queued job within a poll or two; this is far beyond that. */
+const QUEUE_TIMEOUT_MS = 15_000;
+const QUEUE_POLL_MS = 100;
 
 export interface HarnessOptions {
   /** Environment overrides, for example pointing Redis at an address where nothing listens. */
@@ -182,7 +183,7 @@ export class OmnivaHarness {
     return Buffer.concat(chunks);
   }
 
-  /** Destroys the workspace's key, as account deletion does (GLOSSARY.md, Crypto-shredding). */
+  /** Destroys the workspace's key, as User deletion does (GLOSSARY.md, Crypto-shredding). */
   async shredWorkspaceKey(workspaceId: string): Promise<void> {
     await this.apiApp.get(WorkspaceKeys).shred(workspaceId);
   }
@@ -212,11 +213,12 @@ export class OmnivaHarness {
    * what derives from records, such as the reminder schedule, has caught up.
    */
   async recordChangesPassedOn(): Promise<void> {
-    const deadline = Date.now() + RECORD_CHANGES_TIMEOUT_MS;
-    while ((await pendingJobs(RECORD_CHANGE_QUEUE)) > 0) {
-      if (Date.now() > deadline) throw new Error('Record changes were not passed on in time');
-      await sleep(RECORD_CHANGES_POLL_MS);
-    }
+    await queueEmptied(RECORD_CHANGE_QUEUE, 'Record changes were not passed on in time');
+  }
+
+  /** Waits until the worker has taken every file queued for removal out of object storage. */
+  async filesRemoved(): Promise<void> {
+    await queueEmptied(FILE_REMOVAL_QUEUE, 'Files were not removed in time');
   }
 
   /**
@@ -317,12 +319,12 @@ export class OmnivaHarness {
     const worker = await this.newWorker(undefined);
     return {
       remindersChecked: () => remindersCheckedIn(worker),
-      stop: () => worker.close(),
+      stop: () => stopAtOnce(worker),
     };
   }
 
   async stopWorker(): Promise<void> {
-    await this.worker?.close();
+    if (this.worker) await stopAtOnce(this.worker);
     this.worker = undefined;
   }
 
@@ -348,8 +350,41 @@ export class OmnivaHarness {
   }
 }
 
+/** A check the worker repeats on a timer; stopping it waits for the one in progress. */
+interface TimedCheck {
+  onModuleDestroy(): Promise<void>;
+}
+
+const TIMED_CHECKS: readonly Type<TimedCheck>[] = [
+  ReminderDueCheck,
+  DigestDueCheck,
+  FullExportSweep,
+  PassedDateCheck,
+];
+
+/**
+ * Stops a worker as its process ending would: every timed check is told to stop at once, before
+ * any is waited for. Closing alone stops them module by module, so one check could start again,
+ * and send, while the worker waited for another to finish.
+ */
+async function stopAtOnce(worker: TestingModule): Promise<void> {
+  await Promise.all(
+    TIMED_CHECKS.map((check) => worker.get(check, { strict: false }).onModuleDestroy()),
+  );
+  await worker.close();
+}
+
 async function remindersCheckedIn(worker: TestingModule): Promise<void> {
   await worker.get(ReminderDueCheck, { strict: false }).runNow();
+}
+
+/** Waits until the worker has done every job queued so far on the queue. */
+async function queueEmptied(queue: string, failure: string): Promise<void> {
+  const deadline = Date.now() + QUEUE_TIMEOUT_MS;
+  while ((await pendingJobs(queue)) > 0) {
+    if (Date.now() > deadline) throw new Error(failure);
+    await sleep(QUEUE_POLL_MS);
+  }
 }
 
 /** Jobs on the queue not yet done, read straight from pg-boss's table. */

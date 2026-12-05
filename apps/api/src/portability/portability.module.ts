@@ -1,8 +1,9 @@
-import { Module } from '@nestjs/common';
+import { Module, type OnModuleInit } from '@nestjs/common';
 import { FilesModule } from '../files/files.module.js';
 import { HistoryModule } from '../history/history.module.js';
 import { IdentityModule } from '../identity/identity.module.js';
 import { OverviewModule } from '../overview/overview.module.js';
+import { RecordDeletionSteps } from '../records/record-deletion-steps.js';
 import { RecordsModule } from '../records/records.module.js';
 import { CalendarFeedController } from './calendar-feed/calendar-feed.controller.js';
 import { CalendarFeedSettingsController } from './calendar-feed/calendar-feed-settings.controller.js';
@@ -45,4 +46,16 @@ import { SpreadsheetImports } from './spreadsheet-imports.js';
   ],
   exports: [ImportBatchLog],
 })
-export class PortabilityModule {}
+export class PortabilityModule implements OnModuleInit {
+  constructor(
+    private readonly deletionSteps: RecordDeletionSteps,
+    private readonly fullExports: FullExports,
+  ) {}
+
+  /** No full export made before a record's Deletion can still be downloaded (ADR 0004). */
+  onModuleInit(): void {
+    this.deletionSteps.register((transaction, { workspaceId }) =>
+      this.fullExports.endDownloadableIn(transaction, workspaceId),
+    );
+  }
+}
