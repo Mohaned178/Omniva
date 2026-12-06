@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { outstandingDueNotices } from '@omniva/domain-rules';
+import { Clock } from '../platform/clock/clock.js';
 import { dateColumnOf } from '../platform/database/date-column.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
@@ -37,6 +38,7 @@ export class ReminderSchedule {
   constructor(
     private readonly database: ScopedDatabase,
     private readonly keyDates: KeyDateReader,
+    private readonly clock: Clock,
   ) {}
 
   /** Rebuilds the record's due notices as Omniva, in its workspace. */
@@ -84,19 +86,46 @@ export class ReminderSchedule {
     return keyDates.flatMap((keyDate) => noticeRowsOf(keyDate, deliveries, handlings));
   }
 
-  /** Replaces the record's due notices with these. */
+  /**
+   * Replaces the record's due notices with these. A notice that was there already keeps when it
+   * was first scheduled, so rebuilding never makes a late reminder look on time.
+   */
   async replace(
     transaction: DatabaseTransaction,
     workspaceId: string,
     recordId: string,
     notices: readonly ScheduledNotice[],
   ): Promise<void> {
+    const kept = await transaction.reminderNotice.findMany({
+      where: { workspaceId, recordId },
+      select: { fieldKey: true, occursOn: true, daysBefore: true, scheduledAt: true },
+    });
     await transaction.reminderNotice.deleteMany({ where: { workspaceId, recordId } });
     if (notices.length === 0) return;
+    const now = this.clock.now();
+    const scheduledAtOf = (notice: ScheduledNotice) =>
+      kept.find((old) => isSameNotice(old, notice))?.scheduledAt ?? now;
     await transaction.reminderNotice.createMany({
-      data: notices.map((notice) => ({ workspaceId, recordId, ...notice })),
+      data: notices.map((notice) => ({
+        workspaceId,
+        recordId,
+        ...notice,
+        scheduledAt: scheduledAtOf(notice),
+      })),
     });
   }
+}
+
+/** Whether two notices remind of the same occurrence by the same rule. */
+function isSameNotice(
+  a: Pick<ScheduledNotice, 'fieldKey' | 'occursOn' | 'daysBefore'>,
+  b: Pick<ScheduledNotice, 'fieldKey' | 'occursOn' | 'daysBefore'>,
+): boolean {
+  return (
+    a.fieldKey === b.fieldKey &&
+    a.occursOn.getTime() === b.occursOn.getTime() &&
+    a.daysBefore === b.daysBefore
+  );
 }
 
 /** The rows of one Key date's outstanding due notices, for the day it has now. */

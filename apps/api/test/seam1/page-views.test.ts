@@ -46,11 +46,7 @@ describe('page views of the public website', () => {
       .raw('POST', '/v1/page-views', { body: { page: 'features' } });
 
     expect(response.headers.get('set-cookie')).toBeNull();
-    expect(Object.keys((await viewsOn(DAY))[0] ?? {}).sort()).toEqual([
-      'day',
-      'page',
-      'views',
-    ]);
+    expect(Object.keys((await viewsOn(DAY))[0] ?? {}).sort()).toEqual(['day', 'page', 'views']);
   });
 
   it('counts a signed-in user’s view without tying it to them', async () => {

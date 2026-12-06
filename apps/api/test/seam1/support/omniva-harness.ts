@@ -31,6 +31,8 @@ import type { RecordChangeNotification } from '../../../src/records/change-notif
 import { RECORD_CHANGE_QUEUE } from '../../../src/records/change-notifications/record-change-queue.js';
 import { FullExportSweep } from '../../../src/portability/full-export/full-export-sweep.js';
 import { DigestDueCheck } from '../../../src/notifications/digest/digest-due-check.js';
+import { DeliveryFailureSpikeCheck } from '../../../src/notifications/delivery-failure-spike-check.js';
+import { LateReminderCheck } from '../../../src/reminders/late-reminder-check.js';
 import { ReminderDueCheck } from '../../../src/reminders/reminder-due-check.js';
 import { ReminderReconciliation } from '../../../src/reminders/reminder-reconciliation.js';
 import { ScopedDatabase } from '../../../src/platform/database/scoped-database.js';
@@ -240,6 +242,18 @@ export class OmnivaHarness {
     await remindersCheckedIn(this.worker);
   }
 
+  /** Runs one look for Late reminders in the worker after any in progress, and waits for it. */
+  async lateRemindersChecked(): Promise<void> {
+    if (!this.worker) throw new Error('The worker is not running');
+    await this.worker.get(LateReminderCheck, { strict: false }).runNow();
+  }
+
+  /** Runs one look for a spike of email delivery failures in the worker, and waits for it. */
+  async deliveryFailuresChecked(): Promise<void> {
+    if (!this.worker) throw new Error('The worker is not running');
+    await this.worker.get(DeliveryFailureSpikeCheck, { strict: false }).runNow();
+  }
+
   /** Runs one full check for due digests in the worker after any in progress, and waits for it. */
   async digestsChecked(): Promise<void> {
     if (!this.worker) throw new Error('The worker is not running');
@@ -316,6 +330,11 @@ export class OmnivaHarness {
     return (await this.measurements()).events;
   }
 
+  /** The operational alerts the workers raised of one kind, in the order they came. */
+  alertsNamed(name: string): readonly OperationalAlert[] {
+    return this.alerts.named(name);
+  }
+
   /** The operational alerts the workers raised about a workspace. */
   alertsAbout(workspaceId: string): readonly OperationalAlert[] {
     return this.alerts.about(workspaceId);
@@ -369,6 +388,8 @@ interface TimedCheck {
 
 const TIMED_CHECKS: readonly Type<TimedCheck>[] = [
   ReminderDueCheck,
+  LateReminderCheck,
+  DeliveryFailureSpikeCheck,
   DigestDueCheck,
   FullExportSweep,
   PassedDateCheck,
