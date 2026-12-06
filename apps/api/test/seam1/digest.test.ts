@@ -8,6 +8,8 @@ import type { Visitor } from './support/visitor.js';
 const SIGN_UP = new Date('2027-03-01T09:00:00.000Z');
 const FIRST_DIGEST_MORNING = '2027-03-08T08:00:00.000Z';
 const DIGEST_SUBJECT = 'Your Omniva digest';
+/** How long a sent digest may take to show in the mail catcher. */
+const MAIL_ARRIVAL_TIMEOUT_MS = 10_000;
 
 interface DigestUser {
   readonly visitor: Visitor;
@@ -222,10 +224,11 @@ describe('the digest', () => {
       await itIs(`${monday}T09:00:00.000Z`);
     }
 
-    const fortnights = await digestsTo(fortnightly);
-    const months = await digestsTo(monthly);
-    expect(fortnights).toHaveLength(3); // of five Mondays, every other one
-    expect(months).toHaveLength(1);
+    // The mail catcher can take a moment to show the newest message when the machine is busy.
+    await expect
+      .poll(async () => (await digestsTo(fortnightly)).length, { timeout: MAIL_ARRIVAL_TIMEOUT_MS })
+      .toBe(3); // of five Mondays, every other one
+    expect(await digestsTo(monthly)).toHaveLength(1);
   });
 
   it('arrives in the user’s own morning, in their time zone', async () => {
