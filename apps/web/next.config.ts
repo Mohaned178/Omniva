@@ -8,6 +8,13 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Staging holds synthetic data only; search engines are told to leave every page of it out.
+  ...(process.env.OMNIVA_NO_INDEX === 'true' && {
+    headers: () =>
+      Promise.resolve([
+        { source: '/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+      ]),
+  }),
 };
 
 export default withNextIntl(nextConfig);

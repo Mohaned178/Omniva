@@ -1,0 +1,27 @@
+name: Deploy to staging
+
+# Every merge to main deploys to staging once CI has passed on it. Staging holds synthetic
+# data only.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+jobs:
+  staging:
+    # Only a push to main that passed: never a pull request's run.
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: staging
+      commit: ${{ github.event.workflow_run.head_sha }}
+    secrets: inherit

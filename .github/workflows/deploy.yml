@@ -1,0 +1,66 @@
+name: Deploy
+
+# One deploy of one commit to one environment: the migrations first (forward-only, expand and
+# contract), then the API, worker and web app on Render at exactly that commit, then a wait
+# until the API answers healthy. Called by deploy-staging.yml and promote-production.yml.
+# Every secret comes from the GitHub environment's own store.
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: staging or production
+        required: true
+        type: string
+      commit:
+        description: The full SHA of a commit on main that passed CI
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy ${{ inputs.commit }} to ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.commit }}
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # Migrations run before new code, so the code that is live meanwhile still works.
+      - name: Apply the migrations
+        run: pnpm --filter @omniva/api db:migrate
+        env:
+          # Neon's direct (unpooled) address, for the schema changes.
+          DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
+
+      - name: Deploy the commit to Render
+        env:
+          COMMIT: ${{ inputs.commit }}
+          API_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_API }}
+          WORKER_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_WORKER }}
+          WEB_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_WEB }}
+        run: |
+          for hook in "$API_HOOK" "$WORKER_HOOK" "$WEB_HOOK"; do
+            curl --fail --silent --show-error --output /dev/null -X POST "${hook}&ref=${COMMIT}"
+          done
+
+      - name: Wait until the API, database, Redis and worker answer healthy
+        env:
+          API_URL: ${{ vars.API_PUBLIC_URL }}
+        run: |
+          for attempt in $(seq 1 90); do
+            curl --fail --silent --output /dev/null "$API_URL/v1/health" && exit 0
+            sleep 10
+          done
+          echo "The API did not answer healthy within 15 minutes" && exit 1

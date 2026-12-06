@@ -1,0 +1,45 @@
+name: Restore drill
+
+# The monthly Restore drill (spec, Operations): production's database is restored to an hour
+# ago in a temporary Neon branch, checked against production, and the branch deleted. A failed
+# drill fails this run, alerts in Sentry, and its cron monitor alerts if a month passes with
+# none. Its own GitHub environment holds the secrets, without a reviewer, so it runs unattended.
+
+on:
+  schedule:
+    - cron: '0 4 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: restore-drill
+  cancel-in-progress: false
+
+jobs:
+  drill:
+    name: Restore and check
+    runs-on: ubuntu-latest
+    environment: restore-drill
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:packages && pnpm --filter @omniva/api build
+      - name: Run the drill
+        run: pnpm --filter @omniva/api restore-drill
+        env:
+          # Read only for counts, by a role row-level security does not filter.
+          DATABASE_URL: ${{ secrets.DRILL_DATABASE_URL }}
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+          NEON_DATABASE_NAME: ${{ vars.NEON_DATABASE_NAME }}
+          NEON_ROLE_NAME: ${{ vars.NEON_ROLE_NAME }}
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          SENTRY_ENVIRONMENT: production
