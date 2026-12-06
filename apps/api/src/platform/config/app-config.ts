@@ -25,6 +25,12 @@ const DEFAULT_CLIENT_RATE_LIMIT_SCALE = 1;
 const SENTRY_EU_INGEST_HOST = '.ingest.de.sentry.io';
 /** Where errors are reported from when no deployment is named. */
 const DEFAULT_SENTRY_ENVIRONMENT = 'local';
+/** A DSN of Sentry's EU region, the only region Omniva reports to (ADR 0017). */
+export const SentryDsnSchema = z
+  .url()
+  .refine((dsn) => new URL(dsn).hostname.endsWith(SENTRY_EU_INGEST_HOST), {
+    error: 'must be a DSN of Sentry’s EU region',
+  });
 /** A master key for AES-256: 32 bytes. */
 const MASTER_KEY_BYTES = 32;
 
@@ -111,12 +117,7 @@ const EnvironmentSchema = z
      * Where errors and operational alerts are reported: a DSN of Sentry's EU region, so reports
      * stay in the EU (ADR 0017). Unset, they are only logged.
      */
-    SENTRY_DSN: z
-      .url()
-      .refine((dsn) => new URL(dsn).hostname.endsWith(SENTRY_EU_INGEST_HOST), {
-        error: 'must be a DSN of Sentry’s EU region',
-      })
-      .optional(),
+    SENTRY_DSN: SentryDsnSchema.optional(),
     /** Which deployment reports errors, such as `staging` or `production`. */
     SENTRY_ENVIRONMENT: z.string().min(1).default(DEFAULT_SENTRY_ENVIRONMENT),
     /** The commit a Render deployment runs, which Render sets itself. */
