@@ -23,6 +23,8 @@ const DEFAULT_TRUSTED_PROXY_HOPS = 0;
 const DEFAULT_CLIENT_RATE_LIMIT_SCALE = 1;
 /** Sentry's EU region (ADR 0017): every DSN of it ingests at a host under this one. */
 const SENTRY_EU_INGEST_HOST = '.ingest.de.sentry.io';
+/** The deployment that serves real users, which must report its errors. */
+const PRODUCTION_ENVIRONMENT = 'production';
 /** Where errors are reported from when no deployment is named. */
 const DEFAULT_SENTRY_ENVIRONMENT = 'local';
 /** A DSN of Sentry's EU region, the only region Omniva reports to (ADR 0017). */
@@ -157,6 +159,16 @@ const EnvironmentSchema = z
       path: ['EMAIL_INTAKE_DOMAIN'],
       error: 'must be set when COOKIE_DOMAIN is set',
     },
+  )
+  // Production's errors and operational alerts must reach someone (spec, Operations): it does
+  // not start with nowhere to report them.
+  .refine(
+    ({ SENTRY_ENVIRONMENT, SENTRY_DSN }) =>
+      SENTRY_ENVIRONMENT !== PRODUCTION_ENVIRONMENT || SENTRY_DSN !== undefined,
+    {
+      path: ['SENTRY_DSN'],
+      error: 'must be set in production',
+    },
   );
 
 /** Settings read once from the environment at start-up. Also the DI token for them. */
@@ -181,6 +193,8 @@ export abstract class AppConfig {
   abstract readonly keyService: KeyServiceConfig;
   abstract readonly clamav: { readonly host: string; readonly port: number };
   abstract readonly exchangeRatesUrl: string;
+  /** The commit this deployment runs, where it is named; unset locally and in tests. */
+  abstract readonly release: string | undefined;
   /** Where errors are reported, if anywhere beyond the log. */
   abstract readonly errorReports: SentryConfig | undefined;
 }
@@ -237,6 +251,7 @@ export function loadAppConfig(
     keyService: keyServiceOf(parsed),
     clamav: { host: parsed.CLAMAV_HOST, port: parsed.CLAMAV_PORT },
     exchangeRatesUrl: parsed.EXCHANGE_RATES_URL,
+    release: parsed.RENDER_GIT_COMMIT,
     errorReports:
       parsed.SENTRY_DSN === undefined
         ? undefined

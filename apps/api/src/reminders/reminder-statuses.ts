@@ -89,8 +89,8 @@ export class ReminderStatuses {
     await this.productEvents.note(transaction, {
       name: 'save',
       userId: access.userId,
-      subjectId: recordId,
-      onceKey: `save:${recordId}:${fieldKey}:${occursOn.toISOString()}`,
+      recordId,
+      once: [recordId, fieldKey, occursOn.toISOString()],
     });
   }
 

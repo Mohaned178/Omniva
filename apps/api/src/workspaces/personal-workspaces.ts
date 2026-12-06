@@ -31,11 +31,13 @@ export class PersonalWorkspaces {
    */
   async provisionFor(userId: string): Promise<void> {
     if (!(await this.membershipOf(userId))) await this.createFor(userId);
+    // Its own transaction, as the user: the workspace's acts for Omniva, and a Product event is
+    // noted only by the user it is about. Noted once, it is safe to note again on a retry.
     await this.database.$scopedTransaction({ userId }, (transaction) =>
       this.productEvents.note(transaction, {
         name: 'signed-up',
         userId,
-        onceKey: `signed-up:${userId}`,
+        once: [userId],
       }),
     );
   }

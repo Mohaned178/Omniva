@@ -26,7 +26,7 @@ export class TrackedEmail {
     try {
       await this.email.send({ ...message, to: to.address });
     } catch (error) {
-      await this.failures.note();
+      await this.failures.note({ messageId: message.messageId });
       if (!(error instanceof EmailRefused)) throw error;
       await this.problems.recordFailure(to, 'refused');
       return 'refused';

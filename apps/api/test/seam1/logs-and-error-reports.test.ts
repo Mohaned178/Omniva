@@ -158,6 +158,13 @@ describe('logs and error reports', () => {
     });
   });
 
+  it('refuse to start production with nowhere to report errors to', () => {
+    expect(() => testConfig({ SENTRY_ENVIRONMENT: 'production' })).toThrow(/SENTRY_DSN/);
+    expect(
+      testConfig({ SENTRY_ENVIRONMENT: 'production', SENTRY_DSN: EU_TEST_DSN }).errorReports,
+    ).toMatchObject({ environment: 'production' });
+  });
+
   it('refuse a Sentry address outside the EU', () => {
     expect(() => testConfig({ SENTRY_DSN: 'https://public@o1.ingest.us.sentry.io/1' })).toThrow(
       /SENTRY_DSN/,

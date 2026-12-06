@@ -14,6 +14,7 @@ import { WorkspaceNotificationTimes } from '../workspaces/workspace-notification
 import { dueOn } from './due-on.js';
 import { ReminderEmails } from './reminder-emails.js';
 import { workspacesWithDueNotices } from './workspaces-with-due-notices.js';
+import { isSameNotice } from './same-notice.js';
 
 /** The alert an operator sees when a workspace has a Late reminder. */
 const LATE_REMINDERS_ALERT = 'reminders.late';
@@ -80,7 +81,9 @@ export class LateReminders {
         },
       });
       return notices.map((notice) => {
-        const delivery = deliveries.find((candidate) => isOfNotice(candidate, notice));
+        const delivery = deliveries.find(
+          (candidate) => candidate.recordId === notice.recordId && isSameNotice(candidate, notice),
+        );
         return {
           remindOn: calendarDateOf(notice.remindOn),
           scheduledAt: notice.scheduledAt ?? undefined,
@@ -93,22 +96,6 @@ export class LateReminders {
       });
     });
   }
-}
-
-interface NoticeKey {
-  readonly recordId: string;
-  readonly fieldKey: string;
-  readonly occursOn: Date;
-  readonly daysBefore: number;
-}
-
-function isOfNotice(delivery: NoticeKey, notice: NoticeKey): boolean {
-  return (
-    delivery.recordId === notice.recordId &&
-    delivery.fieldKey === notice.fieldKey &&
-    delivery.occursOn.getTime() === notice.occursOn.getTime() &&
-    delivery.daysBefore === notice.daysBefore
-  );
 }
 
 function withEmailOwedOnlyIf(reminder: DueReminder, hasRecipients: boolean): DueReminder {

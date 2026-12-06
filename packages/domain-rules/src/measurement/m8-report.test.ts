@@ -15,8 +15,8 @@ function event(
     name,
     occurredAt,
     userId: null,
-    subjectId: null,
-    otherId: null,
+    recordId: null,
+    otherRecordId: null,
     detail: null,
     ...fields,
   };
@@ -26,7 +26,7 @@ function recordsAdded(userId: string, count: number, from: Date): RecordedProduc
   return Array.from({ length: count }, (_, index) =>
     event('record-added', minutesAfter(from, index), {
       userId,
-      subjectId: `${userId}-record-${String(index)}`,
+      recordId: `${userId}-record-${String(index)}`,
     }),
   );
 }
@@ -69,17 +69,17 @@ describe('m8Report', () => {
       const events = [
         event('signed-up', started, { userId: 'ana' }),
         event('first-session-started', started, { userId: 'ana' }),
-        event('reminder-set', minutesAfter(started, 4), { userId: 'ana', subjectId: 'a1' }),
-        event('reminder-set', minutesAfter(started, 7), { userId: 'ana', subjectId: 'a2' }),
+        event('reminder-set', minutesAfter(started, 4), { userId: 'ana', recordId: 'a1' }),
+        event('reminder-set', minutesAfter(started, 7), { userId: 'ana', recordId: 'a2' }),
         event('first-session-ended', minutesAfter(started, 12), { userId: 'ana' }),
         event('signed-up', started, { userId: 'ben' }),
         event('first-session-started', started, { userId: 'ben' }),
-        event('reminder-set', minutesAfter(started, 8), { userId: 'ben', subjectId: 'b1' }),
+        event('reminder-set', minutesAfter(started, 8), { userId: 'ben', recordId: 'b1' }),
         event('signed-up', started, { userId: 'cy' }),
         event('first-session-started', started, { userId: 'cy' }),
         event('first-session-ended', minutesAfter(started, 3), { userId: 'cy' }),
         // After Cy's first session ended, so it does not count.
-        event('reminder-set', minutesAfter(started, 30), { userId: 'cy', subjectId: 'c1' }),
+        event('reminder-set', minutesAfter(started, 30), { userId: 'cy', recordId: 'c1' }),
       ];
 
       expect(m8Report(events, NOW).firstSessionReminder).toEqual({
@@ -98,7 +98,7 @@ describe('m8Report', () => {
       const events = [
         event('signed-up', started, { userId: 'ana' }),
         event('first-session-started', started, { userId: 'ana' }),
-        event('reminder-set', minutesAfter(started, 61), { userId: 'ana', subjectId: 'a1' }),
+        event('reminder-set', minutesAfter(started, 61), { userId: 'ana', recordId: 'a1' }),
       ];
 
       expect(m8Report(events, NOW).firstSessionReminder).toMatchObject({ count: 0, of: 1 });
@@ -106,26 +106,25 @@ describe('m8Report', () => {
   });
 
   describe('connection: items with at least one link', () => {
-    it('shares out the records still kept that have a link, either way round', () => {
+    it('shares out the records kept that have a link, either way round', () => {
       const day = at('2027-06-01T09:00:00Z');
+      // A deleted record's events went with it, so only kept records are ever seen.
       const events = [
-        ...recordsAdded('ana', 4, day),
-        event('link-added', day, { userId: 'ana', subjectId: 'ana-record-0', otherId: 'me' }),
+        ...recordsAdded('ana', 3, day),
+        event('link-added', day, { userId: 'ana', recordId: 'ana-record-0', otherRecordId: 'me' }),
         event('link-added', day, {
           userId: 'ana',
-          subjectId: 'ana-record-2',
-          otherId: 'ana-record-1',
+          recordId: 'ana-record-2',
+          otherRecordId: 'ana-record-1',
         }),
         event('link-removed', day, {
           userId: 'ana',
-          subjectId: 'ana-record-2',
-          otherId: 'ana-record-1',
+          recordId: 'ana-record-2',
+          otherRecordId: 'ana-record-1',
         }),
-        event('link-added', day, { userId: 'ana', subjectId: 'me', otherId: 'ana-record-3' }),
-        event('record-removed', day, { userId: 'ana', subjectId: 'ana-record-3' }),
       ];
 
-      // Kept: records 0, 1 and 2. Linked: record 0 only.
+      // Linked: record 0 only; the link between 1 and 2 was removed.
       expect(m8Report(events, NOW).connection).toEqual({
         count: 1,
         of: 3,
@@ -161,11 +160,11 @@ describe('m8Report', () => {
     it('counts the users active in the last 3 months who had a reminder save something', () => {
       const events = [
         event('active-in-month', at('2027-04-05T09:00:00Z'), { userId: 'ana' }),
-        event('save', at('2027-05-05T09:00:00Z'), { userId: 'ana', subjectId: 'a1' }),
+        event('save', at('2027-05-05T09:00:00Z'), { userId: 'ana', recordId: 'a1' }),
         event('active-in-month', at('2027-06-01T09:00:00Z'), { userId: 'ben' }),
         // Active only before the last 3 months: not counted at all.
         event('active-in-month', at('2027-02-01T09:00:00Z'), { userId: 'cy' }),
-        event('save', at('2027-02-05T09:00:00Z'), { userId: 'cy', subjectId: 'c1' }),
+        event('save', at('2027-02-05T09:00:00Z'), { userId: 'cy', recordId: 'c1' }),
       ];
 
       expect(m8Report(events, NOW).saves).toEqual({
@@ -187,9 +186,9 @@ describe('m8Report', () => {
       event('capture-added', day, { userId: 'ana', detail: 'email' }),
       event('capture-added', day, { userId: 'ana', detail: 'app' }),
       event('capture-added', day, { userId: 'ben', detail: 'app' }),
-      event('identity-document-uploaded', day, { userId: 'ana', subjectId: 'f1' }),
-      event('identity-document-uploaded', day, { userId: 'ana', subjectId: 'f2' }),
-      event('identity-document-uploaded', day, { userId: 'ben', subjectId: 'f3' }),
+      event('identity-document-uploaded', day, { userId: 'ana' }),
+      event('identity-document-uploaded', day, { userId: 'ana' }),
+      event('identity-document-uploaded', day, { userId: 'ben' }),
     ];
 
     const report = m8Report(events, NOW);

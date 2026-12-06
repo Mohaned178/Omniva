@@ -5,8 +5,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type {
   DatabaseBranches,
   RestoredDatabase,
-} from '../../src/operations/restore-drill/database-branches.js';
-import { restoreDrill } from '../../src/operations/restore-drill/restore-drill.js';
+} from '../../src/platform/restore-drill/database-branches.js';
+import { restoreDrill } from '../../src/platform/restore-drill/restore-drill.js';
 import { OmnivaHarness } from './support/omniva-harness.js';
 import { RecordingAlerts } from './support/recording-alerts.js';
 import { TEST_DATABASE_URL } from './support/test-environment.js';

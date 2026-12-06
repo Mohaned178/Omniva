@@ -51,7 +51,6 @@ export class Captures {
       await this.productEvents.note(transaction, {
         name: 'capture-added',
         userId: access.userId,
-        subjectId: capture.id,
         detail: 'app' satisfies CaptureChannel,
       });
       return this.shownOne(transaction, access, capture);

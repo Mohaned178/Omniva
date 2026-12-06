@@ -85,7 +85,6 @@ export class EmailCaptures {
       await this.productEvents.note(transaction, {
         name: 'capture-added',
         userId: access.userId,
-        subjectId: capture.id,
         detail: 'email' satisfies CaptureChannel,
       });
     });

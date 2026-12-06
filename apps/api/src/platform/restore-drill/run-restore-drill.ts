@@ -2,15 +2,18 @@ import 'reflect-metadata';
 import { Logger } from '@nestjs/common';
 import * as Sentry from '@sentry/node';
 import { z } from 'zod';
-import { LoggedOperationalAlerts } from '../../platform/alerts/logged-operational-alerts.js';
-import { SentryDsnSchema } from '../../platform/config/app-config.js';
-import { LogOnlyErrorReports } from '../../platform/logging/error-reports.js';
-import { OmnivaLogger } from '../../platform/logging/omniva-logger.js';
-import { SentryErrorReports } from '../../platform/logging/sentry-error-reports.js';
+import { LoggedOperationalAlerts } from '../alerts/logged-operational-alerts.js';
+import { SentryDsnSchema } from '../config/app-config.js';
+import { SystemClock } from '../clock/system-clock.js';
+import { omnivaLoggerFor } from '../logging/logger-for.js';
 import { NeonDatabaseBranches } from './neon-database-branches.js';
 import { restoreDrill } from './restore-drill.js';
 
 const MS_PER_HOUR = 3_600_000;
+/** How long ago the drill restores to by default: recent, yet a real point in the past. */
+const DEFAULT_HOURS_AGO = 1;
+/** The furthest back it may go: inside Neon's shortest history window, the free plan's. */
+const MOST_HOURS_AGO = 6;
 /** Sentry's cron monitor for the drill: it alerts when a month passes with no drill. */
 const MONITOR = {
   slug: 'restore-drill',
@@ -28,7 +31,11 @@ const DrillEnvironmentSchema = z.object({
   NEON_DATABASE_NAME: z.string().min(1),
   NEON_ROLE_NAME: z.string().min(1),
   /** How long ago to restore to; well inside every Neon plan's history window. */
-  RESTORE_DRILL_HOURS_AGO: z.coerce.number().positive().max(6).default(1),
+  RESTORE_DRILL_HOURS_AGO: z.coerce
+    .number()
+    .positive()
+    .max(MOST_HOURS_AGO)
+    .default(DEFAULT_HOURS_AGO),
   SENTRY_DSN: SentryDsnSchema.optional(),
   SENTRY_ENVIRONMENT: z.string().min(1).default('production'),
 });
@@ -40,15 +47,12 @@ const DrillEnvironmentSchema = z.object({
 async function main(): Promise<void> {
   const environment = DrillEnvironmentSchema.parse(process.env);
   const dsn = environment.SENTRY_DSN;
-  const reports =
+  const { logger: omnivaLogger, reports } = omnivaLoggerFor(
     dsn === undefined
-      ? new LogOnlyErrorReports()
-      : new SentryErrorReports({
-          dsn,
-          environment: environment.SENTRY_ENVIRONMENT,
-          release: undefined,
-        });
-  Logger.overrideLogger(new OmnivaLogger(reports));
+      ? undefined
+      : { dsn, environment: environment.SENTRY_ENVIRONMENT, release: undefined },
+  );
+  Logger.overrideLogger(omnivaLogger);
   const logger = new Logger('RestoreDrill');
   const monitorConfig = {
     schedule: MONITOR.schedule,
@@ -67,7 +71,9 @@ async function main(): Promise<void> {
       databaseName: environment.NEON_DATABASE_NAME,
       roleName: environment.NEON_ROLE_NAME,
     }),
-    restoreTo: new Date(Date.now() - environment.RESTORE_DRILL_HOURS_AGO * MS_PER_HOUR),
+    restoreTo: new Date(
+      new SystemClock().now().getTime() - environment.RESTORE_DRILL_HOURS_AGO * MS_PER_HOUR,
+    ),
     alerts: new LoggedOperationalAlerts(),
   });
   for (const { name, passed, detail } of outcome.checks) {

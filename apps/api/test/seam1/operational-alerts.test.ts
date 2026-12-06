@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { signedEmailEvent } from './support/email-events.js';
 import { OmnivaHarness } from './support/omniva-harness.js';
@@ -9,7 +10,10 @@ import type { Visitor } from './support/visitor.js';
 const HARNESS_START = new Date('2027-03-01T09:00:00.000Z');
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
-const HOURS_TO_CHOOSE_FROM = 87_600;
+const DAY_MS = 24 * HOUR_MS;
+const DAYS_TO_CHOOSE_FROM = 3650;
+/** From 09:00 to 17:00 UTC, the test users' time zone: well outside their quiet hours. */
+const WORKING_HOURS = 8;
 /** The worker's own checks wait this long, so each test decides when they run. */
 const RARELY_MS = String(60 * MINUTE_MS);
 
@@ -125,10 +129,14 @@ describe('alerts to Omniva’s operators', () => {
   });
 
   describe('a spike of email delivery failures', () => {
-    /** An hour of its own each run, so failures other tests report never fall in its window. */
+    /**
+     * An hour of its own each run, so failures other tests report never fall in its window, and
+     * in the working day, outside quiet hours, so urgent reminders' emails go out at once.
+     */
     function aQuietHour(): Date {
-      const hours = Math.floor(Math.random() * HOURS_TO_CHOOSE_FROM);
-      return new Date(Date.parse('2040-01-01T09:00:00.000Z') + hours * HOUR_MS);
+      const day = Math.floor(Math.random() * DAYS_TO_CHOOSE_FROM);
+      const hour = Math.floor(Math.random() * WORKING_HOURS);
+      return new Date(Date.parse('2040-01-01T09:00:00.000Z') + day * DAY_MS + hour * HOUR_MS);
     }
 
     async function emailsFail(count: number): Promise<void> {
@@ -171,6 +179,36 @@ describe('alerts to Omniva’s operators', () => {
       await emailsFail(5);
       omniva.clock.advanceBy(61 * MINUTE_MS);
       await emailsFail(5);
+      await omniva.deliveryFailuresChecked();
+
+      expect(spikeAlerts().length).toBe(before);
+    });
+
+    it('counts an email once, however often the provider reports it failing', async () => {
+      omniva.clock.setTo(aQuietHour());
+      const before = spikeAlerts().length;
+      const sameEmail = { headers: { 'message-id': `${randomUUID()}@omniva.test` } };
+
+      for (let report = 0; report < 10; report += 1) {
+        const event = {
+          event: 'failed',
+          recipient: 'gone@example.test',
+          severity: 'temporary',
+          message: sameEmail,
+        } as const;
+        await omniva.postEmailEvent(signedEmailEvent(event, { signedAt: omniva.clock.now() }));
+      }
+      const redelivered = {
+        event: 'failed',
+        recipient: 'gone@example.test',
+        severity: 'permanent',
+        id: 'one-event',
+      } as const;
+      for (let delivery = 0; delivery < 10; delivery += 1) {
+        await omniva.postEmailEvent(
+          signedEmailEvent(redelivered, { signedAt: omniva.clock.now() }),
+        );
+      }
       await omniva.deliveryFailuresChecked();
 
       expect(spikeAlerts().length).toBe(before);

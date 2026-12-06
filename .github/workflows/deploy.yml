@@ -55,12 +55,18 @@ jobs:
             curl --fail --silent --show-error --output /dev/null -X POST "${hook}&ref=${COMMIT}"
           done
 
-      - name: Wait until the API, database, Redis and worker answer healthy
+      # Render takes a deploy hook at once and switches over later, so a healthy answer counts
+      # only once it names the new commit: until then the old code is the one answering.
+      - name: Wait until the new commit answers, with the database, Redis and worker healthy
         env:
           API_URL: ${{ vars.API_PUBLIC_URL }}
+          COMMIT: ${{ inputs.commit }}
         run: |
           for attempt in $(seq 1 90); do
-            curl --fail --silent --output /dev/null "$API_URL/v1/health" && exit 0
+            report=$(curl --fail --silent "$API_URL/v1/health" || true)
+            if [ "$(echo "$report" | jq -r '.release // empty')" = "$COMMIT" ]               && [ "$(echo "$report" | jq -r '.status')" = "ok" ]; then
+              exit 0
+            fi
             sleep 10
           done
-          echo "The API did not answer healthy within 15 minutes" && exit 1
+          echo "The API did not answer healthy at $COMMIT within 15 minutes" && exit 1

@@ -6,7 +6,7 @@ import { WorkerModule } from './worker.module.js';
 
 const config = loadAppConfig(process.env);
 const worker = await NestFactory.createApplicationContext(WorkerModule.forRoot(config), {
-  logger: omnivaLoggerFor(config),
+  logger: omnivaLoggerFor(config.errorReports).logger,
 });
 worker.enableShutdownHooks();
 await worker.init();

@@ -467,7 +467,7 @@ _Avoid_: Step, form, quiz question
 ## Measurement and operations
 
 **Product event**:
-A note that something happened in Omniva, such as a record added or a reminder set, kept to measure whether Omniva works for people. It carries when it happened, who did it by their random id, and fixed names only, never anything the user wrote; it goes when the user deletes their account.
+A note that something happened in Omniva, such as a record added or a reminder set, kept to measure whether Omniva works for people. It carries when it happened, who did it by their random id, and fixed names only, never anything the user wrote. It goes when the user deletes their account, or when the record or file it is about is deleted.
 _Avoid_: Analytics event, tracking, telemetry
 
 **Save**:

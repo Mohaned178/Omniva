@@ -31,7 +31,7 @@ export async function readMeasurements(databaseUrl: string): Promise<Measurement
     // Times are kept in UTC without a zone; naming the zone reads them back as the same instant.
     const events = await client.query<RecordedProductEvent>(
       `SELECT name, occurred_at AT TIME ZONE 'UTC' AS "occurredAt", user_id AS "userId",
-              subject_id AS "subjectId", other_id AS "otherId", detail
+              record_id AS "recordId", other_record_id AS "otherRecordId", detail
        FROM product_event ORDER BY occurred_at`,
     );
     const pageViews = await client.query<PageViewCount>(

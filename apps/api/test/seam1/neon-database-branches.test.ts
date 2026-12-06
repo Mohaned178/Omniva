@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NeonDatabaseBranches } from '../../src/operations/restore-drill/neon-database-branches.js';
+import { NeonDatabaseBranches } from '../../src/platform/restore-drill/neon-database-branches.js';
 
 const API = 'https://console.neon.tech/api/v2';
 const PROJECT = 'calm-river-123456';

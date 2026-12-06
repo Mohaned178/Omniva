@@ -8,6 +8,7 @@ import type { RemindableKeyDate } from '../records/key-dates/key-date-reader.js'
 import { KeyDateReader } from '../records/key-dates/key-date-reader.js';
 import type { Occurrence } from './occurrence.js';
 import { handlingOf, type StoredHandling } from './stored-handling.js';
+import { isSameNotice } from './same-notice.js';
 
 /** An occurrence's delivery or handling, read for one record. */
 type OfRecord<T extends Occurrence> = Omit<T, 'recordId'>;
@@ -117,16 +118,6 @@ export class ReminderSchedule {
 }
 
 /** Whether two notices remind of the same occurrence by the same rule. */
-function isSameNotice(
-  a: Pick<ScheduledNotice, 'fieldKey' | 'occursOn' | 'daysBefore'>,
-  b: Pick<ScheduledNotice, 'fieldKey' | 'occursOn' | 'daysBefore'>,
-): boolean {
-  return (
-    a.fieldKey === b.fieldKey &&
-    a.occursOn.getTime() === b.occursOn.getTime() &&
-    a.daysBefore === b.daysBefore
-  );
-}
 
 /** The rows of one Key date's outstanding due notices, for the day it has now. */
 function noticeRowsOf(

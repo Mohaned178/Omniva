@@ -119,17 +119,13 @@ function endOfFirstSession(start: Date, endings: readonly Date[]): Date {
   return ending ?? new Date(start.getTime() + UNFINISHED_FIRST_SESSION_MINUTES * MS_PER_MINUTE);
 }
 
+/** A deleted record's events are deleted with it, so every record added here is still kept. */
 function connectionOf(of: EventsNamed): CriterionResult {
-  const removed = new Set(of('record-removed').map(({ subjectId }) => subjectId));
-  const kept = new Set(
-    of('record-added')
-      .map(({ subjectId }) => subjectId)
-      .filter((id) => !removed.has(id)),
-  );
+  const kept = new Set(of('record-added').map(({ recordId }) => recordId));
   const links = new Map<string | null, number>();
   const count = (events: readonly RecordedProductEvent[], by: number) => {
-    for (const { subjectId, otherId } of events) {
-      for (const end of [subjectId, otherId]) links.set(end, (links.get(end) ?? 0) + by);
+    for (const { recordId, otherRecordId } of events) {
+      for (const end of [recordId, otherRecordId]) links.set(end, (links.get(end) ?? 0) + by);
     }
   };
   count(of('link-added'), 1);

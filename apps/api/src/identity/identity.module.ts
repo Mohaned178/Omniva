@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { TrustedOriginGuard } from '../platform/http/trusted-origin.guard.js';
 import { WorkspacesModule } from '../workspaces/workspaces.module.js';
 import { SecurityEmails } from './security-email/security-emails.js';
@@ -79,8 +79,8 @@ import { WorkspaceAccessGuard } from './workspace-access.guard.js';
     SecurityView,
     UserDeletion,
     { provide: APP_GUARD, useClass: TrustedOriginGuard },
-    MonthlyActivity,
     { provide: APP_GUARD, useClass: SessionGuard },
+    { provide: APP_INTERCEPTOR, useClass: MonthlyActivity },
     { provide: APP_GUARD, useClass: WorkspaceAccessGuard },
   ],
   // The full export confirms with Reauthentication, as User deletion does here, and is

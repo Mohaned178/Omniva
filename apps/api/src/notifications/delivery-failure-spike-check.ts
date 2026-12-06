@@ -34,6 +34,7 @@ export class DeliveryFailureSpikeCheck extends RepeatingCheck {
 
   protected async perform(): Promise<void> {
     const since = new Date(this.clock.now().getTime() - SPIKE_WINDOW_MINUTES * MS_PER_MINUTE);
+    await this.failures.forgetBefore(since);
     const failures = await this.failures.countSince(since);
     if (failures < SPIKE_FAILURES) return;
     this.alerts.raise({

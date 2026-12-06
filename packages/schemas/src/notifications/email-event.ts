@@ -16,6 +16,16 @@ export const EmailEventSchema = z
       event: z.string().max(50),
       recipient: z.string().max(320).optional(),
       severity: z.string().max(50).optional(),
+      /** The provider's own id for this event, the same when it posts the event again. */
+      id: z.string().min(1).max(200).optional(),
+      /** The email it is about, by its Message-ID, the same for every report about it. */
+      message: z
+        .looseObject({
+          headers: z
+            .looseObject({ 'message-id': z.string().min(1).max(998).optional() })
+            .optional(),
+        })
+        .optional(),
     }),
   })
   .meta({ id: 'EmailEvent' });

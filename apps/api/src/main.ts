@@ -8,7 +8,7 @@ import { omnivaLoggerFor } from './platform/logging/logger-for.js';
 
 const config = loadAppConfig(process.env);
 const app = await NestFactory.create<NestExpressApplication>(ApiModule.forRoot(config), {
-  logger: omnivaLoggerFor(config),
+  logger: omnivaLoggerFor(config.errorReports).logger,
 });
 configureApi(app, config);
 await app.listen(config.apiPort);

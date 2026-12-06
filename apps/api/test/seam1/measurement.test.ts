@@ -82,13 +82,11 @@ describe('measurement', () => {
     const events = await eventsOf(user.userId);
 
     expect(events).toContainEqual(
-      expect.objectContaining({ name: 'record-added', subjectId: noted }),
+      expect.objectContaining({ name: 'record-added', recordId: noted }),
     );
-    expect(events).toContainEqual(
-      expect.objectContaining({ name: 'record-added', subjectId: car }),
-    );
+    expect(events).toContainEqual(expect.objectContaining({ name: 'record-added', recordId: car }));
     expect(events.filter(({ name }) => name === 'reminder-set')).toEqual([
-      expect.objectContaining({ subjectId: car }),
+      expect.objectContaining({ recordId: car }),
     ]);
   });
 
@@ -126,23 +124,33 @@ describe('measurement', () => {
     expect(linkEvents).toHaveLength(2);
     expect(linkEvents).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ name: 'link-added', subjectId: car, otherId: user.meId }),
-        expect.objectContaining({ name: 'link-removed', subjectId: car, otherId: user.meId }),
+        expect.objectContaining({ name: 'link-added', recordId: car, otherRecordId: user.meId }),
+        expect.objectContaining({ name: 'link-removed', recordId: car, otherRecordId: user.meId }),
       ]),
     );
   });
 
-  it('notes a record removed when the user deletes it', async () => {
+  it('forgets every event about a record when the user deletes it, its links included', async () => {
     const user = await newUser();
-    const noted = await newRecord(user, 'document');
+    const car = await newRecord(user, 'vehicle', { registrationExpiresOn: '2027-09-01' });
+    const { data: link } = await user.visitor.api.POST(
+      '/v1/workspaces/{workspaceId}/records/{recordId}/links',
+      {
+        params: { path: { workspaceId: user.workspaceId, recordId: car } },
+        body: { toRecordId: user.meId, relationship: 'related_to' },
+      },
+    );
+    if (!link) throw new Error('The link was not made');
     await user.visitor.raw('POST', '/v1/workspaces/{workspaceId}/records/{recordId}/deletion', {
-      params: { workspaceId: user.workspaceId, recordId: noted },
-      body: { shownLinkIds: [] },
+      params: { workspaceId: user.workspaceId, recordId: car },
+      body: { shownLinkIds: [link.id] },
     });
 
-    expect(await eventsOf(user.userId)).toContainEqual(
-      expect.objectContaining({ name: 'record-removed', subjectId: noted }),
+    const aboutTheCar = (await eventsOf(user.userId)).filter(
+      ({ recordId, otherRecordId }) => recordId === car || otherRecordId === car,
     );
+    expect(aboutTheCar).toEqual([]);
+    expect(await namesOf(user.userId)).toContain('signed-up');
   });
 
   it('notes a save when a reminder that came is handled before its date, and not after', async () => {
@@ -167,7 +175,7 @@ describe('measurement', () => {
     await handle(van);
 
     expect((await eventsOf(user.userId)).filter(({ name }) => name === 'save')).toEqual([
-      expect.objectContaining({ subjectId: car }),
+      expect.objectContaining({ recordId: car }),
     ]);
   });
 
@@ -187,7 +195,7 @@ describe('measurement', () => {
     const user = await newUser();
     const passport = await newRecord(user, 'passport');
     const car = await newRecord(user, 'vehicle');
-    const scan = await uploadedFile(user.visitor, user.workspaceId, {
+    await uploadedFile(user.visitor, user.workspaceId, {
       mediaType: 'image/png',
       bytes: PNG_BYTES,
       recordId: passport,
@@ -200,7 +208,7 @@ describe('measurement', () => {
 
     expect(
       (await eventsOf(user.userId)).filter(({ name }) => name === 'identity-document-uploaded'),
-    ).toEqual([expect.objectContaining({ subjectId: scan.id })]);
+    ).toHaveLength(1);
   });
 
   it('notes a user active once in each calendar month they use Omniva', async () => {
@@ -220,8 +228,7 @@ describe('measurement', () => {
 
   it('takes the First session events the web app reports, and the Starting point on no one', async () => {
     const user = await newUser();
-    const report = (body: object) =>
-      user.visitor.raw('POST', '/v1/product-events', { body: body as Record<string, unknown> });
+    const report = (body: object) => user.visitor.raw('POST', '/v1/product-events', { body });
 
     expect((await report({ name: 'first-session-started' })).status).toBe(204);
     expect((await report({ name: 'starting-point-chosen', startingPoint: 'trip' })).status).toBe(

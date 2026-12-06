@@ -6,8 +6,9 @@ CREATE TABLE "product_event" (
     "name" TEXT NOT NULL,
     "occurred_at" TIMESTAMP(3) NOT NULL,
     "user_id" TEXT,
-    "subject_id" TEXT,
-    "other_id" TEXT,
+    "record_id" TEXT,
+    "other_record_id" TEXT,
+    "file_id" TEXT,
     "detail" TEXT,
     "once_key" TEXT,
 
@@ -15,8 +16,15 @@ CREATE TABLE "product_event" (
 );
 CREATE UNIQUE INDEX "product_event_once" ON "product_event"("once_key");
 CREATE INDEX "product_event_name_occurred_at_idx" ON "product_event"("name", "occurred_at");
--- A user's events go with their account (GLOSSARY.md, User deletion).
+-- A user's events go with their account, and an event about a record or a file goes with it,
+-- however it is deleted, so a deletion leaves nothing of what was deleted (ADR 0004).
 ALTER TABLE "product_event" ADD CONSTRAINT "product_event_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "product_event" ADD CONSTRAINT "product_event_record_id_fkey" FOREIGN KEY ("record_id") REFERENCES "record"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "product_event" ADD CONSTRAINT "product_event_other_record_id_fkey" FOREIGN KEY ("other_record_id") REFERENCES "record"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "product_event" ADD CONSTRAINT "product_event_file_id_fkey" FOREIGN KEY ("file_id") REFERENCES "stored_file"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+CREATE INDEX "product_event_record_id_idx" ON "product_event"("record_id");
+CREATE INDEX "product_event_other_record_id_idx" ON "product_event"("other_record_id");
+CREATE INDEX "product_event_file_id_idx" ON "product_event"("file_id");
 
 -- The application may only add events, each by the user its transaction acts for or by no one;
 -- it can never read them back. Only the measurement role reads them, to report on M8.
@@ -60,10 +68,13 @@ CREATE POLICY "product_event_measure" ON "product_event" FOR SELECT TO "omniva_m
 CREATE TABLE "email_delivery_failure" (
     "id" TEXT NOT NULL,
     "failed_at" TIMESTAMP(3) NOT NULL,
+    "email_key" TEXT,
 
     CONSTRAINT "email_delivery_failure_pkey" PRIMARY KEY ("id")
 );
 CREATE INDEX "email_delivery_failure_failed_at_idx" ON "email_delivery_failure"("failed_at");
+-- Which email failed, so one email counts once however often it fails or is reported.
+CREATE UNIQUE INDEX "email_delivery_failure_email_key_key" ON "email_delivery_failure"("email_key");
 
 -- ── Late reminders (GLOSSARY.md, Late reminder) ───────────────────────────────────────────
 

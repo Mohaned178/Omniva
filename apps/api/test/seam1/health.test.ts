@@ -3,6 +3,8 @@ import { OmnivaHarness } from './support/omniva-harness.js';
 
 /** An address where nothing listens, standing in for Redis being down. */
 const UNREACHABLE_REDIS_URL = 'redis://127.0.0.1:1';
+/** The commit a deployment says it runs, as Render sets it. */
+const DEPLOYED_COMMIT = '0123456789abcdef0123456789abcdef01234567';
 
 describe('health', () => {
   describe('while every component is running', () => {
@@ -44,6 +46,22 @@ describe('health', () => {
         status: 'down',
         components: { api: 'up', database: 'up', redis: 'up', worker: 'down' },
       });
+    });
+  });
+
+  describe('when deployed', () => {
+    let omniva: OmnivaHarness;
+    beforeAll(async () => {
+      omniva = await OmnivaHarness.start({ environment: { RENDER_GIT_COMMIT: DEPLOYED_COMMIT } });
+    });
+    afterAll(async () => {
+      await omniva.stop();
+    });
+
+    it('names the commit it runs, so a deploy can tell its new code is live', async () => {
+      const { data } = await omniva.api.GET('/v1/health');
+
+      expect(data?.release).toBe(DEPLOYED_COMMIT);
     });
   });
 

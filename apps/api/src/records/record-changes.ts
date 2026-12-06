@@ -147,7 +147,7 @@ export class RecordChanges {
     await this.productEvents.note(transaction, {
       name: 'record-added',
       userId: access.userId,
-      subjectId: id,
+      recordId: id,
     });
     return { record, fields };
   }
@@ -350,8 +350,8 @@ export class RecordChanges {
       await this.productEvents.note(transaction, {
         name: 'reminder-set',
         userId: access.userId,
-        subjectId: record.id,
-        onceKey: `reminder-set:${record.id}`,
+        recordId: record.id,
+        once: [record.id],
       });
     }
   }

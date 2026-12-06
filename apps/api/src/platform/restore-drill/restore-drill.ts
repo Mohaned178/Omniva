@@ -1,5 +1,5 @@
 import pg from 'pg';
-import type { OperationalAlerts } from '../../platform/alerts/operational-alerts.js';
+import type { OperationalAlerts } from '../alerts/operational-alerts.js';
 import type { DatabaseBranches, RestoredDatabase } from './database-branches.js';
 
 const FAILED_ALERT = 'restore-drill.failed';
@@ -130,39 +130,33 @@ async function namesOf(client: pg.Client, query: string, values: unknown[]): Pro
 async function rowsCheck(
   live: pg.Client,
   copy: pg.Client,
-  { table, madeAt }: (typeof CHECKED_TABLES)[number],
+  table: (typeof CHECKED_TABLES)[number],
   point: Date,
 ): Promise<DrillCheck> {
-  const from = live.escapeIdentifier(table);
-  const at = live.escapeIdentifier(madeAt);
   try {
-    const stillThere = await countOf(
-      live,
-      `SELECT count(*) FROM ${from} WHERE ${at} <= ${AT_POINT}`,
-      point,
-    );
-    const restored = await countOf(
-      copy,
-      `SELECT count(*) FROM ${from} WHERE ${at} <= ${AT_POINT}`,
-      point,
-    );
-    const fromAfter = await countOf(
-      copy,
-      `SELECT count(*) FROM ${from} WHERE ${at} > ${AT_POINT}`,
-      point,
-    );
+    const stillThere = await rowsMade(live, table, '<=', point);
+    const restored = await rowsMade(copy, table, '<=', point);
+    const fromAfter = await rowsMade(copy, table, '>', point);
     return {
-      name: table,
+      name: table.table,
       // Rows deleted since the point are in the restore but no longer in production.
       passed: restored >= stillThere && fromAfter === 0,
       detail: `${String(restored)} restored, ${String(stillThere)} still in production, ${String(fromAfter)} from after`,
     };
   } catch {
-    return { name: table, passed: false, detail: 'could not be read' };
+    return { name: table.table, passed: false, detail: 'could not be read' };
   }
 }
 
-async function countOf(client: pg.Client, query: string, point: Date): Promise<number> {
+/** How many of a table's rows were made by the point, or after it. */
+async function rowsMade(
+  client: pg.Client,
+  { table, madeAt }: (typeof CHECKED_TABLES)[number],
+  comparison: '<=' | '>',
+  point: Date,
+): Promise<number> {
+  const query = `SELECT count(*) FROM ${client.escapeIdentifier(table)}
+    WHERE ${client.escapeIdentifier(madeAt)} ${comparison} ${AT_POINT}`;
   const { rows } = await client.query<{ count: string }>(query, [point.toISOString()]);
   return Number(rows[0]?.count ?? 0);
 }

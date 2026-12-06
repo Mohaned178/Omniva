@@ -1205,7 +1205,6 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
   // A user's email delivery is their own; the intruder can only ever see their own.
   getEmailDelivery: (victim) => Promise.resolve({ expectUnharmed: deliveryUnharmed(victim) }),
 
-  // A test notification goes only to the caller's own address, never to the victim's.
   // A page view is a count of a public page, of no one: there is nothing of the victim's to reach.
   countPageView: () => Promise.resolve({ body: { page: 'home' } }),
 
@@ -1222,6 +1221,7 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
       },
     }),
 
+  // A test notification goes only to the caller's own address, never to the victim's.
   sendTestNotification: (victim) =>
     Promise.resolve({
       expectUnharmed: async () => {

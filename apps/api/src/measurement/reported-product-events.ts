@@ -26,7 +26,7 @@ function productEventOf(userId: string, event: ClientProductEvent): ProductEvent
   switch (event.name) {
     case 'first-session-started':
     case 'first-session-ended':
-      return { name: event.name, userId, onceKey: `${event.name}:${userId}` };
+      return { name: event.name, userId, once: [userId] };
     case 'starting-point-chosen':
       return { name: event.name, detail: event.startingPoint };
     default: {

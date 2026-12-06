@@ -8,7 +8,6 @@ export const PRODUCT_EVENT_NAMES = [
   'first-session-ended',
   'starting-point-chosen',
   'record-added',
-  'record-removed',
   'reminder-set',
   'link-added',
   'link-removed',
@@ -29,10 +28,10 @@ export interface RecordedProductEvent {
   readonly occurredAt: Date;
   /** The user it was by; null for one kept on no one, such as the Starting point chosen. */
   readonly userId: string | null;
-  /** The record, file or other thing it was about, by id. */
-  readonly subjectId: string | null;
-  /** The record at a link's other end. */
-  readonly otherId: string | null;
+  /** The record it was about. An event goes with its record, so its record is still kept. */
+  readonly recordId: string | null;
+  /** The record at a link's other end, also still kept. */
+  readonly otherRecordId: string | null;
   /** A fixed name that tells it apart, such as a capture's channel. */
   readonly detail: string | null;
 }

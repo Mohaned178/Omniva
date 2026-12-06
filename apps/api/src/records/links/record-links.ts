@@ -245,8 +245,8 @@ export class RecordLinks {
       ...links.map((link) => ({
         name: action === 'linked' ? ('link-added' as const) : ('link-removed' as const),
         userId: access.userId,
-        subjectId: link.from.id,
-        otherId: link.to.id,
+        recordId: link.from.id,
+        otherRecordId: link.to.id,
       })),
     );
   }

@@ -52,8 +52,8 @@ export class RecordFileAttachments {
     await this.productEvents.note(transaction, {
       name: 'identity-document-uploaded',
       userId: access.userId,
-      subjectId: fileId,
-      onceKey: `identity-document-uploaded:${fileId}`,
+      fileId,
+      once: [fileId],
     });
   }
 

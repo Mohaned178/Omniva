@@ -1974,6 +1974,7 @@ export interface components {
             status: "ok" | "degraded" | "down";
             /** Format: date-time */
             checkedAt: string;
+            release?: string;
             components: {
                 /** @enum {string} */
                 api: "up" | "down";
@@ -2366,6 +2367,16 @@ export interface components {
                 event: string;
                 recipient?: string;
                 severity?: string;
+                id?: string;
+                message?: {
+                    headers?: {
+                        "message-id"?: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                } & {
+                    [key: string]: unknown;
+                };
             } & {
                 [key: string]: unknown;
             };

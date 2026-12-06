@@ -13,7 +13,7 @@ environment secrets), never in a file here.
 | Production | Real users' | Neon, Frankfurt, 14-day history | By hand: **Promote to production** (`promote-production.yml`) |
 
 A deploy always runs the migrations first, then deploys that exact commit to the API, the worker
-and the web app on Render, then waits until `/v1/health` answers healthy (`deploy.yml`).
+and the web app on Render, then waits until `/v1/health` answers healthy and names that commit (`deploy.yml`).
 Migrations are forward-only and expand–contract, so the code still live during a deploy keeps
 working. Staging sends `X-Robots-Tag: noindex` on every page.
 
@@ -79,7 +79,7 @@ point; two need a decision:
 ### Sentry EU (errors and alerts)
 
 - An organization in Sentry's EU region (data stored in Germany). Its DSN is `SENTRY_DSN`; the
-  API and worker refuse a DSN outside the EU.
+  API and worker refuse a DSN outside the EU, and production refuses to start without one.
 - Keep the server-side data scrubbing on, and turn on *Prevent storing of IP addresses*.
   Omniva sends no request, user, cookie or breadcrumb data in any case.
 - Alert rules:

@@ -71,8 +71,8 @@ export class NeonDatabaseBranches implements DatabaseBranches {
   }
 
   private async finished(operationId: string): Promise<void> {
-    const deadline = Date.now() + this.timeoutMs;
-    for (;;) {
+    const attempts = Math.ceil(this.timeoutMs / this.pollIntervalMs);
+    for (let attempt = 1; ; attempt += 1) {
       const { operation } = await this.call<{ operation: { status: string } }>(
         'GET',
         `/operations/${encodeURIComponent(operationId)}`,
@@ -81,7 +81,7 @@ export class NeonDatabaseBranches implements DatabaseBranches {
       if (FAILED.has(operation.status)) {
         throw new Error(`Neon's operation ${operationId} ${operation.status}`);
       }
-      if (Date.now() > deadline) throw new Error(`Neon's operation ${operationId} timed out`);
+      if (attempt >= attempts) throw new Error(`Neon's operation ${operationId} timed out`);
       await delay(this.pollIntervalMs);
     }
   }
