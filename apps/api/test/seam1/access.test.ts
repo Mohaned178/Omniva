@@ -26,6 +26,7 @@ const PUBLIC_OPERATIONS = [
   'confirmSecondFactorReset',
   'cancelSecondFactorResetByLink',
   'receiveEmailEvent',
+  'countPageView',
   'receiveInboundEmail',
   // A calendar app has no session; the secret in the feed's link is its whole access.
   'readCalendarFeed',

@@ -161,7 +161,11 @@ describe('Reminder reconciliation', () => {
     await expect
       .poll(() => remindersTo(omniva, user), { timeout: DELIVERY_TIMEOUT_MS })
       .toHaveLength(1);
-    expect(omniva.alertsAbout(user.workspaceId)).toEqual([]);
+    // The email is late by now, which the Late reminder check rightly says; reconciliation
+    // itself has nothing to repair.
+    expect(
+      omniva.alertsAbout(user.workspaceId).filter(({ name }) => name !== 'reminders.late'),
+    ).toEqual([]);
   });
 
   it('alerts with identifiers and counts only, never what the records say', async () => {
