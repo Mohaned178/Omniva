@@ -1,6 +1,6 @@
 import type { AddressInfo } from 'node:net';
 import { setTimeout as sleep } from 'node:timers/promises';
-import type { DynamicModule, INestApplication, Type } from '@nestjs/common';
+import type { DynamicModule, INestApplication, LoggerService, Type } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { createApiClient, type ApiClient } from '@omniva/api-client';
@@ -67,6 +67,8 @@ export interface HarnessOptions {
   readonly apiEmailSender?: EmailSender;
   /** The provider of exchange rates the worker fetches from; by default one that is down. */
   readonly exchangeRates?: ScriptedExchangeRates;
+  /** Where the API and the worker log; by default nowhere. */
+  readonly logger?: LoggerService;
 }
 
 /** A further worker process, as during a deploy when the old and new workers overlap. */
@@ -92,7 +94,7 @@ export class OmnivaHarness {
     private readonly apiUrl: string,
     private readonly workerOptions: Pick<
       HarnessOptions,
-      'workerModules' | 'workerEmailSender' | 'workerScanner'
+      'workerModules' | 'workerEmailSender' | 'workerScanner' | 'logger'
     >,
     private readonly exchangeRates: ScriptedExchangeRates,
   ) {}
@@ -108,7 +110,7 @@ export class OmnivaHarness {
         emailSender: options.apiEmailSender,
         exchangeRates,
       })
-    ).createNestApplication<NestExpressApplication>({ logger: false });
+    ).createNestApplication<NestExpressApplication>({ logger: options.logger ?? false });
     configureApi(apiApp, config);
     await apiApp.listen(0, '127.0.0.1');
     const { port } = apiApp.getHttpServer().address() as AddressInfo;
@@ -375,7 +377,7 @@ export class OmnivaHarness {
         exchangeRates: this.exchangeRates,
       },
     );
-    worker.useLogger(false);
+    worker.useLogger(this.workerOptions.logger ?? false);
     await worker.init();
     return worker;
   }

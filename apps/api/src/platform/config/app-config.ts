@@ -21,6 +21,10 @@ const DEFAULT_KMS_REGION = 'eu-central-1';
 const DEFAULT_TRUSTED_PROXY_HOPS = 0;
 /** Limits per internet address hold as Omniva sets them, unless an operator scales them. */
 const DEFAULT_CLIENT_RATE_LIMIT_SCALE = 1;
+/** Sentry's EU region (ADR 0017): every DSN of it ingests at a host under this one. */
+const SENTRY_EU_INGEST_HOST = '.ingest.de.sentry.io';
+/** Where errors are reported from when no deployment is named. */
+const DEFAULT_SENTRY_ENVIRONMENT = 'local';
 /** A master key for AES-256: 32 bytes. */
 const MASTER_KEY_BYTES = 32;
 
@@ -103,6 +107,20 @@ const EnvironmentSchema = z
       .optional(),
     /** Where the worker fetches published exchange rates from; the rates are not personal data. */
     EXCHANGE_RATES_URL: z.url().default(DEFAULT_EXCHANGE_RATES_URL),
+    /**
+     * Where errors and operational alerts are reported: a DSN of Sentry's EU region, so reports
+     * stay in the EU (ADR 0017). Unset, they are only logged.
+     */
+    SENTRY_DSN: z
+      .url()
+      .refine((dsn) => new URL(dsn).hostname.endsWith(SENTRY_EU_INGEST_HOST), {
+        error: 'must be a DSN of Sentry’s EU region',
+      })
+      .optional(),
+    /** Which deployment reports errors, such as `staging` or `production`. */
+    SENTRY_ENVIRONMENT: z.string().min(1).default(DEFAULT_SENTRY_ENVIRONMENT),
+    /** The commit a Render deployment runs, which Render sets itself. */
+    RENDER_GIT_COMMIT: z.string().min(1).optional(),
   })
   // A deployment shares the session cookie across subdomains, and that cookie must be Secure
   // (spec, D3): refuse to start rather than hand out sessions over plain http.
@@ -162,6 +180,15 @@ export abstract class AppConfig {
   abstract readonly keyService: KeyServiceConfig;
   abstract readonly clamav: { readonly host: string; readonly port: number };
   abstract readonly exchangeRatesUrl: string;
+  /** Where errors are reported, if anywhere beyond the log. */
+  abstract readonly errorReports: SentryConfig | undefined;
+}
+
+/** Sentry's EU region, and how this deployment names itself to it. */
+export interface SentryConfig {
+  readonly dsn: string;
+  readonly environment: string;
+  readonly release: string | undefined;
 }
 
 /** Where uploaded files are kept, and the credentials the API and worker reach it with. */
@@ -209,6 +236,14 @@ export function loadAppConfig(
     keyService: keyServiceOf(parsed),
     clamav: { host: parsed.CLAMAV_HOST, port: parsed.CLAMAV_PORT },
     exchangeRatesUrl: parsed.EXCHANGE_RATES_URL,
+    errorReports:
+      parsed.SENTRY_DSN === undefined
+        ? undefined
+        : {
+            dsn: parsed.SENTRY_DSN,
+            environment: parsed.SENTRY_ENVIRONMENT,
+            release: parsed.RENDER_GIT_COMMIT,
+          },
   };
 }
 
