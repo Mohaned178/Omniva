@@ -16,12 +16,82 @@ env:
   NEXT_TELEMETRY_DISABLED: '1'
 
 jobs:
-  ci:
-    # Branch protection on main requires this check by name.
-    name: Lint, types and tests
+  # Seam 1 is the slow part, so a pull request that only touches the web app, docs or the
+  # graph skips it. Every push to main runs everything.
+  changes:
+    name: Which tests are needed
     runs-on: ubuntu-latest
-    # The whole run took about 24 minutes once account security added its tests.
-    timeout-minutes: 30
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.decide.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: decide
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.base_ref }}
+        run: |
+          backend=true
+          if [ "$EVENT" = "pull_request" ]; then
+            files=$(git diff --name-only "origin/$BASE...HEAD")
+            # An empty list is treated as needed, so a mistake here never skips tests.
+            if [ -n "$files" ] && ! echo "$files" | grep -qvE '^(apps/web/|docs/|graphify-out/|handbook/)|\.md$'; then
+              backend=false
+            fi
+          fi
+          seam3='{"name":"Seam 3, browser journeys","kind":"seam3"}'
+          matrix="$seam3"
+          if [ "$backend" = "true" ]; then
+            for shard in 1 2 3 4; do
+              matrix="$matrix,{\"name\":\"Seam 1, shard $shard of 4\",\"kind\":\"seam1\",\"shard\":\"$shard/4\"}"
+            done
+          fi
+          echo "backend=$backend"
+          echo "matrix={\"include\":[$matrix]}" >> "$GITHUB_OUTPUT"
+
+  # Everything that needs no services.
+  checks:
+    name: Lint, types and domain rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The forward-only migration check compares against main.
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:packages
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm typecheck
+      - name: Generated OpenAPI document and API client are up to date
+        run: pnpm check:generated
+      - name: No wording implies end-to-end encryption
+        run: pnpm check:wording
+      - name: Migrations are forward-only
+        run: pnpm check:migrations
+      - name: Seam 2, domain rules
+        run: pnpm test:seam2
+
+  # Seam 1 runs as four shards and Seam 3 as one leg, each on its own runner with its own
+  # services, so the shards never share a database.
+  tests:
+    name: ${{ matrix.name }}
+    needs: changes
+    runs-on: ubuntu-latest
+    # Seam 1 took 21 minutes in one piece; a shard takes about a quarter of that.
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.changes.outputs.matrix) }}
 
     # Same images and host ports as docker-compose.yml, so the tests' defaults work here too.
     services:
@@ -71,33 +141,39 @@ jobs:
           done
           echo "ClamAV did not become ready" && exit 1
       - uses: actions/checkout@v7
-        with:
-          # The forward-only migration check compares against main.
-          fetch-depth: 0
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
           cache: pnpm
-
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:packages
-      - run: pnpm lint
-      - run: pnpm format:check
-      - run: pnpm typecheck
-      - name: Generated OpenAPI document and API client are up to date
-        run: pnpm check:generated
-      - name: No wording implies end-to-end encryption
-        run: pnpm check:wording
-      - name: Migrations are forward-only
-        run: pnpm check:migrations
-      - name: Seam 2, domain rules
-        run: pnpm test:seam2
+
       - name: Seam 1, API and worker on real infrastructure
-        run: pnpm test:seam1
+        if: matrix.kind == 'seam1'
+        run: pnpm --filter @omniva/api exec vitest run --config vitest.seam1.config.ts --shard=${{ matrix.shard }}
       # Playwright builds the web app (the production build check) and starts the API and
       # worker against the services above.
       - name: Seam 3, browser journeys with accessibility checks
+        if: matrix.kind == 'seam3'
         run: |
           pnpm --filter @omniva/web exec playwright install --with-deps chromium
           pnpm --filter @omniva/web test:seam3
+
+  # Branch protection on main requires this check by name. It passes only when every job that
+  # was needed passed; Seam 1 shards left out of the matrix simply do not exist.
+  ci:
+    name: Lint, types and tests
+    needs: [changes, checks, tests]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every needed job passed
+        env:
+          RESULTS: ${{ needs.changes.result }} ${{ needs.checks.result }} ${{ needs.tests.result }}
+        run: |
+          echo "Results: $RESULTS"
+          for result in $RESULTS; do
+            [ "$result" = "success" ] || exit 1
+          done
