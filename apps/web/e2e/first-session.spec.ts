@@ -16,6 +16,26 @@ const PNG_BYTES = Buffer.from(
 );
 
 test.describe('first session', () => {
+  test('reports its steps for measurement, and nothing the user wrote', async ({ page }) => {
+    const reported: unknown[] = [];
+    page.on('request', (request) => {
+      if (request.url().endsWith('/v1/product-events')) reported.push(request.postDataJSON());
+    });
+
+    await signUpAndVerify(page);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Before you add anything');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.getByRole('button', { name: 'Skip this question' }).click();
+    await page.goto('/app/welcome');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.getByRole('link', { name: 'Finish later' }).click();
+    await expect(page).toHaveURL(/\/app$/);
+
+    await expect.poll(() => reported).toContainEqual({ name: 'first-session-ended' });
+    expect(reported).toContainEqual({ name: 'first-session-started' });
+    expect(reported).toContainEqual({ name: 'starting-point-chosen', startingPoint: 'none' });
+  });
+
   test('a new user goes from sign-up to an Overview with real dates and a working connection', async ({
     page,
   }) => {

@@ -171,3 +171,16 @@ export {
   MAX_ENTRIES_PER_SECTION,
   type DigestSections,
 } from './digest/digest-contents.js';
+export {
+  isLateReminder,
+  LATE_REMINDER_MINUTES,
+  type DueReminder,
+} from './reminders/is-late-reminder.js';
+export {
+  CAPTURE_CHANNELS,
+  PRODUCT_EVENT_NAMES,
+  type CaptureChannel,
+  type ProductEventName,
+  type RecordedProductEvent,
+} from './measurement/product-event.js';
+export { m8Report, type CriterionResult, type M8Report } from './measurement/m8-report.js';

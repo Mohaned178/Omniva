@@ -50,18 +50,27 @@ export interface KeyDateOfRecord {
  */
 @Injectable()
 export class KeyDateCollection {
-  /** Makes the record's rows exactly the Key dates its fields hold, inside the change's transaction. */
-  async keepInStepWith(transaction: DatabaseTransaction, record: RecordKeyDates): Promise<void> {
+  /**
+   * Makes the record's rows exactly the Key dates its fields hold, inside the change's
+   * transaction. Resolves to whether one of them now has a day and a reminder rule, so that
+   * the record reminds of something.
+   */
+  async keepInStepWith(transaction: DatabaseTransaction, record: RecordKeyDates): Promise<boolean> {
     const { workspaceId, recordId, type, fields } = record;
     await transaction.keyDate.deleteMany({ where: { recordId, workspaceId } });
     // An Item that is disposed of, an Obligation that has ended or a Task that is done has nothing
     // left to remind of.
-    if (hasNoKeyDatesLeft(record.lifecycleState)) return;
-    const keyDates = collectKeyDates(type.keyDateFields, fields);
-    if (keyDates.length === 0) return;
+    if (hasNoKeyDatesLeft(record.lifecycleState)) return false;
+    const rows = collectKeyDates(type.keyDateFields, fields).map((keyDate) =>
+      rowOf(keyDate, record),
+    );
+    if (rows.length === 0) return false;
     await transaction.keyDate.createMany({
-      data: keyDates.map((keyDate) => ({ workspaceId, recordId, ...rowOf(keyDate, record) })),
+      data: rows.map((row) => ({ workspaceId, recordId, ...row })),
     });
+    return rows.some(
+      ({ date, reminderDaysBefore }) => date !== null && reminderDaysBefore.length > 0,
+    );
   }
 
   /** Moves a Key date on to another occurrence, as when its last one has passed. */

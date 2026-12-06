@@ -11,6 +11,7 @@ import { withWorkspaceScoping } from './database/workspace-scoping.js';
 import { EmailSender } from './email/email-sender.js';
 import { SmtpEmailSender } from './email/smtp-email-sender.js';
 import { JobQueue } from './jobs/job-queue.js';
+import { ProductEvents } from './measurement/product-events.js';
 import { RateLimiter } from './rate-limits/rate-limiter.js';
 import { ExchangeRateCache } from './rates/exchange-rate-cache.js';
 import { ExchangeRateSource } from './rates/exchange-rate-source.js';
@@ -33,7 +34,7 @@ export interface PlatformOptions {
 
 /**
  * Infrastructure shared by every capability module: config, clock, database, Redis, jobs,
- * email, file storage and its encryption, malware scanning and operational alerts.
+ * email, file storage and its encryption, malware scanning, operational alerts and Product events.
  */
 @Global()
 @Module({})
@@ -64,6 +65,7 @@ export class PlatformModule {
         { provide: ExchangeRateSource, useClass: FrankfurterExchangeRateSource },
         ExchangeRateCache,
         RateLimiter,
+        ProductEvents,
       ],
       exports: [
         AppConfig,
@@ -82,6 +84,7 @@ export class PlatformModule {
         ExchangeRateSource,
         ExchangeRateCache,
         RateLimiter,
+        ProductEvents,
       ],
     };
   }

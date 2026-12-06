@@ -2,7 +2,9 @@ import { Injectable } from '@nestjs/common';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { Clock } from '../platform/clock/clock.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
+import { ProductEvents } from '../platform/measurement/product-events.js';
 import { RecordChangeLog } from './record-change-log.js';
+import { TypeCatalog } from './type-catalog.js';
 import { storedRecordOf } from './stored-record.js';
 
 /**
@@ -14,6 +16,8 @@ export class RecordFileAttachments {
   constructor(
     private readonly changeLog: RecordChangeLog,
     private readonly clock: Clock,
+    private readonly catalog: TypeCatalog,
+    private readonly productEvents: ProductEvents,
   ) {}
 
   /** Fails with RecordNotFound unless the workspace has this record. */
@@ -25,19 +29,31 @@ export class RecordFileAttachments {
     await storedRecordOf(transaction, access, recordId);
   }
 
-  /** Notes on the record's timeline that a file was attached to it, as the change itself is made. */
+  /**
+   * Notes on the record's timeline that the file was attached to it, as the change itself is
+   * made, and, on an Identity document, the upload Omniva measures (M8): whether people trust it
+   * with one.
+   */
   async noteFileAttached(
     transaction: DatabaseTransaction,
     access: WorkspaceAccess,
-    recordId: string,
+    { recordId, fileId }: { readonly recordId: string; readonly fileId: string },
   ): Promise<void> {
-    await this.requireRecord(transaction, access, recordId);
+    const { typeKey } = await storedRecordOf(transaction, access, recordId);
     await this.changeLog.note(transaction, {
       workspaceId: access.workspaceId,
       recordId,
       action: 'file_attached',
       actorUserId: access.userId,
       occurredAt: this.clock.now(),
+    });
+    // Only an Identity document has a Holder (GLOSSARY.md).
+    if (this.catalog.find(typeKey)?.hasHolder !== true) return;
+    await this.productEvents.note(transaction, {
+      name: 'identity-document-uploaded',
+      userId: access.userId,
+      fileId,
+      once: [fileId],
     });
   }
 

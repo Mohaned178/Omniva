@@ -1,8 +1,9 @@
 import type messages from '../../../messages/en.json';
 
 /** What can bring a new user to Omniva: the Starting points of the First session (spec B20). */
-export const STARTING_POINTS = ['payingFor', 'carAndThings', 'gettingOrganized', 'trip'] as const;
-export type StartingPoint = (typeof STARTING_POINTS)[number];
+import { STARTING_POINTS, type StartingPoint } from '@omniva/schemas';
+
+export { STARTING_POINTS, type StartingPoint };
 
 /** Whoever skips the question is helped as someone getting organized: the broadest start. */
 export const DEFAULT_STARTING_POINT: StartingPoint = 'gettingOrganized';

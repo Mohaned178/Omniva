@@ -5,6 +5,8 @@ import { RecordChangeSubscribers } from '../records/change-notifications/record-
 import { RecordsWorkerModule } from '../records/records-worker.module.js';
 import { WorkspacesWorkerModule } from '../workspaces/workspaces-worker.module.js';
 import { AttentionList } from './attention-list.js';
+import { LateReminderCheck } from './late-reminder-check.js';
+import { LateReminders } from './late-reminders.js';
 import { ReminderDeliveries } from './reminder-deliveries.js';
 import { ReminderDueCheck } from './reminder-due-check.js';
 import { ReminderEmails } from './reminder-emails.js';
@@ -15,7 +17,8 @@ import { WorkspaceToday } from './workspace-today.js';
 
 /**
  * Scheduling & Reminders, worker side (ADR 0006, ADR 0012): keeps each record's due notices in
- * step with its changes, delivers them as they come due, and reconciles them every day.
+ * step with its changes, delivers them as they come due, reconciles them every day, and alerts the operators to any
+ * that is late.
  */
 @Module({
   imports: [
@@ -33,6 +36,8 @@ import { WorkspaceToday } from './workspace-today.js';
     ReminderReconciliation,
     ReminderReconciliationJob,
     WorkspaceToday,
+    LateReminders,
+    LateReminderCheck,
   ],
   exports: [AttentionList, WorkspaceToday],
 })

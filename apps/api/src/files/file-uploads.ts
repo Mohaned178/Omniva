@@ -105,7 +105,10 @@ export class FileUploads {
         select: STORED_FILE_SELECT,
       });
       if (query.recordId !== undefined) {
-        await this.records.noteFileAttached(transaction, access, query.recordId);
+        await this.records.noteFileAttached(transaction, access, {
+          recordId: query.recordId,
+          fileId: file.id,
+        });
       }
       const scan: FileScanJob = { workspaceId: access.workspaceId, fileId: file.id };
       await this.jobs.sendWithin(transaction, FILE_SCAN_QUEUE, scan);

@@ -7,6 +7,10 @@ export interface EmailEvent {
   readonly event: 'delivered' | 'failed';
   readonly recipient: string;
   readonly severity?: 'permanent' | 'temporary';
+  /** The provider's own id for the event; a fresh one unless a test reports one twice. */
+  readonly id?: string;
+  /** The email it is about, as the provider names it: its Message-ID. */
+  readonly message?: { readonly headers: { readonly 'message-id': string } };
 }
 
 export interface SignatureOptions {

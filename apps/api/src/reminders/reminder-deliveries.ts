@@ -7,7 +7,6 @@ import {
   isoDayOf,
   noticeToDeliver,
   type DatedKeyDate,
-  type DaysOnEarth,
   type DueNotice,
   type NoticeDelivery,
 } from '@omniva/domain-rules';
@@ -22,7 +21,9 @@ import { KeyDateReader, type RemindableKeyDate } from '../records/key-dates/key-
 import { WorkspaceNotificationTimes } from '../workspaces/workspace-notification-times.js';
 import type { Occurrence } from './occurrence.js';
 import { ReminderEmails, type UrgentReminder } from './reminder-emails.js';
+import { dueOn } from './due-on.js';
 import { handlingOf } from './stored-handling.js';
+import { workspacesWithDueNotices } from './workspaces-with-due-notices.js';
 
 /**
  * Sending an email holds its delivery's row lock until the mail server answers, so it may take
@@ -84,27 +85,9 @@ export class ReminderDeliveries {
   /** Delivers whatever is due today, workspace by workspace, each by its own day. */
   async deliverDue(): Promise<void> {
     const now = this.clock.now();
-    for (const workspaceId of await this.workspacesWithDueNotices(daysTodayCanBe(now))) {
+    for (const workspaceId of await workspacesWithDueNotices(this.database, daysTodayCanBe(now))) {
       await this.deliverDueIn(workspaceId, now);
     }
-  }
-
-  /**
-   * The only look across workspaces: which have notices due on any day it is somewhere now, by
-   * id alone (ADR 0021). Each workspace's own time zone then narrows it to its own day.
-   */
-  private async workspacesWithDueNotices({ earliest, latest }: DaysOnEarth) {
-    const rows = await this.database.$scopedTransaction({ task: 'reminders.find-due' }, (tx) =>
-      tx.reminderNotice.findMany({
-        where: {
-          remindOn: { lte: dateColumnOf(latest) },
-          lapsesOn: { gte: dateColumnOf(earliest) },
-        },
-        distinct: ['workspaceId'],
-        select: { workspaceId: true },
-      }),
-    );
-    return rows.map(({ workspaceId }) => workspaceId);
   }
 
   private async deliverDueIn(workspaceId: string, now: Date): Promise<void> {
@@ -283,12 +266,6 @@ export class ReminderDeliveries {
       { timeoutMs: EMAIL_TRANSACTION_TIMEOUT_MS },
     );
   }
-}
-
-/** Notices due today that have not lapsed. */
-function dueOn(today: CalendarDate) {
-  const day = dateColumnOf(today);
-  return { remindOn: { lte: day }, lapsesOn: { gte: day } };
 }
 
 /**

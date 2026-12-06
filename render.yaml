@@ -1,0 +1,226 @@
+# Omniva on Render, Frankfurt (ADR 0017): the web app, the API, the worker with ClamAV inside
+# it, and Key Value, once for staging (synthetic data only) and once for production.
+#
+# Nothing deploys on its own: the deploy workflows run the migrations first, then deploy the
+# exact commit through each service's deploy hook (.github/workflows/deploy-staging.yml,
+# promote-production.yml). Every secret is entered in Render's dashboard (`sync: false`) and
+# never written here; this repository is public. See docs/operations/runbook.md.
+#
+# To confirm when the Blueprint is applied (ADR 0017: "to confirm at account setup"):
+# - Render has no free plan for background workers, and clamd needs about 1 GB of memory
+#   for its signatures, so the worker needs a plan with 2 GB even on staging.
+# - Plan names below follow Render's Blueprint reference at the time of writing.
+
+projects:
+  - name: omniva
+    environments:
+      - name: staging
+        envVarGroups:
+          - name: omniva-staging-settings
+            envVars:
+              - key: SENTRY_ENVIRONMENT
+                value: staging
+              # Render's load balancer is the one proxy in front of the API.
+              - key: TRUSTED_PROXY_HOPS
+                value: '1'
+              - key: KMS_REGION
+                value: eu-central-1
+              - key: WEB_ORIGIN
+                sync: false
+              - key: API_PUBLIC_URL
+                sync: false
+              - key: COOKIE_DOMAIN
+                sync: false
+              - key: EMAIL_INTAKE_DOMAIN
+                sync: false
+              - key: MAIL_FROM
+                sync: false
+              - key: FILE_STORAGE_ENDPOINT
+                sync: false
+              - key: FILE_STORAGE_BUCKET
+                sync: false
+          - name: omniva-staging-secrets
+            envVars:
+              - key: DATABASE_URL
+                sync: false
+              - key: AUTH_SECRET
+                sync: false
+              - key: SMTP_URL
+                sync: false
+              - key: EMAIL_EVENTS_SIGNING_KEY
+                sync: false
+              - key: EMAIL_INTAKE_SIGNING_KEY
+                sync: false
+              - key: FILE_STORAGE_ACCESS_KEY_ID
+                sync: false
+              - key: FILE_STORAGE_SECRET_ACCESS_KEY
+                sync: false
+              - key: KMS_KEY_ID
+                sync: false
+              - key: AWS_ACCESS_KEY_ID
+                sync: false
+              - key: AWS_SECRET_ACCESS_KEY
+                sync: false
+              - key: SENTRY_DSN
+                sync: false
+        services:
+          - type: keyvalue
+            name: omniva-staging-key-value
+            region: frankfurt
+            plan: free
+            # Reached only over Render's private network.
+            ipAllowList: []
+            maxmemoryPolicy: allkeys-lru
+          - type: web
+            name: omniva-staging-api
+            runtime: node
+            region: frankfurt
+            plan: free
+            autoDeployTrigger: 'off'
+            buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm build:packages && pnpm --filter @omniva/api build
+            startCommand: pnpm --filter @omniva/api start:api
+            healthCheckPath: /v1/health
+            envVars:
+              - fromGroup: omniva-staging-settings
+              - fromGroup: omniva-staging-secrets
+              - key: REDIS_URL
+                fromService:
+                  type: keyvalue
+                  name: omniva-staging-key-value
+                  property: connectionString
+              # The API never scans; the worker's own ClamAV does.
+              - key: CLAMAV_HOST
+                value: 127.0.0.1
+          - type: worker
+            name: omniva-staging-worker
+            runtime: docker
+            region: frankfurt
+            plan: standard
+            autoDeployTrigger: 'off'
+            dockerfilePath: ./apps/api/worker.Dockerfile
+            dockerContext: .
+            envVars:
+              - fromGroup: omniva-staging-settings
+              - fromGroup: omniva-staging-secrets
+              - key: REDIS_URL
+                fromService:
+                  type: keyvalue
+                  name: omniva-staging-key-value
+                  property: connectionString
+          - type: web
+            name: omniva-staging-web
+            runtime: node
+            region: frankfurt
+            plan: free
+            autoDeployTrigger: 'off'
+            buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm build:packages && pnpm --filter @omniva/web build
+            startCommand: pnpm --filter @omniva/web exec next start --port $PORT
+            envVars:
+              - key: NEXT_PUBLIC_API_URL
+                sync: false
+              # Staging holds synthetic data only and is kept out of search engines.
+              - key: OMNIVA_NO_INDEX
+                value: 'true'
+
+      - name: production
+        envVarGroups:
+          - name: omniva-production-settings
+            envVars:
+              - key: SENTRY_ENVIRONMENT
+                value: production
+              - key: TRUSTED_PROXY_HOPS
+                value: '1'
+              - key: KMS_REGION
+                value: eu-central-1
+              - key: WEB_ORIGIN
+                sync: false
+              - key: API_PUBLIC_URL
+                sync: false
+              - key: COOKIE_DOMAIN
+                sync: false
+              - key: EMAIL_INTAKE_DOMAIN
+                sync: false
+              - key: MAIL_FROM
+                sync: false
+              - key: FILE_STORAGE_ENDPOINT
+                sync: false
+              - key: FILE_STORAGE_BUCKET
+                sync: false
+          - name: omniva-production-secrets
+            envVars:
+              - key: DATABASE_URL
+                sync: false
+              - key: AUTH_SECRET
+                sync: false
+              - key: SMTP_URL
+                sync: false
+              - key: EMAIL_EVENTS_SIGNING_KEY
+                sync: false
+              - key: EMAIL_INTAKE_SIGNING_KEY
+                sync: false
+              - key: FILE_STORAGE_ACCESS_KEY_ID
+                sync: false
+              - key: FILE_STORAGE_SECRET_ACCESS_KEY
+                sync: false
+              - key: KMS_KEY_ID
+                sync: false
+              - key: AWS_ACCESS_KEY_ID
+                sync: false
+              - key: AWS_SECRET_ACCESS_KEY
+                sync: false
+              - key: SENTRY_DSN
+                sync: false
+        services:
+          - type: keyvalue
+            name: omniva-production-key-value
+            region: frankfurt
+            # Its contents are disposable (ADR 0020); a paid plan only if memory runs short.
+            plan: free
+            ipAllowList: []
+            maxmemoryPolicy: allkeys-lru
+          - type: web
+            name: omniva-production-api
+            runtime: node
+            region: frankfurt
+            plan: starter
+            autoDeployTrigger: 'off'
+            buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm build:packages && pnpm --filter @omniva/api build
+            startCommand: pnpm --filter @omniva/api start:api
+            healthCheckPath: /v1/health
+            envVars:
+              - fromGroup: omniva-production-settings
+              - fromGroup: omniva-production-secrets
+              - key: REDIS_URL
+                fromService:
+                  type: keyvalue
+                  name: omniva-production-key-value
+                  property: connectionString
+              - key: CLAMAV_HOST
+                value: 127.0.0.1
+          - type: worker
+            name: omniva-production-worker
+            runtime: docker
+            region: frankfurt
+            plan: standard
+            autoDeployTrigger: 'off'
+            dockerfilePath: ./apps/api/worker.Dockerfile
+            dockerContext: .
+            envVars:
+              - fromGroup: omniva-production-settings
+              - fromGroup: omniva-production-secrets
+              - key: REDIS_URL
+                fromService:
+                  type: keyvalue
+                  name: omniva-production-key-value
+                  property: connectionString
+          - type: web
+            name: omniva-production-web
+            runtime: node
+            region: frankfurt
+            plan: starter
+            autoDeployTrigger: 'off'
+            buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm build:packages && pnpm --filter @omniva/web build
+            startCommand: pnpm --filter @omniva/web exec next start --port $PORT
+            envVars:
+              - key: NEXT_PUBLIC_API_URL
+                sync: false

@@ -1,11 +1,13 @@
 import type { AddressInfo } from 'node:net';
 import { setTimeout as sleep } from 'node:timers/promises';
-import type { DynamicModule, INestApplication, Type } from '@nestjs/common';
+import type { DynamicModule, INestApplication, LoggerService, Type } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { createApiClient, type ApiClient } from '@omniva/api-client';
 import type { OpenAPIObject } from '@nestjs/swagger';
+import type { RecordedProductEvent } from '@omniva/domain-rules';
 import { ApiModule } from '../../../src/api.module.js';
+import { readMeasurements, type Measurements } from '../../../src/measurement/measurements.js';
 import { ExchangeRateRefreshJob } from '../../../src/life-modules/finance/exchange-rate-refresh-job.js';
 import { PassedDateCheck } from '../../../src/automation/passed-date-check.js';
 import { configureApi } from '../../../src/configure-api.js';
@@ -29,6 +31,8 @@ import type { RecordChangeNotification } from '../../../src/records/change-notif
 import { RECORD_CHANGE_QUEUE } from '../../../src/records/change-notifications/record-change-queue.js';
 import { FullExportSweep } from '../../../src/portability/full-export/full-export-sweep.js';
 import { DigestDueCheck } from '../../../src/notifications/digest/digest-due-check.js';
+import { DeliveryFailureSpikeCheck } from '../../../src/notifications/delivery-failure-spike-check.js';
+import { LateReminderCheck } from '../../../src/reminders/late-reminder-check.js';
 import { ReminderDueCheck } from '../../../src/reminders/reminder-due-check.js';
 import { ReminderReconciliation } from '../../../src/reminders/reminder-reconciliation.js';
 import { ScopedDatabase } from '../../../src/platform/database/scoped-database.js';
@@ -40,7 +44,7 @@ import { inboundRequestBody, type InboundPost } from './inbound-email.js';
 import { withDatabaseAdmin } from './database-admin.js';
 import { MailCatcher } from './mail-catcher.js';
 import { RecordingAlerts } from './recording-alerts.js';
-import { testConfig } from './test-environment.js';
+import { TEST_DATABASE_URL, testConfig } from './test-environment.js';
 import { Visitor, type VisitorOptions } from './visitor.js';
 
 const HARNESS_START = new Date('2027-03-01T09:00:00.000Z');
@@ -63,6 +67,8 @@ export interface HarnessOptions {
   readonly apiEmailSender?: EmailSender;
   /** The provider of exchange rates the worker fetches from; by default one that is down. */
   readonly exchangeRates?: ScriptedExchangeRates;
+  /** Where the API and the worker log; by default nowhere. */
+  readonly logger?: LoggerService;
 }
 
 /** A further worker process, as during a deploy when the old and new workers overlap. */
@@ -88,7 +94,7 @@ export class OmnivaHarness {
     private readonly apiUrl: string,
     private readonly workerOptions: Pick<
       HarnessOptions,
-      'workerModules' | 'workerEmailSender' | 'workerScanner'
+      'workerModules' | 'workerEmailSender' | 'workerScanner' | 'logger'
     >,
     private readonly exchangeRates: ScriptedExchangeRates,
   ) {}
@@ -104,7 +110,7 @@ export class OmnivaHarness {
         emailSender: options.apiEmailSender,
         exchangeRates,
       })
-    ).createNestApplication<NestExpressApplication>({ logger: false });
+    ).createNestApplication<NestExpressApplication>({ logger: options.logger ?? false });
     configureApi(apiApp, config);
     await apiApp.listen(0, '127.0.0.1');
     const { port } = apiApp.getHttpServer().address() as AddressInfo;
@@ -238,6 +244,18 @@ export class OmnivaHarness {
     await remindersCheckedIn(this.worker);
   }
 
+  /** Runs one look for Late reminders in the worker after any in progress, and waits for it. */
+  async lateRemindersChecked(): Promise<void> {
+    if (!this.worker) throw new Error('The worker is not running');
+    await this.worker.get(LateReminderCheck, { strict: false }).runNow();
+  }
+
+  /** Runs one look for a spike of email delivery failures in the worker, and waits for it. */
+  async deliveryFailuresChecked(): Promise<void> {
+    if (!this.worker) throw new Error('The worker is not running');
+    await this.worker.get(DeliveryFailureSpikeCheck, { strict: false }).runNow();
+  }
+
   /** Runs one full check for due digests in the worker after any in progress, and waits for it. */
   async digestsChecked(): Promise<void> {
     if (!this.worker) throw new Error('The worker is not running');
@@ -304,6 +322,21 @@ export class OmnivaHarness {
     await this.worker.get(ReminderReconciliation, { strict: false }).reconcile();
   }
 
+  /** Everything measured so far, read as the measurement report reads it. */
+  async measurements(): Promise<Measurements> {
+    return readMeasurements(TEST_DATABASE_URL);
+  }
+
+  /** The Product events noted so far, as the measurement report reads them. */
+  async measuredEvents(): Promise<readonly RecordedProductEvent[]> {
+    return (await this.measurements()).events;
+  }
+
+  /** The operational alerts the workers raised of one kind, in the order they came. */
+  alertsNamed(name: string): readonly OperationalAlert[] {
+    return this.alerts.named(name);
+  }
+
   /** The operational alerts the workers raised about a workspace. */
   alertsAbout(workspaceId: string): readonly OperationalAlert[] {
     return this.alerts.about(workspaceId);
@@ -344,7 +377,7 @@ export class OmnivaHarness {
         exchangeRates: this.exchangeRates,
       },
     );
-    worker.useLogger(false);
+    worker.useLogger(this.workerOptions.logger ?? false);
     await worker.init();
     return worker;
   }
@@ -357,6 +390,8 @@ interface TimedCheck {
 
 const TIMED_CHECKS: readonly Type<TimedCheck>[] = [
   ReminderDueCheck,
+  LateReminderCheck,
+  DeliveryFailureSpikeCheck,
   DigestDueCheck,
   FullExportSweep,
   PassedDateCheck,

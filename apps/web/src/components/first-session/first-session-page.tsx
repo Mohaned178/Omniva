@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { DocumentScreen } from './document-screen';
+import { reportFirstSessionEvent } from './first-session-events';
 import {
   DEFAULT_STARTING_POINT,
   PROMPTS_BY_STARTING_POINT,
@@ -39,6 +40,15 @@ function screenForPrompt(startingPoint: StartingPoint, index: number): Screen {
 export function FirstSessionPage() {
   const [screen, setScreen] = useState<Screen>({ kind: 'promise' });
 
+  useEffect(() => {
+    // Noted once per user, however often the page is opened.
+    reportFirstSessionEvent({ name: 'first-session-started' });
+  }, []);
+  /** The user leaves the first session for the Overview or an import, from any screen. */
+  const onLeave = () => {
+    reportFirstSessionEvent({ name: 'first-session-ended' });
+  };
+
   switch (screen.kind) {
     case 'promise':
       return (
@@ -46,17 +56,21 @@ export function FirstSessionPage() {
           onContinue={() => {
             setScreen({ kind: 'startingPoint' });
           }}
+          onLeave={onLeave}
         />
       );
     case 'startingPoint':
       return (
         <StartingPointScreen
           onChoose={(startingPoint) => {
+            reportFirstSessionEvent({ name: 'starting-point-chosen', startingPoint });
             setScreen(screenForPrompt(startingPoint, 0));
           }}
           onSkip={() => {
+            reportFirstSessionEvent({ name: 'starting-point-chosen', startingPoint: 'none' });
             setScreen(screenForPrompt(DEFAULT_STARTING_POINT, 0));
           }}
+          onLeave={onLeave}
         />
       );
     case 'prompt':
@@ -71,7 +85,7 @@ export function FirstSessionPage() {
         />
       );
     case 'document':
-      return <DocumentScreen />;
+      return <DocumentScreen onLeave={onLeave} />;
     default: {
       const unknownScreen: never = screen;
       return unknownScreen;

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { CaptureChannel } from '@omniva/domain-rules';
 import { MAX_FILES_PER_CAPTURE } from '@omniva/schemas';
 import {
   InboundFiles,
@@ -7,6 +8,7 @@ import {
 } from '../../files/inbound-files.js';
 import type { WorkspaceAccess } from '../../identity/workspace-access.js';
 import { Clock } from '../../platform/clock/clock.js';
+import { ProductEvents } from '../../platform/measurement/product-events.js';
 import { ScopedDatabase } from '../../platform/database/scoped-database.js';
 import { SuggestionRequests } from '../suggestions/suggestion-requests.js';
 import { captureTextOf } from './capture-text.js';
@@ -37,6 +39,7 @@ export class EmailCaptures {
     private readonly files: InboundFiles,
     private readonly suggestionRequests: SuggestionRequests,
     private readonly clock: Clock,
+    private readonly productEvents: ProductEvents,
   ) {}
 
   /**
@@ -79,6 +82,11 @@ export class EmailCaptures {
       });
       await this.files.hold(transaction, access, capture.id, stored);
       await this.suggestionRequests.ask(transaction, access.workspaceId, capture.id);
+      await this.productEvents.note(transaction, {
+        name: 'capture-added',
+        userId: access.userId,
+        detail: 'email' satisfies CaptureChannel,
+      });
     });
   }
 

@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { TrustedOriginGuard } from '../platform/http/trusted-origin.guard.js';
 import { WorkspacesModule } from '../workspaces/workspaces.module.js';
 import { SecurityEmails } from './security-email/security-emails.js';
@@ -26,6 +26,7 @@ import { SecondFactorResets } from './second-factor-reset/second-factor-resets.j
 import { SecurityLog } from './security-log/security-log.js';
 import { SessionController } from './session.controller.js';
 import { SessionGuard } from './session.guard.js';
+import { MonthlyActivity } from './monthly-activity.js';
 import { SessionLookupCache } from './session-lookup-cache.js';
 import { SignInLimits } from './sign-in-limits.js';
 import { SignInRecords } from './sign-in-records.js';
@@ -79,6 +80,7 @@ import { WorkspaceAccessGuard } from './workspace-access.guard.js';
     UserDeletion,
     { provide: APP_GUARD, useClass: TrustedOriginGuard },
     { provide: APP_GUARD, useClass: SessionGuard },
+    { provide: APP_INTERCEPTOR, useClass: MonthlyActivity },
     { provide: APP_GUARD, useClass: WorkspaceAccessGuard },
   ],
   // The full export confirms with Reauthentication, as User deletion does here, and is

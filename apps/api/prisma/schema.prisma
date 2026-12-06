@@ -42,6 +42,7 @@ model User {
   passkeys           Passkey[]
   securityLog        SecurityLogEntry[]
   secondFactorResets SecondFactorReset[]
+  productEvents      ProductEvent[]
 
   @@map("user")
 }
@@ -316,34 +317,37 @@ enum LifecycleState {
 /// Any single entry in Omniva (ADR 0001). The shared anatomy sits in fixed columns; the
 /// Type-specific fields sit in `fields`, validated against the Type definition (ADR 0011).
 model Record {
-  id                 String          @id @default(uuid())
-  workspaceId        String          @map("workspace_id")
-  block              Block
+  id                  String          @id @default(uuid())
+  /// Product events about it, which go with it (GLOSSARY.md, Product event).
+  productEvents       ProductEvent[]  @relation("ProductEventRecord")
+  pairedProductEvents ProductEvent[]  @relation("ProductEventOtherRecord")
+  workspaceId         String          @map("workspace_id")
+  block               Block
   /// The record's Type, which decides its home module.
-  typeKey            String          @map("type_key")
-  homeModule         LifeModule      @map("home_module")
-  title              String
+  typeKey             String          @map("type_key")
+  homeModule          LifeModule      @map("home_module")
+  title               String
   /// Null for a building block with no lifecycle, such as a Person.
-  lifecycleState     LifecycleState? @map("lifecycle_state")
-  isArchived         Boolean         @default(false) @map("is_archived")
-  fields             Json            @default("{}")
+  lifecycleState      LifecycleState? @map("lifecycle_state")
+  isArchived          Boolean         @default(false) @map("is_archived")
+  fields              Json            @default("{}")
   /// Lower-case tags, each once, that find the record in any module.
-  tags               String[]        @default([])
+  tags                String[]        @default([])
   /// What the user added beyond the Type's fields: `[{ label, value }]`.
-  customFields       Json            @default("[]") @map("custom_fields")
+  customFields        Json            @default("[]") @map("custom_fields")
   /// The record's Sensitive fields, encrypted together with the Workspace key (ADR 0013); null
   /// when it has none. They are never in `fields`, so nothing that reads or searches those sees them.
-  sealedFields       Bytes?          @map("sealed_fields")
+  sealedFields        Bytes?          @map("sealed_fields")
   /// The record's reminder rules, which start as its Type's defaults: `[{ keyDateField, daysBefore }]`.
-  reminderRules      Json            @default("[]") @map("reminder_rules")
+  reminderRules       Json            @default("[]") @map("reminder_rules")
   /// The iCalendar rule its Type's repeating Key date repeats by; null when it does not repeat.
-  recurrenceRule     String?         @map("recurrence_rule")
+  recurrenceRule      String?         @map("recurrence_rule")
   /// The day the recurrence counts from: the date the user last gave, which an auto-roll keeps.
-  recurrenceStartsOn DateTime?       @map("recurrence_starts_on") @db.Date
+  recurrenceStartsOn  DateTime?       @map("recurrence_starts_on") @db.Date
   /// Whether an Obligation renews in the real world without the user acting; null otherwise.
-  isAutoRenewing     Boolean?        @map("is_auto_renewing")
-  createdAt          DateTime        @default(now()) @map("created_at")
-  updatedAt          DateTime        @updatedAt @map("updated_at")
+  isAutoRenewing      Boolean?        @map("is_auto_renewing")
+  createdAt           DateTime        @default(now()) @map("created_at")
+  updatedAt           DateTime        @updatedAt @map("updated_at")
 
   workspace          Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   member             Member?
@@ -512,15 +516,18 @@ enum ReminderHandlingStatus {
 /// The derived schedule of due notices (ADR 0012): rebuilt from Key dates, their reminder
 /// rules, the deliveries and the user's handling, so it can be emptied and rebuilt at any time.
 model ReminderNotice {
-  id          String   @id @default(uuid())
-  workspaceId String   @map("workspace_id")
-  recordId    String   @map("record_id")
-  fieldKey    String   @map("field_key")
+  id          String    @id @default(uuid())
+  workspaceId String    @map("workspace_id")
+  recordId    String    @map("record_id")
+  fieldKey    String    @map("field_key")
   /// The Key date's day when the notice was scheduled; another day is another occurrence.
-  occursOn    DateTime @map("occurs_on") @db.Date
-  daysBefore  Int      @map("days_before")
-  remindOn    DateTime @map("remind_on") @db.Date
-  lapsesOn    DateTime @map("lapses_on") @db.Date
+  occursOn    DateTime  @map("occurs_on") @db.Date
+  daysBefore  Int       @map("days_before")
+  remindOn    DateTime  @map("remind_on") @db.Date
+  lapsesOn    DateTime  @map("lapses_on") @db.Date
+  /// When it was scheduled; null for notices scheduled before this was kept (GLOSSARY.md, Late
+  /// reminder).
+  scheduledAt DateTime? @map("scheduled_at")
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   record    Record    @relation(fields: [recordId], references: [id], onDelete: Cascade)
@@ -757,26 +764,27 @@ enum FileStatus {
 /// An uploaded file. Its bytes live in object storage under `objectKey`, apart from the
 /// database; this row says whose it is, what it is called and whether the scan let it through.
 model StoredFile {
-  id          String     @id @default(uuid())
-  workspaceId String     @map("workspace_id")
+  id            String         @id @default(uuid())
+  productEvents ProductEvent[]
+  workspaceId   String         @map("workspace_id")
   /// The record the file is attached to; null while it is attached to none.
-  recordId    String?    @map("record_id")
+  recordId      String?        @map("record_id")
   /// The Capture the file waits in, until that Capture is sorted; null once it is attached to a
   /// record, or while it is attached to none. A file is never both.
-  captureId   String?    @map("capture_id")
+  captureId     String?        @map("capture_id")
   /// The user who uploaded it.
-  uploadedBy  String     @map("uploaded_by")
-  name        String
+  uploadedBy    String         @map("uploaded_by")
+  name          String
   /// What the uploader said the file is; previews trust only what the scan found in its bytes.
-  mediaType   String     @map("media_type")
+  mediaType     String         @map("media_type")
   /// The previewable type the scan recognised in the bytes, such as `image/png`; null when none.
-  previewType String?    @map("preview_type")
-  sizeBytes   Int        @map("size_bytes")
-  status      FileStatus
+  previewType   String?        @map("preview_type")
+  sizeBytes     Int            @map("size_bytes")
+  status        FileStatus
   /// A random key in object storage, never derived from the name.
-  objectKey   String     @unique @map("object_key")
-  uploadedAt  DateTime   @map("uploaded_at")
-  scannedAt   DateTime?  @map("scanned_at")
+  objectKey     String         @unique @map("object_key")
+  uploadedAt    DateTime       @map("uploaded_at")
+  scannedAt     DateTime?      @map("scanned_at")
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   record    Record?   @relation(fields: [recordId], references: [id], onDelete: Cascade)
@@ -1000,4 +1008,56 @@ model FullExport {
 
   @@index([workspaceId, requestedAt])
   @@map("full_export")
+}
+
+// ── Measurement and operations (spec, Measurement; Operations) ────────────────────────────
+
+/// A Product event (GLOSSARY.md): what happened, by whom by random id, and fixed names only.
+/// The application may only add them; the measurement role reads them.
+model ProductEvent {
+  id            String   @id @default(uuid())
+  name          String
+  occurredAt    DateTime @map("occurred_at")
+  /// The user it was by; null for one kept on no one, such as the Starting point chosen.
+  userId        String?  @map("user_id")
+  /// The record it is about, and the other end of a link; the event goes with either.
+  recordId      String?  @map("record_id")
+  otherRecordId String?  @map("other_record_id")
+  /// The file it is about; the event goes with it.
+  fileId        String?  @map("file_id")
+  detail        String?
+  /// Makes an event noted again count once, such as a user's activity in a month.
+  onceKey       String?  @unique(map: "product_event_once") @map("once_key")
+
+  user        User?       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  record      Record?     @relation("ProductEventRecord", fields: [recordId], references: [id], onDelete: Cascade)
+  otherRecord Record?     @relation("ProductEventOtherRecord", fields: [otherRecordId], references: [id], onDelete: Cascade)
+  file        StoredFile? @relation(fields: [fileId], references: [id], onDelete: Cascade)
+
+  @@index([name, occurredAt])
+  @@index([recordId])
+  @@index([otherRecordId])
+  @@index([fileId])
+  @@map("product_event")
+}
+
+/// How often a public page was viewed on a day, counted without cookies or visitors.
+model PageViewDay {
+  day   DateTime @db.Date
+  page  String
+  views Int
+
+  @@id([day, page])
+  @@map("page_view_day")
+}
+
+/// One email that failed to go out, kept only to notice a spike of them (spec, Operations).
+model EmailDeliveryFailure {
+  id       String   @id @default(uuid())
+  failedAt DateTime @map("failed_at")
+  /// Which email failed, so it counts once however often it fails or is reported.
+  emailKey String?  @unique @map("email_key")
+
+  @@index([failedAt])
+  @@map("email_delivery_failure")
 }

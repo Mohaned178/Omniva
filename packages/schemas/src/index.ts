@@ -487,3 +487,17 @@ export {
   type ExportedLink,
   type FullExportDocument,
 } from './portability/full-export-document.js';
+export {
+  ClientProductEventSchema,
+  STARTING_POINTS,
+  StartingPointSchema,
+  type ClientProductEvent,
+  type StartingPoint,
+} from './measurement/product-events.js';
+export {
+  PageViewSchema,
+  PUBLIC_PAGES,
+  PublicPageSchema,
+  type PageView,
+  type PublicPage,
+} from './measurement/page-view.js';

@@ -85,7 +85,7 @@ export class CaptureFiles {
       select: { id: true },
     });
     for (const { id } of files) {
-      await this.records.noteFileAttached(transaction, access, recordId);
+      await this.records.noteFileAttached(transaction, access, { recordId, fileId: id });
       await transaction.storedFile.update({ where: { id }, data: { recordId, captureId: null } });
     }
   }

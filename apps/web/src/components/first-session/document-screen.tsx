@@ -16,7 +16,7 @@ import { APP_HOME_PATH } from '@/lib/routes';
  * Document upload is optional in the first session (spec B25): a file given here waits in the
  * Inbox to be sorted later, so no one is asked for an ID scan before they trust Omniva.
  */
-export function DocumentScreen() {
+export function DocumentScreen({ onLeave }: { readonly onLeave: () => void }) {
   const t = useTranslations('firstSession.document');
   const workspaceId = useWorkspaceId();
   const createCapture = useCreateCapture();
@@ -67,7 +67,9 @@ export function DocumentScreen() {
       ) : null}
       {addedName === undefined ? null : <p role="status">{t('added', { name: addedName })}</p>}
       {problem ? <FormAlert>{t(`errors.${problem}`)}</FormAlert> : null}
-      <ButtonLink href={APP_HOME_PATH}>{t('finish')}</ButtonLink>
+      <ButtonLink href={APP_HOME_PATH} onClick={onLeave}>
+        {t('finish')}
+      </ButtonLink>
     </section>
   );
 }

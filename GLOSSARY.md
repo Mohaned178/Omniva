@@ -463,3 +463,21 @@ _Avoid_: Trigger, persona, goal
 **Prompt**:
 One short question in the First session that asks only what a thing is and the one Key date that matters for it, and makes a record of the Type when answered. A Prompt can be skipped.
 _Avoid_: Step, form, quiz question
+
+## Measurement and operations
+
+**Product event**:
+A note that something happened in Omniva, such as a record added or a reminder set, kept to measure whether Omniva works for people. It carries when it happened, who did it by their random id, and fixed names only, never anything the user wrote. It goes when the user deletes their account, or when the record or file it is about is deleted.
+_Avoid_: Analytics event, tracking, telemetry
+
+**Save**:
+A reminder that came and was Handled before its key date, so the thing it reminded of did not slip.
+_Avoid_: Conversion, success, catch
+
+**Late reminder**:
+A reminder still not delivered to the app, or an urgent one whose email has still not gone out outside quiet hours, more than five minutes after it was due. Omniva's operators are alerted to every one.
+_Avoid_: Delayed reminder, missed reminder (a missed one never comes)
+
+**Restore drill**:
+The monthly rehearsal of a recovery: a copy of the production database as it was a little earlier is made on a temporary branch, checked against production, and thrown away. A failed drill alerts the operators.
+_Avoid_: Backup test, disaster recovery test

@@ -6812,6 +6812,77 @@
         "x-omniva-minimum-role": "editor"
       }
     },
+    "/v1/product-events": {
+      "post": {
+        "operationId": "reportProductEvent",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientProductEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Noted"
+          },
+          "400": {
+            "description": "An event Omniva does not take from the web app",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Report a Product event only the web app sees: the First session starting or ending, or the Starting point chosen. Fixed names only; nothing the user wrote",
+        "tags": [
+          "measurement"
+        ]
+      }
+    },
+    "/v1/page-views": {
+      "post": {
+        "operationId": "countPageView",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageView"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Counted"
+          },
+          "400": {
+            "description": "Not a page of the public website",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Count one view of a public page, with no cookie and nothing about the visitor",
+        "tags": [
+          "measurement"
+        ],
+        "x-omniva-public": true
+      }
+    },
     "/v1/workspaces/{workspaceId}": {
       "get": {
         "operationId": "getWorkspace",
@@ -7585,6 +7656,10 @@
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "release": {
+            "type": "string",
+            "minLength": 1
           },
           "components": {
             "type": "object",
@@ -9409,6 +9484,28 @@
               "severity": {
                 "type": "string",
                 "maxLength": 50
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "message": {
+                "type": "object",
+                "properties": {
+                  "headers": {
+                    "type": "object",
+                    "properties": {
+                      "message-id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 998
+                      }
+                    },
+                    "additionalProperties": {}
+                  }
+                },
+                "additionalProperties": {}
               }
             },
             "required": [
@@ -11811,6 +11908,86 @@
             "$ref": "#/components/schemas/Reauthentication"
           }
         ]
+      },
+      "ClientProductEvent": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "enum": [
+                  "first-session-started"
+                ]
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "enum": [
+                  "first-session-ended"
+                ]
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "enum": [
+                  "starting-point-chosen"
+                ]
+              },
+              "startingPoint": {
+                "type": "string",
+                "enum": [
+                  "payingFor",
+                  "carAndThings",
+                  "gettingOrganized",
+                  "trip",
+                  "none"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "startingPoint"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "PageView": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "string",
+            "enum": [
+              "home",
+              "features",
+              "how-it-works",
+              "pricing",
+              "faq",
+              "privacy"
+            ]
+          }
+        },
+        "required": [
+          "page"
+        ],
+        "additionalProperties": false
       }
     }
   }

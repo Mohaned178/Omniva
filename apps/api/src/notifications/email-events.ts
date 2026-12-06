@@ -5,6 +5,7 @@ import { Clock } from '../platform/clock/clock.js';
 import { AppConfig } from '../platform/config/app-config.js';
 import { isSignedByProvider } from '../platform/http/provider-signature.js';
 import { DeliveryProblems } from './delivery-problems.js';
+import { EmailDeliveryFailures } from './email-delivery-failures.js';
 import { EmailEventNotSigned } from './errors/email-event-not-signed.js';
 
 /** The provider's names for what became of an email (Mailgun's event data). */
@@ -25,11 +26,19 @@ export class EmailEvents {
     private readonly clock: Clock,
     private readonly addresses: UserEmailAddresses,
     private readonly problems: DeliveryProblems,
+    private readonly failures: EmailDeliveryFailures,
   ) {}
 
   async receive({ signature, 'event-data': data }: EmailEvent): Promise<void> {
     if (!isSignedByProvider(signature, this.config.emailEventsSigningKey, this.clock.now())) {
       throw new EmailEventNotSigned('The email event is not signed by the mail provider.');
+    }
+    // Every failure counts towards a spike, whoever the email was to (spec, Operations).
+    if (data.event === FAILED_EVENT) {
+      await this.failures.note({
+        messageId: data.message?.headers?.['message-id'],
+        reportId: data.id ?? signature.token,
+      });
     }
     if (data.recipient === undefined) return;
     const owner = await this.addresses.ownerOf(data.recipient);
