@@ -6847,6 +6847,42 @@
         ]
       }
     },
+    "/v1/page-views": {
+      "post": {
+        "operationId": "countPageView",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageView"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Counted"
+          },
+          "400": {
+            "description": "Not a page of the public website",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Count one view of a public page, with no cookie and nothing about the visitor",
+        "tags": [
+          "measurement"
+        ],
+        "x-omniva-public": true
+      }
+    },
     "/v1/workspaces/{workspaceId}": {
       "get": {
         "operationId": "getWorkspace",

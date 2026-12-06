@@ -1206,6 +1206,9 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
   getEmailDelivery: (victim) => Promise.resolve({ expectUnharmed: deliveryUnharmed(victim) }),
 
   // A test notification goes only to the caller's own address, never to the victim's.
+  // A page view is a count of a public page, of no one: there is nothing of the victim's to reach.
+  countPageView: () => Promise.resolve({ body: { page: 'home' } }),
+
   reportProductEvent: (victim, omniva) =>
     Promise.resolve({
       body: { name: 'first-session-started' },
