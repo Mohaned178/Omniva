@@ -42,6 +42,7 @@ model User {
   passkeys           Passkey[]
   securityLog        SecurityLogEntry[]
   secondFactorResets SecondFactorReset[]
+  productEvents      ProductEvent[]
 
   @@map("user")
 }
@@ -512,15 +513,18 @@ enum ReminderHandlingStatus {
 /// The derived schedule of due notices (ADR 0012): rebuilt from Key dates, their reminder
 /// rules, the deliveries and the user's handling, so it can be emptied and rebuilt at any time.
 model ReminderNotice {
-  id          String   @id @default(uuid())
-  workspaceId String   @map("workspace_id")
-  recordId    String   @map("record_id")
-  fieldKey    String   @map("field_key")
+  id          String    @id @default(uuid())
+  workspaceId String    @map("workspace_id")
+  recordId    String    @map("record_id")
+  fieldKey    String    @map("field_key")
   /// The Key date's day when the notice was scheduled; another day is another occurrence.
-  occursOn    DateTime @map("occurs_on") @db.Date
-  daysBefore  Int      @map("days_before")
-  remindOn    DateTime @map("remind_on") @db.Date
-  lapsesOn    DateTime @map("lapses_on") @db.Date
+  occursOn    DateTime  @map("occurs_on") @db.Date
+  daysBefore  Int       @map("days_before")
+  remindOn    DateTime  @map("remind_on") @db.Date
+  lapsesOn    DateTime  @map("lapses_on") @db.Date
+  /// When it was scheduled; null for notices scheduled before this was kept (GLOSSARY.md, Late
+  /// reminder).
+  scheduledAt DateTime? @map("scheduled_at")
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   record    Record    @relation(fields: [recordId], references: [id], onDelete: Cascade)
@@ -1000,4 +1004,45 @@ model FullExport {
 
   @@index([workspaceId, requestedAt])
   @@map("full_export")
+}
+
+// ── Measurement and operations (spec, Measurement; Operations) ────────────────────────────
+
+/// A Product event (GLOSSARY.md): what happened, by whom by random id, and fixed names only.
+/// The application may only add them; the measurement role reads them.
+model ProductEvent {
+  id         String   @id @default(uuid())
+  name       String
+  occurredAt DateTime @map("occurred_at")
+  /// The user it was by; null for one kept on no one, such as the Starting point chosen.
+  userId     String?  @map("user_id")
+  subjectId  String?  @map("subject_id")
+  otherId    String?  @map("other_id")
+  detail     String?
+  /// Makes an event noted again count once, such as a user's activity in a month.
+  onceKey    String?  @unique(map: "product_event_once") @map("once_key")
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([name, occurredAt])
+  @@map("product_event")
+}
+
+/// How often a public page was viewed on a day, counted without cookies or visitors.
+model PageViewDay {
+  day   DateTime @db.Date
+  page  String
+  views Int
+
+  @@id([day, page])
+  @@map("page_view_day")
+}
+
+/// One email that failed to go out, kept only to notice a spike of them (spec, Operations).
+model EmailDeliveryFailure {
+  id       String   @id @default(uuid())
+  failedAt DateTime @map("failed_at")
+
+  @@index([failedAt])
+  @@map("email_delivery_failure")
 }

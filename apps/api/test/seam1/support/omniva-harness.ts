@@ -5,7 +5,9 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { createApiClient, type ApiClient } from '@omniva/api-client';
 import type { OpenAPIObject } from '@nestjs/swagger';
+import type { RecordedProductEvent } from '@omniva/domain-rules';
 import { ApiModule } from '../../../src/api.module.js';
+import { readMeasurements, type Measurements } from '../../../src/measurement/measurements.js';
 import { ExchangeRateRefreshJob } from '../../../src/life-modules/finance/exchange-rate-refresh-job.js';
 import { PassedDateCheck } from '../../../src/automation/passed-date-check.js';
 import { configureApi } from '../../../src/configure-api.js';
@@ -40,7 +42,7 @@ import { inboundRequestBody, type InboundPost } from './inbound-email.js';
 import { withDatabaseAdmin } from './database-admin.js';
 import { MailCatcher } from './mail-catcher.js';
 import { RecordingAlerts } from './recording-alerts.js';
-import { testConfig } from './test-environment.js';
+import { TEST_DATABASE_URL, testConfig } from './test-environment.js';
 import { Visitor, type VisitorOptions } from './visitor.js';
 
 const HARNESS_START = new Date('2027-03-01T09:00:00.000Z');
@@ -302,6 +304,16 @@ export class OmnivaHarness {
   async scheduleReconciled(): Promise<void> {
     if (!this.worker) throw new Error('The worker is not running');
     await this.worker.get(ReminderReconciliation, { strict: false }).reconcile();
+  }
+
+  /** Everything measured so far, read as the measurement report reads it. */
+  async measurements(): Promise<Measurements> {
+    return readMeasurements(TEST_DATABASE_URL);
+  }
+
+  /** The Product events noted so far, as the measurement report reads them. */
+  async measuredEvents(): Promise<readonly RecordedProductEvent[]> {
+    return (await this.measurements()).events;
   }
 
   /** The operational alerts the workers raised about a workspace. */

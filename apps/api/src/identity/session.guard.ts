@@ -3,6 +3,7 @@ import { Reflector } from '@nestjs/core';
 import type { Response } from 'express';
 import { Authentication } from './authentication.js';
 import { SessionRequired } from './errors/session-required.js';
+import { MonthlyActivity } from './monthly-activity.js';
 import { passOnCookies } from './pass-on-cookies.js';
 import { IS_PUBLIC } from './public.decorator.js';
 import { requestHeaders, type SignedInRequest } from './signed-in-request.js';
@@ -13,6 +14,7 @@ export class SessionGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
     private readonly authentication: Authentication,
+    private readonly activity: MonthlyActivity,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -29,6 +31,7 @@ export class SessionGuard implements CanActivate {
 
     passOnCookies(cookies, http.getResponse<Response>());
     request.signedInUser = user;
+    await this.activity.noteActive(user.userId);
     return true;
   }
 }

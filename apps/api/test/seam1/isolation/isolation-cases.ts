@@ -1206,6 +1206,19 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
   getEmailDelivery: (victim) => Promise.resolve({ expectUnharmed: deliveryUnharmed(victim) }),
 
   // A test notification goes only to the caller's own address, never to the victim's.
+  reportProductEvent: (victim, omniva) =>
+    Promise.resolve({
+      body: { name: 'first-session-started' },
+      // A reported Product event is noted for the caller alone, never for the victim.
+      expectUnharmed: async () => {
+        const ofVictim = (await omniva.measuredEvents()).filter(
+          ({ userId, name }) =>
+            userId === victim.session.user.id && name.startsWith('first-session'),
+        );
+        expect(ofVictim).toEqual([]);
+      },
+    }),
+
   sendTestNotification: (victim) =>
     Promise.resolve({
       expectUnharmed: async () => {

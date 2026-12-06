@@ -4,6 +4,7 @@ import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { Clock } from '../platform/clock/clock.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
+import { ProductEvents } from '../platform/measurement/product-events.js';
 import { LinksChangedSinceShown } from './errors/links-changed-since-shown.js';
 import { MeCannotBeDeleted } from './errors/me-cannot-be-deleted.js';
 import { RecordNotFound } from './errors/record-not-found.js';
@@ -30,6 +31,7 @@ export class RecordDeletion {
     private readonly steps: RecordDeletionSteps,
     private readonly changeLog: RecordChangeLog,
     private readonly clock: Clock,
+    private readonly productEvents: ProductEvents,
   ) {}
 
   async delete(
@@ -54,6 +56,11 @@ export class RecordDeletion {
         occurredAt: this.clock.now(),
       });
       await transaction.record.deleteMany({ where: { workspaceId, id: recordId } });
+      await this.productEvents.note(transaction, {
+        name: 'record-removed',
+        userId: access.userId,
+        subjectId: recordId,
+      });
     });
   }
 

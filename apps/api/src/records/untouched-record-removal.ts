@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { ActivityTimeline } from '../history/activity-timeline.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
+import { ProductEvents } from '../platform/measurement/product-events.js';
 import { RecordsChangedSince } from './errors/records-changed-since.js';
 
 /**
@@ -13,11 +14,14 @@ import { RecordsChangedSince } from './errors/records-changed-since.js';
  */
 @Injectable()
 export class UntouchedRecordRemoval {
-  constructor(private readonly timeline: ActivityTimeline) {}
+  constructor(
+    private readonly timeline: ActivityTimeline,
+    private readonly productEvents: ProductEvents,
+  ) {}
 
   async remove(
     transaction: DatabaseTransaction,
-    access: Pick<WorkspaceAccess, 'workspaceId'>,
+    access: Pick<WorkspaceAccess, 'workspaceId' | 'userId'>,
     recordIds: readonly string[],
   ): Promise<void> {
     const { workspaceId } = access;
@@ -27,5 +31,13 @@ export class UntouchedRecordRemoval {
       );
     }
     await transaction.record.deleteMany({ where: { workspaceId, id: { in: [...recordIds] } } });
+    await this.productEvents.note(
+      transaction,
+      ...recordIds.map((subjectId) => ({
+        name: 'record-removed' as const,
+        userId: access.userId,
+        subjectId,
+      })),
+    );
   }
 }

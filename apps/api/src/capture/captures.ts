@@ -1,9 +1,11 @@
 import { Injectable } from '@nestjs/common';
+import type { CaptureChannel } from '@omniva/domain-rules';
 import type { Capture, CreateCaptureRequest, Inbox } from '@omniva/schemas';
 import { CaptureFiles } from '../files/capture-files.js';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { Clock } from '../platform/clock/clock.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
+import { ProductEvents } from '../platform/measurement/product-events.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
 import { CaptureRecords } from '../records/capture-records.js';
 import { CaptureNotFound } from './errors/capture-not-found.js';
@@ -24,6 +26,7 @@ export class Captures {
     private readonly suggestions: ShownSuggestions,
     private readonly suggestionRequests: SuggestionRequests,
     private readonly clock: Clock,
+    private readonly productEvents: ProductEvents,
   ) {}
 
   /** Saves the text and files in the Inbox, with the hints the user gave, in one transaction. */
@@ -45,6 +48,12 @@ export class Captures {
       });
       await this.files.hold(transaction, access, capture.id, request.fileIds ?? []);
       await this.suggestionRequests.ask(transaction, access.workspaceId, capture.id);
+      await this.productEvents.note(transaction, {
+        name: 'capture-added',
+        userId: access.userId,
+        subjectId: capture.id,
+        detail: 'app' satisfies CaptureChannel,
+      });
       return this.shownOne(transaction, access, capture);
     });
   }

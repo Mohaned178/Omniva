@@ -1766,6 +1766,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/product-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Report a Product event only the web app sees: the First session starting or ending, or the Starting point chosen. Fixed names only; nothing the user wrote */
+        post: operations["reportProductEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workspaces/{workspaceId}": {
         parameters: {
             query?: never;
@@ -2877,6 +2894,22 @@ export interface components {
             exports: components["schemas"]["FullExport"][];
         };
         RequestFullExport: components["schemas"]["Reauthentication"];
+        ClientProductEvent: {
+            /** @enum {string} */
+            name: "first-session-started";
+        } | {
+            /** @enum {string} */
+            name: "first-session-ended";
+        } | {
+            /** @enum {string} */
+            name: "starting-point-chosen";
+            /** @enum {string} */
+            startingPoint: "payingFor" | "carAndThings" | "gettingOrganized" | "trip" | "none";
+        };
+        PageView: {
+            /** @enum {string} */
+            page: "home" | "features" | "how-it-works" | "pricing" | "faq" | "privacy";
+        };
     };
     responses: never;
     parameters: never;
@@ -7605,6 +7638,37 @@ export interface operations {
             };
             /** @description The import was undone already, or a record it made has been changed since */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    reportProductEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientProductEvent"];
+            };
+        };
+        responses: {
+            /** @description Noted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An event Omniva does not take from the web app */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };

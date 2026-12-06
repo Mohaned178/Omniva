@@ -14,6 +14,7 @@ import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { Clock } from '../platform/clock/clock.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
+import { ProductEvents } from '../platform/measurement/product-events.js';
 import { changedRecordOf, isUnchanged } from './changed-record.js';
 import { fieldChangesOf } from './record-field-changes.js';
 import { LifecycleChangeRefused } from './errors/lifecycle-change-refused.js';
@@ -56,6 +57,7 @@ export class RecordChanges {
     private readonly sensitiveFields: SensitiveFields,
     private readonly views: RecordViews,
     private readonly clock: Clock,
+    private readonly productEvents: ProductEvents,
   ) {}
 
   /** Creates a record of a Type; it lives in the Type's home module from the start. */
@@ -141,6 +143,11 @@ export class RecordChanges {
         updatedAt: now,
       },
       select: STORED_RECORD_SELECT,
+    });
+    await this.productEvents.note(transaction, {
+      name: 'record-added',
+      userId: access.userId,
+      subjectId: id,
     });
     return { record, fields };
   }
@@ -327,7 +334,7 @@ export class RecordChanges {
     view: RecordView,
     record: StoredRecord,
   ): Promise<void> {
-    await this.keyDates.keepInStepWith(transaction, {
+    const isReminding = await this.keyDates.keepInStepWith(transaction, {
       workspaceId: access.workspaceId,
       recordId: record.id,
       type: await this.typeCalled(transaction, access, record.typeKey),
@@ -338,6 +345,15 @@ export class RecordChanges {
       recurrence: keptRecurrenceOf(record),
       now: record.updatedAt,
     });
+    // The first time the record reminds of a day counts as a reminder set (M8), once per record.
+    if (isReminding) {
+      await this.productEvents.note(transaction, {
+        name: 'reminder-set',
+        userId: access.userId,
+        subjectId: record.id,
+        onceKey: `reminder-set:${record.id}`,
+      });
+    }
   }
 
   private async typeCalled(

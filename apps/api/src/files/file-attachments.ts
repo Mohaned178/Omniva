@@ -21,7 +21,7 @@ export class FileAttachments {
     return this.database.$scopedTransaction(access, async (transaction) => {
       const file = await storedFileOf(transaction, access, fileId);
       if (file.recordId === recordId) return toStoredFile(file);
-      await this.records.noteFileAttached(transaction, access, recordId);
+      await this.records.noteFileAttached(transaction, access, { recordId, fileId });
       const attached = await transaction.storedFile.update({
         where: { id: fileId },
         data: { recordId, captureId: null },

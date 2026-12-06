@@ -11,6 +11,7 @@ import type { WorkspaceAccess } from '../../identity/workspace-access.js';
 import { Clock } from '../../platform/clock/clock.js';
 import type { DatabaseTransaction } from '../../platform/database/database-transaction.js';
 import { ScopedDatabase } from '../../platform/database/scoped-database.js';
+import { ProductEvents } from '../../platform/measurement/product-events.js';
 import { LinkNotFound } from '../errors/link-not-found.js';
 import { LinkToItself } from '../errors/link-to-itself.js';
 import { PERSON_TYPE_KEY } from '../person-type.js';
@@ -51,6 +52,7 @@ export class RecordLinks {
     private readonly changeLog: RecordChangeLog,
     private readonly clock: Clock,
     private readonly catalog: TypeCatalog,
+    private readonly productEvents: ProductEvents,
   ) {}
 
   /** Every link of the record, whichever end it is, oldest first. */
@@ -217,6 +219,7 @@ export class RecordLinks {
     await transaction.link.deleteMany({ where: { id: { in: links.map(({ id }) => id) } } });
     const others = links.map((link) => (link.fromRecordId === recordId ? link.to : link.from));
     await this.noteOn(transaction, access, 'unlinked', others);
+    await this.measure(transaction, access, 'unlinked', links);
   }
 
   /** Notes the change on both records' timelines, inside the change's own transaction. */
@@ -227,6 +230,25 @@ export class RecordLinks {
     link: StoredLink,
   ): Promise<void> {
     await this.noteOn(transaction, access, action, [link.from, link.to]);
+    await this.measure(transaction, access, action, [link]);
+  }
+
+  /** Notes the links made or removed as Product events, by the records at their ends (M8). */
+  private async measure(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    action: 'linked' | 'unlinked',
+    links: readonly StoredLink[],
+  ): Promise<void> {
+    await this.productEvents.note(
+      transaction,
+      ...links.map((link) => ({
+        name: action === 'linked' ? ('link-added' as const) : ('link-removed' as const),
+        userId: access.userId,
+        subjectId: link.from.id,
+        otherId: link.to.id,
+      })),
+    );
   }
 
   private async noteOn(
