@@ -1,9 +1,10 @@
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { SiteFooter } from '@/components/site/site-footer';
+import { PageViewBeacon } from '@/components/site/page-view-beacon';
 import { SiteHeader } from '@/components/site/site-header';
 
-/** Public pages: pre-rendered, no session, no user data (ADR 0019). */
+/** Public pages: pre-rendered, no session, no user data (ADR 0019), and counted without cookies. */
 export default function PublicLayout({ children }: { readonly children: ReactNode }) {
   const t = useTranslations('site');
   return (
@@ -19,6 +20,7 @@ export default function PublicLayout({ children }: { readonly children: ReactNod
         {children}
       </main>
       <SiteFooter />
+      <PageViewBeacon />
     </div>
   );
 }

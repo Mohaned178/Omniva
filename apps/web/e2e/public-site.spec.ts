@@ -55,4 +55,25 @@ test.describe('a visitor browsing the public website without an account', () => 
     await page.goto('/');
     expect(await context.cookies()).toEqual([]);
   });
+
+  test('counts each page viewed by its name alone, sending and setting no cookie', async ({
+    page,
+    context,
+  }) => {
+    const viewed = page.waitForRequest((request) => request.url().endsWith('/v1/page-views'));
+    await page.goto('/pricing');
+    const request = await viewed;
+    const response = await request.response();
+
+    expect(request.postDataJSON()).toEqual({ page: 'pricing' });
+    expect(await request.headerValue('cookie')).toBeNull();
+    expect(await request.headerValue('referer')).toBeNull();
+    expect(response?.status()).toBe(204);
+    expect(await response?.headerValue('set-cookie')).toBeNull();
+
+    const next = page.waitForRequest((sent) => sent.url().endsWith('/v1/page-views'));
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'FAQ' }).click();
+    expect((await next).postDataJSON()).toEqual({ page: 'faq' });
+    expect(await context.cookies()).toEqual([]);
+  });
 });

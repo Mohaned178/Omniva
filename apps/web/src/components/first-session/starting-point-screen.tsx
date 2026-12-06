@@ -11,9 +11,12 @@ import { STARTING_POINTS, type StartingPoint } from './first-session-prompts';
 export function StartingPointScreen({
   onChoose,
   onSkip,
+  onLeave,
 }: {
   readonly onChoose: (startingPoint: StartingPoint) => void;
   readonly onSkip: () => void;
+  /** The user leaves the first session for the Overview. */
+  readonly onLeave: () => void;
 }) {
   const t = useTranslations('firstSession.startingPoint');
   return (
@@ -41,7 +44,7 @@ export function StartingPointScreen({
         <Button variant="outline" onClick={onSkip}>
           {t('skip')}
         </Button>
-        <Link href={APP_HOME_PATH} className="underline">
+        <Link href={APP_HOME_PATH} className="underline" onClick={onLeave}>
           {t('finishLater')}
         </Link>
       </div>

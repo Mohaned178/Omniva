@@ -10,7 +10,14 @@ import { APP_HOME_PATH, IMPORT_PATH } from '@/lib/routes';
 const PROMISES = ['private', 'noAi', 'shared', 'export'] as const;
 
 /** The first thing a new user sees: the privacy promise, with the ways to skip or import. */
-export function PromiseScreen({ onContinue }: { readonly onContinue: () => void }) {
+export function PromiseScreen({
+  onContinue,
+  onLeave,
+}: {
+  readonly onContinue: () => void;
+  /** The user leaves the first session by one of its links. */
+  readonly onLeave: () => void;
+}) {
   const t = useTranslations('firstSession.promise');
   return (
     <section className="max-w-xl space-y-6">
@@ -25,10 +32,10 @@ export function PromiseScreen({ onContinue }: { readonly onContinue: () => void 
       </ul>
       <div className="flex flex-wrap items-center gap-4">
         <Button onClick={onContinue}>{t('continue')}</Button>
-        <Link href={IMPORT_PATH} className="underline">
+        <Link href={IMPORT_PATH} className="underline" onClick={onLeave}>
           {t('import')}
         </Link>
-        <Link href={APP_HOME_PATH} className="underline">
+        <Link href={APP_HOME_PATH} className="underline" onClick={onLeave}>
           {t('skip')}
         </Link>
       </div>
