@@ -1,6 +1,6 @@
 # Omniva visual direction
 
-**Status:** Chosen by the product owner, 29–30 November 2026. Not yet built in `apps/web`, and not yet recorded as an ADR.
+**Status:** Chosen by the product owner, 29–30 November 2026, recorded as ADR 0022. **Superseded for page layouts on 6 December 2026 by the Figma file "Omniva — App pages"** (https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym): build from Figma, and read ADR 0022's update for what changed (white section cards, ink offset shadows, paper grain, card-title icons, the mascot, a simpler Calendar). The palette, type and rules below still hold.
 **Design canvas (live, private to the owner):** https://claude.ai/artifact/SYQKMoKtquGgKXLbrp1zBN. The "Explorations" tab holds the rounds; the "App pages" tab holds every page.
 **Offline copies:** `docs/design/mockups/`. The `.dc.html` files are the canvas's artboard sources. They render only inside the design canvas, but their markup and inline styles hold every colour, size and piece of copy.
 

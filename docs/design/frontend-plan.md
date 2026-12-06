@@ -12,7 +12,10 @@ All names, dates and amounts in this plan are invented examples.
 
 ## Where we are
 
-Already done on branch `design/riso-theme` (not yet committed):
+**6 December 2026: Figma is the design.** The owner chose the Figma file "Omniva — App pages" (https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym) over the `.dc.html` mockups. Where this plan says "mockup", read the Figma frame named in the PR's sub-issue (parent issue #73). ADR 0022's update lists the visual changes. Figma also adds things the spec may not cover, which D09 checks before any code: the Overview search box, the "This month" card, the Calendar's Week and List views, trips shown as one bar across days, and the Events / Key dates filter.
+
+
+Done on branch `design/00-riso-theme` (D00, #74):
 
 - **ADR 0022.** The riso colours in `apps/web/src/app/globals.css`, with Productivity's ink set to burgundy `#914E72`. The two fonts, loaded by `next/font` from Omniva's own server.
 - **Restyled shared pieces:** button, badge, card, input, select, textarea, label, form alert, focused heading. A field-styles helper and the `lift` and `halftone` utilities. `lift` already respects "reduce motion".

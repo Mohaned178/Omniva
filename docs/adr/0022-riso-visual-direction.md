@@ -9,3 +9,14 @@ The colours live as semantic CSS variables in `apps/web/src/app/globals.css`; co
 - Status is never shown by colour alone: every status pill carries words and an icon.
 - Mockup features the spec does not cover (the Money ahead chart, the in-app digest card, "Expected each month", "Download my data", the type chooser chips) are left out until the spec adds them.
 - The phone layout replaces the sidebar with a bottom bar; it was not drawn in the mockups and is reviewed in the browser.
+
+## Update, 6 December 2026: Figma is the design
+
+The owner redrew every page in the Figma file "Omniva — App pages" (https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym) and chose it as the design to build, over the November mockups. The riso palette, fonts, outlines and sidebar above stand. The owner changed these, by looking at side-by-side versions:
+
+- **Section cards are white.** Tinted section cards were tried and removed; tints stay only where colour carries meaning (area cards, area and record headers, summary tiles, status pills, the Inbox reminder).
+- **Chunky ink offset shadows** (solid `#2B2620`, no blur): 5px on cards, 3px on rows and buttons. A "light mix" of a cartoon style; the full cartoon style was rejected as less trustworthy.
+- **Paper grain** replaces the dot texture on the page background. Halftone dots, print offset on headings and doodles were not chosen.
+- **A small line icon before each card title**, in ink, never teal.
+- **A mascot** (a sunflower-yellow character holding a ticked calendar) appears only on the welcome screen, success messages and empty states. Never on everyday lists or forms, and never next to bad news.
+- **The Calendar is simpler:** month grid, the selected day, a one-line legend and two dropdown filters.
