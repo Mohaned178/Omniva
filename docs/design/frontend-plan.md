@@ -12,7 +12,7 @@ All names, dates and amounts in this plan are invented examples.
 
 ## Where we are
 
-**6 December 2026: Figma is the design.** The owner chose the Figma file "Omniva — App pages" (https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym) over the `.dc.html` mockups. Where this plan says "mockup", read the Figma frame named in the PR's sub-issue (parent issue #73). ADR 0022's update lists the visual changes. Figma also adds things the spec may not cover, which D09 checks before any code: the Overview search box, the "This month" card, the Calendar's Week and List views, trips shown as one bar across days, and the Events / Key dates filter.
+**6 December 2026: Figma is the design.** The owner chose the Figma file "Omniva — App pages" (https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym) over the `.dc.html` mockups. Where this plan says "mockup", read the Figma frame named in the PR's sub-issue (parent issue #73). ADR 0022's update lists the visual changes. Figma also adds things the spec may not cover, which D09 checks before any code: the Overview search box, the "This month" card, the Calendar's Week and List views, trips shown as one bar across days, and the Calendar's two dropdown filters ("All areas" and "Events and key dates", which D09 reconciles with the area chips and Type filter (I126) drawn in the mockups).
 
 
 Done on branch `design/00-riso-theme` (D00, #74):
