@@ -33,7 +33,9 @@ const MAIN_ITEMS: readonly { key: NavIconName; href: string }[] = [
 
 /** Whether a nav link points at the page shown, or a page inside its section. */
 function isCurrent(pathname: string, href: string): boolean {
-  return href === APP_HOME_PATH ? pathname === href : pathname.startsWith(href);
+  return href === APP_HOME_PATH
+    ? pathname === href
+    : pathname === href || pathname.startsWith(`${href}/`);
 }
 
 const ITEM =
@@ -48,6 +50,7 @@ export function AppNav() {
   const t = useTranslations('appShell');
   const modules = useTranslations('modules');
   const pathname = usePathname();
+  const settingsCurrent = isCurrent(pathname, SETTINGS_PATH);
 
   return (
     <nav
@@ -104,12 +107,10 @@ export function AppNav() {
           <li>
             <Link
               href={SETTINGS_PATH}
-              aria-current={isCurrent(pathname, SETTINGS_PATH) ? 'page' : undefined}
+              aria-current={settingsCurrent ? 'page' : undefined}
               className={cn(
                 ITEM,
-                isCurrent(pathname, SETTINGS_PATH)
-                  ? 'bg-foreground text-paper-raised'
-                  : 'hover:bg-muted',
+                settingsCurrent ? 'bg-foreground text-paper-raised' : 'hover:bg-muted',
               )}
             >
               <span aria-hidden="true" className="size-5 rounded-full border-2 border-current" />

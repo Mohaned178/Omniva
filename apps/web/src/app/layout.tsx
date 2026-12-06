@@ -30,6 +30,7 @@ const bodyFont = Plus_Jakarta_Sans({
   display: 'swap',
 });
 
+// Next needs a literal here, so this repeats --background in globals.css: keep the two in step.
 export const viewport: Viewport = { themeColor: '#f5efe3' };
 
 export default async function RootLayout({ children }: { readonly children: ReactNode }) {

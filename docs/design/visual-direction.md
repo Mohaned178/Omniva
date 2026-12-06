@@ -93,7 +93,7 @@ Open: Productivity needs its own ink. The riso range suggests burgundy `#914E72`
 
 - **Outlines:** 2px `#2B2620` on cards, buttons, inputs and pills. This is the printed look; keep it.
 - **Radius:** cards 20–24px, buttons and inputs 12–14px, pills fully round.
-- **Hover:** lift by 2px with a solid `0 3px 0 #2B2620` shadow. No soft blurry shadows.
+- **Hover:** lift by 2px with a solid `0 3px 0 #2B2620` shadow. No soft blurry shadows; resting shadows are solid ink offsets (ADR 0022, 6 December update).
 - **Halftone:** white dots on ink fills (`radial-gradient(rgba(255,255,255,.15) 1.3px, transparent 1.5px)` at about 9px), on the decision card and the tinted area cards.
 - **Overprint illustrations:** simple shapes in two or three inks with `mix-blend-mode: multiply`, plus a slightly offset outline, which reads as riso misregistration. They are used for the logo (teal and sunflower circles), the decision card, the digest card, record headers (the car), the sign-in poster and empty states.
 - **Avoid:** gradients, emoji, more than two bright inks touching, large blocks of fluorescent pink, pure black.
