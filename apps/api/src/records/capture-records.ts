@@ -43,6 +43,19 @@ export class CaptureRecords {
     return record;
   }
 
+  /** Whether the record is a Plan, which the things sorted into it are part of. */
+  async isPlan(
+    transaction: DatabaseTransaction,
+    workspaceId: string,
+    recordId: string,
+  ): Promise<boolean> {
+    const plan = await transaction.record.findFirst({
+      where: { id: recordId, workspaceId, block: 'plan' },
+      select: { id: true },
+    });
+    return plan !== null;
+  }
+
   create(
     transaction: DatabaseTransaction,
     access: WorkspaceAccess,

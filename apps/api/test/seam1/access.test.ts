@@ -6,10 +6,31 @@ import { PASSWORD, signedInUser, verifiedUser } from './support/users.js';
 const ANOTHER_SITE = 'https://another-site.example';
 
 /**
- * The only endpoints a visitor may use without a session (spec, D3), and the providers'
- * webhooks, which prove their sender by signature instead.
+ * The only endpoints a visitor may use without a session (spec, D3): signing up and in, and
+ * getting back into an account whose password or second factor is lost, which prove the
+ * visitor by an emailed link, a pending sign-in or a Passkey instead. And the providers'
+ * webhooks, which prove their sender by signature. And the calendar feed, which proves its reader
+ * by the secret in its link.
  */
-const PUBLIC_OPERATIONS = ['getHealth', 'signUp', 'verifyEmail', 'signIn', 'receiveEmailEvent'];
+const PUBLIC_OPERATIONS = [
+  'getHealth',
+  'signUp',
+  'verifyEmail',
+  'signIn',
+  'completeSignInWithSecondFactor',
+  'getPasskeySignInOptions',
+  'signInWithPasskey',
+  'requestPasswordReset',
+  'resetPassword',
+  'requestSecondFactorReset',
+  'confirmSecondFactorReset',
+  'cancelSecondFactorResetByLink',
+  'receiveEmailEvent',
+  'countPageView',
+  'receiveInboundEmail',
+  // A calendar app has no session; the secret in the feed's link is its whole access.
+  'readCalendarFeed',
+];
 
 describe('access to the API', () => {
   let omniva: OmnivaHarness;
@@ -22,7 +43,7 @@ describe('access to the API', () => {
     await omniva.stop();
   });
 
-  it('lets a visitor without a session reach only the public, sign-up and sign-in endpoints, and the providers’ webhooks', () => {
+  it('lets a visitor without a session reach only the public, sign-up, sign-in and recovery endpoints, and the providers’ webhooks', () => {
     const publicOperations = operations.filter((operation) => operation.isPublic);
 
     expect(publicOperations.map((operation) => operation.operationId).sort()).toEqual(

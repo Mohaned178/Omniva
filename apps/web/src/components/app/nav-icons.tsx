@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 
 /** The stroke icons the navigation uses, drawn as in the chosen mockups (ADR 0022). */
-export type NavIconName = 'overview' | 'capture' | 'inbox' | 'calendar' | 'recurring' | 'activity';
+export type NavIconName =
+  'overview' | 'capture' | 'inbox' | 'calendar' | 'recurring' | 'activity' | 'search' | 'digest';
 
 const PATHS: Record<NavIconName, ReactNode> = {
   overview: <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
@@ -27,6 +28,18 @@ const PATHS: Record<NavIconName, ReactNode> = {
     </>
   ),
   activity: <path d="M3 12h4l3-8 4 16 3-8h4" />,
+  search: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="M21 21l-5-5" />
+    </>
+  ),
+  digest: (
+    <>
+      <rect x="2" y="5" width="20" height="14" rx="2" />
+      <path d="M2 7l10 7 10-7" />
+    </>
+  ),
 };
 
 export function NavIcon({ name }: { readonly name: NavIconName }) {

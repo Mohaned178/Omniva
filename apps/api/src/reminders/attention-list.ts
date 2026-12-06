@@ -52,7 +52,8 @@ export class AttentionList {
     private readonly workspaceToday: WorkspaceToday,
   ) {}
 
-  async list(access: WorkspaceAccess): Promise<KeyDateAttentionList> {
+  /** For a member, or for Omniva's own work on the workspace, such as its digest. */
+  async list(access: Pick<WorkspaceAccess, 'workspaceId'>): Promise<KeyDateAttentionList> {
     const today = await this.workspaceToday.of(access.workspaceId);
     const days: AttentionDays = {
       today,

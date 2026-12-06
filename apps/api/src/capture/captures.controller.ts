@@ -4,6 +4,7 @@ import {
   ApiErrorSchema,
   CaptureIdSchema,
   CaptureSchema,
+  CaptureSuggestionIdSchema,
   CreateCaptureRequestSchema,
   CreateRecordRequestSchema,
   InboxSchema,
@@ -22,8 +23,10 @@ import { ApiZodResponse } from '../platform/http/api-zod-response.js';
 import { ApiZodBody, ZodBody } from '../platform/http/zod-body.js';
 import { CaptureSorting } from './capture-sorting.js';
 import { Captures } from './captures.js';
+import { SuggestionDecisions } from './suggestions/suggestion-decisions.js';
 
 const CAPTURE_ID_PARAM = 'captureId';
+const SUGGESTION_ID_PARAM = 'suggestionId';
 
 const CAPTURE_NOT_FOUND_RESPONSE = {
   status: HttpStatus.NOT_FOUND,
@@ -38,6 +41,7 @@ export class CapturesController {
   constructor(
     private readonly captures: Captures,
     private readonly sorting: CaptureSorting,
+    private readonly decisions: SuggestionDecisions,
   ) {}
 
   @Post()
@@ -125,5 +129,56 @@ export class CapturesController {
     @ZodBody(CreateRecordRequestSchema) body: CreateRecordRequest,
   ): Promise<RecordView> {
     return this.sorting.sort(access, captureId, body);
+  }
+
+  @Post(`:${CAPTURE_ID_PARAM}/suggestions/:${SUGGESTION_ID_PARAM}/confirm`)
+  @HttpCode(HttpStatus.OK)
+  @RequiresRole('editor')
+  @ApiOperation({
+    operationId: 'confirmCaptureSuggestion',
+    summary:
+      'Confirm a suggestion: the capture is given the record it likely belongs with, or merged into the capture it duplicates',
+  })
+  @ApiSchemaParam(CAPTURE_ID_PARAM, CaptureIdSchema)
+  @ApiSchemaParam(SUGGESTION_ID_PARAM, CaptureSuggestionIdSchema)
+  @ApiZodResponse({
+    status: HttpStatus.OK,
+    description: 'The capture the user is left with',
+    schema: CaptureSchema,
+  })
+  @ApiZodResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'No such capture, suggestion or record in the workspace',
+    schema: ApiErrorSchema,
+  })
+  async confirmCaptureSuggestion(
+    @CurrentWorkspace() access: WorkspaceAccess,
+    @Param(CAPTURE_ID_PARAM) captureId: string,
+    @Param(SUGGESTION_ID_PARAM) suggestionId: string,
+  ): Promise<Capture> {
+    return this.decisions.confirm(access, captureId, suggestionId);
+  }
+
+  @Post(`:${CAPTURE_ID_PARAM}/suggestions/:${SUGGESTION_ID_PARAM}/dismiss`)
+  @HttpCode(HttpStatus.OK)
+  @RequiresRole('editor')
+  @ApiOperation({
+    operationId: 'dismissCaptureSuggestion',
+    summary: 'Set a suggestion aside; nothing else changes',
+  })
+  @ApiSchemaParam(CAPTURE_ID_PARAM, CaptureIdSchema)
+  @ApiSchemaParam(SUGGESTION_ID_PARAM, CaptureSuggestionIdSchema)
+  @ApiZodResponse({ status: HttpStatus.OK, description: 'The capture', schema: CaptureSchema })
+  @ApiZodResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'No such capture or suggestion in the workspace',
+    schema: ApiErrorSchema,
+  })
+  async dismissCaptureSuggestion(
+    @CurrentWorkspace() access: WorkspaceAccess,
+    @Param(CAPTURE_ID_PARAM) captureId: string,
+    @Param(SUGGESTION_ID_PARAM) suggestionId: string,
+  ): Promise<Capture> {
+    return this.decisions.dismiss(access, captureId, suggestionId);
   }
 }

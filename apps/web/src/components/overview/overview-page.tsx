@@ -9,7 +9,7 @@ import { QueryStatus } from '@/components/records/query-status';
 import { useTypeWording } from '@/components/records/use-type-wording';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { modulePath, recordPath } from '@/lib/routes';
+import { FIRST_SESSION_PATH, modulePath, recordPath } from '@/lib/routes';
 import { useArrangeAreaCards, useOverview } from './overview-queries';
 import { rearranged, type AreaCardChange } from './rearranged-areas';
 import { useDayWords } from './use-day-words';
@@ -97,7 +97,14 @@ function AreaCards({ areas }: { readonly areas: readonly AreaCard[] }) {
   const showing = areas.filter(({ isHidden }) => !isHidden);
   const hidden = areas.filter(({ isHidden }) => isHidden);
   if (areas.length === 0) {
-    return <p className="text-muted-foreground">{t('none')}</p>;
+    return (
+      <div className="space-y-2">
+        <p className="text-muted-foreground">{t('none')}</p>
+        <Link href={FIRST_SESSION_PATH} className="underline">
+          {t('startFirstSession')}
+        </Link>
+      </div>
+    );
   }
 
   function change(module: AreaCard['module'], what: AreaCardChange): void {

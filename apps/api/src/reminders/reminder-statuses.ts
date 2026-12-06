@@ -6,6 +6,7 @@ import { Clock } from '../platform/clock/clock.js';
 import { dateColumnOf } from '../platform/database/date-column.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
+import { ProductEvents } from '../platform/measurement/product-events.js';
 import { KeyDateReader } from '../records/key-dates/key-date-reader.js';
 import { KeyDateNotFound } from './errors/key-date-not-found.js';
 import { SnoozeNotAhead } from './errors/snooze-not-ahead.js';
@@ -26,6 +27,7 @@ export class ReminderStatuses {
     private readonly schedule: ReminderSchedule,
     private readonly clock: Clock,
     private readonly today: WorkspaceToday,
+    private readonly productEvents: ProductEvents,
   ) {}
 
   async set(
@@ -63,7 +65,32 @@ export class ReminderStatuses {
         });
       }
       await this.schedule.rebuild(transaction, access.workspaceId, recordId);
+      if (request.status === 'handled' && isoDayOf(today) < request.date) {
+        await this.noteSaveIfReminded(transaction, access, occurrence);
+      }
       return { recordId, fieldKey, date: request.date, status: request.status, snoozedUntil };
+    });
+  }
+
+  /**
+   * A reminder that came and is handled before its date is a Save (GLOSSARY.md), counted once
+   * for the occurrence however often it is reopened and handled again.
+   */
+  private async noteSaveIfReminded(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    occurrence: Occurrence,
+  ): Promise<void> {
+    const reminded = await transaction.reminderDelivery.count({
+      where: { workspaceId: access.workspaceId, ...occurrence },
+    });
+    if (reminded === 0) return;
+    const { recordId, fieldKey, occursOn } = occurrence;
+    await this.productEvents.note(transaction, {
+      name: 'save',
+      userId: access.userId,
+      recordId,
+      once: [recordId, fieldKey, occursOn.toISOString()],
     });
   }
 

@@ -1,14 +1,34 @@
 export {
   CaptureIdSchema,
   CaptureSchema,
+  CaptureSuggestionIdSchema,
+  CaptureSuggestionSchema,
   CreateCaptureRequestSchema,
   DateHintSchema,
   InboxSchema,
+  MAX_CAPTURE_TEXT_LENGTH,
+  MAX_FILES_PER_CAPTURE,
   type Capture,
+  type CaptureSuggestion,
   type CreateCaptureRequest,
   type DateHint,
   type Inbox,
 } from './capture/capture.js';
+export {
+  AddForwardingSenderRequestSchema,
+  EmailForwardingSchema,
+  ForwardingAddressSchema,
+  ForwardingSenderIdSchema,
+  ForwardingSenderSchema,
+  InboundEmailSchema,
+  VerifyForwardingSenderRequestSchema,
+  type AddForwardingSenderRequest,
+  type EmailForwarding,
+  type ForwardingAddress,
+  type ForwardingSender,
+  type InboundEmail,
+  type VerifyForwardingSenderRequest,
+} from './capture/email-forwarding.js';
 export {
   DOCUMENT_VIEWS,
   DocumentListQuerySchema,
@@ -16,6 +36,12 @@ export {
   type DocumentListQuery,
   type DocumentView,
 } from './documents/document-list-query.js';
+export {
+  FILE_DISPOSITIONS,
+  FileContentQuerySchema,
+  type FileContentQuery,
+  type FileDisposition,
+} from './files/file-content-query.js';
 export { FileIdSchema } from './files/file-id.js';
 export { FileLinkSchema, type FileLink } from './files/file-link.js';
 export {
@@ -63,6 +89,54 @@ export {
 } from './history/record-history.js';
 export { ApiErrorSchema, type ApiError } from './http/api-error.js';
 export { CurrentSessionSchema, type CurrentSession } from './identity/current-session.js';
+export {
+  SecurityOverviewSchema,
+  AddPasskeyRequestSchema,
+  ChangeEmailRequestSchema,
+  ChangePasswordRequestSchema,
+  DeviceIdSchema,
+  DeviceListSchema,
+  DeviceSchema,
+  PasskeyAssertionSchema,
+  PasskeyIdSchema,
+  PasskeySchema,
+  PasskeySignInRequestSchema,
+  PasswordResetRequestSchema,
+  PasswordResetSchema,
+  ReauthenticationSchema,
+  RecoveryCodesSchema,
+  SecondFactorProofSchema,
+  SecondFactorResetLinkSchema,
+  SecondFactorResetWaitSchema,
+  SecurityEventKindSchema,
+  SecurityLogEntrySchema,
+  SecurityLogSchema,
+  SignInChallengeSchema,
+  TwoFactorConfirmationSchema,
+  TwoFactorSetupSchema,
+  WebAuthnDataSchema,
+  type SecurityOverview,
+  type AddPasskeyRequest,
+  type ChangeEmailRequest,
+  type ChangePasswordRequest,
+  type Device,
+  type Passkey,
+  type PasskeyAssertion,
+  type PasskeySignInRequest,
+  type PasswordReset,
+  type PasswordResetRequest,
+  type Reauthentication,
+  type RecoveryCodes,
+  type SecondFactorProof,
+  type SecondFactorResetLink,
+  type SecondFactorResetWait,
+  type SecurityEventKind,
+  type SecurityLogEntry,
+  type SignInChallenge,
+  type TwoFactorConfirmation,
+  type TwoFactorSetup,
+  type WebAuthnData,
+} from './identity/sign-in-security.js';
 export {
   EmailVerificationRequestSchema,
   type EmailVerificationRequest,
@@ -116,6 +190,10 @@ export {
   type LinkedRecord,
   type RecordLinks,
 } from './records/link.js';
+export {
+  DeleteRecordRequestSchema,
+  type DeleteRecordRequest,
+} from './records/delete-record-request.js';
 export { RelationshipSchema } from './records/relationship.js';
 export {
   RecordFieldsSchema,
@@ -226,6 +304,35 @@ export {
   type SetAreaCardsRequest,
 } from './overview/overview.js';
 export {
+  IMPORT_FORMATS,
+  IMPORT_PROBLEMS,
+  ImportBatchIdSchema,
+  ImportBatchSchema,
+  ImportColumnSchema,
+  ImportMappingSchema,
+  ImportPreviewSchema,
+  ImportRowProblemSchema,
+  ImportRowSchema,
+  ImportTargetSchema,
+  MAX_IMPORT_BYTES,
+  MAX_IMPORT_ROWS,
+  MAX_PREVIEW_ROWS,
+  PreviewImportQuerySchema,
+  RunImportQuerySchema,
+  TITLE_TARGET,
+  type ImportBatch,
+  type ImportColumn,
+  type ImportFormat,
+  type ImportMapping,
+  type ImportPreview,
+  type ImportProblem,
+  type ImportRow,
+  type ImportRowProblem,
+  type ImportTarget,
+  type PreviewImportQuery,
+  type RunImportQuery,
+} from './portability/spreadsheet-import.js';
+export {
   AppliedExchangeRateSchema,
   CostOfOwnershipSchema,
   IncludedCostSchema,
@@ -302,3 +409,95 @@ export {
   type MaintenanceLogged,
 } from './assets/maintenance.js';
 export { WarrantyStatusSchema, type WarrantyStatus } from './assets/warranty-status.js';
+export {
+  CaptureHitSchema,
+  MAX_SEARCH_TEXT_LENGTH,
+  RecordHitSchema,
+  SaveSmartViewRequestSchema,
+  SearchHitSchema,
+  SearchQuerySchema,
+  SearchResultsSchema,
+  SmartViewIdSchema,
+  SmartViewNameSchema,
+  SmartViewSchema,
+  SmartViewsSchema,
+  type SaveSmartViewRequest,
+  type SearchHit,
+  type SearchQuery,
+  type SearchResults,
+  type SmartView,
+  type SmartViews,
+} from './search/search.js';
+export {
+  TravellerChecksSchema,
+  TripCheckRecordSchema,
+  TripChecksSchema,
+  TripDocumentCheckSchema,
+  TripInsuranceCheckSchema,
+  TripStatusSchema,
+  type TripChecks,
+} from './insights/trip-checks.js';
+export {
+  DigestCadenceSchema,
+  DigestConnectionSuggestionSchema,
+  DigestKeyDateEntrySchema,
+  DigestSchema,
+  DigestSettingsSchema,
+  LatestDigestSchema,
+  UpdateDigestSettingsRequestSchema,
+  type Digest,
+  type DigestCadence,
+  type DigestConnectionSuggestion,
+  type DigestKeyDateEntry,
+  type DigestSettings,
+  type LatestDigest,
+  type UpdateDigestSettingsRequest,
+} from './digest/digest.js';
+export {
+  CalendarFeedSettingsSchema,
+  CalendarFeedTitlesSchema,
+  CalendarFeedTokenSchema,
+  UpdateCalendarFeedRequestSchema,
+  type CalendarFeedSettings,
+  type CalendarFeedTitles,
+  type UpdateCalendarFeedRequest,
+} from './portability/calendar-feed.js';
+export {
+  FullExportContentQuerySchema,
+  FullExportIdSchema,
+  FullExportListSchema,
+  FullExportSchema,
+  FullExportStatusSchema,
+  RequestFullExportSchema,
+  type FullExport,
+  type FullExportContentQuery,
+  type FullExportList,
+  type FullExportStatus,
+  type RequestFullExport,
+} from './portability/full-export.js';
+export {
+  ExportedCaptureSchema,
+  ExportedFileSchema,
+  ExportedLinkSchema,
+  FULL_EXPORT_FORMAT,
+  FULL_EXPORT_FORMAT_VERSION,
+  FullExportDocumentSchema,
+  type ExportedCapture,
+  type ExportedFile,
+  type ExportedLink,
+  type FullExportDocument,
+} from './portability/full-export-document.js';
+export {
+  ClientProductEventSchema,
+  STARTING_POINTS,
+  StartingPointSchema,
+  type ClientProductEvent,
+  type StartingPoint,
+} from './measurement/product-events.js';
+export {
+  PageViewSchema,
+  PUBLIC_PAGES,
+  PublicPageSchema,
+  type PageView,
+  type PublicPage,
+} from './measurement/page-view.js';

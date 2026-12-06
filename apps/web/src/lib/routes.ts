@@ -9,11 +9,20 @@ export const SIGN_IN_PATH = '/sign-in';
 /** The calendar of Events and Key dates. */
 export const CALENDAR_PATH = '/app/calendar';
 
+/** The first session: a new user's guided first visit, ending on the Overview. */
+export const FIRST_SESSION_PATH = '/app/welcome';
+
+/** Bringing a spreadsheet in as records, as one batch that can be undone. */
+export const IMPORT_PATH = '/app/import';
+
 /** The Activity Timeline of changes in the workspace. */
 export const ACTIVITY_PATH = '/app/activity';
 
 /** Quick add: where the user captures text, a photo or a file in a moment. */
 export const CAPTURE_PATH = '/app/capture';
+
+/** The latest digest, with each entry to act on. */
+export const DIGEST_PATH = '/app/digest';
 
 /** The Inbox: the captures waiting to be sorted. */
 export const INBOX_PATH = '/app/inbox';
@@ -67,3 +76,26 @@ export function editRecordPath(recordId: string): string {
 export function newRecordPath(typeKey: string): string {
   return `/app/records/new/${encodeURIComponent(typeKey)}`;
 }
+
+/** The search parameter that holds the words of a search. */
+export const SEARCH_TEXT_PARAM = 'q';
+const SEARCH_TYPE_PARAM = 'typeKey';
+const SEARCH_TAG_PARAM = 'tag';
+
+/** Finding records and Captures; with a query it shows what was found. */
+export const SEARCH_PATH = '/app/search';
+
+/** A search page asking one question, which a smart view keeps and runs again. */
+export function searchPath(query: {
+  readonly q: string;
+  readonly typeKey?: string | undefined;
+  readonly tag?: string | undefined;
+}): string {
+  const params = new URLSearchParams({ [SEARCH_TEXT_PARAM]: query.q });
+  if (query.typeKey !== undefined) params.set(SEARCH_TYPE_PARAM, query.typeKey);
+  if (query.tag !== undefined) params.set(SEARCH_TAG_PARAM, query.tag);
+  return `${SEARCH_PATH}?${params.toString()}`;
+}
+
+/** Where someone who forgot their password asks for a reset link. */
+export const FORGOT_PASSWORD_PATH = '/forgot-password';

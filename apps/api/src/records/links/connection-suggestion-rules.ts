@@ -19,6 +19,11 @@ export class ConnectionSuggestionRules {
     }
   }
 
+  /** Every rule, in the order it was registered. */
+  all(): readonly ConnectionSuggestionRule[] {
+    return [...this.rules.values()];
+  }
+
   /** The rules that apply to a record of the Type being created. */
   appliedTo(typeKey: string): readonly ConnectionSuggestionRule[] {
     return [...this.rules.values()].filter(({ newTypeKeys }) => newTypeKeys.includes(typeKey));

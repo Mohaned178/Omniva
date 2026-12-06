@@ -14,6 +14,8 @@ export const HealthReportSchema = z
   .object({
     status: OverallStatusSchema,
     checkedAt: z.iso.datetime(),
+    /** The commit the API runs, where its deployment names it, so a deploy can wait for it. */
+    release: z.string().min(1).optional(),
     components: z.object({
       api: ComponentStatusSchema,
       database: ComponentStatusSchema,

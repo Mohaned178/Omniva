@@ -11,6 +11,7 @@ import type { WorkspaceAccess } from '../../identity/workspace-access.js';
 import { Clock } from '../../platform/clock/clock.js';
 import type { DatabaseTransaction } from '../../platform/database/database-transaction.js';
 import { ScopedDatabase } from '../../platform/database/scoped-database.js';
+import { ProductEvents } from '../../platform/measurement/product-events.js';
 import { LinkNotFound } from '../errors/link-not-found.js';
 import { LinkToItself } from '../errors/link-to-itself.js';
 import { PERSON_TYPE_KEY } from '../person-type.js';
@@ -51,6 +52,7 @@ export class RecordLinks {
     private readonly changeLog: RecordChangeLog,
     private readonly clock: Clock,
     private readonly catalog: TypeCatalog,
+    private readonly productEvents: ProductEvents,
   ) {}
 
   /** Every link of the record, whichever end it is, oldest first. */
@@ -198,6 +200,28 @@ export class RecordLinks {
     });
   }
 
+  /**
+   * Removes every link of the record inside the caller's transaction, as its Deletion does
+   * (GLOSSARY.md): the records at the other ends stay, each noting the unlinking.
+   */
+  async removeEveryLinkOfIn(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    recordId: string,
+  ): Promise<void> {
+    const links = await transaction.link.findMany({
+      where: {
+        workspaceId: access.workspaceId,
+        OR: [{ fromRecordId: recordId }, { toRecordId: recordId }],
+      },
+      select: LINK_SELECT,
+    });
+    await transaction.link.deleteMany({ where: { id: { in: links.map(({ id }) => id) } } });
+    const others = links.map((link) => (link.fromRecordId === recordId ? link.to : link.from));
+    await this.noteOn(transaction, access, 'unlinked', others);
+    await this.measure(transaction, access, 'unlinked', links);
+  }
+
   /** Notes the change on both records' timelines, inside the change's own transaction. */
   private async note(
     transaction: DatabaseTransaction,
@@ -205,8 +229,36 @@ export class RecordLinks {
     action: 'linked' | 'unlinked',
     link: StoredLink,
   ): Promise<void> {
+    await this.noteOn(transaction, access, action, [link.from, link.to]);
+    await this.measure(transaction, access, action, [link]);
+  }
+
+  /** Notes the links made or removed as Product events, by the records at their ends (M8). */
+  private async measure(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    action: 'linked' | 'unlinked',
+    links: readonly StoredLink[],
+  ): Promise<void> {
+    await this.productEvents.note(
+      transaction,
+      ...links.map((link) => ({
+        name: action === 'linked' ? ('link-added' as const) : ('link-removed' as const),
+        userId: access.userId,
+        recordId: link.from.id,
+        otherRecordId: link.to.id,
+      })),
+    );
+  }
+
+  private async noteOn(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    action: 'linked' | 'unlinked',
+    records: readonly { readonly id: string }[],
+  ): Promise<void> {
     const occurredAt = this.clock.now();
-    for (const { id: recordId } of [link.from, link.to]) {
+    for (const { id: recordId } of records) {
       await this.changeLog.note(transaction, {
         workspaceId: access.workspaceId,
         recordId,

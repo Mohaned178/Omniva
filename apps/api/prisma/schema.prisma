@@ -19,20 +19,30 @@ datasource db {
 
 /// A human who signs in to Omniva.
 model User {
-  id            String   @id
+  id               String   @id
   /// Better Auth requires a name; Omniva asks for none at sign-up, so it starts empty.
-  name          String
-  email         String   @unique
-  emailVerified Boolean  @map("email_verified")
-  image         String?
-  createdAt     DateTime @map("created_at")
-  updatedAt     DateTime @map("updated_at")
+  name             String
+  email            String   @unique
+  emailVerified    Boolean  @map("email_verified")
+  image            String?
+  createdAt        DateTime @map("created_at")
+  updatedAt        DateTime @map("updated_at")
+  /// On once the user has confirmed an authenticator app (GLOSSARY.md, Second factor).
+  twoFactorEnabled Boolean? @default(false) @map("two_factor_enabled")
 
-  sessions          Session[]
-  credentials       UserCredential[]
-  memberships       Member[]
-  deliveryProblems  DeliveryProblem[]
-  overviewAreaCards OverviewAreaCard[]
+  sessions           Session[]
+  credentials        UserCredential[]
+  memberships        Member[]
+  deliveryProblems   DeliveryProblem[]
+  forwardingAddress  ForwardingAddress?
+  forwardingSenders  ForwardingSender[]
+  overviewAreaCards  OverviewAreaCard[]
+  smartViews         SmartView[]
+  twoFactors         TwoFactor[]
+  passkeys           Passkey[]
+  securityLog        SecurityLogEntry[]
+  secondFactorResets SecondFactorReset[]
+  productEvents      ProductEvent[]
 
   @@map("user")
 }
@@ -90,6 +100,86 @@ model Verification {
   @@map("verification")
 }
 
+/// A user's authenticator app and Recovery codes (GLOSSARY.md, Second factor), as Better
+/// Auth's two-factor plugin keeps them: both encrypted with the auth secret.
+model TwoFactor {
+  id                      String    @id
+  secret                  String
+  backupCodes             String    @map("backup_codes")
+  userId                  String    @map("user_id")
+  /// False until the user confirms the app with a code it shows.
+  verified                Boolean?  @default(true)
+  failedVerificationCount Int?      @default(0) @map("failed_verification_count")
+  lockedUntil             DateTime? @map("locked_until")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("two_factor")
+}
+
+/// A Passkey a user added, as Better Auth's passkey plugin keeps it: only its public key.
+model Passkey {
+  id           String    @id
+  name         String?
+  publicKey    String    @map("public_key")
+  userId       String    @map("user_id")
+  credentialID String    @map("credential_id")
+  counter      Int
+  deviceType   String    @map("device_type")
+  backedUp     Boolean   @map("backed_up")
+  transports   String?
+  createdAt    DateTime? @map("created_at")
+  aaguid       String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([credentialID])
+  @@map("passkey")
+}
+
+/// One line of a user's Security log (GLOSSARY.md): what happened to their sign-in and when,
+/// from which Device. A user's own, in no workspace, and never anyone's content.
+model SecurityLogEntry {
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id")
+  /// A `SecurityEventKind`.
+  kind       String
+  /// Browser and system, such as "Firefox on Windows"; null when it was not from a Device.
+  device     String?
+  occurredAt DateTime @map("occurred_at")
+  /// Orders entries that share an occurredAt, in the order they were written. The database's
+  /// own clock, never shown; numbering them from a sequence would make them guessable.
+  recordedAt DateTime @default(dbgenerated("clock_timestamp()")) @map("recorded_at") @db.Timestamp(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, occurredAt, recordedAt])
+  @@map("security_log_entry")
+}
+
+/// A Second-factor reset (GLOSSARY.md): asked for after the password, confirmed by an emailed
+/// link, then waiting until `completesAt` unless cancelled. Links are kept only as hashes.
+model SecondFactorReset {
+  id               String    @id @default(uuid())
+  userId           String    @map("user_id")
+  /// The hash of the token in the confirmation link; null once confirmed.
+  confirmationHash String?   @unique @map("confirmation_hash")
+  /// The hash of the token in the link that cancels it; set once confirmed.
+  cancellationHash String?   @unique @map("cancellation_hash")
+  requestedAt      DateTime  @map("requested_at")
+  confirmedAt      DateTime? @map("confirmed_at")
+  completesAt      DateTime? @map("completes_at")
+  cancelledAt      DateTime? @map("cancelled_at")
+  completedAt      DateTime? @map("completed_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("second_factor_reset")
+}
+
 // ── Workspaces & Membership ───────────────────────────────────────────────────────────────
 
 enum WorkspaceKind {
@@ -109,18 +199,22 @@ enum MemberRole {
 
 /// The space that owns a set of records (ADR 0002).
 model Workspace {
-  id                  String        @id @default(uuid())
-  kind                WorkspaceKind
+  id                        String        @id @default(uuid())
+  kind                      WorkspaceKind
   /// Set only on a personal workspace, so each User has exactly one.
-  personalOwnerUserId String?       @unique @map("personal_owner_user_id")
-  createdAt           DateTime      @default(now()) @map("created_at")
+  personalOwnerUserId       String?       @unique @map("personal_owner_user_id")
+  createdAt                 DateTime      @default(now()) @map("created_at")
   /// The IANA time zone reminders count days in; null until the user chooses one (UTC).
-  timeZone            String?       @map("time_zone")
+  timeZone                  String?       @map("time_zone")
   /// Quiet hours, as minutes after local midnight; both null when the user keeps none.
-  quietHoursStartsAt  Int?          @default(1320) @map("quiet_hours_starts_at") @db.SmallInt
-  quietHoursEndsAt    Int?          @default(420) @map("quiet_hours_ends_at") @db.SmallInt
+  quietHoursStartsAt        Int?          @default(1320) @map("quiet_hours_starts_at") @db.SmallInt
+  quietHoursEndsAt          Int?          @default(420) @map("quiet_hours_ends_at") @db.SmallInt
   /// The ISO 4217 currency its totals are shown in; null until the user chooses one.
-  mainCurrency        String?       @map("main_currency")
+  mainCurrency              String?       @map("main_currency")
+  /// How often the digest comes; weekly until the user chooses.
+  digestCadence             DigestCadence @default(weekly) @map("digest_cadence")
+  digestSuggestsConnections Boolean       @default(true) @map("digest_suggests_connections")
+  digestSaysWhenQuiet       Boolean       @default(true) @map("digest_says_when_quiet")
 
   members            Member[]
   records            Record[]
@@ -132,9 +226,17 @@ model Workspace {
   reminderHandlings  ReminderHandling[]
   automaticChanges   AutomaticChange[]
   overviewAreaCards  OverviewAreaCard[]
+  smartViews         SmartView[]
   links              Link[]
   storedFiles        StoredFile[]
+  importBatches      ImportBatch[]
+  importBatchRecords ImportBatchRecord[]
+  workspaceKey       WorkspaceKey?
   captures           Capture[]
+  captureSuggestions CaptureSuggestion[]
+  digests            Digest[]
+  calendarFeed       CalendarFeed?
+  fullExports        FullExport[]
 
   @@map("workspace")
 }
@@ -215,33 +317,39 @@ enum LifecycleState {
 /// Any single entry in Omniva (ADR 0001). The shared anatomy sits in fixed columns; the
 /// Type-specific fields sit in `fields`, validated against the Type definition (ADR 0011).
 model Record {
-  id                 String          @id @default(uuid())
-  workspaceId        String          @map("workspace_id")
-  block              Block
+  id                  String          @id @default(uuid())
+  /// Product events about it, which go with it (GLOSSARY.md, Product event).
+  productEvents       ProductEvent[]  @relation("ProductEventRecord")
+  pairedProductEvents ProductEvent[]  @relation("ProductEventOtherRecord")
+  workspaceId         String          @map("workspace_id")
+  block               Block
   /// The record's Type, which decides its home module.
-  typeKey            String          @map("type_key")
-  homeModule         LifeModule      @map("home_module")
-  title              String
+  typeKey             String          @map("type_key")
+  homeModule          LifeModule      @map("home_module")
+  title               String
   /// Null for a building block with no lifecycle, such as a Person.
-  lifecycleState     LifecycleState? @map("lifecycle_state")
-  isArchived         Boolean         @default(false) @map("is_archived")
-  fields             Json            @default("{}")
+  lifecycleState      LifecycleState? @map("lifecycle_state")
+  isArchived          Boolean         @default(false) @map("is_archived")
+  fields              Json            @default("{}")
   /// Lower-case tags, each once, that find the record in any module.
-  tags               String[]        @default([])
+  tags                String[]        @default([])
   /// What the user added beyond the Type's fields: `[{ label, value }]`.
-  customFields       Json            @default("[]") @map("custom_fields")
+  customFields        Json            @default("[]") @map("custom_fields")
+  /// The record's Sensitive fields, encrypted together with the Workspace key (ADR 0013); null
+  /// when it has none. They are never in `fields`, so nothing that reads or searches those sees them.
+  sealedFields        Bytes?          @map("sealed_fields")
   /// The record's reminder rules, which start as its Type's defaults: `[{ keyDateField, daysBefore }]`.
-  reminderRules      Json            @default("[]") @map("reminder_rules")
+  reminderRules       Json            @default("[]") @map("reminder_rules")
   /// The iCalendar rule its Type's repeating Key date repeats by; null when it does not repeat.
-  recurrenceRule     String?         @map("recurrence_rule")
+  recurrenceRule      String?         @map("recurrence_rule")
   /// The day the recurrence counts from: the date the user last gave, which an auto-roll keeps.
-  recurrenceStartsOn DateTime?       @map("recurrence_starts_on") @db.Date
+  recurrenceStartsOn  DateTime?       @map("recurrence_starts_on") @db.Date
   /// Whether an Obligation renews in the real world without the user acting; null otherwise.
-  isAutoRenewing     Boolean?        @map("is_auto_renewing")
-  createdAt          DateTime        @default(now()) @map("created_at")
-  updatedAt          DateTime        @updatedAt @map("updated_at")
+  isAutoRenewing      Boolean?        @map("is_auto_renewing")
+  createdAt           DateTime        @default(now()) @map("created_at")
+  updatedAt           DateTime        @updatedAt @map("updated_at")
 
-  workspace          Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspace          Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   member             Member?
   activityEntries    ActivityEntry[]
   keyDates           KeyDate[]
@@ -249,11 +357,13 @@ model Record {
   reminderDeliveries ReminderDelivery[]
   reminderHandlings  ReminderHandling[]
   automaticChanges   AutomaticChange[]
-  linksFrom          Link[]             @relation("LinkFrom")
-  linksTo            Link[]             @relation("LinkTo")
+  linksFrom          Link[]              @relation("LinkFrom")
+  linksTo            Link[]              @relation("LinkTo")
   storedFiles        StoredFile[]
-  capturesHinted     Capture[]          @relation("CaptureHint")
-  capturesSorted     Capture[]          @relation("CaptureSorted")
+  importBatchRecords ImportBatchRecord[]
+  capturesHinted     Capture[]           @relation("CaptureHint")
+  capturesSorted     Capture[]           @relation("CaptureSorted")
+  captureSuggestions CaptureSuggestion[]
 
   /// The target of the composite keys that keep a Link inside one workspace.
   @@unique([workspaceId, id])
@@ -299,6 +409,12 @@ enum ActivityAction {
   unlinked
   /// A stored file was attached to the record.
   file_attached
+  /// The user imported a spreadsheet; the entry names the import batch, not a record.
+  imported
+  /// The user undid an import, removing the records it made.
+  import_undone
+  /// The user deleted a record. The entry names no record: it is all that is left of it (ADR 0004).
+  deleted
 
   @@map("activity_action")
 }
@@ -319,6 +435,8 @@ model ActivityEntry {
   recordedAt        DateTime       @default(dbgenerated("clock_timestamp()")) @map("recorded_at") @db.Timestamp(6)
   /// The automatic change this entry made or undid, so the user can undo it from here.
   automaticChangeId String?        @map("automatic_change_id")
+  /// The import batch an entry for an import or its undoing is about; such an entry has no record.
+  importBatchId     String?        @map("import_batch_id")
   /// What the change altered, as `{ field, before, after }` entries, for the record's own
   /// history. Cleared when the record is deleted, by a trigger, so no content outlives it (ADR 0004).
   changes           Json           @default("[]")
@@ -326,6 +444,7 @@ model ActivityEntry {
   workspace       Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   record          Record?          @relation(fields: [recordId], references: [id], onDelete: SetNull)
   automaticChange AutomaticChange? @relation(fields: [automaticChangeId], references: [id], onDelete: SetNull)
+  importBatch     ImportBatch?     @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
 
   @@index([workspaceId, occurredAt])
   @@index([recordId])
@@ -397,15 +516,18 @@ enum ReminderHandlingStatus {
 /// The derived schedule of due notices (ADR 0012): rebuilt from Key dates, their reminder
 /// rules, the deliveries and the user's handling, so it can be emptied and rebuilt at any time.
 model ReminderNotice {
-  id          String   @id @default(uuid())
-  workspaceId String   @map("workspace_id")
-  recordId    String   @map("record_id")
-  fieldKey    String   @map("field_key")
+  id          String    @id @default(uuid())
+  workspaceId String    @map("workspace_id")
+  recordId    String    @map("record_id")
+  fieldKey    String    @map("field_key")
   /// The Key date's day when the notice was scheduled; another day is another occurrence.
-  occursOn    DateTime @map("occurs_on") @db.Date
-  daysBefore  Int      @map("days_before")
-  remindOn    DateTime @map("remind_on") @db.Date
-  lapsesOn    DateTime @map("lapses_on") @db.Date
+  occursOn    DateTime  @map("occurs_on") @db.Date
+  daysBefore  Int       @map("days_before")
+  remindOn    DateTime  @map("remind_on") @db.Date
+  lapsesOn    DateTime  @map("lapses_on") @db.Date
+  /// When it was scheduled; null for notices scheduled before this was kept (GLOSSARY.md, Late
+  /// reminder).
+  scheduledAt DateTime? @map("scheduled_at")
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   record    Record    @relation(fields: [recordId], references: [id], onDelete: Cascade)
@@ -522,6 +644,55 @@ model DeliveryProblem {
   @@map("delivery_problem")
 }
 
+// ── Capture & Ingestion: forwarding ───────────────────────────────────────────────────────
+
+/// A user's private forwarding address (GLOSSARY.md): a random token that, with Omniva's intake
+/// domain, is the address. A user's own, in no workspace. Changing the address replaces the
+/// token, so the old one stops working at once.
+model ForwardingAddress {
+  userId    String   @id @map("user_id")
+  token     String   @unique
+  createdAt DateTime @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("forwarding_address")
+}
+
+/// An extra address the user adds to forward from. Mail from it is accepted once `verifiedAt`
+/// is set, by the link Omniva emails to it. The address the user signed up with is a verified
+/// sender without a row here. A user's own, in no workspace.
+model ForwardingSender {
+  id               String    @id @default(uuid())
+  userId           String    @map("user_id")
+  /// Lower case, so addresses compare the way mailboxes do.
+  address          String
+  /// A hash of the token in the verification link, never the token; null once verified.
+  verificationHash String?   @unique @map("verification_hash")
+  verifiedAt       DateTime? @map("verified_at")
+  /// When the link was last sent; a link stops working a few days after it.
+  requestedAt      DateTime  @map("requested_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, address], map: "forwarding_sender_once")
+  @@map("forwarding_sender")
+}
+
+// ── Rate limits ───────────────────────────────────────────────────────────────────────────
+
+/// How many times something happened in one window, for rate limits when Redis is away
+/// (ADR 0020). It holds only hashed keys: no user content and no one's address.
+model RateLimitWindow {
+  key         String
+  windowStart DateTime @map("window_start")
+  hits        Int
+
+  @@id([key, windowStart])
+  @@index([windowStart])
+  @@map("rate_limit_window")
+}
+
 // ── Overview ──────────────────────────────────────────────────────────────────────────────
 
 /// How one user arranged an area's card on their Overview of a workspace: where it sits and
@@ -593,26 +764,27 @@ enum FileStatus {
 /// An uploaded file. Its bytes live in object storage under `objectKey`, apart from the
 /// database; this row says whose it is, what it is called and whether the scan let it through.
 model StoredFile {
-  id          String     @id @default(uuid())
-  workspaceId String     @map("workspace_id")
+  id            String         @id @default(uuid())
+  productEvents ProductEvent[]
+  workspaceId   String         @map("workspace_id")
   /// The record the file is attached to; null while it is attached to none.
-  recordId    String?    @map("record_id")
+  recordId      String?        @map("record_id")
   /// The Capture the file waits in, until that Capture is sorted; null once it is attached to a
   /// record, or while it is attached to none. A file is never both.
-  captureId   String?    @map("capture_id")
+  captureId     String?        @map("capture_id")
   /// The user who uploaded it.
-  uploadedBy  String     @map("uploaded_by")
-  name        String
+  uploadedBy    String         @map("uploaded_by")
+  name          String
   /// What the uploader said the file is; previews trust only what the scan found in its bytes.
-  mediaType   String     @map("media_type")
+  mediaType     String         @map("media_type")
   /// The previewable type the scan recognised in the bytes, such as `image/png`; null when none.
-  previewType String?    @map("preview_type")
-  sizeBytes   Int        @map("size_bytes")
-  status      FileStatus
+  previewType   String?        @map("preview_type")
+  sizeBytes     Int            @map("size_bytes")
+  status        FileStatus
   /// A random key in object storage, never derived from the name.
-  objectKey   String     @unique @map("object_key")
-  uploadedAt  DateTime   @map("uploaded_at")
-  scannedAt   DateTime?  @map("scanned_at")
+  objectKey     String         @unique @map("object_key")
+  uploadedAt    DateTime       @map("uploaded_at")
+  scannedAt     DateTime?      @map("scanned_at")
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   record    Record?   @relation(fields: [recordId], references: [id], onDelete: Cascade)
@@ -623,33 +795,269 @@ model StoredFile {
   @@map("stored_file")
 }
 
+// ── Portability ───────────────────────────────────────────────────────────────────────────
+
+/// The records one spreadsheet import made (GLOSSARY.md, Import batch). It keeps counts and
+/// ids only, never what the spreadsheet held (ADR 0004).
+model ImportBatch {
+  id             String    @id @default(uuid())
+  workspaceId    String    @map("workspace_id")
+  typeKey        String    @map("type_key")
+  /// Sent with the import, so sending it twice makes one batch (ADR 0012).
+  idempotencyKey String    @map("idempotency_key")
+  recordCount    Int       @map("record_count")
+  skippedCount   Int       @map("skipped_count")
+  importedAt     DateTime  @map("imported_at")
+  undoneAt       DateTime? @map("undone_at")
+
+  workspace       Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  records         ImportBatchRecord[]
+  activityEntries ActivityEntry[]
+
+  @@unique([workspaceId, idempotencyKey])
+  @@map("import_batch")
+}
+
+/// Which records a batch made. Deleting a record, or its batch, drops the row.
+model ImportBatchRecord {
+  importBatchId String @map("import_batch_id")
+  recordId      String @map("record_id")
+  workspaceId   String @map("workspace_id")
+
+  importBatch ImportBatch @relation(fields: [importBatchId], references: [id], onDelete: Cascade)
+  record      Record      @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  workspace   Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@id([importBatchId, recordId])
+  @@index([recordId])
+  @@map("import_batch_record")
+}
+
 // ── Capture & Ingestion ───────────────────────────────────────────────────────────────────
 
 /// Raw input waiting in the Inbox until the user sorts it into a record (ADR 0005). It is not
 /// a record: nothing derives a reminder, calendar entry or total from it, and the hints are
-/// only hints. Once sorted it stays, saying which record it became.
+/// only hints. Once sorted it stays, saying which record it became, until that record is deleted.
 model Capture {
-  id           String    @id @default(uuid())
-  workspaceId  String    @map("workspace_id")
+  id             String    @id @default(uuid())
+  workspaceId    String    @map("workspace_id")
   /// The user who captured it.
-  capturedBy   String    @map("captured_by")
+  capturedBy     String    @map("captured_by")
   /// What they typed; null for a capture that is only files.
-  text         String?
+  text           String?
   /// The record they said it likely belongs with; null when they gave none, or once it is gone.
-  hintRecordId String?   @map("hint_record_id")
+  hintRecordId   String?   @map("hint_record_id")
   /// The date they said it likely concerns, as `YYYY-MM-DD` or `YYYY-MM`. Never a Key date.
-  dateHint     String?   @map("date_hint")
-  capturedAt   DateTime  @map("captured_at")
+  dateHint       String?   @map("date_hint")
+  capturedAt     DateTime  @map("captured_at")
   /// Set when the capture was sorted; it then leaves the Inbox.
-  sortedAt     DateTime? @map("sorted_at")
-  /// The record the capture became; null while unsorted, or once that record is deleted.
-  sortedRecordId String? @map("sorted_record_id")
+  sortedAt       DateTime? @map("sorted_at")
+  /// The record the capture became; null while unsorted. Deleting that record deletes the
+  /// capture too, as what it held lives on in the record (GLOSSARY.md, Deletion).
+  sortedRecordId String?   @map("sorted_record_id")
+  /// For a Capture that arrived as a forwarded email: the message's own id, so the provider
+  /// delivering it twice makes one Capture. Null for any other Capture.
+  emailMessageId String?   @map("email_message_id")
+  /// The address that forwarded it, and the subject it carried; both null for any other Capture.
+  emailSender    String?   @map("email_sender")
+  emailSubject   String?   @map("email_subject")
 
-  workspace    Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  hintRecord   Record?      @relation("CaptureHint", fields: [hintRecordId], references: [id], onDelete: SetNull)
-  sortedRecord Record?      @relation("CaptureSorted", fields: [sortedRecordId], references: [id], onDelete: SetNull)
-  files        StoredFile[]
+  workspace            Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  hintRecord           Record?             @relation("CaptureHint", fields: [hintRecordId], references: [id], onDelete: SetNull)
+  sortedRecord         Record?             @relation("CaptureSorted", fields: [sortedRecordId], references: [id], onDelete: Cascade)
+  files                StoredFile[]
+  suggestions          CaptureSuggestion[] @relation("SuggestionFor")
+  duplicateSuggestions CaptureSuggestion[] @relation("SuggestionOfDuplicate")
 
   @@index([workspaceId, sortedAt, capturedAt])
   @@map("capture")
+}
+
+/// What Omniva suggests about a Capture, found by the worker; the user confirms or dismisses it.
+/// Nothing in it acts until they do (spec F75, F76).
+model CaptureSuggestion {
+  id             String   @id @default(uuid())
+  workspaceId    String   @map("workspace_id")
+  captureId      String   @map("capture_id")
+  /// The rule that made it, so the user is told why.
+  ruleId         String   @map("rule_id")
+  /// `matches_record` (with recordId) or `possible_duplicate` (with otherCaptureId).
+  kind           String
+  recordId       String?  @map("record_id")
+  otherCaptureId String?  @map("other_capture_id")
+  reason         String
+  createdAt      DateTime @map("created_at")
+
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  capture      Capture   @relation("SuggestionFor", fields: [captureId], references: [id], onDelete: Cascade)
+  record       Record?   @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  otherCapture Capture?  @relation("SuggestionOfDuplicate", fields: [otherCaptureId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, captureId])
+  @@map("capture_suggestion")
+}
+
+/// A workspace's key (GLOSSARY.md, Workspace key), kept only wrapped by the master key in the key
+/// service (ADR 0013). Crypto-shredding empties it for good, so it is never made again.
+model WorkspaceKey {
+  workspaceId String    @id @map("workspace_id")
+  /// Null once shredded.
+  wrappedKey  Bytes?    @map("wrapped_key")
+  createdAt   DateTime  @map("created_at")
+  shreddedAt  DateTime? @map("shredded_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@map("workspace_key")
+}
+
+// ── Search ────────────────────────────────────────────────────────────────────────────────
+
+/// A search a member saved to run again by name (GLOSSARY.md, Smart view). It keeps the
+/// question, never the answer: running it asks the records as they are now. A choice of the
+/// member's own, so another member of the workspace does not see it.
+model SmartView {
+  id          String   @id @default(uuid())
+  workspaceId String   @map("workspace_id")
+  userId      String   @map("user_id")
+  name        String
+  /// A `SearchQuery`, validated before it is stored.
+  query       Json
+  createdAt   DateTime @map("created_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, userId, createdAt])
+  @@map("smart_view")
+}
+
+// ── Weekly digest ─────────────────────────────────────────────────────────────────────────
+
+enum DigestCadence {
+  weekly
+  fortnightly
+  monthly
+
+  @@map("digest_cadence")
+}
+
+/// A digest built for a digest day (GLOSSARY.md, Digest): what it points at, by reference.
+model Digest {
+  id             String        @id @default(uuid())
+  workspaceId    String        @map("workspace_id")
+  /// The digest day it is for, in the user's time zone.
+  dueOn          DateTime      @map("due_on") @db.Date
+  cadence        DigestCadence
+  /// Which records and Key dates it names, never their content (ADR 0004).
+  entries        Json
+  /// A quiet week the user asked not to hear about.
+  isSuppressed   Boolean       @default(false) @map("is_suppressed")
+  createdAt      DateTime      @map("created_at")
+  emailedAt      DateTime?     @map("emailed_at")
+  emailRefusedAt DateTime?     @map("email_refused_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, dueOn], map: "digest_once")
+  @@map("digest")
+}
+
+// ── Portability ───────────────────────────────────────────────────────────────────────────
+
+/// A workspace's Calendar feed (GLOSSARY.md): its secret link and how much its entries say. A
+/// workspace with no row has no feed, which is how it starts; turning the feed off deletes the
+/// row, so the link stops working at once.
+model CalendarFeed {
+  workspaceId     String   @id @map("workspace_id")
+  /// The secret in the link: 32 random bytes as base64url, the whole of its security.
+  token           String   @unique
+  /// Whether entries carry their record's title; otherwise they say only what kind of date it is.
+  showsFullTitles Boolean  @default(false) @map("shows_full_titles")
+  createdAt       DateTime @map("created_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@map("calendar_feed")
+}
+
+enum FullExportStatus {
+  preparing
+  ready
+
+  @@map("full_export_status")
+}
+
+/// A Full export (GLOSSARY.md). The ZIP waits in object storage under `objectKey`, chosen when
+/// the row is made so a retried job overwrites it; `removedAt` says the worker has taken it away.
+model FullExport {
+  id          String           @id @default(uuid())
+  workspaceId String           @map("workspace_id")
+  /// The user who asked, after Re-authentication.
+  requestedBy String           @map("requested_by")
+  status      FullExportStatus
+  requestedAt DateTime         @map("requested_at")
+  readyAt     DateTime?        @map("ready_at")
+  /// Until when the ZIP can be downloaded; set once it is ready.
+  expiresAt   DateTime?        @map("expires_at")
+  objectKey   String           @unique @map("object_key")
+  sizeBytes   Int?             @map("size_bytes")
+  removedAt   DateTime?        @map("removed_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, requestedAt])
+  @@map("full_export")
+}
+
+// ── Measurement and operations (spec, Measurement; Operations) ────────────────────────────
+
+/// A Product event (GLOSSARY.md): what happened, by whom by random id, and fixed names only.
+/// The application may only add them; the measurement role reads them.
+model ProductEvent {
+  id            String   @id @default(uuid())
+  name          String
+  occurredAt    DateTime @map("occurred_at")
+  /// The user it was by; null for one kept on no one, such as the Starting point chosen.
+  userId        String?  @map("user_id")
+  /// The record it is about, and the other end of a link; the event goes with either.
+  recordId      String?  @map("record_id")
+  otherRecordId String?  @map("other_record_id")
+  /// The file it is about; the event goes with it.
+  fileId        String?  @map("file_id")
+  detail        String?
+  /// Makes an event noted again count once, such as a user's activity in a month.
+  onceKey       String?  @unique(map: "product_event_once") @map("once_key")
+
+  user        User?       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  record      Record?     @relation("ProductEventRecord", fields: [recordId], references: [id], onDelete: Cascade)
+  otherRecord Record?     @relation("ProductEventOtherRecord", fields: [otherRecordId], references: [id], onDelete: Cascade)
+  file        StoredFile? @relation(fields: [fileId], references: [id], onDelete: Cascade)
+
+  @@index([name, occurredAt])
+  @@index([recordId])
+  @@index([otherRecordId])
+  @@index([fileId])
+  @@map("product_event")
+}
+
+/// How often a public page was viewed on a day, counted without cookies or visitors.
+model PageViewDay {
+  day   DateTime @db.Date
+  page  String
+  views Int
+
+  @@id([day, page])
+  @@map("page_view_day")
+}
+
+/// One email that failed to go out, kept only to notice a spike of them (spec, Operations).
+model EmailDeliveryFailure {
+  id       String   @id @default(uuid())
+  failedAt DateTime @map("failed_at")
+  /// Which email failed, so it counts once however often it fails or is reported.
+  emailKey String?  @unique @map("email_key")
+
+  @@index([failedAt])
+  @@map("email_delivery_failure")
 }

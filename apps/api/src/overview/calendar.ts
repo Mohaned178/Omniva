@@ -9,6 +9,7 @@ import {
 } from '@omniva/domain-rules';
 import type { Calendar, CalendarEntry, CalendarQuery } from '@omniva/schemas';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
+import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
 import { KeyDateReader, type RemindableKeyDate } from '../records/key-dates/key-date-reader.js';
 import { TypeCatalog } from '../records/type-catalog.js';
@@ -27,16 +28,28 @@ export class WorkspaceCalendar {
   ) {}
 
   async between(access: WorkspaceAccess, query: CalendarQuery): Promise<Calendar> {
+    return this.database.$scopedTransaction(access, (transaction) =>
+      this.betweenIn(transaction, access.workspaceId, query),
+    );
+  }
+
+  /**
+   * As `between`, inside the caller's transaction, for whoever reads the calendar without a
+   * member's access, such as the calendar feed, which is found by its secret link.
+   */
+  async betweenIn(
+    transaction: DatabaseTransaction,
+    workspaceId: string,
+    query: CalendarQuery,
+  ): Promise<Calendar> {
     const from = dayOfIso(query.from);
     const to = dayOfIso(query.to);
     const window: DayWindow = { from, until: addCalendarDays(to, 1) };
-    const dated = await this.database.$scopedTransaction(access, (transaction) =>
-      this.keyDates.datedWithin(transaction, access.workspaceId, {
-        from,
-        to,
-        includeRepeating: true,
-      }),
-    );
+    const dated = await this.keyDates.datedWithin(transaction, workspaceId, {
+      from,
+      to,
+      includeRepeating: true,
+    });
     const entries = dated
       .filter((keyDate) => this.isWanted(keyDate, query))
       .flatMap((keyDate) => entriesOf(keyDate, window));

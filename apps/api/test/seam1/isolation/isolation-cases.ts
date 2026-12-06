@@ -3,8 +3,13 @@ import type { CurrentSession } from '@omniva/schemas';
 import { expect } from 'vitest';
 import { PNG_BYTES, scannedFile, uploadedFile } from '../support/files.js';
 import { signedEmailEvent } from '../support/email-events.js';
+import { signedInboundEmail } from '../support/inbound-email.js';
 import { MailCatcher } from '../support/mail-catcher.js';
 import type { OmnivaHarness } from '../support/omniva-harness.js';
+import { csvBytes, importedSpreadsheet } from '../support/spreadsheets.js';
+import { SoftwarePasskey } from '../support/software-passkey.js';
+import { TEST_WEB_ORIGIN } from '../support/test-environment.js';
+import { PASSWORD } from '../support/users.js';
 import type { RawRequest, Visitor } from '../support/visitor.js';
 
 /** The user whose data an intruder from another workspace tries to reach. */
@@ -28,6 +33,11 @@ interface Target extends RawRequest {
  */
 type IsolationCase = (victim: Victim, omniva: OmnivaHarness) => Promise<Target>;
 
+/** The length of the secret in a feed's link. */
+const CALENDAR_FEED_TOKEN_LENGTH = 43;
+/** How long the victim's export may take, and how often it is looked at meanwhile. */
+const EXPORT_TIMEOUT_MS = 30_000;
+const EXPORT_POLL_MS = 100;
 const INTRUDERS_PASSWORD = 'an intruder chose this password';
 /** A time zone few would choose, so finding it in a response gives the victim's settings away. */
 const VICTIMS_TIME_ZONE = 'Pacific/Chatham';
@@ -58,6 +68,66 @@ async function settingsOf({ user, session }: Victim) {
   };
 }
 
+/** A cadence few would choose, so finding it in a response gives the victim's digest settings away. */
+const VICTIMS_DIGEST_CADENCE = 'fortnightly';
+const MONDAY = 1;
+const DIGEST_MORNING_HOUR = 9;
+const MILLISECONDS_PER_DAY = 86_400_000;
+
+/** The victim's digest settings, made their own, and a check that they stay so. */
+async function digestSettingsOf({ user, session }: Victim) {
+  const params = { workspaceId: session.personalWorkspace.id };
+  const chosen = {
+    cadence: VICTIMS_DIGEST_CADENCE,
+    suggestsConnections: false,
+    saysWhenQuiet: false,
+  } as const;
+  await user.api.PUT('/v1/workspaces/{workspaceId}/digest/settings', {
+    params: { path: params },
+    body: chosen,
+  });
+  return {
+    params,
+    secrets: [VICTIMS_DIGEST_CADENCE],
+    expectUnharmed: async () => {
+      const { data } = await user.api.GET('/v1/workspaces/{workspaceId}/digest/settings', {
+        params: { path: params },
+      });
+      expect(data).toEqual(chosen);
+    },
+  };
+}
+
+/** The victim has a digest naming one of their records, the way the worker sends it on a Monday. */
+async function victimsDigest({ user, session }: Victim, omniva: OmnivaHarness) {
+  const workspaceId = session.personalWorkspace.id;
+  const title = `Victim's car ${randomUUID()}`;
+  const before = omniva.clock.now();
+  const nextMonday = new Date(
+    Math.floor(before.getTime() / MILLISECONDS_PER_DAY) * MILLISECONDS_PER_DAY,
+  );
+  do {
+    nextMonday.setTime(nextMonday.getTime() + MILLISECONDS_PER_DAY);
+  } while (nextMonday.getUTCDay() !== MONDAY);
+  nextMonday.setUTCHours(DIGEST_MORNING_HOUR);
+  const expiry = new Date(nextMonday.getTime() + 3 * MILLISECONDS_PER_DAY)
+    .toISOString()
+    .slice(0, 10);
+  await user.api.POST('/v1/workspaces/{workspaceId}/records', {
+    params: { path: { workspaceId } },
+    body: { typeKey: 'vehicle', title, fields: { registrationExpiresOn: expiry } },
+  });
+  await omniva.recordChangesPassedOn();
+  omniva.clock.setTo(nextMonday);
+  await omniva.digestsChecked();
+  omniva.clock.setTo(before);
+  const { data } = await user.api.GET('/v1/workspaces/{workspaceId}/digest', {
+    params: { path: { workspaceId } },
+  });
+  expect(data?.digest?.comingUp.map((entry) => entry.recordTitle)).toEqual([title]);
+  return { params: { workspaceId }, secrets: [title] };
+}
+
 /** The victim's email delivery stays as it was: no problem planted, none cleared. */
 const deliveryUnharmed =
   ({ user }: Victim) =>
@@ -66,6 +136,33 @@ const deliveryUnharmed =
     expect(data?.problem).toBeNull();
   };
 
+/** The victim's forwarding address and senders, which no one else may see or change. */
+async function victimsForwarding({ user }: Victim) {
+  const { data: before } = await user.api.GET('/v1/email-forwarding');
+  if (!before) throw new Error('The victim has no forwarding address');
+  const [token] = before.forwardingAddress.split('@');
+  return { before, address: before.forwardingAddress, secrets: [token ?? ''] };
+}
+
+/** The victim's forwarding address and senders are exactly as they were. */
+const forwardingUnchanged =
+  ({ user }: Victim, before: Awaited<ReturnType<typeof victimsForwarding>>['before']) =>
+  async (): Promise<void> => {
+    const { data } = await user.api.GET('/v1/email-forwarding');
+    expect(data).toEqual(before);
+  };
+
+/** The victim has added a sender and not yet followed the link Omniva emailed to it. */
+async function victimsPendingSender(victim: Victim, omniva: OmnivaHarness) {
+  const address = `victims-work-${randomUUID()}@work.example.test`;
+  await victim.user.api.POST('/v1/email-forwarding/senders', { body: { address } });
+  const { text } = await omniva.mail.waitForMessageTo(address);
+  const token = /\/verify-sender\?token=(\S+)/.exec(text)?.[1] ?? '';
+  const { before, secrets } = await victimsForwarding(victim);
+  const sender = before.senders.find((candidate) => candidate.address === address);
+  return { before, secrets: [...secrets, address, token], token, senderId: sender?.id ?? '' };
+}
+
 /** The victim's session survived: they are still signed in as themselves. */
 const stillSignedIn =
   ({ user, session }: Victim) =>
@@ -73,6 +170,59 @@ const stillSignedIn =
     const { data } = await user.api.GET('/v1/session');
     expect(data?.user.id).toBe(session.user.id);
   };
+
+/** What the victim's sign-in is protected by, unchanged by anyone else's call. */
+const securityUnchanged =
+  ({ user }: Victim, before: unknown) =>
+  async (): Promise<void> => {
+    const { data } = await user.api.GET('/v1/security');
+    expect(data).toEqual(before);
+  };
+
+/** The victim still signs in with their own password and address. */
+const passwordStillWorks = (victim: Victim, omniva: OmnivaHarness) => async (): Promise<void> => {
+  await stillSignedIn(victim)();
+  const { response } = await omniva.visitor().api.POST('/v1/auth/sign-in', {
+    body: { email: victim.session.user.email, password: PASSWORD },
+  });
+  expect(response.status).toBe(204);
+};
+
+/** A passkey of the victim's, named so that only they know the name. */
+async function victimsPasskey(victim: Victim) {
+  const name = `Victim's laptop ${randomUUID()}`;
+  const { data: options } = await victim.user.api.POST('/v1/security/passkeys/options', {
+    body: { password: PASSWORD },
+  });
+  const { data: added } = await victim.user.api.POST('/v1/security/passkeys', {
+    body: { response: new SoftwarePasskey(TEST_WEB_ORIGIN).register(options), name },
+  });
+  if (!added) throw new Error('The victim could not add a passkey');
+  const { data: security } = await victim.user.api.GET('/v1/security');
+  return { passkeyId: added.id, name, security };
+}
+
+/** The ids of the victim's Devices and Security log entries, which name nothing of anyone else's. */
+async function victimsSecurityIds({ user }: Victim): Promise<readonly string[]> {
+  const [{ data: devices }, { data: log }] = await Promise.all([
+    user.api.GET('/v1/security/devices'),
+    user.api.GET('/v1/security/log'),
+  ]);
+  return [...(devices ?? []), ...(log ?? [])].map(({ id }) => id);
+}
+
+/** A call about the caller's own sign-in, which must show and change nothing of the victim's. */
+async function atOwnSecurity(victim: Victim, request: RawRequest = {}) {
+  const { data: before } = await victim.user.api.GET('/v1/security');
+  return {
+    ...request,
+    secrets: await victimsSecurityIds(victim),
+    expectUnharmed: async () => {
+      await stillSignedIn(victim)();
+      await securityUnchanged(victim, before)();
+    },
+  };
+}
 
 interface VictimsVehicle {
   readonly params: { readonly workspaceId: string; readonly recordId: string };
@@ -275,6 +425,48 @@ const atVictimsFile =
       ...(body !== undefined && { body: body(file) }),
     };
   };
+
+interface VictimsImport {
+  readonly workspaceId: string;
+  readonly importBatchId: string;
+  /** The title of a record the import made, which no response to anyone else may contain. */
+  readonly title: string;
+  /** Fails when the victim's records, import or timeline are not exactly as they left them. */
+  readonly expectUnharmed: () => Promise<void>;
+}
+
+/** Gives the victim a spreadsheet import, whose record has a title only they know. */
+async function importOf({ user, session }: Victim): Promise<VictimsImport> {
+  const workspaceId = session.personalWorkspace.id;
+  const title = `Victim's imported car ${randomUUID()}`;
+  const batch = await importedSpreadsheet(user, workspaceId, {
+    typeKey: 'vehicle',
+    format: 'csv',
+    bytes: csvBytes([['Name'], [title]]),
+    mapping: { title: 0, fields: {} },
+  });
+  const stateNow = async () => ({
+    records: (
+      await user.api.GET('/v1/workspaces/{workspaceId}/records', {
+        params: { path: { workspaceId } },
+      })
+    ).data,
+    timeline: (
+      await user.api.GET('/v1/workspaces/{workspaceId}/activity', {
+        params: { path: { workspaceId } },
+      })
+    ).data,
+  });
+  const before = await stateNow();
+  return {
+    workspaceId,
+    importBatchId: batch.id,
+    title,
+    expectUnharmed: async () => {
+      expect(await stateNow()).toEqual(before);
+    },
+  };
+}
 
 /** A day no one else's records hold, so finding it in a response gives the victim's away. */
 const VICTIMS_RENEWAL = '2027-03-07';
@@ -608,6 +800,160 @@ async function captureOf({ user, session }: Victim): Promise<VictimsCapture> {
   };
 }
 
+const SUGGESTION_TIMEOUT_MS = 20_000;
+const SUGGESTION_POLL_MS = 100;
+
+/** Gives the victim two Captures of one secret text, and waits for Omniva to flag the duplicate. */
+async function duplicatedCaptureOf({ user, session }: Victim) {
+  const workspaceId = session.personalWorkspace.id;
+  const text = `Victim's twice-captured secret ${randomUUID()}`;
+  for (let copy = 0; copy < 2; copy += 1) {
+    await user.api.POST('/v1/workspaces/{workspaceId}/captures', {
+      params: { path: { workspaceId } },
+      body: { text },
+    });
+  }
+  const inboxNow = async () =>
+    (
+      await user.api.GET('/v1/workspaces/{workspaceId}/captures', {
+        params: { path: { workspaceId } },
+      })
+    ).data;
+  const deadline = Date.now() + SUGGESTION_TIMEOUT_MS;
+  for (;;) {
+    const inbox = await inboxNow();
+    const flagged = inbox?.captures.find(({ suggestions }) => suggestions.length > 0);
+    const suggestion = flagged?.suggestions[0];
+    if (flagged && suggestion) {
+      return {
+        params: { workspaceId, captureId: flagged.id, suggestionId: suggestion.id },
+        secrets: [text],
+        expectUnharmed: async () => {
+          expect(await inboxNow()).toEqual(inbox);
+        },
+      };
+    }
+    if (Date.now() > deadline) throw new Error('The victim’s duplicate was not flagged in time');
+    await new Promise((resolve) => setTimeout(resolve, SUGGESTION_POLL_MS));
+  }
+}
+
+interface VictimsSearchables {
+  readonly workspaceId: string;
+  /** A word only the victim's record, Capture and smart view hold. */
+  readonly word: string;
+  readonly viewId: string;
+  readonly secrets: readonly string[];
+  /** Fails when the victim's smart views are not exactly as they left them. */
+  readonly expectUnharmed: () => Promise<void>;
+}
+
+/** Gives the victim a record, a Capture and a smart view that all hold one word only they know. */
+async function searchablesOf({ user, session }: Victim): Promise<VictimsSearchables> {
+  const workspaceId = session.personalWorkspace.id;
+  const word = `victimword${randomUUID().replaceAll('-', '')}`;
+  await user.api.POST('/v1/workspaces/{workspaceId}/records', {
+    params: { path: { workspaceId } },
+    body: { typeKey: 'vehicle', title: `Victim car ${word}`, fields: {} },
+  });
+  await user.api.POST('/v1/workspaces/{workspaceId}/captures', {
+    params: { path: { workspaceId } },
+    body: { text: `Victim note ${word}` },
+  });
+  const { data: view } = await user.api.POST('/v1/workspaces/{workspaceId}/smart-views', {
+    params: { path: { workspaceId } },
+    body: { name: `Victim lookup ${word}`, query: { q: word } },
+  });
+  if (!view) throw new Error('The victim’s smart view was not saved');
+  const viewsNow = async () =>
+    (
+      await user.api.GET('/v1/workspaces/{workspaceId}/smart-views', {
+        params: { path: { workspaceId } },
+      })
+    ).data;
+  const before = await viewsNow();
+  return {
+    workspaceId,
+    word,
+    viewId: view.id,
+    secrets: [word],
+    expectUnharmed: async () => {
+      expect(await viewsNow()).toEqual(before);
+    },
+  };
+}
+
+/** A word few would choose, so finding it in a response gives the victim's records away. */
+async function victimsCarTitle({ user, session }: Victim): Promise<string> {
+  const title = `Victim's feed car ${randomUUID()}`;
+  await user.api.POST('/v1/workspaces/{workspaceId}/records', {
+    params: { path: { workspaceId: session.personalWorkspace.id } },
+    body: { typeKey: 'vehicle', title, fields: { registrationExpiresOn: '2027-03-10' } },
+  });
+  return title;
+}
+
+/** The victim's calendar feed, on with full titles, and a check that it stays so. */
+async function victimsCalendarFeed(victim: Victim) {
+  const { user, session } = victim;
+  const params = { workspaceId: session.personalWorkspace.id };
+  const title = await victimsCarTitle(victim);
+  const { data: before } = await user.api.PUT('/v1/workspaces/{workspaceId}/calendar-feed', {
+    params: { path: params },
+    body: { isOn: true, titles: 'full' },
+  });
+  const secret = new URL(before?.url ?? '').pathname.split('/').pop() ?? '';
+  return {
+    params,
+    secrets: [title, secret],
+    expectUnharmed: async () => {
+      const { data } = await user.api.GET('/v1/workspaces/{workspaceId}/calendar-feed', {
+        params: { path: params },
+      });
+      expect(data).toEqual(before);
+    },
+  };
+}
+
+/** The victim's full export, once the worker has made it. */
+async function victimsExport({ user, session }: Victim) {
+  const workspaceId = session.personalWorkspace.id;
+  const title = `Victim's exported car ${randomUUID()}`;
+  await user.api.POST('/v1/workspaces/{workspaceId}/records', {
+    params: { path: { workspaceId } },
+    body: { typeKey: 'vehicle', title, fields: {} },
+  });
+  const requested = await user.raw('POST', '/v1/workspaces/{workspaceId}/exports', {
+    params: { workspaceId },
+    body: { password: PASSWORD },
+  });
+  const { id: exportId } = (await requested.json()) as { id: string };
+  const params = { workspaceId, exportId };
+  const deadline = Date.now() + EXPORT_TIMEOUT_MS;
+  for (;;) {
+    const { data } = await user.api.GET('/v1/workspaces/{workspaceId}/exports/{exportId}', {
+      params: { path: params },
+    });
+    if (data?.status === 'ready') break;
+    if (Date.now() > deadline) throw new Error('The victim’s export was not made in time');
+    await new Promise((resolve) => setTimeout(resolve, EXPORT_POLL_MS));
+  }
+  const exportsNow = async () =>
+    (
+      await user.api.GET('/v1/workspaces/{workspaceId}/exports', {
+        params: { path: { workspaceId } },
+      })
+    ).data;
+  const before = await exportsNow();
+  return {
+    params,
+    secrets: [title],
+    expectUnharmed: async () => {
+      expect(await exportsNow()).toEqual(before);
+    },
+  };
+}
+
 /**
  * The isolation test of every API endpoint, by operationId (ADR 0018). The isolation suite
  * fails while any endpoint lacks one, so a new endpoint cannot ship without it. Each case
@@ -636,6 +982,95 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
   signOut: (victim) => Promise.resolve({ expectUnharmed: stillSignedIn(victim) }),
 
   getCurrentSession: () => Promise.resolve({}),
+
+  // User deletion deletes only the caller, with their own password: the victim, their sign-in
+  // and their records stay.
+  deleteUser: async (victim, omniva) => {
+    const { params, secrets, expectUnharmed } = await vehicleOf(victim);
+    return {
+      body: { password: PASSWORD },
+      secrets: [...secrets, params.recordId],
+      expectUnharmed: async () => {
+        await passwordStillWorks(victim, omniva)();
+        await expectUnharmed();
+      },
+    };
+  },
+
+  // Signing in, and getting back in, never reaches the victim's account without their secrets.
+  completeSignInWithSecondFactor: (victim) =>
+    Promise.resolve({
+      body: { method: 'recovery-code', code: 'a guessed code' },
+      expectUnharmed: stillSignedIn(victim),
+    }),
+  getPasskeySignInOptions: () => Promise.resolve({}),
+  signInWithPasskey: async (victim) => {
+    await victimsPasskey(victim);
+    const forged = new SoftwarePasskey(TEST_WEB_ORIGIN).signIn({ challenge: randomUUID() });
+    return { body: { response: forged }, expectUnharmed: stillSignedIn(victim) };
+  },
+  requestPasswordReset: (victim, omniva) =>
+    Promise.resolve({
+      body: { email: victim.session.user.email },
+      expectUnharmed: passwordStillWorks(victim, omniva),
+    }),
+  resetPassword: (victim, omniva) =>
+    Promise.resolve({
+      body: { token: randomUUID(), password: INTRUDERS_PASSWORD },
+      expectUnharmed: passwordStillWorks(victim, omniva),
+    }),
+  requestSecondFactorReset: (victim) => atOwnSecurity(victim),
+  confirmSecondFactorReset: (victim) => atOwnSecurity(victim, { body: { token: randomUUID() } }),
+  cancelSecondFactorResetByLink: (victim) =>
+    atOwnSecurity(victim, { body: { token: randomUUID() } }),
+
+  // The account endpoints act on the caller's own sign-in only.
+  getSecurityOverview: async (victim) => {
+    const { name } = await victimsPasskey(victim);
+    const target = await atOwnSecurity(victim);
+    return { ...target, secrets: [...target.secrets, name] };
+  },
+  getSecurityLog: (victim) => atOwnSecurity(victim),
+  listDevices: (victim) => atOwnSecurity(victim),
+  signOutDevice: async (victim) => {
+    const { data: devices } = await victim.user.api.GET('/v1/security/devices');
+    return atOwnSecurity(victim, { params: { deviceId: devices?.[0]?.id ?? '' } });
+  },
+  signOutOtherDevices: (victim) => atOwnSecurity(victim),
+  changePassword: async (victim, omniva) => ({
+    ...(await atOwnSecurity(victim)),
+    body: { password: PASSWORD, newPassword: INTRUDERS_PASSWORD },
+    expectUnharmed: passwordStillWorks(victim, omniva),
+  }),
+  // Taking the victim's address must neither reveal that it is in use nor move it.
+  changeEmail: async (victim, omniva) => ({
+    ...(await atOwnSecurity(victim)),
+    body: { password: PASSWORD, newEmail: victim.session.user.email },
+    expectUnharmed: passwordStillWorks(victim, omniva),
+  }),
+  cancelSecondFactorReset: (victim) => atOwnSecurity(victim),
+  setUpTwoFactor: (victim) => atOwnSecurity(victim, { body: { password: PASSWORD } }),
+  confirmTwoFactor: (victim) => atOwnSecurity(victim, { body: { code: '000000' } }),
+  renewRecoveryCodes: (victim) => atOwnSecurity(victim, { body: { password: PASSWORD } }),
+  turnOffTwoFactor: (victim) => atOwnSecurity(victim, { body: { password: PASSWORD } }),
+  getPasskeyRegistrationOptions: (victim) =>
+    atOwnSecurity(victim, { body: { password: PASSWORD } }),
+  addPasskey: (victim) =>
+    atOwnSecurity(victim, {
+      body: { response: new SoftwarePasskey(TEST_WEB_ORIGIN).register({ challenge: 'x' }) },
+    }),
+  removePasskey: async (victim) => {
+    const { passkeyId, name, security } = await victimsPasskey(victim);
+    const target = await atOwnSecurity(victim, {
+      params: { passkeyId },
+      body: { password: PASSWORD },
+    });
+    return {
+      ...target,
+      secrets: [...target.secrets, name],
+      expectUnharmed: securityUnchanged(victim, security),
+    };
+  },
 
   getWorkspace: ({ session }) =>
     Promise.resolve({ params: { workspaceId: session.personalWorkspace.id } }),
@@ -753,6 +1188,14 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
 
   getWorkspaceSettings: settingsOf,
 
+  // The digest is the victim's own: its settings, and the records it names.
+  getDigestSettings: digestSettingsOf,
+  updateDigestSettings: async (victim) => ({
+    ...(await digestSettingsOf(victim)),
+    body: { cadence: 'monthly', suggestsConnections: true, saysWhenQuiet: true },
+  }),
+  getLatestDigest: victimsDigest,
+
   // Changing the victim's time zone or quiet hours must fail and leave them as they chose.
   updateWorkspaceSettings: async (victim) => ({
     ...(await settingsOf(victim)),
@@ -761,6 +1204,22 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
 
   // A user's email delivery is their own; the intruder can only ever see their own.
   getEmailDelivery: (victim) => Promise.resolve({ expectUnharmed: deliveryUnharmed(victim) }),
+
+  // A page view is a count of a public page, of no one: there is nothing of the victim's to reach.
+  countPageView: () => Promise.resolve({ body: { page: 'home' } }),
+
+  reportProductEvent: (victim, omniva) =>
+    Promise.resolve({
+      body: { name: 'first-session-started' },
+      // A reported Product event is noted for the caller alone, never for the victim.
+      expectUnharmed: async () => {
+        const ofVictim = (await omniva.measuredEvents()).filter(
+          ({ userId, name }) =>
+            userId === victim.session.user.id && name.startsWith('first-session'),
+        );
+        expect(ofVictim).toEqual([]);
+      },
+    }),
 
   // A test notification goes only to the caller's own address, never to the victim's.
   sendTestNotification: (victim) =>
@@ -782,6 +1241,66 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
       ),
       expectUnharmed: deliveryUnharmed(victim),
     }),
+
+  // A user's forwarding address and senders are their own; the intruder only ever sees theirs.
+  getEmailForwarding: async (victim) => {
+    const { before, secrets } = await victimsForwarding(victim);
+    return { secrets, expectUnharmed: forwardingUnchanged(victim, before) };
+  },
+
+  // Changing the address changes the caller's own, never the victim's.
+  changeForwardingAddress: async (victim) => {
+    const { before, secrets } = await victimsForwarding(victim);
+    return { secrets, expectUnharmed: forwardingUnchanged(victim, before) };
+  },
+
+  // A sender the intruder adds lands in the intruder's own list and nowhere in the victim's.
+  addForwardingSender: async (victim) => {
+    const { before, secrets } = await victimsForwarding(victim);
+    return {
+      body: { address: `intruder-work-${randomUUID()}@work.example.test` },
+      secrets,
+      expectUnharmed: forwardingUnchanged(victim, before),
+    };
+  },
+
+  // A verification link sent to the victim's sender must not verify anything for the intruder,
+  // and the victim's sender stays waiting for its owner to follow it.
+  verifyForwardingSender: async (victim, omniva) => {
+    const { before, secrets, token } = await victimsPendingSender(victim, omniva);
+    return { body: { token }, secrets, expectUnharmed: forwardingUnchanged(victim, before) };
+  },
+
+  // Removing the victim's sender by its id must fail and leave it in place.
+  removeForwardingSender: async (victim, omniva) => {
+    const { before, secrets, senderId } = await victimsPendingSender(victim, omniva);
+    return {
+      params: { senderId },
+      secrets,
+      expectUnharmed: forwardingUnchanged(victim, before),
+    };
+  },
+
+  // An email forged without the provider's key, from the victim's own address and to the
+  // victim's forwarding address, must not reach the victim's Inbox.
+  receiveInboundEmail: async (victim) => {
+    const { before, secrets, address } = await victimsForwarding(victim);
+    const forged = signedInboundEmail(
+      { to: address, from: victim.session.user.email, subject: 'Planted by an intruder' },
+      { key: 'an intruder does not have the provider’s key' },
+    );
+    return {
+      body: forged.fields,
+      secrets,
+      expectUnharmed: async () => {
+        await forwardingUnchanged(victim, before)();
+        const { data } = await victim.user.api.GET('/v1/workspaces/{workspaceId}/captures', {
+          params: { path: { workspaceId: victim.session.personalWorkspace.id } },
+        });
+        expect(data?.captures).toEqual([]);
+      },
+    };
+  },
 
   // The days the victim's dates fall on stay theirs.
   listRecordOccurrences: async (victim, omniva) => {
@@ -840,6 +1359,21 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
   getFile: atVictimsFile(),
   getFileDownloadLink: atVictimsFile(),
   getFilePreviewLink: atVictimsFile(),
+  // Aimed with the victim's own valid link, so only the gate can refuse it.
+  getFileContent: async (victim) => {
+    const file = await fileOf(victim);
+    const { data: link } = await victim.user.api.GET(
+      '/v1/workspaces/{workspaceId}/files/{fileId}/download-link',
+      { params: { path: file.params } },
+    );
+    const query = Object.fromEntries(new URL(link?.url ?? '').searchParams);
+    return {
+      params: file.params,
+      query,
+      secrets: file.secrets,
+      expectUnharmed: file.expectUnharmed,
+    };
+  },
   attachFile: atVictimsFile(({ recordId }) => ({ recordId })),
   listRecordFiles: async (victim) => {
     const { params, recordId, secrets, expectUnharmed } = await fileOf(victim);
@@ -891,6 +1425,12 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
     };
   },
 
+  // Confirming the victim's suggestion must fail and merge nothing of theirs.
+  confirmCaptureSuggestion: duplicatedCaptureOf,
+
+  // Dismissing the victim's suggestion must fail and leave it for them to answer.
+  dismissCaptureSuggestion: duplicatedCaptureOf,
+
   // What the victim's loan projects, and what their car costs, stay theirs.
   getProjectedMoney: async (victim) => {
     const { loanId, workspaceId, secrets } = await costlyCarOf(victim);
@@ -931,6 +1471,55 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
       });
     }
     return { params: { workspaceId, recordId: washer }, secrets: Object.values(titles) };
+  },
+
+  // The victim's trip, its travellers' names, passports and policies, and the destination stay theirs.
+  getTripChecks: async ({ user, session }) => {
+    const workspaceId = session.personalWorkspace.id;
+    const unique = randomUUID();
+    const titles = {
+      traveller: `Victim traveller ${unique}`,
+      passport: `Victim passport ${unique}`,
+      policy: `Victim policy ${unique}`,
+    };
+    const destination = `Victim destination ${unique}`;
+    const create = async (
+      typeKey: string,
+      title: string,
+      fields: Record<string, string | number> = {},
+    ) => {
+      const { data } = await user.api.POST('/v1/workspaces/{workspaceId}/records', {
+        params: { path: { workspaceId } },
+        body: { typeKey, title, fields },
+      });
+      if (!data) throw new Error('The victim’s record was not created');
+      return data.id;
+    };
+    const trip = await create('trip', `Victim trip ${unique}`, {
+      destination,
+      startsOn: '2027-03-10',
+      endsOn: '2027-03-17',
+    });
+    const traveller = await create('person', titles.traveller);
+    const passport = await create('passport', titles.passport, { expiresOn: '2030-01-01' });
+    const policy = await create('insurance_policy', titles.policy, {
+      startedOn: '2027-01-01',
+      renewsOn: '2028-01-01',
+    });
+    for (const [fromId, toId, relationship] of [
+      [trip, traveller, 'involves'],
+      [passport, traveller, 'involves'],
+      [policy, traveller, 'covers'],
+    ] as const) {
+      await user.api.POST('/v1/workspaces/{workspaceId}/records/{recordId}/links', {
+        params: { path: { workspaceId, recordId: fromId } },
+        body: { toRecordId: toId, relationship },
+      });
+    }
+    return {
+      params: { workspaceId, recordId: trip },
+      secrets: [...Object.values(titles), destination],
+    };
   },
 
   // What the victim is committed to, what it costs and how to cancel it stay theirs, and no one
@@ -994,11 +1583,120 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
     return { params: { workspaceId: params.workspaceId }, secrets };
   },
 
+  // Previewing a file in the victim's workspace must fail, and show nothing of theirs.
+  previewSpreadsheetImport: async (victim) => {
+    const { workspaceId, title, expectUnharmed } = await importOf(victim);
+    return {
+      params: { workspaceId },
+      query: { typeKey: 'vehicle', format: 'csv' },
+      bytes: csvBytes([['Name'], ['Planted car']]),
+      secrets: [title],
+      expectUnharmed,
+    };
+  },
+
+  // Importing into the victim's workspace must fail and plant no record.
+  importSpreadsheet: async (victim) => {
+    const { workspaceId, title, expectUnharmed } = await importOf(victim);
+    return {
+      params: { workspaceId },
+      query: {
+        typeKey: 'vehicle',
+        format: 'csv',
+        mapping: JSON.stringify({ title: 0, fields: {} }),
+        idempotencyKey: randomUUID(),
+      },
+      bytes: csvBytes([['Name'], ['Planted car']]),
+      secrets: [title],
+      expectUnharmed,
+    };
+  },
+
+  // Undoing the victim's import must fail and leave their records where they are.
+  undoSpreadsheetImport: async (victim) => {
+    const { workspaceId, importBatchId, title, expectUnharmed } = await importOf(victim);
+    return { params: { workspaceId, importBatchId }, secrets: [title], expectUnharmed };
+  },
+
   getRecord: atVictimsVehicle(),
   getRecordHistory: atVictimsVehicle(),
   updateRecord: atVictimsVehicle({ title: 'Renamed by an intruder' }),
   archiveRecord: atVictimsVehicle(),
   unarchiveRecord: atVictimsVehicle(),
+  // Deleting the victim's record, its links seen or not, must fail and leave it as it was.
+  deleteRecord: atVictimsVehicle({ shownLinkIds: [] }),
+
+  // What the victim holds, searched by a word only they know, is never found by anyone else.
+  search: async (victim) => {
+    const { workspaceId, word, secrets } = await searchablesOf(victim);
+    return { params: { workspaceId }, query: { q: word }, secrets };
+  },
+
+  // The victim's saved searches stay theirs: not listed, not added to, not deleted.
+  listSmartViews: async (victim) => {
+    const { workspaceId, secrets } = await searchablesOf(victim);
+    return { params: { workspaceId }, secrets };
+  },
+  saveSmartView: async (victim) => {
+    const { workspaceId, secrets, expectUnharmed } = await searchablesOf(victim);
+    return {
+      params: { workspaceId },
+      body: { name: 'Planted by an intruder', query: { q: 'planted' } },
+      secrets,
+      expectUnharmed,
+    };
+  },
+  deleteSmartView: async (victim) => {
+    const { workspaceId, viewId, secrets, expectUnharmed } = await searchablesOf(victim);
+    return { params: { workspaceId, viewId }, secrets, expectUnharmed };
+  },
+
+  // The victim's secret link, and the dates it shows, stay theirs: not read, not turned off or
+  // replaced.
+  getCalendarFeed: async (victim) => victimsCalendarFeed(victim),
+  updateCalendarFeed: async (victim) => ({
+    ...(await victimsCalendarFeed(victim)),
+    body: { isOn: false, titles: 'minimal' },
+  }),
+  replaceCalendarFeedLink: async (victim) => victimsCalendarFeed(victim),
+  // A link no one made opens nothing, and nothing of the victim's is in the answer.
+  readCalendarFeed: async (victim) => {
+    const { secrets } = await victimsCalendarFeed(victim);
+    return { params: { token: 'a'.repeat(CALENDAR_FEED_TOKEN_LENGTH) }, secrets };
+  },
+
+  // The victim's exports stay theirs: not asked for in their name, listed, read or downloaded.
+  requestFullExport: async (victim) => {
+    const { params, secrets } = await victimsExport(victim);
+    const { workspaceId } = params;
+    return {
+      params: { workspaceId },
+      body: { password: PASSWORD },
+      secrets,
+      expectUnharmed: async () => {
+        const { data } = await victim.user.api.GET('/v1/workspaces/{workspaceId}/exports', {
+          params: { path: { workspaceId } },
+        });
+        expect(data?.exports).toHaveLength(1);
+      },
+    };
+  },
+  listFullExports: async (victim) => {
+    const { params, secrets } = await victimsExport(victim);
+    return { params: { workspaceId: params.workspaceId }, secrets };
+  },
+  getFullExport: async (victim) => victimsExport(victim),
+  getFullExportDownloadLink: async (victim) => victimsExport(victim),
+  // Aimed with the victim's own valid link, so only the gate can refuse it.
+  getFullExportContent: async (victim) => {
+    const exported = await victimsExport(victim);
+    const { data: link } = await victim.user.api.GET(
+      '/v1/workspaces/{workspaceId}/exports/{exportId}/download-link',
+      { params: { path: exported.params } },
+    );
+    const query = Object.fromEntries(new URL(link?.url ?? '').searchParams);
+    return { ...exported, query };
+  },
 
   markTaskDone: atVictimsTask({ isDone: false }),
   reopenTask: atVictimsTask({ isDone: true }),

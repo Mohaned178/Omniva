@@ -1,0 +1,51 @@
+name: Promote to production
+
+# Production is a manual promote: someone runs this with a commit from main, the GitHub
+# environment "production" asks its required reviewer to approve, and only then does it deploy.
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: The full SHA of the commit on main to promote, usually what staging runs
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  checks: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: The commit is on main and passed CI
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: The commit is on main
+        env:
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "Give the full 40-character SHA"; exit 1; }
+          git merge-base --is-ancestor "$COMMIT" origin/main || { echo "$COMMIT is not on main"; exit 1; }
+      - name: CI passed on it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          conclusion=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${COMMIT}/check-runs?check_name=Lint,%20types%20and%20tests" \
+            --jq '[.check_runs[].conclusion] | if index("success") then "success" else "missing" end')
+          [ "$conclusion" = "success" ] || { echo "CI did not pass on $COMMIT"; exit 1; }
+
+  production:
+    needs: check
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: production
+      commit: ${{ inputs.commit }}
+    secrets: inherit

@@ -2,7 +2,9 @@ import { Injectable } from '@nestjs/common';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { Clock } from '../platform/clock/clock.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
+import { ProductEvents } from '../platform/measurement/product-events.js';
 import { RecordChangeLog } from './record-change-log.js';
+import { TypeCatalog } from './type-catalog.js';
 import { storedRecordOf } from './stored-record.js';
 
 /**
@@ -14,6 +16,8 @@ export class RecordFileAttachments {
   constructor(
     private readonly changeLog: RecordChangeLog,
     private readonly clock: Clock,
+    private readonly catalog: TypeCatalog,
+    private readonly productEvents: ProductEvents,
   ) {}
 
   /** Fails with RecordNotFound unless the workspace has this record. */
@@ -25,13 +29,17 @@ export class RecordFileAttachments {
     await storedRecordOf(transaction, access, recordId);
   }
 
-  /** Notes on the record's timeline that a file was attached to it, as the change itself is made. */
+  /**
+   * Notes on the record's timeline that the file was attached to it, as the change itself is
+   * made, and, on an Identity document, the upload Omniva measures (M8): whether people trust it
+   * with one.
+   */
   async noteFileAttached(
     transaction: DatabaseTransaction,
     access: WorkspaceAccess,
-    recordId: string,
+    { recordId, fileId }: { readonly recordId: string; readonly fileId: string },
   ): Promise<void> {
-    await this.requireRecord(transaction, access, recordId);
+    const { typeKey } = await storedRecordOf(transaction, access, recordId);
     await this.changeLog.note(transaction, {
       workspaceId: access.workspaceId,
       recordId,
@@ -39,11 +47,20 @@ export class RecordFileAttachments {
       actorUserId: access.userId,
       occurredAt: this.clock.now(),
     });
+    // Only an Identity document has a Holder (GLOSSARY.md).
+    if (this.catalog.find(typeKey)?.hasHolder !== true) return;
+    await this.productEvents.note(transaction, {
+      name: 'identity-document-uploaded',
+      userId: access.userId,
+      fileId,
+      once: [fileId],
+    });
   }
 
   /**
    * The ids of the records whose files make up the record's Document pack: the record itself
-   * and the Documents linked to it, in either direction (a policy of a car, a booking of a trip).
+   * and the Documents linked to it, in either direction (a policy of a car), and the Events that are
+   * part of it (a booking of a trip).
    */
   async packRecordIds(
     transaction: DatabaseTransaction,
@@ -54,10 +71,19 @@ export class RecordFileAttachments {
     const linked = await transaction.record.findMany({
       where: {
         workspaceId: access.workspaceId,
-        block: 'document',
         OR: [
-          { linksFrom: { some: { toRecordId: recordId } } },
-          { linksTo: { some: { fromRecordId: recordId } } },
+          {
+            block: 'document',
+            OR: [
+              { linksFrom: { some: { toRecordId: recordId } } },
+              { linksTo: { some: { fromRecordId: recordId } } },
+            ],
+          },
+          // What is part of a Plan, such as the Booking of a Trip, brings its files along.
+          {
+            block: 'event',
+            linksFrom: { some: { toRecordId: recordId, relationship: 'part_of' } },
+          },
         ],
       },
       select: { id: true },

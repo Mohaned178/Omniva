@@ -10,6 +10,7 @@ import { useTypeWording } from '@/components/records/use-type-wording';
 import { ButtonLink } from '@/components/ui/button-link';
 import { Label } from '@/components/ui/label';
 import { CAPTURE_PATH, newRecordFromCapturePath, recordPath } from '@/lib/routes';
+import { CaptureSuggestions } from './capture-suggestions';
 import { useInbox } from './capture-queries';
 
 /** The Inbox (spec F69): what was captured and is not sorted yet; sorting makes a record. */
@@ -80,6 +81,7 @@ function CaptureCard({
           <span>{t('likelyDate', { date: dateHintText(capture.dateHint, format) })}</span>
         )}
       </p>
+      <CaptureSuggestions capture={capture} />
       <div className="flex flex-wrap items-end gap-3">
         <div className="space-y-1.5">
           <Label htmlFor={selectId}>{t('sortInto')}</Label>

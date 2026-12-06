@@ -28,6 +28,16 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Too many sign-ups from this internet address lately",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         },
         "summary": "Sign up with an email address and password",
@@ -53,7 +63,7 @@
         },
         "responses": {
           "204": {
-            "description": "Verified and signed in"
+            "description": "Verified"
           },
           "400": {
             "description": "The token is invalid or expired",
@@ -66,7 +76,7 @@
             }
           }
         },
-        "summary": "Confirm an email address with the emailed token, and sign in",
+        "summary": "Confirm an email address with the emailed token: sign in, or move to a new address",
         "tags": [
           "auth"
         ],
@@ -88,6 +98,16 @@
           }
         },
         "responses": {
+          "202": {
+            "description": "The password is right; the Second factor is still to come",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInChallenge"
+                }
+              }
+            }
+          },
           "204": {
             "description": "Signed in"
           },
@@ -110,9 +130,114 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Sign-in to the address is paused, or this internet address tried too often",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         },
         "summary": "Sign in with email address and password",
+        "tags": [
+          "auth"
+        ],
+        "x-omniva-public": true
+      }
+    },
+    "/v1/auth/sign-in/second-factor": {
+      "post": {
+        "operationId": "completeSignInWithSecondFactor",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecondFactorProof"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Signed in"
+          },
+          "401": {
+            "description": "The code is not right, or the password was not given first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Finish signing in with the authenticator app’s code or a Recovery code",
+        "tags": [
+          "auth"
+        ],
+        "x-omniva-public": true
+      }
+    },
+    "/v1/auth/passkey-sign-in/options": {
+      "post": {
+        "operationId": "getPasskeySignInOptions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "WebAuthn request options",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebAuthnData"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Options for the browser to sign in with a Passkey",
+        "tags": [
+          "auth"
+        ],
+        "x-omniva-public": true
+      }
+    },
+    "/v1/auth/passkey-sign-in": {
+      "post": {
+        "operationId": "signInWithPasskey",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeySignInRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Signed in"
+          },
+          "401": {
+            "description": "The passkey is not one of an account’s, or its answer is not genuine",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sign in with a Passkey",
         "tags": [
           "auth"
         ],
@@ -132,6 +257,193 @@
         "tags": [
           "auth"
         ]
+      }
+    },
+    "/v1/auth/password-reset-request": {
+      "post": {
+        "operationId": "requestPasswordReset",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "A link is on its way if the address has an account"
+          },
+          "429": {
+            "description": "Too many requests from this internet address lately",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Email a password-reset link",
+        "tags": [
+          "auth"
+        ],
+        "x-omniva-public": true
+      }
+    },
+    "/v1/auth/password-reset": {
+      "post": {
+        "operationId": "resetPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordReset"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The password is reset"
+          },
+          "400": {
+            "description": "The link is not genuine, was used already or has expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Choose a new password with the emailed link, signing every Device out",
+        "tags": [
+          "auth"
+        ],
+        "x-omniva-public": true
+      }
+    },
+    "/v1/auth/second-factor-reset-request": {
+      "post": {
+        "operationId": "requestSecondFactorReset",
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": "The link is on its way"
+          },
+          "401": {
+            "description": "The password was not given on this browser first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this internet address lately",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "After the password, email a link that starts a Second-factor reset",
+        "tags": [
+          "auth"
+        ],
+        "x-omniva-public": true
+      }
+    },
+    "/v1/auth/second-factor-reset/confirmation": {
+      "post": {
+        "operationId": "confirmSecondFactorReset",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecondFactorResetLink"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "When two-factor sign-in will be turned off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecondFactorResetWait"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The link is not genuine, was used already or has expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Start the 72-hour wait with the emailed link",
+        "tags": [
+          "auth"
+        ],
+        "x-omniva-public": true
+      }
+    },
+    "/v1/auth/second-factor-reset/cancellation": {
+      "post": {
+        "operationId": "cancelSecondFactorResetByLink",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecondFactorResetLink"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Cancelled"
+          },
+          "400": {
+            "description": "The link is not genuine, or the reset is over",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cancel a Second-factor reset with the link in its announcement",
+        "tags": [
+          "auth"
+        ],
+        "x-omniva-public": true
       }
     },
     "/v1/session": {
@@ -163,6 +475,591 @@
         "summary": "Who is signed in, and their personal workspace",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/v1/security": {
+      "get": {
+        "operationId": "getSecurityOverview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Security",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecurityOverview"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Two-factor sign-in, Passkeys and any Second-factor reset under way",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/security/log": {
+      "get": {
+        "operationId": "getSecurityLog",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Entries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecurityLog"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The user’s own Security log, newest first",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/security/password": {
+      "post": {
+        "operationId": "changePassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Changed"
+          },
+          "403": {
+            "description": "The password, or the Second factor, is not right",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Set a new password, signing every other Device out",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/security/email": {
+      "post": {
+        "operationId": "changeEmail",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeEmailRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "A link is on its way"
+          },
+          "403": {
+            "description": "The password, or the Second factor, is not right",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Move the account to a new address once a link sent to it is followed",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/security/second-factor-reset/cancellation": {
+      "post": {
+        "operationId": "cancelSecondFactorReset",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Cancelled"
+          },
+          "404": {
+            "description": "No reset is under way",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cancel the Second-factor reset under way, from a signed-in Device",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/security/two-factor/setup": {
+      "post": {
+        "operationId": "setUpTwoFactor",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reauthentication"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Setup",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwoFactorSetup"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The password, or the Second factor, is not right",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Two-factor sign-in is already on, or not on",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "A key for an authenticator app, and Recovery codes, to confirm with a code",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/security/two-factor/confirmation": {
+      "post": {
+        "operationId": "confirmTwoFactor",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TwoFactorConfirmation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Two-factor sign-in is on"
+          },
+          "400": {
+            "description": "The code does not match the app",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Two-factor sign-in is already on, or not on",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Turn two-factor sign-in on with a code from the app just set up",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/security/two-factor/recovery-codes": {
+      "post": {
+        "operationId": "renewRecoveryCodes",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reauthentication"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Codes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryCodes"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The password, or the Second factor, is not right",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Two-factor sign-in is already on, or not on",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "New Recovery codes; the old ones stop working",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/security/two-factor/turn-off": {
+      "post": {
+        "operationId": "turnOffTwoFactor",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reauthentication"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Two-factor sign-in is off"
+          },
+          "403": {
+            "description": "The password, or the Second factor, is not right",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Two-factor sign-in is already on, or not on",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Turn two-factor sign-in off",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/security/passkeys/options": {
+      "post": {
+        "operationId": "getPasskeyRegistrationOptions",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reauthentication"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "WebAuthn creation options",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebAuthnData"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The password, or the Second factor, is not right",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Options for the browser to create a new Passkey",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/security/passkeys": {
+      "post": {
+        "operationId": "addPasskey",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddPasskeyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Added",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Passkey"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The passkey could not be verified for this site",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Keep the Passkey the browser created",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/security/passkeys/{passkeyId}": {
+      "delete": {
+        "operationId": "removePasskey",
+        "parameters": [
+          {
+            "name": "passkeyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/PasskeyId"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reauthentication"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "403": {
+            "description": "The password, or the Second factor, is not right",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The user has no such passkey",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Remove one of the user’s Passkeys",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/security/devices": {
+      "get": {
+        "operationId": "listDevices",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Devices",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceList"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Every Device the user is signed in on",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/security/devices/{deviceId}": {
+      "delete": {
+        "operationId": "signOutDevice",
+        "parameters": [
+          {
+            "name": "deviceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/DeviceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Signed out"
+          },
+          "404": {
+            "description": "The user is not signed in on such a Device",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sign one Device out",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/security/devices/sign-out-others": {
+      "post": {
+        "operationId": "signOutOtherDevices",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Signed out"
+          }
+        },
+        "summary": "Sign every Device out except this one",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/user/deletion": {
+      "post": {
+        "operationId": "deleteUser",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reauthentication"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Deleted and signed out"
+          },
+          "403": {
+            "description": "The password, or the Second factor, is not right",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Delete the signed-in user with everything of theirs, shredding their workspace’s key, and sign every Device out",
+        "tags": [
+          "user"
         ]
       }
     },
@@ -692,6 +1589,97 @@
           }
         },
         "summary": "Bring an archived record back into use",
+        "tags": [
+          "records"
+        ],
+        "x-omniva-minimum-role": "editor"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/records/{recordId}/deletion": {
+      "post": {
+        "operationId": "deleteRecord",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteRecordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "description": "Invalid input, such as a field the Type does not have",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The record is Me, or its links are no longer the ones shown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Delete a record for good, once its links have been shown: they go with it, the records at their other ends stay, and its history keeps only that a record was deleted",
         "tags": [
           "records"
         ],
@@ -1356,7 +2344,7 @@
             }
           }
         },
-        "summary": "A short-lived signed link that saves an available file",
+        "summary": "A short-lived link that saves an available file, for the signed-in member",
         "tags": [
           "files"
         ],
@@ -1434,7 +2422,134 @@
             }
           }
         },
-        "summary": "A short-lived signed link that shows an available image or PDF in the page",
+        "summary": "A short-lived link that shows an available image or PDF in the page",
+        "tags": [
+          "files"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/files/{fileId}/content": {
+      "get": {
+        "operationId": "getFileContent",
+        "parameters": [
+          {
+            "name": "fileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/FileId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "signature",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expires",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "disposition",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "inline",
+                "attachment"
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file’s bytes",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The file is neither an image nor a PDF, so cannot be shown in the page",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The link has expired, or was altered or made for another file",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such file in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The file is still being scanned, or the scan found malware",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The workspace’s data has been deleted",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The bytes of an available file, decrypted, through a link from download-link or preview-link",
         "tags": [
           "files"
         ],
@@ -1922,6 +3037,376 @@
         "x-omniva-minimum-role": "editor"
       }
     },
+    "/v1/workspaces/{workspaceId}/captures/{captureId}/suggestions/{suggestionId}/confirm": {
+      "post": {
+        "operationId": "confirmCaptureSuggestion",
+        "parameters": [
+          {
+            "name": "captureId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/CaptureId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "suggestionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/CaptureSuggestionId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The capture the user is left with",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Capture"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such capture, suggestion or record in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Confirm a suggestion: the capture is given the record it likely belongs with, or merged into the capture it duplicates",
+        "tags": [
+          "capture"
+        ],
+        "x-omniva-minimum-role": "editor"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/captures/{captureId}/suggestions/{suggestionId}/dismiss": {
+      "post": {
+        "operationId": "dismissCaptureSuggestion",
+        "parameters": [
+          {
+            "name": "captureId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/CaptureId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "suggestionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/CaptureSuggestionId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The capture",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Capture"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such capture or suggestion in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Set a suggestion aside; nothing else changes",
+        "tags": [
+          "capture"
+        ],
+        "x-omniva-minimum-role": "editor"
+      }
+    },
+    "/v1/email-forwarding": {
+      "get": {
+        "operationId": "getEmailForwarding",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The address and senders",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailForwarding"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The signed-in user’s forwarding address and the senders it accepts",
+        "tags": [
+          "capture"
+        ]
+      }
+    },
+    "/v1/email-forwarding/address": {
+      "post": {
+        "operationId": "changeForwardingAddress",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The new address",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForwardingAddress"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Replace the forwarding address with a new one; the old one stops working at once",
+        "tags": [
+          "capture"
+        ]
+      }
+    },
+    "/v1/email-forwarding/senders": {
+      "post": {
+        "operationId": "addForwardingSender",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddForwardingSenderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The address and senders",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailForwarding"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many verification emails have been requested lately",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Add an address to forward from; Omniva emails it a link to verify it",
+        "tags": [
+          "capture"
+        ]
+      }
+    },
+    "/v1/email-forwarding/senders/verify": {
+      "post": {
+        "operationId": "verifyForwardingSender",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyForwardingSenderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The address is verified"
+          },
+          "400": {
+            "description": "Not a link Omniva sent this user, or it has expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Confirm an address with the token from the link Omniva emailed to it",
+        "tags": [
+          "capture"
+        ]
+      }
+    },
+    "/v1/email-forwarding/senders/{senderId}": {
+      "delete": {
+        "operationId": "removeForwardingSender",
+        "parameters": [
+          {
+            "name": "senderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ForwardingSenderId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The address is removed"
+          },
+          "404": {
+            "description": "No such sender among the user’s own",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Stop accepting mail from an address the user added",
+        "tags": [
+          "capture"
+        ]
+      }
+    },
+    "/v1/email-intake": {
+      "post": {
+        "operationId": "receiveInboundEmail",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/InboundEmail"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/InboundEmail"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Taken in, or discarded"
+          },
+          "401": {
+            "description": "Not signed by the mail provider, or signed too long ago",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too much email is arriving; the provider tries again later",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The mail provider delivers an email sent to a forwarding address",
+        "tags": [
+          "capture"
+        ],
+        "x-omniva-public": true
+      }
+    },
     "/v1/workspaces/{workspaceId}/overview": {
       "get": {
         "operationId": "getOverview",
@@ -2124,6 +3609,247 @@
         "summary": "The Events and Key dates between two days, narrowed by module or Type",
         "tags": [
           "calendar"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/search": {
+      "get": {
+        "operationId": "search",
+        "parameters": [
+          {
+            "name": "tag",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "typeKey",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What was found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResults"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input, such as a search with no words",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Records and Captures by title, Type, tag, field and the titles of linked records, each with what is attached",
+        "tags": [
+          "search"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/smart-views": {
+      "get": {
+        "operationId": "listSmartViews",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The smart views",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SmartViews"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The member’s own saved searches",
+        "tags": [
+          "search"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      },
+      "post": {
+        "operationId": "saveSmartView",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveSmartViewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The smart view",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SmartView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input, such as an empty name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Save a search under a name",
+        "tags": [
+          "search"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/smart-views/{viewId}": {
+      "delete": {
+        "operationId": "deleteSmartView",
+        "parameters": [
+          {
+            "name": "viewId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/SmartViewId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The smart view is gone"
+          },
+          "404": {
+            "description": "No such smart view of the member in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Delete one of the member’s smart views",
+        "tags": [
+          "search"
         ],
         "x-omniva-minimum-role": "viewer"
       }
@@ -3750,6 +5476,74 @@
         "x-omniva-minimum-role": "viewer"
       }
     },
+    "/v1/workspaces/{workspaceId}/records/{recordId}/trip-checks": {
+      "get": {
+        "operationId": "getTripChecks",
+        "parameters": [
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The trip checks, with a traveller for each person the trip involves",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripChecks"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The record is not a trip",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Where a trip is by date, and for each traveller whether their identity document and a policy cover the trip",
+        "tags": [
+          "insights"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      }
+    },
     "/v1/email-delivery": {
       "get": {
         "operationId": "getEmailDelivery",
@@ -3830,6 +5624,162 @@
         "x-omniva-public": true
       }
     },
+    "/v1/workspaces/{workspaceId}/digest": {
+      "get": {
+        "operationId": "getLatestDigest",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The latest digest, or none yet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LatestDigest"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The latest digest, with each entry the user can act on",
+        "tags": [
+          "digest"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/digest/settings": {
+      "get": {
+        "operationId": "getDigestSettings",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The digest settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DigestSettings"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "How the digest comes: its cadence, connection suggestions and quiet-week line",
+        "tags": [
+          "digest"
+        ],
+        "x-omniva-minimum-role": "viewer"
+      },
+      "put": {
+        "operationId": "updateDigestSettings",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDigestSettingsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The digest settings now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DigestSettings"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Choose how often the digest comes and what it may contain",
+        "tags": [
+          "digest"
+        ],
+        "x-omniva-minimum-role": "owner"
+      }
+    },
     "/v1/workspaces/{workspaceId}/automatic-changes/{automaticChangeId}/undo": {
       "post": {
         "operationId": "undoAutomaticChange",
@@ -3906,6 +5856,1031 @@
           "automatic-changes"
         ],
         "x-omniva-minimum-role": "editor"
+      }
+    },
+    "/v1/calendar-feed/{token}": {
+      "get": {
+        "operationId": "readCalendarFeed",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/CalendarFeedToken"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The feed",
+            "content": {
+              "text/calendar": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No feed has this link, or it was turned off or replaced",
+            "content": {
+              "text/calendar": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The workspace’s Key dates and Events as an iCalendar feed, by its secret link",
+        "tags": [
+          "calendar-feed"
+        ],
+        "x-omniva-public": true
+      }
+    },
+    "/v1/workspaces/{workspaceId}/calendar-feed": {
+      "get": {
+        "operationId": "getCalendarFeed",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The calendar feed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarFeedSettings"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Whether the calendar feed is on, its secret link and what leaves Omniva",
+        "tags": [
+          "calendar-feed"
+        ],
+        "x-omniva-minimum-role": "owner"
+      },
+      "put": {
+        "operationId": "updateCalendarFeed",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCalendarFeedRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The calendar feed now; its link is secret and stops working once it is off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarFeedSettings"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Turn the calendar feed on or off and choose its titles",
+        "tags": [
+          "calendar-feed"
+        ],
+        "x-omniva-minimum-role": "owner"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/calendar-feed/link": {
+      "post": {
+        "operationId": "replaceCalendarFeedLink",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The calendar feed with its new link",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarFeedSettings"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The feed is off, so there is no link to replace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Make a new secret link; the old one stops working at once",
+        "tags": [
+          "calendar-feed"
+        ],
+        "x-omniva-minimum-role": "owner"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/exports": {
+      "post": {
+        "operationId": "requestFullExport",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestFullExport"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "The export, being prepared",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FullExport"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The password, or the Second factor, is not right\n\nThe user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ask for everything as one ZIP, after Re-authentication; it is prepared in the background",
+        "tags": [
+          "exports"
+        ],
+        "x-omniva-minimum-role": "owner"
+      },
+      "get": {
+        "operationId": "listFullExports",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The exports",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FullExportList"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The latest exports, newest first",
+        "tags": [
+          "exports"
+        ],
+        "x-omniva-minimum-role": "owner"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/exports/{exportId}": {
+      "get": {
+        "operationId": "getFullExport",
+        "parameters": [
+          {
+            "name": "exportId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/FullExportId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The export",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FullExport"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such export in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "One export, and whether it is ready to download",
+        "tags": [
+          "exports"
+        ],
+        "x-omniva-minimum-role": "owner"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/exports/{exportId}/download-link": {
+      "get": {
+        "operationId": "getFullExportDownloadLink",
+        "parameters": [
+          {
+            "name": "exportId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/FullExportId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The link",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileLink"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such export in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The export is still being prepared, or did not finish",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The export’s time to be downloaded has passed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "A short-lived link that saves a ready export",
+        "tags": [
+          "exports"
+        ],
+        "x-omniva-minimum-role": "owner"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/exports/{exportId}/content": {
+      "get": {
+        "operationId": "getFullExportContent",
+        "parameters": [
+          {
+            "name": "exportId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/FullExportId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "signature",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expires",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The ZIP",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The link has expired, or was altered or made for another export\n\nThe user’s role in the workspace does not allow this",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such export in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The export is not ready",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The export’s time to be downloaded has passed",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The ZIP, through a link the download-link endpoint gave",
+        "tags": [
+          "exports"
+        ],
+        "x-omniva-minimum-role": "owner"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/imports/preview": {
+      "post": {
+        "operationId": "previewSpreadsheetImport",
+        "parameters": [
+          {
+            "name": "mapping",
+            "required": false,
+            "in": "query",
+            "description": "Which column fills the title and each field, as JSON: {\"title\":0,\"fields\":{\"expiresOn\":2}}",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "csv",
+                "xlsx"
+              ]
+            }
+          },
+          {
+            "name": "typeKey",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The spreadsheet’s bytes",
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What the file would import",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportPreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input, or a file that is not a readable spreadsheet of the kind named",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The spreadsheet holds more than an import reads",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body was not sent as application/octet-stream",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Check a spreadsheet, whose bytes are the body, against a Type: its columns, and each row as it would import. Saves nothing",
+        "tags": [
+          "imports"
+        ],
+        "x-omniva-minimum-role": "editor"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/imports": {
+      "post": {
+        "operationId": "importSpreadsheet",
+        "parameters": [
+          {
+            "name": "idempotencyKey",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "mapping",
+            "required": true,
+            "in": "query",
+            "description": "Which column fills the title and each field, as JSON: {\"title\":0,\"fields\":{\"expiresOn\":2}}",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "csv",
+                "xlsx"
+              ]
+            }
+          },
+          {
+            "name": "typeKey",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The spreadsheet’s bytes",
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The import batch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportBatch"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input, or a file that is not a readable spreadsheet of the kind named, or no row that can be imported",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The spreadsheet holds more than an import reads",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body was not sent as application/octet-stream",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Import a spreadsheet, whose bytes are the body, into a Type as one batch, skipping rows with a problem. Sent again with the same key, it changes nothing",
+        "tags": [
+          "imports"
+        ],
+        "x-omniva-minimum-role": "editor"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/imports/{importBatchId}/undo": {
+      "post": {
+        "operationId": "undoSpreadsheetImport",
+        "parameters": [
+          {
+            "name": "importBatchId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ImportBatchId"
+                }
+              ]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The import batch, now undone",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportBatch"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such import in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The import was undone already, or a record it made has been changed since",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Undo an import as a whole, taking away the records it made",
+        "tags": [
+          "imports"
+        ],
+        "x-omniva-minimum-role": "editor"
+      }
+    },
+    "/v1/product-events": {
+      "post": {
+        "operationId": "reportProductEvent",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientProductEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Noted"
+          },
+          "400": {
+            "description": "An event Omniva does not take from the web app",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Report a Product event only the web app sees: the First session starting or ending, or the Starting point chosen. Fixed names only; nothing the user wrote",
+        "tags": [
+          "measurement"
+        ]
+      }
+    },
+    "/v1/page-views": {
+      "post": {
+        "operationId": "countPageView",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageView"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Counted"
+          },
+          "400": {
+            "description": "Not a page of the public website",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Count one view of a public page, with no cookie and nothing about the visitor",
+        "tags": [
+          "measurement"
+        ],
+        "x-omniva-public": true
       }
     },
     "/v1/workspaces/{workspaceId}": {
@@ -4337,6 +7312,54 @@
         },
         "additionalProperties": false
       },
+      "CaptureSuggestionId": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
+      "CaptureSuggestion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/CaptureSuggestionId"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "matches_record",
+              "possible_duplicate",
+              "create_trip"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "record": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LinkedRecord"
+              }
+            ]
+          },
+          "otherCaptureId": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaptureId"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "reason",
+          "record",
+          "otherCaptureId"
+        ],
+        "additionalProperties": false
+      },
       "Capture": {
         "type": "object",
         "properties": {
@@ -4373,6 +7396,29 @@
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "email": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "sender": {
+                "type": "string"
+              },
+              "subject": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "sender",
+              "subject"
+            ],
+            "additionalProperties": false
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaptureSuggestion"
+            }
           }
         },
         "required": [
@@ -4381,7 +7427,9 @@
           "files",
           "hintRecord",
           "dateHint",
-          "capturedAt"
+          "capturedAt",
+          "email",
+          "suggestions"
         ],
         "additionalProperties": false
       },
@@ -4399,6 +7447,153 @@
           "captures"
         ],
         "additionalProperties": false
+      },
+      "ForwardingSenderId": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
+      "ForwardingSender": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ForwardingSenderId"
+              }
+            ]
+          },
+          "address": {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "sign-in",
+              "verified",
+              "pending"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "address",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "EmailForwarding": {
+        "type": "object",
+        "properties": {
+          "forwardingAddress": {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "senders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ForwardingSender"
+            }
+          }
+        },
+        "required": [
+          "forwardingAddress",
+          "senders"
+        ],
+        "additionalProperties": false
+      },
+      "ForwardingAddress": {
+        "type": "object",
+        "properties": {
+          "forwardingAddress": {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          }
+        },
+        "required": [
+          "forwardingAddress"
+        ],
+        "additionalProperties": false
+      },
+      "AddForwardingSenderRequest": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "maxLength": 320,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          }
+        },
+        "required": [
+          "address"
+        ],
+        "additionalProperties": false
+      },
+      "VerifyForwardingSenderRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "additionalProperties": false
+      },
+      "InboundEmail": {
+        "type": "object",
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "pattern": "^\\d{1,12}$"
+          },
+          "token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "signature": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "recipient": {
+            "type": "string",
+            "maxLength": 320
+          },
+          "sender": {
+            "type": "string",
+            "maxLength": 320
+          },
+          "subject": {
+            "type": "string"
+          },
+          "body-plain": {
+            "type": "string"
+          },
+          "Message-Id": {
+            "type": "string"
+          },
+          "message-headers": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "timestamp",
+          "token",
+          "signature",
+          "recipient",
+          "sender"
+        ],
+        "additionalProperties": {}
       },
       "RecordTags": {
         "maxItems": 20,
@@ -4461,6 +7656,10 @@
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "release": {
+            "type": "string",
+            "minLength": 1
           },
           "components": {
             "type": "object",
@@ -4561,6 +7760,12 @@
                 ]
               }
             ]
+          },
+          "isWithheld": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
           }
         },
         "required": [
@@ -4588,7 +7793,10 @@
               "undone",
               "linked",
               "unlinked",
-              "file_attached"
+              "file_attached",
+              "imported",
+              "import_undone",
+              "deleted"
             ]
           },
           "actorUserId": {
@@ -4654,14 +7862,29 @@
               "undone",
               "linked",
               "unlinked",
-              "file_attached"
+              "file_attached",
+              "imported",
+              "import_undone",
+              "deleted"
             ]
           },
           "recordId": {
+            "nullable": true,
             "type": "string"
           },
           "recordTitle": {
+            "nullable": true,
             "type": "string"
+          },
+          "importBatchId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "importedCount": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "actorUserId": {
             "nullable": true,
@@ -4685,6 +7908,8 @@
           "action",
           "recordId",
           "recordTitle",
+          "importBatchId",
+          "importedCount",
           "actorUserId",
           "occurredAt",
           "automaticChangeId",
@@ -4722,6 +7947,513 @@
           "message"
         ],
         "additionalProperties": false
+      },
+      "SignUpRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "additionalProperties": false
+      },
+      "SecondFactorProof": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "authenticator",
+              "recovery-code"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "method",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "Reauthentication": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "secondFactor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecondFactorProof"
+              }
+            ]
+          }
+        },
+        "required": [
+          "password"
+        ],
+        "additionalProperties": false
+      },
+      "SignInChallenge": {
+        "type": "object",
+        "properties": {
+          "secondFactorRequired": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "secondFactorRequired"
+        ],
+        "additionalProperties": false
+      },
+      "WebAuthnData": {
+        "type": "object",
+        "additionalProperties": {},
+        "description": "WebAuthn options or a credential, as JSON"
+      },
+      "PasskeyAssertion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "rawId": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "public-key"
+            ]
+          },
+          "response": {
+            "type": "object",
+            "properties": {
+              "clientDataJSON": {
+                "type": "string"
+              },
+              "authenticatorData": {
+                "type": "string"
+              },
+              "signature": {
+                "type": "string"
+              },
+              "userHandle": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "clientDataJSON",
+              "authenticatorData",
+              "signature"
+            ],
+            "additionalProperties": false
+          },
+          "authenticatorAttachment": {
+            "type": "string",
+            "enum": [
+              "platform",
+              "cross-platform"
+            ]
+          },
+          "clientExtensionResults": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "id",
+          "rawId",
+          "type",
+          "response",
+          "clientExtensionResults"
+        ],
+        "additionalProperties": false
+      },
+      "PasskeySignInRequest": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "$ref": "#/components/schemas/PasskeyAssertion"
+          }
+        },
+        "required": [
+          "response"
+        ],
+        "additionalProperties": false
+      },
+      "AddPasskeyRequest": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "$ref": "#/components/schemas/WebAuthnData"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "response"
+        ],
+        "additionalProperties": false
+      },
+      "Passkey": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "addedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "addedAt"
+        ],
+        "additionalProperties": false
+      },
+      "SecondFactorResetWait": {
+        "type": "object",
+        "properties": {
+          "completesAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "completesAt"
+        ],
+        "additionalProperties": false
+      },
+      "SecurityOverview": {
+        "type": "object",
+        "properties": {
+          "twoFactor": {
+            "type": "object",
+            "properties": {
+              "isOn": {
+                "type": "boolean"
+              },
+              "recoveryCodesLeft": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "isOn",
+              "recoveryCodesLeft"
+            ],
+            "additionalProperties": false
+          },
+          "passkeys": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Passkey"
+            }
+          },
+          "secondFactorReset": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecondFactorResetWait"
+              }
+            ]
+          }
+        },
+        "required": [
+          "twoFactor",
+          "passkeys",
+          "secondFactorReset"
+        ],
+        "additionalProperties": false
+      },
+      "TwoFactorSetup": {
+        "type": "object",
+        "properties": {
+          "setupUri": {
+            "type": "string"
+          },
+          "secret": {
+            "type": "string"
+          },
+          "recoveryCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "setupUri",
+          "secret",
+          "recoveryCodes"
+        ],
+        "additionalProperties": false
+      },
+      "TwoFactorConfirmation": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "RecoveryCodes": {
+        "type": "object",
+        "properties": {
+          "recoveryCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "recoveryCodes"
+        ],
+        "additionalProperties": false
+      },
+      "ChangePasswordRequest": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "secondFactor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecondFactorProof"
+              }
+            ]
+          },
+          "newPassword": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "password",
+          "newPassword"
+        ],
+        "additionalProperties": false
+      },
+      "ChangeEmailRequest": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "secondFactor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecondFactorProof"
+              }
+            ]
+          },
+          "newEmail": {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          }
+        },
+        "required": [
+          "password",
+          "newEmail"
+        ],
+        "additionalProperties": false
+      },
+      "PasswordResetRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "additionalProperties": false
+      },
+      "PasswordReset": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 1
+          },
+          "password": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "token",
+          "password"
+        ],
+        "additionalProperties": false
+      },
+      "SecondFactorResetLink": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "additionalProperties": false
+      },
+      "Device": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "signedInAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "lastActiveAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "isThisDevice": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "signedInAt",
+          "lastActiveAt",
+          "isThisDevice"
+        ],
+        "additionalProperties": false
+      },
+      "DeviceList": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Device"
+        }
+      },
+      "SecurityEventKind": {
+        "type": "string",
+        "enum": [
+          "signed-in",
+          "sign-in-locked",
+          "device-signed-out",
+          "other-devices-signed-out",
+          "password-changed",
+          "password-reset",
+          "email-changed",
+          "two-factor-turned-on",
+          "two-factor-turned-off",
+          "recovery-codes-renewed",
+          "recovery-code-used",
+          "passkey-added",
+          "passkey-removed",
+          "second-factor-reset-started",
+          "second-factor-reset-cancelled",
+          "second-factor-reset-completed",
+          "full-export-made"
+        ]
+      },
+      "SecurityLogEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SecurityEventKind"
+          },
+          "device": {
+            "nullable": true,
+            "type": "string"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "device",
+          "occurredAt"
+        ],
+        "additionalProperties": false
+      },
+      "SecurityLog": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SecurityLogEntry"
+        }
+      },
+      "DeviceId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "description": "A Device, which is one session"
+      },
+      "PasskeyId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64
       },
       "CurrentSession": {
         "type": "object",
@@ -4768,11 +8500,20 @@
               "mePersonId"
             ],
             "additionalProperties": false
+          },
+          "pendingSecondFactorReset": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecondFactorResetWait"
+              }
+            ]
           }
         },
         "required": [
           "user",
-          "personalWorkspace"
+          "personalWorkspace",
+          "pendingSecondFactorReset"
         ],
         "additionalProperties": false
       },
@@ -4786,26 +8527,6 @@
         },
         "required": [
           "token"
-        ],
-        "additionalProperties": false
-      },
-      "SignUpRequest": {
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string",
-            "format": "email",
-            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-          },
-          "password": {
-            "type": "string",
-            "minLength": 10,
-            "maxLength": 128
-          }
-        },
-        "required": [
-          "email",
-          "password"
         ],
         "additionalProperties": false
       },
@@ -4886,6 +8607,9 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 60
+          },
+          "isSensitive": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -5429,6 +9153,22 @@
         ],
         "additionalProperties": false
       },
+      "DeleteRecordRequest": {
+        "type": "object",
+        "properties": {
+          "shownLinkIds": {
+            "maxItems": 10000,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LinkId"
+            }
+          }
+        },
+        "required": [
+          "shownLinkIds"
+        ],
+        "additionalProperties": false
+      },
       "Occurrence": {
         "type": "object",
         "properties": {
@@ -5744,6 +9484,28 @@
               "severity": {
                 "type": "string",
                 "maxLength": 50
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "message": {
+                "type": "object",
+                "properties": {
+                  "headers": {
+                    "type": "object",
+                    "properties": {
+                      "message-id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 998
+                      }
+                    },
+                    "additionalProperties": {}
+                  }
+                },
+                "additionalProperties": {}
               }
             },
             "required": [
@@ -6272,7 +10034,10 @@
               "undone",
               "linked",
               "unlinked",
-              "file_attached"
+              "file_attached",
+              "imported",
+              "import_undone",
+              "deleted"
             ]
           },
           "isAutomatic": {
@@ -6345,6 +10110,214 @@
         },
         "required": [
           "areas"
+        ],
+        "additionalProperties": false
+      },
+      "ImportBatchId": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
+      "ImportMapping": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "required": [
+          "title",
+          "fields"
+        ],
+        "additionalProperties": false
+      },
+      "ImportColumn": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "heading": {
+            "type": "string"
+          },
+          "suggestedTarget": {
+            "nullable": true,
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "title"
+                ]
+              },
+              {
+                "$ref": "#/components/schemas/FieldKey"
+              }
+            ]
+          }
+        },
+        "required": [
+          "index",
+          "heading",
+          "suggestedTarget"
+        ],
+        "additionalProperties": false
+      },
+      "ImportRowProblem": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "title"
+                ]
+              },
+              {
+                "$ref": "#/components/schemas/FieldKey"
+              }
+            ]
+          },
+          "problem": {
+            "type": "string",
+            "enum": [
+              "missing",
+              "too_long",
+              "not_a_number",
+              "not_a_date",
+              "looks_like_a_typo",
+              "invalid"
+            ]
+          }
+        },
+        "required": [
+          "target",
+          "problem"
+        ],
+        "additionalProperties": false
+      },
+      "ImportRow": {
+        "type": "object",
+        "properties": {
+          "rowNumber": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "nullable": true,
+            "type": "string"
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportRowProblem"
+            }
+          }
+        },
+        "required": [
+          "rowNumber",
+          "title",
+          "problems"
+        ],
+        "additionalProperties": false
+      },
+      "ImportPreview": {
+        "type": "object",
+        "properties": {
+          "columns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportColumn"
+            }
+          },
+          "mapping": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ImportMapping"
+              }
+            ]
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportRow"
+            }
+          },
+          "rowCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "readyCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "skippedCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "columns",
+          "mapping",
+          "rows",
+          "rowCount",
+          "readyCount",
+          "skippedCount"
+        ],
+        "additionalProperties": false
+      },
+      "ImportBatch": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ImportBatchId"
+          },
+          "typeKey": {
+            "$ref": "#/components/schemas/TypeKey"
+          },
+          "recordCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "skippedCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "importedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "isUndone": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "typeKey",
+          "recordCount",
+          "skippedCount",
+          "importedAt",
+          "isUndone"
         ],
         "additionalProperties": false
       },
@@ -7264,6 +11237,757 @@
             "additionalProperties": false
           }
         ]
+      },
+      "SearchQuery": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "typeKey": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TypeKey"
+              }
+            ]
+          },
+          "tag": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "q"
+        ],
+        "additionalProperties": false
+      },
+      "RecordHit": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "record"
+            ]
+          },
+          "recordId": {
+            "$ref": "#/components/schemas/RecordId"
+          },
+          "title": {
+            "type": "string"
+          },
+          "typeKey": {
+            "$ref": "#/components/schemas/TypeKey"
+          },
+          "homeModule": {
+            "$ref": "#/components/schemas/LifeModule"
+          },
+          "isArchived": {
+            "type": "boolean"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoredFile"
+            }
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LinkedRecord"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "recordId",
+          "title",
+          "typeKey",
+          "homeModule",
+          "isArchived",
+          "tags",
+          "files",
+          "links"
+        ],
+        "additionalProperties": false
+      },
+      "CaptureHit": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "capture"
+            ]
+          },
+          "captureId": {
+            "$ref": "#/components/schemas/CaptureId"
+          },
+          "text": {
+            "nullable": true,
+            "type": "string"
+          },
+          "emailSubject": {
+            "nullable": true,
+            "type": "string"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoredFile"
+            }
+          },
+          "capturedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "kind",
+          "captureId",
+          "text",
+          "emailSubject",
+          "files",
+          "capturedAt"
+        ],
+        "additionalProperties": false
+      },
+      "SearchHit": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/RecordHit"
+          },
+          {
+            "$ref": "#/components/schemas/CaptureHit"
+          }
+        ]
+      },
+      "SearchResults": {
+        "type": "object",
+        "properties": {
+          "hits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SearchHit"
+            }
+          }
+        },
+        "required": [
+          "hits"
+        ],
+        "additionalProperties": false
+      },
+      "SmartViewId": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
+      "SmartView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/SmartViewId"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "query": {
+            "$ref": "#/components/schemas/SearchQuery"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      "SmartViews": {
+        "type": "object",
+        "properties": {
+          "views": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SmartView"
+            }
+          }
+        },
+        "required": [
+          "views"
+        ],
+        "additionalProperties": false
+      },
+      "SaveSmartViewRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "query": {
+            "$ref": "#/components/schemas/SearchQuery"
+          }
+        },
+        "required": [
+          "name",
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      "TripCheckRecord": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/RecordId"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "TripStatus": {
+        "type": "string",
+        "enum": [
+          "upcoming",
+          "in_progress",
+          "past",
+          "undated"
+        ]
+      },
+      "TripDocumentCheck": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "valid",
+              "expires_too_soon",
+              "cannot_tell",
+              "no_document"
+            ]
+          },
+          "requiredThrough": {
+            "nullable": true,
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "document": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TripCheckRecord"
+              }
+            ]
+          }
+        },
+        "required": [
+          "outcome",
+          "requiredThrough",
+          "document"
+        ],
+        "additionalProperties": false
+      },
+      "TripInsuranceCheck": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "covered",
+              "cannot_tell",
+              "none_found"
+            ]
+          },
+          "policy": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TripCheckRecord"
+              }
+            ]
+          }
+        },
+        "required": [
+          "outcome",
+          "policy"
+        ],
+        "additionalProperties": false
+      },
+      "TravellerChecks": {
+        "type": "object",
+        "properties": {
+          "person": {
+            "$ref": "#/components/schemas/TripCheckRecord"
+          },
+          "identityDocument": {
+            "$ref": "#/components/schemas/TripDocumentCheck"
+          },
+          "insurance": {
+            "$ref": "#/components/schemas/TripInsuranceCheck"
+          }
+        },
+        "required": [
+          "person",
+          "identityDocument",
+          "insurance"
+        ],
+        "additionalProperties": false
+      },
+      "TripChecks": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/TripStatus"
+          },
+          "destination": {
+            "nullable": true,
+            "type": "string"
+          },
+          "marginMonths": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "travellers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TravellerChecks"
+            }
+          }
+        },
+        "required": [
+          "status",
+          "destination",
+          "marginMonths",
+          "travellers"
+        ],
+        "additionalProperties": false
+      },
+      "DigestCadence": {
+        "type": "string",
+        "enum": [
+          "weekly",
+          "fortnightly",
+          "monthly"
+        ],
+        "example": "weekly"
+      },
+      "DigestSettings": {
+        "type": "object",
+        "properties": {
+          "cadence": {
+            "$ref": "#/components/schemas/DigestCadence"
+          },
+          "suggestsConnections": {
+            "type": "boolean",
+            "description": "Whether the digest offers connection suggestions"
+          },
+          "saysWhenQuiet": {
+            "type": "boolean",
+            "description": "Whether a week with nothing for the user still sends its one line"
+          }
+        },
+        "required": [
+          "cadence",
+          "suggestsConnections",
+          "saysWhenQuiet"
+        ],
+        "additionalProperties": false
+      },
+      "UpdateDigestSettingsRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/DigestSettings"
+          }
+        ]
+      },
+      "DigestKeyDateEntry": {
+        "type": "object",
+        "properties": {
+          "recordId": {
+            "$ref": "#/components/schemas/RecordId"
+          },
+          "recordTitle": {
+            "type": "string"
+          },
+          "fieldKey": {
+            "$ref": "#/components/schemas/FieldKey"
+          },
+          "precision": {
+            "type": "string",
+            "enum": [
+              "exact",
+              "month"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "daysUntil": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "recordId",
+          "recordTitle",
+          "fieldKey",
+          "precision",
+          "date",
+          "daysUntil"
+        ],
+        "additionalProperties": false
+      },
+      "DigestConnectionSuggestion": {
+        "type": "object",
+        "properties": {
+          "recordId": {
+            "$ref": "#/components/schemas/RecordId"
+          },
+          "recordTitle": {
+            "type": "string"
+          },
+          "ruleId": {
+            "type": "string"
+          },
+          "relationship": {
+            "$ref": "#/components/schemas/Relationship"
+          }
+        },
+        "required": [
+          "recordId",
+          "recordTitle",
+          "ruleId",
+          "relationship"
+        ],
+        "additionalProperties": false
+      },
+      "Digest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "dueOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "cadence": {
+            "$ref": "#/components/schemas/DigestCadence"
+          },
+          "isQuietWeek": {
+            "type": "boolean"
+          },
+          "comingUp": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DigestKeyDateEntry"
+            }
+          },
+          "decisions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DigestKeyDateEntry"
+            }
+          },
+          "inboxCaptures": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "connectionSuggestions": {
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DigestConnectionSuggestion"
+            }
+          },
+          "insight": {
+            "nullable": true,
+            "type": "string"
+          },
+          "leftOut": {
+            "type": "object",
+            "properties": {
+              "comingUp": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "decisions": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "comingUp",
+              "decisions"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "dueOn",
+          "cadence",
+          "isQuietWeek",
+          "comingUp",
+          "decisions",
+          "inboxCaptures",
+          "connectionSuggestions",
+          "insight",
+          "leftOut"
+        ],
+        "additionalProperties": false
+      },
+      "LatestDigest": {
+        "type": "object",
+        "properties": {
+          "digest": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Digest"
+              }
+            ]
+          }
+        },
+        "required": [
+          "digest"
+        ],
+        "additionalProperties": false
+      },
+      "CalendarFeedTitles": {
+        "type": "string",
+        "enum": [
+          "minimal",
+          "full"
+        ],
+        "example": "minimal"
+      },
+      "CalendarFeedSettings": {
+        "type": "object",
+        "properties": {
+          "isOn": {
+            "type": "boolean"
+          },
+          "titles": {
+            "$ref": "#/components/schemas/CalendarFeedTitles"
+          },
+          "url": {
+            "nullable": true,
+            "type": "string",
+            "format": "uri"
+          },
+          "notice": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "isOn",
+          "titles",
+          "url",
+          "notice"
+        ],
+        "additionalProperties": false
+      },
+      "UpdateCalendarFeedRequest": {
+        "type": "object",
+        "properties": {
+          "isOn": {
+            "type": "boolean"
+          },
+          "titles": {
+            "$ref": "#/components/schemas/CalendarFeedTitles"
+          }
+        },
+        "required": [
+          "isOn",
+          "titles"
+        ],
+        "additionalProperties": false
+      },
+      "CalendarFeedToken": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{43}$"
+      },
+      "FullExportId": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
+      "FullExportStatus": {
+        "type": "string",
+        "enum": [
+          "preparing",
+          "ready",
+          "failed",
+          "expired"
+        ]
+      },
+      "FullExport": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/FullExportId"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FullExportStatus"
+          },
+          "requestedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "expiresAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "sizeBytes": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "requestedAt",
+          "expiresAt",
+          "sizeBytes"
+        ],
+        "additionalProperties": false
+      },
+      "FullExportList": {
+        "type": "object",
+        "properties": {
+          "exports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FullExport"
+            }
+          }
+        },
+        "required": [
+          "exports"
+        ],
+        "additionalProperties": false
+      },
+      "RequestFullExport": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Reauthentication"
+          }
+        ]
+      },
+      "ClientProductEvent": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "enum": [
+                  "first-session-started"
+                ]
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "enum": [
+                  "first-session-ended"
+                ]
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "enum": [
+                  "starting-point-chosen"
+                ]
+              },
+              "startingPoint": {
+                "type": "string",
+                "enum": [
+                  "payingFor",
+                  "carAndThings",
+                  "gettingOrganized",
+                  "trip",
+                  "none"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "startingPoint"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "PageView": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "string",
+            "enum": [
+              "home",
+              "features",
+              "how-it-works",
+              "pricing",
+              "faq",
+              "privacy"
+            ]
+          }
+        },
+        "required": [
+          "page"
+        ],
+        "additionalProperties": false
       }
     }
   }

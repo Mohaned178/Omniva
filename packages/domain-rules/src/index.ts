@@ -6,6 +6,8 @@ export { dayNumberOf } from './calendar/day-number.js';
 export { dayOfIso } from './calendar/day-of-iso.js';
 export { daysTodayCanBe, type DaysOnEarth } from './calendar/days-today-can-be.js';
 export { isoDayOf } from './calendar/iso-day-of.js';
+export { csvOf, type CsvCell } from './portability/csv-of.js';
+export { icalendarFeed, type FeedEntry, type ICalendarFeed } from './calendar/icalendar-feed.js';
 export { ATTENTION_LOOKAHEAD_DAYS, ATTENTION_LOOKBACK_DAYS } from './key-dates/attention-window.js';
 export { collectKeyDates, type CollectedKeyDate } from './key-dates/collect-key-dates.js';
 export {
@@ -127,3 +129,58 @@ export { lifecycleAfterDisposal } from './assets/disposal-step.js';
 export { lifecycleAfterDone, lifecycleAfterReopening } from './tasks/task-step.js';
 export { nextDueAfterDone } from './recurrence/next-due-after-done.js';
 export { warrantyStatusOf, type WarrantyStatus } from './assets/warranty-status.js';
+export type {
+  CaptureFacts,
+  CaptureSuggestion,
+  CaptureSuggestionInput,
+  CaptureSuggestionRule,
+  KnownRecord,
+} from './capture/capture-suggestion.js';
+export { bookingConfirmationRule } from './capture/booking-confirmation-rule.js';
+export { duplicateCaptureRule } from './capture/duplicate-capture-rule.js';
+export { knownSenderRule } from './capture/known-sender-rule.js';
+export { suggestForCapture } from './capture/suggest-for-capture.js';
+export { MAX_SEARCH_TERMS, prefixQueryOf, searchTermsOf } from './search/search-terms-of.js';
+
+export {
+  DEFAULT_TRIP_DOCUMENT_MARGIN_MONTHS,
+  tripDocumentCheck,
+  tripDocumentMarginMonths,
+  type TravellerDocument,
+  type TripDocumentCheck,
+  type TripDocumentOutcome,
+} from './travel/trip-document-check.js';
+export {
+  tripInsuranceCheck,
+  type CoveringPolicy,
+  type TripInsuranceCheck,
+} from './travel/trip-insurance-check.js';
+export { tripStatusOf, type TripDates, type TripStatus } from './travel/trip-status.js';
+export {
+  DIGEST_GRACE_DAYS,
+  DIGEST_SENDS_AT_MINUTE,
+  digestDue,
+  digestLookaheadDays,
+  latestDigestDay,
+  type DigestCadence,
+  type DigestCheck,
+} from './digest/digest-due.js';
+export {
+  isQuietWeek,
+  MAX_CONNECTION_SUGGESTIONS,
+  MAX_ENTRIES_PER_SECTION,
+  type DigestSections,
+} from './digest/digest-contents.js';
+export {
+  isLateReminder,
+  LATE_REMINDER_MINUTES,
+  type DueReminder,
+} from './reminders/is-late-reminder.js';
+export {
+  CAPTURE_CHANNELS,
+  PRODUCT_EVENT_NAMES,
+  type CaptureChannel,
+  type ProductEventName,
+  type RecordedProductEvent,
+} from './measurement/product-event.js';
+export { m8Report, type CriterionResult, type M8Report } from './measurement/m8-report.js';

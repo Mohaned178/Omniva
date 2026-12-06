@@ -11,9 +11,11 @@ import {
   APP_HOME_PATH,
   CALENDAR_PATH,
   CAPTURE_PATH,
+  DIGEST_PATH,
   INBOX_PATH,
   modulePath,
   RECURRING_PATH,
+  SEARCH_PATH,
   SETTINGS_PATH,
 } from '@/lib/routes';
 import { NavIcon, type NavIconName } from './nav-icons';
@@ -22,9 +24,11 @@ const MAIN_ITEMS: readonly { key: NavIconName; href: string }[] = [
   { key: 'overview', href: APP_HOME_PATH },
   { key: 'capture', href: CAPTURE_PATH },
   { key: 'inbox', href: INBOX_PATH },
+  { key: 'search', href: SEARCH_PATH },
   { key: 'calendar', href: CALENDAR_PATH },
   { key: 'recurring', href: RECURRING_PATH },
   { key: 'activity', href: ACTIVITY_PATH },
+  { key: 'digest', href: DIGEST_PATH },
 ];
 
 /** Whether a nav link points at the page shown, or a page inside its section. */

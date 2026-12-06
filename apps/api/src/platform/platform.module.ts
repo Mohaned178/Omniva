@@ -11,6 +11,8 @@ import { withWorkspaceScoping } from './database/workspace-scoping.js';
 import { EmailSender } from './email/email-sender.js';
 import { SmtpEmailSender } from './email/smtp-email-sender.js';
 import { JobQueue } from './jobs/job-queue.js';
+import { ProductEvents } from './measurement/product-events.js';
+import { RateLimiter } from './rate-limits/rate-limiter.js';
 import { ExchangeRateCache } from './rates/exchange-rate-cache.js';
 import { ExchangeRateSource } from './rates/exchange-rate-source.js';
 import { FrankfurterExchangeRateSource } from './rates/frankfurter-exchange-rate-source.js';
@@ -18,6 +20,11 @@ import { ClamdScanner } from './scanning/clamd-scanner.js';
 import { MalwareScanner } from './scanning/malware-scanner.js';
 import { FileStorage } from './storage/file-storage.js';
 import { S3FileStorage } from './storage/s3-file-storage.js';
+import { EncryptedFileStorage } from './storage/encrypted-file-storage.js';
+import { KeyHolder } from './encryption/key-holder.js';
+import { KeyService } from './encryption/key-service.js';
+import { keyServiceFor } from './encryption/key-service-for.js';
+import { WorkspaceKeys } from './encryption/workspace-keys.js';
 import { PROCESS_ROLE, type ProcessRole } from './process-role.js';
 
 export interface PlatformOptions {
@@ -27,7 +34,7 @@ export interface PlatformOptions {
 
 /**
  * Infrastructure shared by every capability module: config, clock, database, Redis, jobs,
- * email, file storage, malware scanning and operational alerts.
+ * email, file storage and its encryption, malware scanning, operational alerts and Product events.
  */
 @Global()
 @Module({})
@@ -50,9 +57,15 @@ export class PlatformModule {
         { provide: EmailSender, useClass: SmtpEmailSender },
         { provide: OperationalAlerts, useClass: LoggedOperationalAlerts },
         { provide: FileStorage, useClass: S3FileStorage },
+        { provide: KeyService, useFactory: () => keyServiceFor(config.keyService) },
+        WorkspaceKeys,
+        { provide: KeyHolder, useExisting: WorkspaceKeys },
+        EncryptedFileStorage,
         { provide: MalwareScanner, useClass: ClamdScanner },
         { provide: ExchangeRateSource, useClass: FrankfurterExchangeRateSource },
         ExchangeRateCache,
+        RateLimiter,
+        ProductEvents,
       ],
       exports: [
         AppConfig,
@@ -64,9 +77,14 @@ export class PlatformModule {
         EmailSender,
         OperationalAlerts,
         FileStorage,
+        KeyHolder,
+        WorkspaceKeys,
+        EncryptedFileStorage,
         MalwareScanner,
         ExchangeRateSource,
         ExchangeRateCache,
+        RateLimiter,
+        ProductEvents,
       ],
     };
   }

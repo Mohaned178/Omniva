@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type ReactNode, useEffect, useState } from 'react';
+import { SecondFactorResetNotice } from '@/components/security/second-factor-reset-notice';
 import { DeliveryProblemNotice } from '@/components/settings/delivery-problem-notice';
 import { TimeZonePrompt } from '@/components/settings/time-zone-prompt';
 import { Button } from '@/components/ui/button';
@@ -79,6 +80,7 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
         </div>
       </aside>
       <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 space-y-6 px-4 pt-8 pb-28 md:px-10 md:pb-16">
+        <SecondFactorResetNotice session={session} />
         <DeliveryProblemNotice />
         <TimeZonePrompt />
         <div>{children}</div>

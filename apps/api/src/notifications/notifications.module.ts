@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { IdentityModule } from '../identity/identity.module.js';
 import { DeliveryProblems } from './delivery-problems.js';
+import { EmailDeliveryFailures } from './email-delivery-failures.js';
 import { EmailDeliveryController } from './email-delivery.controller.js';
 import { EmailEvents } from './email-events.js';
 import { EmailEventsController } from './email-events.controller.js';
@@ -14,6 +15,12 @@ import { TestNotifications } from './test-notifications.js';
 @Module({
   imports: [IdentityModule],
   controllers: [EmailDeliveryController, EmailEventsController],
-  providers: [DeliveryProblems, EmailEvents, TrackedEmail, TestNotifications],
+  providers: [
+    DeliveryProblems,
+    EmailDeliveryFailures,
+    EmailEvents,
+    TrackedEmail,
+    TestNotifications,
+  ],
 })
 export class NotificationsModule {}

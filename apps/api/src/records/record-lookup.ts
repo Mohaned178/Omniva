@@ -4,7 +4,8 @@ import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
 import { lockRecord } from './lock-record.js';
 import { keptRecurrenceOf, type KeptRecurrence } from './recurrence/kept-recurrence.js';
-import { storedRecordOf, toRecordView } from './stored-record.js';
+import { RecordViews } from './record-views.js';
+import { storedRecordOf } from './stored-record.js';
 
 /** A record with the building block its Type is built on, which the record itself never shows. */
 export interface LookedUpRecord {
@@ -21,6 +22,8 @@ export interface LookedUpRecord {
  */
 @Injectable()
 export class RecordLookup {
+  constructor(private readonly views: RecordViews) {}
+
   /** As `inTransaction`, once any change in progress on the record has finished and held until the caller commits. */
   async lockedInTransaction(
     transaction: DatabaseTransaction,
@@ -38,7 +41,7 @@ export class RecordLookup {
   ): Promise<LookedUpRecord> {
     const stored = await storedRecordOf(transaction, access, recordId);
     return {
-      record: toRecordView(stored),
+      record: await this.views.of(transaction, access.workspaceId, stored),
       block: stored.block,
       recurrence: keptRecurrenceOf(stored),
     };

@@ -15,12 +15,19 @@ import { ConnectionSuggestions } from './links/connection-suggestions.js';
 import { LinksController } from './links/links.controller.js';
 import { RecordLinks } from './links/record-links.js';
 import { RecordChanges } from './record-changes.js';
+import { RecordDeletion } from './record-deletion.js';
+import { RecordDeletionSteps } from './record-deletion-steps.js';
 import { RecordFileAttachments } from './record-file-attachments.js';
 import { RecordLibrary } from './record-library.js';
 import { RecordLookup } from './record-lookup.js';
+import { RecordSearch } from './record-search.js';
 import { RecordSummaries } from './record-summaries.js';
+import { RecordViews } from './record-views.js';
+import { SensitiveFields } from './sensitive-fields.js';
 import { RecordsController } from './records.controller.js';
+import { TripRecords } from './trip-records.js';
 import { TypeCatalog } from './type-catalog.js';
+import { UntouchedRecordRemoval } from './untouched-record-removal.js';
 import { TypesController } from './types.controller.js';
 import { WorkspaceTypes } from './workspace-types.js';
 
@@ -42,12 +49,19 @@ import { WorkspaceTypes } from './workspace-types.js';
     RecordChangeAnnouncer,
     RecordChangeLog,
     RecordChanges,
+    RecordDeletion,
+    RecordDeletionSteps,
     RecordFileAttachments,
     RecordLibrary,
     RecordLinks,
     RecordLookup,
+    RecordSearch,
     RecordSummaries,
+    RecordViews,
+    SensitiveFields,
+    TripRecords,
     TypeCatalog,
+    UntouchedRecordRemoval,
     WorkspaceTypes,
   ],
   exports: [
@@ -60,12 +74,17 @@ import { WorkspaceTypes } from './workspace-types.js';
     MoneyRecords,
     PersonRecords,
     RecordChanges,
+    RecordDeletionSteps,
     RecordFileAttachments,
     RecordLibrary,
     RecordLinks,
     RecordLookup,
+    RecordSearch,
     RecordSummaries,
+    TripRecords,
     TypeCatalog,
+    UntouchedRecordRemoval,
+    WorkspaceTypes,
   ],
 })
 export class RecordsModule {}

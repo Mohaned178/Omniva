@@ -33,7 +33,16 @@ export const LabelSchema = z.string().trim().min(1).max(MAX_LABEL_LENGTH);
  * the label their maker gave them; a built-in Type's are labelled by the translation files.
  */
 export const FieldDefinitionSchema = z
-  .object({ key: FieldKeySchema, kind: z.enum(FIELD_KINDS), label: LabelSchema.optional() })
+  .object({
+    key: FieldKeySchema,
+    kind: z.enum(FIELD_KINDS),
+    label: LabelSchema.optional(),
+    /**
+     * A Sensitive field (GLOSSARY.md): kept encrypted with the Workspace key, so it cannot be
+     * searched, and changed on the timeline without its values (ADR 0013).
+     */
+    isSensitive: z.boolean().optional(),
+  })
   .meta({ id: 'FieldDefinition' });
 export type FieldDefinition = z.infer<typeof FieldDefinitionSchema>;
 

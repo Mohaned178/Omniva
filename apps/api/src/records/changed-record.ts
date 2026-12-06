@@ -20,7 +20,7 @@ import {
   assertRemindersWithinCycle,
   remindersAfterCycleChange,
 } from './recurrence/reminders-within-cycle.js';
-import { toRecordView, type StoredRecord } from './stored-record.js';
+import type { StoredRecord } from './stored-record.js';
 import { validFields, validReminderRules } from './valid-record-input.js';
 
 /** What a record becomes once an update is made. */
@@ -44,9 +44,9 @@ export interface ChangedRecord {
 export function changedRecordOf(
   type: TypeDefinition,
   stored: StoredRecord,
+  current: RecordView,
   request: UpdateRecordRequest,
 ): ChangedRecord {
-  const current = toRecordView(stored);
   const fields = request.fields === undefined ? current.fields : validFields(type, request.fields);
   const before = keptRecurrenceOf(stored);
   const recurrence = recurrenceForChange({

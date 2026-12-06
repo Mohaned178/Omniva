@@ -1,11 +1,13 @@
-import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { setTimeout as sleep } from 'node:timers/promises';
-import type { DynamicModule, INestApplication, Type } from '@nestjs/common';
+import type { DynamicModule, INestApplication, LoggerService, Type } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { createApiClient, type ApiClient } from '@omniva/api-client';
 import type { OpenAPIObject } from '@nestjs/swagger';
+import type { RecordedProductEvent } from '@omniva/domain-rules';
 import { ApiModule } from '../../../src/api.module.js';
+import { readMeasurements, type Measurements } from '../../../src/measurement/measurements.js';
 import { ExchangeRateRefreshJob } from '../../../src/life-modules/finance/exchange-rate-refresh-job.js';
 import { PassedDateCheck } from '../../../src/automation/passed-date-check.js';
 import { configureApi } from '../../../src/configure-api.js';
@@ -16,6 +18,7 @@ import type { AppConfig } from '../../../src/platform/config/app-config.js';
 import { Clock } from '../../../src/platform/clock/clock.js';
 import { DatabaseClient } from '../../../src/platform/database/database-client.js';
 import { EmailSender } from '../../../src/platform/email/email-sender.js';
+import { FILE_REMOVAL_QUEUE } from '../../../src/files/removal/file-removal-queue.js';
 import { FILE_SCAN_QUEUE, type FileScanJob } from '../../../src/files/scan/file-scan-queue.js';
 import { MalwareScanner } from '../../../src/platform/scanning/malware-scanner.js';
 import { FileStorage } from '../../../src/platform/storage/file-storage.js';
@@ -26,21 +29,28 @@ import { ScriptedExchangeRates } from './scripted-exchange-rates.js';
 import { JobQueue } from '../../../src/platform/jobs/job-queue.js';
 import type { RecordChangeNotification } from '../../../src/records/change-notifications/record-change-notification.js';
 import { RECORD_CHANGE_QUEUE } from '../../../src/records/change-notifications/record-change-queue.js';
+import { FullExportSweep } from '../../../src/portability/full-export/full-export-sweep.js';
+import { DigestDueCheck } from '../../../src/notifications/digest/digest-due-check.js';
+import { DeliveryFailureSpikeCheck } from '../../../src/notifications/delivery-failure-spike-check.js';
+import { LateReminderCheck } from '../../../src/reminders/late-reminder-check.js';
 import { ReminderDueCheck } from '../../../src/reminders/reminder-due-check.js';
 import { ReminderReconciliation } from '../../../src/reminders/reminder-reconciliation.js';
 import { ScopedDatabase } from '../../../src/platform/database/scoped-database.js';
+import { SecurityLog } from '../../../src/identity/security-log/security-log.js';
+import { WorkspaceKeys } from '../../../src/platform/encryption/workspace-keys.js';
 import { WorkerModule } from '../../../src/worker.module.js';
 import { ControllableClock } from './controllable-clock.js';
+import { inboundRequestBody, type InboundPost } from './inbound-email.js';
 import { withDatabaseAdmin } from './database-admin.js';
 import { MailCatcher } from './mail-catcher.js';
 import { RecordingAlerts } from './recording-alerts.js';
-import { testConfig } from './test-environment.js';
-import { Visitor } from './visitor.js';
+import { TEST_DATABASE_URL, testConfig } from './test-environment.js';
+import { Visitor, type VisitorOptions } from './visitor.js';
 
 const HARNESS_START = new Date('2027-03-01T09:00:00.000Z');
-/** The worker passes change notifications on within a poll or two; this is far beyond that. */
-const RECORD_CHANGES_TIMEOUT_MS = 15_000;
-const RECORD_CHANGES_POLL_MS = 100;
+/** The worker takes a queued job within a poll or two; this is far beyond that. */
+const QUEUE_TIMEOUT_MS = 15_000;
+const QUEUE_POLL_MS = 100;
 
 export interface HarnessOptions {
   /** Environment overrides, for example pointing Redis at an address where nothing listens. */
@@ -57,6 +67,8 @@ export interface HarnessOptions {
   readonly apiEmailSender?: EmailSender;
   /** The provider of exchange rates the worker fetches from; by default one that is down. */
   readonly exchangeRates?: ScriptedExchangeRates;
+  /** Where the API and the worker log; by default nowhere. */
+  readonly logger?: LoggerService;
 }
 
 /** A further worker process, as during a deploy when the old and new workers overlap. */
@@ -82,7 +94,7 @@ export class OmnivaHarness {
     private readonly apiUrl: string,
     private readonly workerOptions: Pick<
       HarnessOptions,
-      'workerModules' | 'workerEmailSender' | 'workerScanner'
+      'workerModules' | 'workerEmailSender' | 'workerScanner' | 'logger'
     >,
     private readonly exchangeRates: ScriptedExchangeRates,
   ) {}
@@ -98,10 +110,10 @@ export class OmnivaHarness {
         emailSender: options.apiEmailSender,
         exchangeRates,
       })
-    ).createNestApplication({ logger: false });
+    ).createNestApplication<NestExpressApplication>({ logger: options.logger ?? false });
     configureApi(apiApp, config);
     await apiApp.listen(0, '127.0.0.1');
-    const { port } = (apiApp.getHttpServer() as Server).address() as AddressInfo;
+    const { port } = apiApp.getHttpServer().address() as AddressInfo;
 
     const apiUrl = `http://127.0.0.1:${String(port)}`;
     const harness = new OmnivaHarness(
@@ -119,8 +131,8 @@ export class OmnivaHarness {
   }
 
   /** A new person using Omniva through the web app, with no session yet. */
-  visitor(): Visitor {
-    return new Visitor(this.apiUrl, this.config.webOrigin);
+  visitor(options: VisitorOptions = {}): Visitor {
+    return new Visitor(this.apiUrl, this.config.webOrigin, options);
   }
 
   /**
@@ -132,6 +144,14 @@ export class OmnivaHarness {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
+    });
+  }
+
+  /** Posts an email to the intake webhook as the mail provider would. */
+  async postInboundEmail(post: InboundPost): Promise<Response> {
+    return fetch(new URL('/v1/email-intake', this.apiUrl), {
+      method: 'POST',
+      ...inboundRequestBody(post),
     });
   }
 
@@ -153,12 +173,40 @@ export class OmnivaHarness {
     return this.apiApp.get(FileStorage);
   }
 
+  /** The bytes object storage holds for a file, exactly as kept there. */
+  async storedBytesOf(fileId: string): Promise<Buffer> {
+    const objectKey = await withDatabaseAdmin(async (admin) => {
+      const { rows } = await admin.query<{ objectKey: string }>(
+        'SELECT object_key AS "objectKey" FROM stored_file WHERE id = $1',
+        [fileId],
+      );
+      return rows[0]?.objectKey;
+    });
+    if (objectKey === undefined) throw new Error('No such file');
+    const chunks: Buffer[] = [];
+    for await (const chunk of await this.fileStorage().read(objectKey))
+      chunks.push(chunk as Buffer);
+    return Buffer.concat(chunks);
+  }
+
+  /** Destroys the workspace's key, as User deletion does (GLOSSARY.md, Crypto-shredding). */
+  async shredWorkspaceKey(workspaceId: string): Promise<void> {
+    await this.apiApp.get(WorkspaceKeys).shred(workspaceId);
+  }
+
   /**
    * Queues a file's scan again, as when pg-boss delivers a job a second time (it delivers at
    * least once).
    */
   async queueFileScanAgain(job: FileScanJob): Promise<void> {
     await this.apiApp.get(JobQueue).send(FILE_SCAN_QUEUE, job);
+  }
+
+  /** Records a full export in the user's Security log and announces it, as the export does. */
+  async recordFullExport(userId: string, device: string): Promise<void> {
+    await this.apiApp
+      .get(SecurityLog)
+      .record(userId, { kind: 'full-export-made', device, notice: {} });
   }
 
   /** The API's own database connection with no scope at all, as a forgetful query would use it. */
@@ -171,11 +219,12 @@ export class OmnivaHarness {
    * what derives from records, such as the reminder schedule, has caught up.
    */
   async recordChangesPassedOn(): Promise<void> {
-    const deadline = Date.now() + RECORD_CHANGES_TIMEOUT_MS;
-    while ((await pendingJobs(RECORD_CHANGE_QUEUE)) > 0) {
-      if (Date.now() > deadline) throw new Error('Record changes were not passed on in time');
-      await sleep(RECORD_CHANGES_POLL_MS);
-    }
+    await queueEmptied(RECORD_CHANGE_QUEUE, 'Record changes were not passed on in time');
+  }
+
+  /** Waits until the worker has taken every file queued for removal out of object storage. */
+  async filesRemoved(): Promise<void> {
+    await queueEmptied(FILE_REMOVAL_QUEUE, 'Files were not removed in time');
   }
 
   /**
@@ -193,6 +242,30 @@ export class OmnivaHarness {
   async remindersChecked(): Promise<void> {
     if (!this.worker) throw new Error('The worker is not running');
     await remindersCheckedIn(this.worker);
+  }
+
+  /** Runs one look for Late reminders in the worker after any in progress, and waits for it. */
+  async lateRemindersChecked(): Promise<void> {
+    if (!this.worker) throw new Error('The worker is not running');
+    await this.worker.get(LateReminderCheck, { strict: false }).runNow();
+  }
+
+  /** Runs one look for a spike of email delivery failures in the worker, and waits for it. */
+  async deliveryFailuresChecked(): Promise<void> {
+    if (!this.worker) throw new Error('The worker is not running');
+    await this.worker.get(DeliveryFailureSpikeCheck, { strict: false }).runNow();
+  }
+
+  /** Runs one full check for due digests in the worker after any in progress, and waits for it. */
+  async digestsChecked(): Promise<void> {
+    if (!this.worker) throw new Error('The worker is not running');
+    await this.worker.get(DigestDueCheck, { strict: false }).runNow();
+  }
+
+  /** Runs one sweep of the worker that takes exports past their time out of storage, and waits. */
+  async fullExportsSwept(): Promise<void> {
+    if (!this.worker) throw new Error('The worker is not running');
+    await this.worker.get(FullExportSweep, { strict: false }).runNow();
   }
 
   /**
@@ -224,10 +297,44 @@ export class OmnivaHarness {
     }
   }
 
+  /** Everything Redis holds under keys matching the pattern, and for how many seconds more. */
+  async redisEntries(
+    pattern: string,
+  ): Promise<readonly { key: string; value: string; secondsToLive: number }[]> {
+    const redis = new Redis(this.config.redisUrl);
+    try {
+      const keys = await redis.keys(pattern);
+      return await Promise.all(
+        keys.map(async (key) => ({
+          key,
+          value: (await redis.get(key)) ?? '',
+          secondsToLive: await redis.ttl(key),
+        })),
+      );
+    } finally {
+      redis.disconnect();
+    }
+  }
+
   /** Runs the daily reconciliation of the reminder schedule in the worker now, and waits for it. */
   async scheduleReconciled(): Promise<void> {
     if (!this.worker) throw new Error('The worker is not running');
     await this.worker.get(ReminderReconciliation, { strict: false }).reconcile();
+  }
+
+  /** Everything measured so far, read as the measurement report reads it. */
+  async measurements(): Promise<Measurements> {
+    return readMeasurements(TEST_DATABASE_URL);
+  }
+
+  /** The Product events noted so far, as the measurement report reads them. */
+  async measuredEvents(): Promise<readonly RecordedProductEvent[]> {
+    return (await this.measurements()).events;
+  }
+
+  /** The operational alerts the workers raised of one kind, in the order they came. */
+  alertsNamed(name: string): readonly OperationalAlert[] {
+    return this.alerts.named(name);
   }
 
   /** The operational alerts the workers raised about a workspace. */
@@ -245,12 +352,12 @@ export class OmnivaHarness {
     const worker = await this.newWorker(undefined);
     return {
       remindersChecked: () => remindersCheckedIn(worker),
-      stop: () => worker.close(),
+      stop: () => stopAtOnce(worker),
     };
   }
 
   async stopWorker(): Promise<void> {
-    await this.worker?.close();
+    if (this.worker) await stopAtOnce(this.worker);
     this.worker = undefined;
   }
 
@@ -270,14 +377,49 @@ export class OmnivaHarness {
         exchangeRates: this.exchangeRates,
       },
     );
-    worker.useLogger(false);
+    worker.useLogger(this.workerOptions.logger ?? false);
     await worker.init();
     return worker;
   }
 }
 
+/** A check the worker repeats on a timer; stopping it waits for the one in progress. */
+interface TimedCheck {
+  onModuleDestroy(): Promise<void>;
+}
+
+const TIMED_CHECKS: readonly Type<TimedCheck>[] = [
+  ReminderDueCheck,
+  LateReminderCheck,
+  DeliveryFailureSpikeCheck,
+  DigestDueCheck,
+  FullExportSweep,
+  PassedDateCheck,
+];
+
+/**
+ * Stops a worker as its process ending would: every timed check is told to stop at once, before
+ * any is waited for. Closing alone stops them module by module, so one check could start again,
+ * and send, while the worker waited for another to finish.
+ */
+async function stopAtOnce(worker: TestingModule): Promise<void> {
+  await Promise.all(
+    TIMED_CHECKS.map((check) => worker.get(check, { strict: false }).onModuleDestroy()),
+  );
+  await worker.close();
+}
+
 async function remindersCheckedIn(worker: TestingModule): Promise<void> {
   await worker.get(ReminderDueCheck, { strict: false }).runNow();
+}
+
+/** Waits until the worker has done every job queued so far on the queue. */
+async function queueEmptied(queue: string, failure: string): Promise<void> {
+  const deadline = Date.now() + QUEUE_TIMEOUT_MS;
+  while ((await pendingJobs(queue)) > 0) {
+    if (Date.now() > deadline) throw new Error(failure);
+    await sleep(QUEUE_POLL_MS);
+  }
 }
 
 /** Jobs on the queue not yet done, read straight from pg-boss's table. */

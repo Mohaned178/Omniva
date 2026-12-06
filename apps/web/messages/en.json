@@ -202,7 +202,17 @@
       "invalidCredentials": "That email address and password don’t match. Check them and try again.",
       "emailNotVerified": "Verify your email address first. We’ve sent you a new link.",
       "untrustedOrigin": "Open Omniva from its own address and try again.",
-      "unexpected": "Something went wrong on our side. Try again in a moment."
+      "unexpected": "Something went wrong on our side. Try again in a moment.",
+      "signInLocked": "Sign-in to this account is paused for a few minutes after several wrong passwords or codes. Try again later, or reset your password.",
+      "tooManyAttempts": "That was tried too many times. Wait a few minutes and try again.",
+      "invalidSecondFactor": "That code didn’t work. Check it and try again.",
+      "signInNotStarted": "Your sign-in timed out. Start again with your email address and password.",
+      "passkeyNotRecognised": "That passkey isn’t linked to an Omniva account.",
+      "invalidPasskey": "The passkey couldn’t be confirmed. Try again.",
+      "invalidResetLink": "This link doesn’t work any more. It may have expired or already been used.",
+      "reauthenticationFailed": "That password or code isn’t right. Check them and try again.",
+      "invalidCode": "That code didn’t work. Check the time on your device and try a new code.",
+      "passkeyCancelled": "The passkey wasn’t made. The browser’s prompt was closed or didn’t finish."
     },
     "signUp": {
       "title": "Sign up",
@@ -224,7 +234,8 @@
       "submit": "Sign in",
       "submitting": "Signing in…",
       "newHere": "New to Omniva?",
-      "signUpLink": "Sign up"
+      "signUpLink": "Sign up",
+      "forgotPassword": "Forgot your password?"
     },
     "verifyEmail": {
       "title": "Verify your email",
@@ -232,6 +243,65 @@
       "failedHeading": "This link doesn’t work any more",
       "failedBody": "It may have expired or already been used. Sign in and we’ll send you a new one.",
       "signInLink": "Sign in"
+    },
+    "passkey": {
+      "signIn": "Sign in with a passkey",
+      "cancelled": "The passkey sign-in was cancelled or didn’t finish. Try again, or use your password."
+    },
+    "secondFactor": {
+      "heading": "Confirm it’s you",
+      "authenticatorIntro": "Enter the 6-digit code from your authenticator app.",
+      "recoveryCodeIntro": "Enter one of the recovery codes you saved. Each works once.",
+      "authenticatorCode": "Code from your app",
+      "recoveryCode": "Recovery code",
+      "submit": "Continue",
+      "submitting": "Checking…",
+      "useRecoveryCode": "Use a recovery code instead",
+      "useAuthenticator": "Use your authenticator app instead",
+      "lostBoth": "Lost your app and your recovery codes?",
+      "requestReset": "Reset two-factor sign-in by email",
+      "resetRequested": {
+        "heading": "Check your email",
+        "body": "If two-factor sign-in is on for this account, we’ve emailed a link to confirm the reset. Once confirmed, it completes after 72 hours, and every signed-in device is told so it can be cancelled."
+      },
+      "codeRequired": "Enter the code."
+    },
+    "forgotPassword": {
+      "title": "Forgot your password",
+      "heading": "Reset your password",
+      "intro": "Enter your email address and we’ll send you a link to choose a new password.",
+      "submit": "Send the link",
+      "sentHeading": "Check your email",
+      "sentBody": "If {email} has an Omniva account, a link to reset its password is on its way. The link works for one hour.",
+      "backToSignIn": "Back to sign in"
+    },
+    "resetPassword": {
+      "title": "Choose a new password",
+      "heading": "Choose a new password",
+      "newPassword": "New password",
+      "submit": "Save the new password",
+      "doneHeading": "Your password is changed",
+      "doneBody": "Sign in with your new password.",
+      "signInLink": "Sign in",
+      "newLink": "Need a new link?"
+    },
+    "secondFactorReset": {
+      "confirm": {
+        "title": "Confirm your two-factor reset",
+        "heading": "Confirm your two-factor reset",
+        "body": "Two-factor sign-in will be turned off 72 hours after you confirm. Every device you are signed in on is told, and the reset can be cancelled until then.",
+        "submit": "Confirm the reset",
+        "done": "The reset is confirmed. Two-factor sign-in turns off on {completesAt}; then sign in with your password.",
+        "signInLink": "Go to sign in"
+      },
+      "cancel": {
+        "title": "Cancel the two-factor reset",
+        "heading": "Cancel the two-factor reset",
+        "body": "If you didn’t ask to reset two-factor sign-in, cancel it now. Then change your password, as someone may know it.",
+        "submit": "Cancel the reset",
+        "done": "The reset is cancelled. Two-factor sign-in stays on.",
+        "signInLink": "Go to sign in"
+      }
     }
   },
   "appShell": {
@@ -247,6 +317,8 @@
       "calendar": "Calendar",
       "capture": "Quick add",
       "inbox": "Inbox",
+      "digest": "Digest",
+      "search": "Search",
       "activity": "Activity",
       "recurring": "Recurring"
     }
@@ -287,7 +359,54 @@
     "chooseType": "Choose a kind of record",
     "sort": "Sort",
     "alreadySorted": "This capture is no longer in your Inbox; it may already be sorted.",
-    "backToInbox": "Back to the Inbox"
+    "backToInbox": "Back to the Inbox",
+    "suggestions": {
+      "label": "Suggestions",
+      "why": "Why Omniva asks: {reason}",
+      "dismiss": "No thanks",
+      "failed": "That didn’t work. Try again.",
+      "matches_record": {
+        "question": "Does this belong with {record}?",
+        "confirm": "Yes, it does"
+      },
+      "possible_duplicate": {
+        "question": "Is this a duplicate of another capture?",
+        "confirm": "Merge them"
+      },
+      "create_trip": {
+        "question": "Create a trip?",
+        "confirm": "Create a trip"
+      }
+    }
+  },
+  "search": {
+    "heading": "Search",
+    "intro": "Find anything: records by title, kind, tag or detail, records through what they are linked to, and things waiting in your Inbox.",
+    "label": "What are you looking for?",
+    "run": "Search",
+    "searching": "Searching…",
+    "failed": "The search couldn’t be run. Try again.",
+    "nothing": "Nothing found for “{text}”.",
+    "narrowedTo": "Narrowed to: {narrowing}",
+    "resultsLabel": "Search results",
+    "filesLabel": "Files attached",
+    "linksLabel": "Linked records",
+    "archived": "Archived",
+    "inInbox": "Waiting in your Inbox.",
+    "openInbox": "Open the Inbox",
+    "save": {
+      "name": "Save this search as",
+      "hint": "Run it again later by name.",
+      "submit": "Save search",
+      "saved": "Search saved.",
+      "failed": "That couldn’t be saved. Try again."
+    },
+    "saved": {
+      "heading": "Saved searches",
+      "listLabel": "Your saved searches",
+      "remove": "Delete",
+      "delete": "Delete the saved search {name}"
+    }
   },
   "modules": {
     "productivity": "Productivity",
@@ -348,6 +467,7 @@
       "heading": "History",
       "nothing": "nothing",
       "change": "{field}: {before} → {after}",
+      "changeWithheld": "{field} changed. It is stored with extra protection, so history doesn’t keep it.",
       "field": {
         "title": "Name",
         "tags": "Tags",
@@ -790,7 +910,8 @@
       "fields": {
         "destination": "Destination",
         "startsOn": "Starts on",
-        "endsOn": "Ends on"
+        "endsOn": "Ends on",
+        "validityMarginMonths": "Months your documents must stay valid after the trip"
       }
     },
     "booking": {
@@ -858,6 +979,39 @@
       "link": "Check your email settings"
     }
   },
+  "digest": {
+    "heading": "Your digest",
+    "none": "No digest yet. Your first one comes on its next day, at the pace you choose in Settings.",
+    "sentFor": "Digest for {date}",
+    "quiet": "Nothing needs you this week. Omniva is still watching.",
+    "comingUp": "Coming up",
+    "decisions": "Keep or cancel?",
+    "leftOut": "{count, plural, one {And one more in Omniva.} other {And # more in Omniva.}}",
+    "inbox": "Inbox",
+    "inboxCaptures": "{count, plural, one {One item waits to be sorted.} other {# items wait to be sorted.}}",
+    "openInbox": "Open the Inbox",
+    "connections": "Connections",
+    "connectionSuggestion": "{title} may belong with another record.",
+    "open": "Open it to connect them",
+    "done": "Done",
+    "snooze": "Snooze for a week",
+    "actionDone": "Saved.",
+    "actionFailed": "That didn’t work. Try again in a moment.",
+    "settingsLink": "Change how your digest comes",
+    "settings": {
+      "heading": "Your digest",
+      "cadence": "How often it comes",
+      "cadences": {
+        "weekly": "Every week",
+        "fortnightly": "Every two weeks",
+        "monthly": "Every month"
+      },
+      "suggestsConnections": "Suggest records to connect",
+      "saysWhenQuiet": "Say so in a week with nothing for me",
+      "saved": "Saved.",
+      "failed": "That didn’t work. Try again in a moment."
+    }
+  },
   "overview": {
     "heading": "Overview",
     "overdue": {
@@ -883,7 +1037,8 @@
       "hideShort": "Hide",
       "showShort": "Show",
       "hiddenHeading": "Hidden areas",
-      "failed": "That didn’t work. Try again in a moment."
+      "failed": "That didn’t work. Try again in a moment.",
+      "startFirstSession": "Start the first session"
     },
     "recent": {
       "heading": "Recent changes",
@@ -899,7 +1054,10 @@
         "undone": "change undone",
         "linked": "linked",
         "unlinked": "link removed",
-        "file_attached": "file attached"
+        "file_attached": "file attached",
+        "imported": "imported from a spreadsheet",
+        "import_undone": "import undone",
+        "deleted": "deleted"
       }
     }
   },
@@ -916,6 +1074,7 @@
     },
     "undo": "Undo",
     "undoLabel": "Undo the change to {title}",
+    "importedCount": "{count, plural, one {# record} other {# records}}",
     "undoFailed": "That change can’t be undone any more. The record was changed after it.",
     "action": {
       "created": "Added",
@@ -927,7 +1086,10 @@
       "undone": "Change undone for",
       "linked": "Linked",
       "unlinked": "Link removed",
-      "file_attached": "File attached to"
+      "file_attached": "File attached to",
+      "imported": "Imported from a spreadsheet:",
+      "import_undone": "Import undone:",
+      "deleted": "A record was deleted"
     }
   },
   "calendar": {
@@ -1292,6 +1454,300 @@
       "autoRenewingHint": "Leave this off if you have to renew it yourself.",
       "needsDate": "Add the exact renewal date so Omniva can work out the cycle.",
       "reminderTooEarly": "That reminder would come before the previous renewal. Choose a shorter one."
+    }
+  },
+  "security": {
+    "heading": "Sign-in and security",
+    "cancel": "Cancel",
+    "reauthentication": {
+      "legend": "Confirm it’s you",
+      "password": "Current password",
+      "code": "Code from your authenticator app",
+      "passwordRequired": "Enter your current password.",
+      "codeRequired": "Enter the code your authenticator app shows."
+    },
+    "signInDetails": {
+      "heading": "Password and email",
+      "changePassword": "Change password",
+      "changePasswordConfirm": "Save the new password",
+      "newPassword": "New password",
+      "newPasswordHint": "At least {min} characters. Your other devices are signed out.",
+      "passwordChanged": "Your password is changed. Your other devices were signed out.",
+      "changeEmail": "Change email address",
+      "changeEmailConfirm": "Send a confirmation link",
+      "newEmail": "New email address",
+      "emailLinkSent": "We’ve sent a link to {address}. Your address changes once you open it."
+    },
+    "twoFactor": {
+      "heading": "Two-factor sign-in",
+      "off": "Off. Turn it on to ask for a code from an authenticator app after your password.",
+      "on": "On. {count, plural, =0 {You have no recovery codes left: get new ones.} one {You have # recovery code left.} other {You have # recovery codes left.}}",
+      "turnOn": "Turn on two-factor sign-in",
+      "continue": "Continue",
+      "setupIntro": "Add Omniva to your authenticator app, then enter the code it shows.",
+      "openInApp": "Open in your authenticator app",
+      "orTypeKey": "Or type this key into the app:",
+      "codeFromApp": "Code from your app",
+      "confirm": "Turn on",
+      "renewCodes": "Get new recovery codes",
+      "renewCodesConfirm": "Get new codes",
+      "turnOff": "Turn off two-factor sign-in",
+      "turnOffConfirm": "Turn off",
+      "codeRequired": "Enter the code your authenticator app shows."
+    },
+    "recoveryCodes": {
+      "heading": "Your recovery codes",
+      "keepSafe": "Save these somewhere safe now: they are shown only once. Each signs you in once if you lose your app. Older codes no longer work."
+    },
+    "passkeys": {
+      "heading": "Passkeys",
+      "none": "No passkeys yet. A passkey signs you in with your fingerprint, face or device PIN.",
+      "add": "Add a passkey",
+      "addConfirm": "Add the passkey",
+      "name": "Name (optional)",
+      "nameHint": "Such as “Laptop” or “Phone”.",
+      "unnamed": "Passkey",
+      "addedAt": "added {date}",
+      "remove": "Remove {name}",
+      "removeConfirm": "Remove the passkey",
+      "unsupported": "This browser can’t create passkeys.",
+      "nameTooLong": "Use a shorter name."
+    },
+    "devices": {
+      "heading": "Where you’re signed in",
+      "thisDevice": "this device",
+      "lastActive": "last active {date}",
+      "signOut": "Sign out {device}",
+      "signOutOthers": "Sign out everywhere else"
+    },
+    "log": {
+      "heading": "Security log",
+      "events": {
+        "signed-in": "Signed in",
+        "sign-in-locked": "Sign-in paused after failed attempts",
+        "device-signed-out": "A device was signed out",
+        "other-devices-signed-out": "Other devices were signed out",
+        "password-changed": "Password changed",
+        "password-reset": "Password reset",
+        "email-changed": "Email address changed",
+        "two-factor-turned-on": "Two-factor sign-in turned on",
+        "two-factor-turned-off": "Two-factor sign-in turned off",
+        "recovery-codes-renewed": "New recovery codes",
+        "recovery-code-used": "Recovery code used",
+        "passkey-added": "Passkey added",
+        "passkey-removed": "Passkey removed",
+        "second-factor-reset-started": "Two-factor reset started",
+        "second-factor-reset-cancelled": "Two-factor reset cancelled",
+        "second-factor-reset-completed": "Two-factor reset completed",
+        "full-export-made": "Full export made"
+      }
+    },
+    "resetNotice": {
+      "body": "Two-factor sign-in will be turned off on {completesAt} because a reset was asked for. If that wasn’t you, cancel it and change your password.",
+      "cancel": "Cancel the reset"
+    }
+  },
+  "tripChecks": {
+    "heading": "Before you go",
+    "status": {
+      "upcoming": "This trip is upcoming.",
+      "in_progress": "This trip is in progress.",
+      "past": "This trip is over.",
+      "undated": "Give this trip a start and an end date to see where it is."
+    },
+    "noTravellers": "Link the people travelling to this trip as “involves” to check their documents and cover.",
+    "travellersLabel": "Travellers",
+    "identityDocument": {
+      "valid": "{document} is valid through {date}, the end of the trip plus {months, plural, one {# month} other {# months}}.",
+      "expires_too_soon": "{document} runs out before {date}, the end of the trip plus {months, plural, one {# month} other {# months}}.",
+      "cannot_tell": "Omniva can’t tell whether {document} lasts through {date}, the end of the trip plus {months, plural, one {# month} other {# months}}: its expiry is missing or only a month. Check it.",
+      "noEndDate": "Give this trip an end date to check their documents.",
+      "no_document": "No passport, ID card or residence permit found for them. Add one and make them its holder."
+    },
+    "insurance": {
+      "covered": "{policy} covers them for the trip dates.",
+      "cannot_tell": "A policy covers them, but Omniva can’t tell from the dates whether it spans the trip. Check the policy.",
+      "none_found": "No travel insurance found."
+    },
+    "entryRequirements": {
+      "destination": "Omniva doesn’t state entry requirements, which change. Check the official requirements for {destination} before you travel.",
+      "anywhere": "Omniva doesn’t state entry requirements, which change. Check the official requirements for where you’re going before you travel."
+    }
+  },
+  "firstSession": {
+    "title": "Get started",
+    "promise": {
+      "heading": "Before you add anything",
+      "intro": "Here is how Omniva treats what you put in it.",
+      "items": {
+        "private": "Your records are yours. We never sell your data or show you ads.",
+        "noAi": "We never use your data to train AI models.",
+        "shared": "Nothing is shared unless you share it.",
+        "export": "You can export everything, anytime."
+      },
+      "continue": "Continue",
+      "import": "I already have a spreadsheet",
+      "skip": "Skip setup"
+    },
+    "startingPoint": {
+      "heading": "What brought you here?",
+      "hint": "Choose one, or skip. It only decides which questions come first.",
+      "choices": {
+        "payingFor": "What am I paying for?",
+        "carAndThings": "My car / my things",
+        "gettingOrganized": "Getting organized",
+        "trip": "Upcoming trip"
+      },
+      "skip": "Skip this question",
+      "finishLater": "Finish later"
+    },
+    "prompt": {
+      "progress": "Question {number} of {count}",
+      "save": "Save and continue",
+      "skip": "Skip this one",
+      "continue": "Continue",
+      "reminderNote": "{days, plural, =0 {Omniva will remind you on the day.} one {Omniva will remind you 1 day before.} other {Omniva will remind you # days before.}} You can change this.",
+      "noReminder": "Omniva will not remind you about this date.",
+      "unmadeLinks": "Your answer is saved, but a connection could not be made. You can add it later from the record’s page."
+    },
+    "prompts": {
+      "streamingService": {
+        "question": "Which streaming service do you pay for?",
+        "hint": "Its name and the day it renews."
+      },
+      "anotherSubscription": {
+        "question": "Is there another subscription you pay for?",
+        "hint": "Music, storage, software, a magazine: its name and the day it renews."
+      },
+      "insurance": {
+        "question": "Do you have an insurance policy?",
+        "hint": "Its name and the day it renews."
+      },
+      "gymOrClub": {
+        "question": "Are you a member of a gym or club?",
+        "hint": "Its name and the day your membership renews."
+      },
+      "phoneOrInternet": {
+        "question": "What do you pay for your phone or internet?",
+        "hint": "The provider and the day of your next bill."
+      },
+      "rentOrMortgage": {
+        "question": "Do you pay rent or a mortgage?",
+        "hint": "A name for it and the day of your next payment."
+      },
+      "car": {
+        "question": "What car do you drive?",
+        "hint": "Its name, and when its next inspection is due."
+      },
+      "carInsurance": {
+        "question": "Who insures it?",
+        "hint": "The policy’s name and the day it renews."
+      },
+      "drivingLicence": {
+        "question": "When does your driving licence expire?",
+        "hint": "A name for it and its expiry date."
+      },
+      "appliance": {
+        "question": "Is there an appliance still under warranty?",
+        "hint": "What it is and the day its warranty ends."
+      },
+      "electronics": {
+        "question": "Is there a gadget still under warranty?",
+        "hint": "A phone, a laptop, a television: what it is and the day its warranty ends."
+      },
+      "homeInsurance": {
+        "question": "Do you have home insurance?",
+        "hint": "The policy’s name and the day it renews."
+      },
+      "passport": {
+        "question": "When does your passport expire?",
+        "hint": "A name for it and its expiry date."
+      },
+      "contract": {
+        "question": "Is there a contract that ends or renews?",
+        "hint": "What it is and the day it ends."
+      },
+      "tripItself": {
+        "question": "Where are you going?",
+        "hint": "The trip’s name and the day it starts."
+      },
+      "idCard": {
+        "question": "When does your ID card expire?",
+        "hint": "A name for it and its expiry date."
+      },
+      "travelInsurance": {
+        "question": "Do you have travel insurance?",
+        "hint": "The policy’s name and the day it renews."
+      },
+      "beforeYouGo": {
+        "question": "Is there something to do before you go?",
+        "hint": "A visa, a booking, a vaccination: what it is and the day it is due."
+      },
+      "subscription": {
+        "question": "Is there a subscription you pay for?",
+        "hint": "Its name and the day it renews."
+      }
+    },
+    "document": {
+      "heading": "Add a document?",
+      "hint": "This is optional. A photo or file goes to your Inbox, and you can sort it into a record later.",
+      "choose": "Choose a photo or file",
+      "uploading": "Adding it to your Inbox…",
+      "added": "Added to your Inbox: {name}",
+      "finish": "Go to my Overview",
+      "errors": {
+        "tooLarge": "That file is too large.",
+        "failed": "That didn’t work. Try again."
+      }
+    }
+  },
+  "spreadsheetImport": {
+    "heading": "Import a spreadsheet",
+    "intro": "Bring in what you already keep in a spreadsheet. You see what would happen before anything is saved, and you can undo the import as a whole.",
+    "type": "What is in it?",
+    "chooseType": "Choose a kind of record",
+    "file": "Spreadsheet file",
+    "fileHint": "A CSV or Excel (.xlsx) file, with the headings in its first row.",
+    "check": "Check the file",
+    "checking": "Checking…",
+    "needsName": "Choose which column holds each record’s name.",
+    "summary": "{ready} of {total} rows are ready to import.",
+    "import": "{count, plural, one {Import # row} other {Import # rows}}",
+    "importing": "Importing…",
+    "errors": {
+      "format": "Use a CSV or Excel (.xlsx) file.",
+      "tooLarge": "That file is too large to import.",
+      "unreadable": "That file could not be read as a spreadsheet of that kind, or it has no row that can be imported.",
+      "failed": "That didn’t work. Try again."
+    },
+    "columns": {
+      "heading": "What each column fills in",
+      "hint": "Omniva matched the headings it recognised. Change any of them.",
+      "title": "Name",
+      "leaveOut": "Leave this column out",
+      "fills": "Column “{heading}” fills"
+    },
+    "problems": {
+      "heading": "Rows that will be skipped",
+      "hint": "Fix these in your spreadsheet and check it again, or import the rest.",
+      "row": "Row {row}: {part} {problem}",
+      "name": "Name",
+      "kinds": {
+        "missing": "is missing",
+        "too_long": "is too long",
+        "not_a_number": "is not a number",
+        "not_a_date": "is not a date",
+        "looks_like_a_typo": "looks like a typo",
+        "invalid": "is not valid"
+      }
+    },
+    "done": {
+      "heading": "Import done",
+      "imported": "{count, plural, one {Imported # record} other {Imported # records}}",
+      "skipped": "{count, plural, one {# row was skipped.} other {# rows were skipped.}}",
+      "undoHint": "Changed your mind? You can undo the whole import on the",
+      "activity": "Activity page.",
+      "overview": "Go to my Overview"
     }
   }
 }

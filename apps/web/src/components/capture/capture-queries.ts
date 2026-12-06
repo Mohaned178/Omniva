@@ -1,6 +1,7 @@
 import type { Capture, CreateCaptureRequest } from '@omniva/schemas';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useWorkspaceId } from '@/components/app/use-workspace-id';
+import { recordKeys } from '@/components/records/record-queries';
 import { api } from '@/lib/api';
 
 const NOT_FOUND = 404;
@@ -67,5 +68,40 @@ export function useCreateCapture() {
       return data;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: captureKeys.all(workspaceId) }),
+  });
+}
+
+interface SuggestionDecision {
+  readonly captureId: string;
+  readonly suggestionId: string;
+}
+
+/** Confirms a suggestion about a Capture, or sets it aside; confirming may make a record. */
+export function useDecideSuggestion(decision: 'confirm' | 'dismiss') {
+  const workspaceId = useWorkspaceId();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ captureId, suggestionId }: SuggestionDecision): Promise<Capture> => {
+      const params = { path: { workspaceId, captureId, suggestionId } };
+      const { data } =
+        decision === 'confirm'
+          ? await api.POST(
+              '/v1/workspaces/{workspaceId}/captures/{captureId}/suggestions/{suggestionId}/confirm',
+              { params },
+            )
+          : await api.POST(
+              '/v1/workspaces/{workspaceId}/captures/{captureId}/suggestions/{suggestionId}/dismiss',
+              { params },
+            );
+      if (!data) throw new Error('The suggestion could not be answered');
+      return data;
+    },
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: captureKeys.all(workspaceId) }),
+        // Confirming may have made a record, such as a trip.
+        queryClient.invalidateQueries({ queryKey: recordKeys.all(workspaceId) }),
+      ]);
+    },
   });
 }

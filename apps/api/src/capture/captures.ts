@@ -1,12 +1,16 @@
 import { Injectable } from '@nestjs/common';
+import type { CaptureChannel } from '@omniva/domain-rules';
 import type { Capture, CreateCaptureRequest, Inbox } from '@omniva/schemas';
 import { CaptureFiles } from '../files/capture-files.js';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { Clock } from '../platform/clock/clock.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
+import { ProductEvents } from '../platform/measurement/product-events.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
 import { CaptureRecords } from '../records/capture-records.js';
 import { CaptureNotFound } from './errors/capture-not-found.js';
+import { ShownSuggestions } from './suggestions/shown-suggestions.js';
+import { SuggestionRequests } from './suggestions/suggestion-requests.js';
 import { STORED_CAPTURE_SELECT, toCapture, type StoredCapture } from './stored-capture.js';
 
 /**
@@ -19,7 +23,10 @@ export class Captures {
     private readonly database: ScopedDatabase,
     private readonly records: CaptureRecords,
     private readonly files: CaptureFiles,
+    private readonly suggestions: ShownSuggestions,
+    private readonly suggestionRequests: SuggestionRequests,
     private readonly clock: Clock,
+    private readonly productEvents: ProductEvents,
   ) {}
 
   /** Saves the text and files in the Inbox, with the hints the user gave, in one transaction. */
@@ -40,6 +47,12 @@ export class Captures {
         select: STORED_CAPTURE_SELECT,
       });
       await this.files.hold(transaction, access, capture.id, request.fileIds ?? []);
+      await this.suggestionRequests.ask(transaction, access.workspaceId, capture.id);
+      await this.productEvents.note(transaction, {
+        name: 'capture-added',
+        userId: access.userId,
+        detail: 'app' satisfies CaptureChannel,
+      });
       return this.shownOne(transaction, access, capture);
     });
   }
@@ -68,6 +81,20 @@ export class Captures {
     });
   }
 
+  /** Used by the decisions on a Capture's suggestions, which answer with the Capture as it now is. */
+  async shownIn(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    captureId: string,
+  ): Promise<Capture> {
+    const capture = await transaction.capture.findFirst({
+      where: { id: captureId, workspaceId: access.workspaceId, sortedAt: null },
+      select: STORED_CAPTURE_SELECT,
+    });
+    if (!capture) throw new CaptureNotFound('No such capture.');
+    return this.shownOne(transaction, access, capture);
+  }
+
   private async shownOne(
     transaction: DatabaseTransaction,
     access: WorkspaceAccess,
@@ -84,9 +111,14 @@ export class Captures {
     captures: readonly StoredCapture[],
   ): Promise<readonly Capture[]> {
     const hintIds = captures.flatMap(({ hintRecordId }) => hintRecordId ?? []);
-    const [hinted, files] = await Promise.all([
+    const [hinted, files, suggested] = await Promise.all([
       this.records.named(transaction, access.workspaceId, hintIds),
       this.files.heldBy(
+        transaction,
+        access.workspaceId,
+        captures.map(({ id }) => id),
+      ),
+      this.suggestions.of(
         transaction,
         access.workspaceId,
         captures.map(({ id }) => id),
@@ -97,6 +129,7 @@ export class Captures {
         capture,
         files.get(capture.id) ?? [],
         capture.hintRecordId === null ? undefined : hinted.get(capture.hintRecordId),
+        suggested.get(capture.id) ?? [],
       ),
     );
   }
