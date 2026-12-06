@@ -311,6 +311,7 @@
     "signOut": "Sign out",
     "nav": {
       "label": "Modules",
+      "areas": "Your areas",
       "settings": "Settings",
       "overview": "Overview",
       "calendar": "Calendar",

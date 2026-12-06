@@ -6,7 +6,7 @@ export function Card({ className, ...props }: ComponentProps<'section'>) {
     <section
       data-slot="card"
       className={cn(
-        'bg-card text-card-foreground flex flex-col gap-6 rounded-xl border py-6 shadow-sm',
+        'bg-card text-card-foreground border-outline flex flex-col gap-5 rounded-2xl border-2 py-6',
         className,
       )}
       {...props}
@@ -22,7 +22,7 @@ export function CardTitle({ className, ...props }: ComponentProps<'h1'>) {
   return (
     <h1
       data-slot="card-title"
-      className={cn('text-xl leading-none font-semibold', className)}
+      className={cn('text-xl leading-tight font-extrabold', className)}
       {...props}
     />
   );

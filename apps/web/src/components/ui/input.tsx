@@ -1,15 +1,7 @@
 import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
+import { FIELD_CLASS_NAME } from './field-styles';
 
 export function Input({ className, ...props }: ComponentProps<'input'>) {
-  return (
-    <input
-      className={cn(
-        'bg-background w-full rounded-md border px-3 py-2 text-base',
-        'aria-[invalid=true]:border-destructive',
-        className,
-      )}
-      {...props}
-    />
-  );
+  return <input className={cn(FIELD_CLASS_NAME, className)} {...props} />;
 }

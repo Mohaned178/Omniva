@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Overview, moderate and fancy</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+.nav a:hover{background:#EDE4D2}
+.lift{transition:transform .15s,box-shadow .15s}
+.lift:hover{transform:translateY(-2px);box-shadow:0 3px 0 #2B2620}
+.row:hover{background:#F8F2E6}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #FFB511;outline-offset:2px}
+.disp{font-family:'Bricolage Grotesque','Plus Jakarta Sans',system-ui,sans-serif}
+</style>
+</helmet>
+<div style="min-height:1240px;background-color:#F5EFE3;background-image:radial-gradient(rgba(43,38,32,.04) 1px,transparent 1.2px);background-size:6px 6px;color:#2B2620;font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:15px;line-height:1.5;display:flex;flex-wrap:wrap">
+
+  <aside style="flex:0 0 240px;box-sizing:border-box;background:#FBF7EE;border-right:2px solid #2B2620;padding:24px 14px;display:flex;flex-direction:column;gap:22px">
+    <span class="disp" style="display:flex;align-items:center;gap:10px;padding:0 8px;font-size:24px;font-weight:800;letter-spacing:-0.02em">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="14" cy="17" r="11" fill="#00838A" style="mix-blend-mode:multiply"/><circle cx="21" cy="17" r="11" fill="#FFB511" style="mix-blend-mode:multiply"/></svg>Omniva</span>
+    <nav class="nav" aria-label="Main" style="display:flex;flex-direction:column;gap:2px;font-size:14px;font-weight:700;color:#4E463C">
+      <a href="#" aria-current="page" style="display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;background:#2B2620;color:#FBF7EE">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</a>
+      <a href="#" style="display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h4l2 3h4l2-3h4"/><path d="M5 5h14l1 8v6H4v-6z"/></svg><span style="flex:1">Inbox</span><span style="background:#FFB511;color:#2B2620;font-size:12px;font-weight:800;padding:1px 8px;border-radius:999px">3</span></a>
+      <a href="#" style="display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</a>
+    </nav>
+    <nav class="nav" aria-label="Areas" style="display:flex;flex-direction:column;gap:2px;font-size:14px;font-weight:600;color:#4E463C">
+      <span style="padding:0 10px 6px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6B6155">Your areas</span>
+      <sc-for list="{{areas}}" as="a" hint-placeholder-count="6">
+        <a href="#" style="display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:12px"><span style="{{a.dot}}" aria-hidden="true"></span>{{a.name}}</a>
+      </sc-for>
+    </nav>
+    <nav class="nav" aria-label="Account" style="margin-top:auto;font-size:14px;font-weight:700;color:#4E463C">
+      <a href="#" style="display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px"><span style="width:30px;height:30px;border-radius:50%;background:#CDE9E8;color:#00585D;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center" aria-hidden="true">M</span>Settings</a>
+    </nav>
+  </aside>
+
+  <main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:36px 44px 72px;display:flex;flex-direction:column;gap:28px">
+
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px">
+      <div style="flex:1 1 320px">
+        <p style="margin:0 0 4px;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6B6155">Sunday · 29 November</p>
+        <h1 class="disp" style="margin:0;font-size:40px;font-weight:800;line-height:1.05;letter-spacing:-0.03em">Good morning.</h1>
+      </div>
+      <label style="flex:0 1 260px;display:flex;align-items:center;gap:10px;min-height:46px;padding:0 14px;background:#FFFDF8;border:2px solid #2B2620;border-radius:14px;color:#6B6155">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span style="position:absolute;left:-9999px">Search</span>
+        <input type="search" placeholder="Search" style="flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;color:#2B2620">
+      </label>
+      <button type="button" class="lift" style="display:flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;background:#00838A;color:#fff;border:2px solid #2B2620;border-radius:14px;font-weight:800">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add</button>
+    </div>
+
+    <section aria-labelledby="dec" style="position:relative;overflow:hidden;box-sizing:border-box;min-height:260px;background-color:#00838A;background-image:radial-gradient(rgba(255,255,255,.15) 1.3px,transparent 1.5px);background-size:9px 9px;color:#FFFFFF;border:2px solid #2B2620;border-radius:24px;padding:30px 32px;display:flex;flex-wrap:wrap;gap:24px;align-items:center">
+      <div style="position:relative;flex:1 1 380px;display:flex;flex-direction:column;gap:12px">
+        <span style="align-self:flex-start;background:#2B2620;color:#FFFDF8;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:5px 12px;border-radius:999px">Needs your decision · 3 days overdue</span>
+        <h2 id="dec" class="disp" style="margin:2px 0 0;font-size:32px;font-weight:800;line-height:1.08;letter-spacing:-0.02em">Gym membership: keep it or cancel it?</h2>
+        <p style="margin:0;max-width:460px">€39 a month, due to renew on Thu 26 Nov. Omniva won't decide this for you.</p>
+        <sc-if value="{{undecided}}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+            <button type="button" onClick="{{keep}}" class="lift" style="min-height:46px;padding:0 22px;background:#FFFDF8;color:#00585D;border:2px solid #2B2620;border-radius:14px;font-weight:800">Keep it</button>
+            <button type="button" onClick="{{cancel}}" class="lift" style="min-height:46px;padding:0 22px;background:#2B2620;color:#FFFDF8;border:2px solid #2B2620;border-radius:14px;font-weight:800">I cancelled it</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{decided}}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="margin-top:6px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:#FFFDF8;color:#2B2620;border:2px solid #2B2620;border-radius:14px;padding:10px 16px;font-weight:700">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B6B3A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+            <span style="flex:1">{{decisionText}}</span>
+            <button type="button" onClick="{{undo}}" style="background:transparent;border:0;color:#00585D;font-weight:800;text-decoration:underline;text-underline-offset:3px;padding:6px">Undo</button>
+          </div>
+        </sc-if>
+      </div>
+      <svg viewBox="0 0 280 200" style="position:relative;flex:0 1 280px;width:280px;height:auto" aria-hidden="true">
+        <circle cx="196" cy="70" r="52" fill="#FFB511" style="mix-blend-mode:multiply"/>
+        <circle cx="200" cy="66" r="52" fill="none" stroke="#2B2620" stroke-width="2" opacity=".4"/>
+        <rect x="60" y="80" width="118" height="100" rx="10" fill="#FF48B0" style="mix-blend-mode:multiply"/>
+        <rect x="64" y="76" width="118" height="100" rx="10" fill="none" stroke="#2B2620" stroke-width="2"/>
+        <path d="M84 116h70M84 136h50M84 156h60" stroke="#FFFDF8" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="178" cy="172" r="22" fill="#FFFDF8" stroke="#2B2620" stroke-width="2"/>
+        <path d="M168 172l7 7 13-14" fill="none" stroke="#00585D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </section>
+
+    <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px">
+      <section aria-labelledby="soon" style="grid-column:span 3;background:#FFFDF8;border:2px solid #2B2620;border-radius:24px;padding:22px 14px 12px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;padding:0 10px 12px">
+          <h2 id="soon" class="disp" style="margin:0;font-size:22px;font-weight:800;letter-spacing:-0.01em">Coming up</h2>
+          <a href="#" style="font-size:14px;font-weight:800;color:#00585D;text-decoration:underline;text-underline-offset:3px">Calendar</a>
+        </div>
+        <ol style="list-style:none;margin:0 10px 10px;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px">
+          <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+            <li style="{{d.cell}}"><span style="font-size:11px;font-weight:800;text-transform:uppercase;opacity:.8">{{d.dow}}</span><strong class="disp" style="font-size:19px;line-height:1">{{d.num}}</strong><span style="{{d.mark}}" aria-hidden="true"></span></li>
+          </sc-for>
+        </ol>
+        <sc-for list="{{items}}" as="it" hint-placeholder-count="4">
+          <a href="#" class="row" style="display:flex;align-items:center;gap:14px;padding:11px 10px;border-radius:16px">
+            <span style="{{it.icon}}" aria-hidden="true">{{it.letter}}</span>
+            <span style="flex:1;min-width:0"><strong style="font-weight:700">{{it.title}}</strong><br><span style="font-size:13px;color:#4E463C">{{it.sub}}</span></span>
+            <span style="{{it.pill}}">{{it.when}}</span>
+          </a>
+        </sc-for>
+      </section>
+
+      <section aria-labelledby="act" style="grid-column:span 2;background:#FFFDF8;border:2px solid #2B2620;border-radius:24px;padding:22px 22px">
+        <h2 id="act" class="disp" style="margin:0 0 12px;font-size:22px;font-weight:800;letter-spacing:-0.01em">What changed</h2>
+        <ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;font-size:14px">
+          <li style="display:flex;gap:12px;align-items:flex-start">
+            <span style="width:32px;height:32px;border-radius:50%;flex:none;background:#FFB511;border:2px solid #2B2620;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px" aria-hidden="true">O</span>
+            <span style="flex:1"><strong>Omniva</strong> moved the Netflix renewal to Wed 2 Dec.<br><span style="color:#4E463C;font-size:13px">27 Nov · automatic · </span><a href="#" style="font-weight:800;color:#00585D;text-decoration:underline;text-underline-offset:3px">Undo</a></span>
+          </li>
+          <li style="display:flex;gap:12px;align-items:flex-start">
+            <span style="width:32px;height:32px;border-radius:50%;flex:none;background:#CDE9E8;border:2px solid #2B2620;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px" aria-hidden="true">M</span>
+            <span style="flex:1"><strong>You</strong> updated Toyota Corolla.<br><span style="color:#4E463C;font-size:13px">Yesterday, 14:02</span></span>
+          </li>
+          <li style="display:flex;gap:12px;align-items:flex-start">
+            <span style="width:32px;height:32px;border-radius:50%;flex:none;background:#CDE9E8;border:2px solid #2B2620;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px" aria-hidden="true">M</span>
+            <span style="flex:1"><strong>You</strong> added Passport with a scan.<br><span style="color:#4E463C;font-size:13px">25 Nov, 18:41</span></span>
+          </li>
+        </ol>
+      </section>
+    </div>
+
+    <section aria-labelledby="areas-h" style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <h2 id="areas-h" class="disp" style="margin:0;font-size:22px;font-weight:800;letter-spacing:-0.01em">Your areas</h2>
+        <a href="#" style="font-size:14px;font-weight:800;color:#00585D;text-decoration:underline;text-underline-offset:3px">Rearrange</a>
+      </div>
+      <ul style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
+        <sc-for list="{{cards}}" as="c" hint-placeholder-count="6">
+          <li><a href="#" class="lift" style="{{c.card}}">
+            <span style="{{c.icon}}" aria-hidden="true">{{c.letter}}</span>
+            <span style="flex:1;min-width:0"><strong class="disp" style="font-size:18px;font-weight:800">{{c.name}}</strong><br><span style="font-size:13px;font-weight:600">{{c.count}} records · {{c.next}}</span></span>
+          </a></li>
+        </sc-for>
+      </ul>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1240}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { decision: null };
+  }
+  renderVals() {
+    const INK = {
+      teal:   { ink: '#00838A', tint: '#CDE9E8', deep: '#00585D' },
+      sun:    { ink: '#FFB511', tint: '#FFE9B0', deep: '#6B4A00' },
+      pink:   { ink: '#FF48B0', tint: '#FFD3EA', deep: '#A3135F' },
+      green:  { ink: '#00A95C', tint: '#C9EEDA', deep: '#0B6B3A' },
+      orange: { ink: '#FF6C2F', tint: '#FFDCCB', deep: '#9A3B0C' },
+      blue:   { ink: '#0078BF', tint: '#CFE3F3', deep: '#005A8F' },
+    };
+    const defs = [
+      ['Documents', 12, 'teal', 'D', 'next 9 Jan'],
+      ['Assets', 4, 'sun', 'A', 'next 5 Dec'],
+      ['Subscriptions', 7, 'pink', 'S', 'next 2 Dec'],
+      ['Finance', 3, 'green', 'F', 'next 10 Dec'],
+      ['Home', 2, 'orange', 'H', 'next 14 Jan'],
+      ['Travel', 1, 'blue', 'T', 'next 20 Dec'],
+    ];
+    const iconStyle = (k, size) => `flex:none;width:${size}px;height:${size}px;border-radius:${Math.round(size / 3.2)}px;background:${INK[k].ink};border:2px solid #2B2620;color:${k === 'sun' ? '#2B2620' : '#FFFFFF'};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:${Math.round(size / 2.6)}px`;
+    const areas = defs.map(([name, , k]) => ({ name, dot: `width:12px;height:12px;border-radius:4px;background:${INK[k].ink};border:1.5px solid #2B2620` }));
+    const cards = defs.map(([name, count, k, letter, next]) => ({
+      name, count, letter, next,
+      card: `display:flex;align-items:center;gap:14px;height:100%;box-sizing:border-box;padding:16px;border:2px solid #2B2620;border-radius:20px;color:${INK[k].deep};background-color:${INK[k].tint};background-image:radial-gradient(rgba(255,255,255,.5) 1px,transparent 1.2px);background-size:7px 7px`,
+      icon: iconStyle(k, 46),
+    }));
+
+    const dows = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const nums = [29, 30, 1, 2, 3, 4, 5];
+    const marks = { 3: 'pink', 6: 'sun' };
+    const days = nums.map((num, i) => ({
+      dow: dows[i], num,
+      cell: `display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0 12px;border-radius:14px;${i === 0 ? 'background:#2B2620;color:#FFFDF8' : (i === 6 ? 'background:#F1E8D6' : '')}`,
+      mark: marks[i] ? `width:11px;height:11px;transform:rotate(45deg);background:${INK[marks[i]].ink};border:2px solid #2B2620` : 'width:11px;height:11px',
+    }));
+
+    const pill = (soon) => `flex:none;font-size:13px;font-weight:800;padding:4px 12px;border-radius:999px;border:2px solid #2B2620;white-space:nowrap;${soon ? 'background:#FFE9B0;color:#6B4A00' : 'background:#EDE4D2;color:#4E463C'}`;
+    const items = [
+      ['Netflix renews', 'Subscriptions · €14 expected · Wed 2 Dec', 'In 3 days', true, 'pink', 'S'],
+      ['Car insurance renews', 'Assets · Toyota Corolla · Sat 5 Dec', 'In 6 days', true, 'sun', 'A'],
+      ['Council tax due', 'Finance · €142 expected · Thu 10 Dec', 'In 11 days', false, 'green', 'F'],
+    ].map(([title, sub, when, soon, k, letter]) => ({ title, sub, when, letter, pill: pill(soon), icon: iconStyle(k, 40) }));
+
+    const d = this.state.decision;
+    const texts = { kept: 'Marked as kept.', cancelled: 'Marked as cancelled.' };
+    return {
+      areas, cards, days, items,
+      undecided: d === null, decided: d !== null, decisionText: d ? texts[d] : '',
+      keep: () => this.setState({ decision: 'kept' }),
+      cancel: () => this.setState({ decision: 'cancelled' }),
+      undo: () => this.setState({ decision: null }),
+    };
+  }
+}
+</script>
+</body>
+</html>

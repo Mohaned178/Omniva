@@ -12,7 +12,7 @@ export function FocusedHeading({ children }: { readonly children: ReactNode }) {
     heading.current?.focus();
   }, []);
   return (
-    <h1 ref={heading} tabIndex={-1} className="text-3xl font-semibold outline-none">
+    <h1 ref={heading} tabIndex={-1} className="text-4xl font-extrabold outline-none sm:text-5xl">
       {children}
     </h1>
   );

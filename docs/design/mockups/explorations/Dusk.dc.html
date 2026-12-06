@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Overview, Dusk</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+.nav a:hover{background:#1E2733}
+.card:hover{border-color:#3A4A5E}
+a:focus-visible,button:focus-visible{outline:2px solid #7FD1AE;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height:1060px;background:#0F151C;color:#E8EDF2;font-family:'DM Sans',system-ui,sans-serif;font-size:15px;line-height:1.55;display:flex;flex-wrap:wrap">
+  <aside style="flex:0 0 76px;box-sizing:border-box;background:#0B1016;border-right:1px solid #1C2530;padding:20px 10px;display:flex;flex-direction:column;align-items:center;gap:8px">
+    <span style="font-family:'DM Serif Display',Georgia,serif;font-size:26px;color:#7FD1AE;margin-bottom:16px" aria-label="Omniva">O</span>
+    <nav class="nav" aria-label="Main" style="display:flex;flex-direction:column;gap:4px;width:100%;font-size:11px;font-weight:500;color:#9AA7B6;text-align:center">
+      <a href="#" style="padding:10px 2px;border-radius:10px;background:#1B2A28;color:#7FD1AE;font-weight:600">Overview</a>
+      <a href="#" style="padding:10px 2px;border-radius:10px">Calendar</a>
+      <a href="#" style="padding:10px 2px;border-radius:10px">Areas</a>
+      <a href="#" style="padding:10px 2px;border-radius:10px">Settings</a>
+    </nav>
+  </aside>
+
+  <main style="flex:999 1 560px;min-width:0;padding:52px 56px 72px;display:flex;flex-direction:column;gap:48px;max-width:1040px">
+    <div>
+      <p style="margin:0 0 8px;color:#9AA7B6;font-size:14px">Sunday evening · 29 November</p>
+      <h1 style="margin:0;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:44px;line-height:1.1;letter-spacing:-0.01em">Good evening. Three things to look at.</h1>
+    </div>
+
+    <section aria-labelledby="att" style="display:flex;flex-direction:column;gap:14px">
+      <h2 id="att" style="margin:0;font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#9AA7B6">Needs attention</h2>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <a href="#" class="card" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:18px 22px;background:#161E28;border:1px solid #243040;border-radius:14px">
+          <span style="flex:1 1 260px"><strong style="font-weight:600">Car insurance renews</strong><br><span style="color:#9AA7B6;font-size:14px">Toyota Corolla · Sat 5 Dec</span></span>
+          <span style="color:#F2C27A;font-size:13px;font-weight:600;border:1px solid #5A4720;background:#2A2214;padding:4px 12px;border-radius:999px">In 6 days</span></a>
+        <a href="#" class="card" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:18px 22px;background:#161E28;border:1px solid #243040;border-radius:14px">
+          <span style="flex:1 1 260px"><strong style="font-weight:600">Passport expires</strong><br><span style="color:#9AA7B6;font-size:14px">Documents &amp; Files · Sat 9 Jan</span></span>
+          <span style="color:#C3CDD8;font-size:13px;font-weight:600;border:1px solid #2F3C4D;padding:4px 12px;border-radius:999px">In 41 days</span></a>
+        <a href="#" class="card" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:18px 22px;background:#161E28;border:1px solid #243040;border-radius:14px">
+          <span style="flex:1 1 260px"><strong style="font-weight:600">Cancel or keep gym membership</strong><br><span style="color:#9AA7B6;font-size:14px">Task · was due Thu 26 Nov</span></span>
+          <span style="color:#FF9C92;font-size:13px;font-weight:600;border:1px solid #5E2A26;background:#2B1715;padding:4px 12px;border-radius:999px">3 days overdue</span></a>
+      </div>
+    </section>
+
+    <section aria-labelledby="areas" style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <h2 id="areas" style="margin:0;font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#9AA7B6">Your areas</h2>
+        <a href="#" style="font-size:14px;color:#7FD1AE;font-weight:500">Rearrange</a>
+      </div>
+      <ul style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
+        <li><a href="#" class="card" style="display:flex;flex-direction:column;gap:6px;height:100%;box-sizing:border-box;padding:20px;background:#161E28;border:1px solid #243040;border-radius:14px">
+          <strong style="font-weight:600">Assets &amp; Possessions</strong><span style="color:#9AA7B6;font-size:14px">4 records</span>
+          <span style="margin-top:10px;font-size:14px;color:#C3CDD8">Insurance renewal · 5 Dec</span></a></li>
+        <li><a href="#" class="card" style="display:flex;flex-direction:column;gap:6px;height:100%;box-sizing:border-box;padding:20px;background:#161E28;border:1px solid #243040;border-radius:14px">
+          <strong style="font-weight:600">Subscriptions</strong><span style="color:#9AA7B6;font-size:14px">7 records</span>
+          <span style="margin-top:10px;font-size:14px;color:#C3CDD8">Netflix renewal · 2 Dec</span></a></li>
+        <li><a href="#" class="card" style="display:flex;flex-direction:column;gap:6px;height:100%;box-sizing:border-box;padding:20px;background:#161E28;border:1px solid #243040;border-radius:14px">
+          <strong style="font-weight:600">Documents &amp; Files</strong><span style="color:#9AA7B6;font-size:14px">12 records</span>
+          <span style="margin-top:10px;font-size:14px;color:#C3CDD8">Passport expiry · 9 Jan</span></a></li>
+        <li><a href="#" class="card" style="display:flex;flex-direction:column;gap:6px;height:100%;box-sizing:border-box;padding:20px;background:#161E28;border:1px solid #243040;border-radius:14px">
+          <strong style="font-weight:600">Finance &amp; Wealth</strong><span style="color:#9AA7B6;font-size:14px">3 records</span>
+          <span style="margin-top:10px;font-size:14px;color:#9AA7B6">Nothing coming up</span></a></li>
+        <li><a href="#" class="card" style="display:flex;flex-direction:column;gap:6px;height:100%;box-sizing:border-box;padding:20px;background:#161E28;border:1px solid #243040;border-radius:14px">
+          <strong style="font-weight:600">Home Management</strong><span style="color:#9AA7B6;font-size:14px">2 records</span>
+          <span style="margin-top:10px;font-size:14px;color:#C3CDD8">Boiler service · 14 Jan</span></a></li>
+        <li><a href="#" class="card" style="display:flex;flex-direction:column;gap:6px;height:100%;box-sizing:border-box;padding:20px;background:#161E28;border:1px solid #243040;border-radius:14px">
+          <strong style="font-weight:600">Travel</strong><span style="color:#9AA7B6;font-size:14px">1 record</span>
+          <span style="margin-top:10px;font-size:14px;color:#C3CDD8">Flight to Lisbon · 20 Dec</span></a></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="rec" style="display:flex;flex-direction:column;gap:10px">
+      <h2 id="rec" style="margin:0;font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#9AA7B6">Recent changes</h2>
+      <ul style="list-style:none;margin:0;padding:0">
+        <li style="display:flex;flex-wrap:wrap;gap:4px 16px;padding:14px 0;border-bottom:1px solid #1C2530"><span style="flex:1 1 300px"><a href="#" style="font-weight:600">Toyota Corolla</a> updated by you</span><span style="color:#9AA7B6;font-size:14px">28 Nov, 14:02</span></li>
+        <li style="display:flex;flex-wrap:wrap;gap:4px 16px;padding:14px 0;border-bottom:1px solid #1C2530"><span style="flex:1 1 300px"><a href="#" style="font-weight:600">Netflix</a> renewal date moved by Omniva · <a href="#" style="color:#7FD1AE">Undo</a></span><span style="color:#9AA7B6;font-size:14px">27 Nov, 09:00</span></li>
+        <li style="display:flex;flex-wrap:wrap;gap:4px 16px;padding:14px 0"><span style="flex:1 1 300px"><a href="#" style="font-weight:600">Passport</a> created</span><span style="color:#9AA7B6;font-size:14px">25 Nov, 18:41</span></li>
+      </ul>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1060}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
