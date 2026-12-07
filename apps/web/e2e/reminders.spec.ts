@@ -64,6 +64,9 @@ test.describe('Reminders', () => {
       await page.reload();
       await expect(runabout.getByText('Reminder sent by email')).toBeVisible({ timeout: 1000 });
       await expect(tourer.getByText('Reminder', { exact: true })).toBeVisible({ timeout: 1000 });
+      await expect(
+        runabout.locator('[data-slot="status-pill"] svg[aria-hidden="true"]'),
+      ).toHaveCount(1, { timeout: 1000 });
     }).toPass({ timeout: REMINDER_TIMEOUT_MS });
     await expectNoAccessibilityViolations(page);
 

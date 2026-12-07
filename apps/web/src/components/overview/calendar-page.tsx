@@ -3,12 +3,13 @@
 import { addCalendarDays, addCalendarMonths, isoDayOf } from '@omniva/domain-rules';
 import type { CalendarEntry, LifeModule } from '@omniva/schemas';
 import { useFormatter, useTranslations } from 'next-intl';
+import { Circle, Diamond } from 'lucide-react';
 import Link from 'next/link';
 import { useId, useState } from 'react';
 import { QueryStatus } from '@/components/records/query-status';
 import { useTypes } from '@/components/records/record-queries';
 import { useTypeWording } from '@/components/records/use-type-wording';
-import { Badge } from '@/components/ui/badge';
+import { StatusPill } from '@/components/ui/status-pill';
 import { Button } from '@/components/ui/button';
 import { APP_MODULES } from '@/lib/modules';
 import { recordPath } from '@/lib/routes';
@@ -186,7 +187,9 @@ function Entry({ entry }: { readonly entry: CalendarEntry }) {
           : 'border-s-muted-foreground border-dashed'
       }`}
     >
-      <Badge variant={isEvent ? 'success' : 'outline'}>{t(isEvent ? 'event' : 'keyDate')}</Badge>
+      <StatusPill tone="neutral" icon={isEvent ? Circle : Diamond} iconFill={isEvent}>
+        {t(isEvent ? 'event' : 'keyDate')}
+      </StatusPill>
       <Link href={recordPath(entry.recordId)} className="font-medium underline">
         {entry.recordTitle}
       </Link>

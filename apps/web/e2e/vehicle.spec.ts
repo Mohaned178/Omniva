@@ -46,6 +46,9 @@ test.describe('a vehicle in Assets & Possessions', () => {
 
     await page.getByRole('button', { name: 'Archive' }).click();
     await expect(page.getByText('Archived', { exact: true })).toBeVisible();
+    // The pill's icon backs up its word and stays out of the accessibility tree.
+    const archivedPill = page.locator('[data-slot="status-pill"]', { hasText: 'Archived' });
+    await expect(archivedPill.locator('svg[aria-hidden="true"]')).toHaveCount(1);
     await expect(historyOf(page)).toHaveText([/Created/, /Edited/, /Archived by you/]);
     await expectNoAccessibilityViolations(page);
 

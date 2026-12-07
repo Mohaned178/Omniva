@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { type SyntheticEvent, useState } from 'react';
 import { useTypeWording } from '@/components/records/use-type-wording';
-import { Badge } from '@/components/ui/badge';
+import { LifecyclePill } from '@/components/ui/lifecycle-pill';
 import { Button } from '@/components/ui/button';
 import { FocusedHeading } from '@/components/ui/focused-heading';
 import { FormField } from '@/components/ui/form-field';
@@ -216,7 +216,7 @@ function Hit({ hit }: { readonly hit: SearchHit }) {
           {hit.title}
         </Link>
         <span className="text-muted-foreground text-sm">{wording.typeName(hit.typeKey)}</span>
-        {hit.isArchived ? <Badge>{t('archived')}</Badge> : null}
+        {hit.isArchived ? <LifecyclePill state="archived">{t('archived')}</LifecyclePill> : null}
       </p>
       {hit.tags.length > 0 ? (
         <p className="text-muted-foreground text-sm">{hit.tags.join(', ')}</p>
