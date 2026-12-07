@@ -41,7 +41,12 @@ export function comingUpRows(
     // A renewal is one occurrence; an ended or expired record is asked about as a whole.
     (decision.kind !== 'renewal' || item.date === decision.date);
 
-  const keyDates = upcoming.filter((item) => !isTheDecision(item));
+  // A Task's due date is a Key date too; once it is overdue the Task has its own line.
+  const isOverdueTask = (item: { recordId: string; fieldKey: string }): boolean =>
+    overdueTasks.some(
+      ({ recordId, fieldKey }) => recordId === item.recordId && fieldKey === item.fieldKey,
+    );
+  const keyDates = upcoming.filter((item) => !isTheDecision(item) && !isOverdueTask(item));
   const isOnTheList = (item: { recordId: string; fieldKey: string; date: string }): boolean =>
     keyDates.some(
       ({ recordId, fieldKey, date }) =>
@@ -49,36 +54,30 @@ export function comingUpRows(
     );
 
   return [
-    ...keyDates.map(
-      (item): ComingUpRow => ({
+    ...keyDates.map((item): ComingUpRow => ({
+      ...item,
+      key: `key-date-${item.recordId}-${item.fieldKey}-${item.date}`,
+      kind: 'keyDate',
+    })),
+    ...overdueTasks.map((item): ComingUpRow => ({
+      ...item,
+      key: `task-${item.recordId}-${item.fieldKey}`,
+      kind: 'task',
+      daysUntil: -item.daysOverdue,
+      precision: 'exact',
+      amount: null,
+      remindedVia: null,
+    })),
+    ...expiring
+      .filter((item) => !isTheDecision(item) && !isOnTheList(item))
+      .map((item): ComingUpRow => ({
         ...item,
-        key: `key-date-${item.recordId}-${item.fieldKey}-${item.date}`,
-        kind: 'keyDate',
-      }),
-    ),
-    ...overdueTasks.map(
-      (item): ComingUpRow => ({
-        ...item,
-        key: `task-${item.recordId}-${item.fieldKey}`,
-        kind: 'task',
-        daysUntil: -item.daysOverdue,
+        key: `expiring-${item.recordId}-${item.fieldKey}`,
+        kind: 'expiring',
         precision: 'exact',
         amount: null,
         remindedVia: null,
-      }),
-    ),
-    ...expiring
-      .filter((item) => !isTheDecision(item) && !isOnTheList(item))
-      .map(
-        (item): ComingUpRow => ({
-          ...item,
-          key: `expiring-${item.recordId}-${item.fieldKey}`,
-          kind: 'expiring',
-          precision: 'exact',
-          amount: null,
-          remindedVia: null,
-        }),
-      ),
+      })),
   ].sort(
     (a, b) =>
       a.date.localeCompare(b.date) ||

@@ -17,13 +17,13 @@ export function OverviewPage() {
   return (
     <div className="space-y-4 md:space-y-7">
       <OverviewHeader />
-      <div className="grid items-start gap-4 md:gap-6 xl:grid-cols-[minmax(0,672fr)_minmax(0,400fr)]">
-        <div className="grid min-w-0 gap-4 md:gap-6">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 md:gap-6 xl:grid-cols-[minmax(0,672fr)_minmax(0,400fr)]">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
           <DecisionSlot />
           <ComingUp />
           <RecentChanges />
         </div>
-        <div className="grid min-w-0 gap-4 md:gap-6">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
           <NextDays />
           <AreaCards />
         </div>

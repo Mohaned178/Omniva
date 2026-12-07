@@ -56,7 +56,7 @@ export function ComingUpRowItem({
   const titleId = useId();
 
   return (
-    <li className="grid gap-0.5">
+    <li className="grid grid-cols-[minmax(0,1fr)] gap-0.5">
       <RecordRow
         href={recordPath(row.recordId)}
         module={row.module}
@@ -106,7 +106,9 @@ function SecondLine({
   }
   if (row.remindedVia !== null) {
     parts.push(
-      <span>{row.remindedVia === 'email' ? reminders('remindedByEmail') : reminders('reminded')}</span>,
+      <span>
+        {row.remindedVia === 'email' ? reminders('remindedByEmail') : reminders('reminded')}
+      </span>,
     );
   }
   return (
@@ -132,7 +134,13 @@ function RowActions({ row, titleId }: { readonly row: ComingUpRow; readonly titl
   return null;
 }
 
-function ReminderActions({ row, titleId }: { readonly row: ComingUpRow; readonly titleId: string }) {
+function ReminderActions({
+  row,
+  titleId,
+}: {
+  readonly row: ComingUpRow;
+  readonly titleId: string;
+}) {
   const t = useTranslations('keyDates.attention');
   const action = useReminderAction(row);
   return (

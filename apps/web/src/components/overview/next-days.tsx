@@ -89,7 +89,10 @@ export function NextDays() {
       icon={Calendar}
       className="gap-3.5"
       action={
-        <Link href={CALENDAR_PATH} className="text-primary-text font-bold underline underline-offset-2">
+        <Link
+          href={CALENDAR_PATH}
+          className="text-primary-text font-bold underline underline-offset-2"
+        >
           {t('openCalendar')}
         </Link>
       }
@@ -109,7 +112,7 @@ export function NextDays() {
           {listed.length === 0 ? (
             <p className="text-muted-foreground">{t('empty')}</p>
           ) : (
-            <ul className="grid gap-3.5">
+            <ul className="grid grid-cols-[minmax(0,1fr)] gap-3.5">
               {listed.map((entry) => (
                 <li key={`${entry.recordId}-${entry.fieldKey}-${entry.date}`}>
                   <Link

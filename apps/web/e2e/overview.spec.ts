@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
 import { openAppLink } from './support/app-nav';
+import { comingUp, expectOnOverview } from './support/overview';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -31,7 +32,7 @@ test.describe('Overview and calendar', () => {
     page,
   }) => {
     await signUpAndEnterApp(page);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Overview');
+    await expectOnOverview(page);
     await expect(page.getByText('Add your first record')).toBeVisible();
 
     await addRecord(
@@ -52,15 +53,19 @@ test.describe('Overview and calendar', () => {
     );
     await page.getByRole('link', { name: 'Overview' }).click();
 
-    await expect(page.getByRole('heading', { name: 'Needs your attention' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Overdue tasks' })).toBeVisible();
-    await expect(page.getByText('5 days overdue')).toBeVisible();
+    // The greeting counts what needs them, and Coming up lists it with a status in words.
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('one task overdue.');
+    const task = comingUp(page).getByRole('listitem').filter({ hasText: 'File the return' });
+    await expect(task.getByText('Overdue', { exact: true })).toBeVisible();
+    await expect(task).toContainText('5 days ago');
+    const car = comingUp(page).getByRole('listitem').filter({ hasText: 'Family car' });
+    await expect(car.getByText('Later', { exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Your areas' })).toBeVisible();
     await expect(
       page.getByRole('heading', { level: 3, name: 'Assets & Possessions' }),
     ).toBeVisible();
     await expect(page.getByRole('heading', { level: 3, name: 'Productivity' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Recent changes' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'What changed' })).toBeVisible();
     await expect(page.getByText('added').first()).toBeVisible();
     await expectNoAccessibilityViolations(page);
 

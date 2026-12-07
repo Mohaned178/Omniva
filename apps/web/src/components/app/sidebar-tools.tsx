@@ -131,7 +131,12 @@ export function SidebarSearch() {
   }, []);
 
   return (
-    <SearchBox where="sidebar" label={t('search')} placeholder={t('search')} hint={t('searchHint')} />
+    <SearchBox
+      where="sidebar"
+      label={t('search')}
+      placeholder={t('search')}
+      hint={t('searchHint')}
+    />
   );
 }
 

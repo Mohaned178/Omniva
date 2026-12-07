@@ -108,7 +108,12 @@ function DecisionConfirmationCard({
             {t('undo')}
           </Button>
         )}
-        <Button variant="outline" disabled={isUndoing} className="max-md:flex-1" onClick={onDismiss}>
+        <Button
+          variant="outline"
+          disabled={isUndoing}
+          className="max-md:flex-1"
+          onClick={onDismiss}
+        >
           {t('okay')}
         </Button>
       </div>

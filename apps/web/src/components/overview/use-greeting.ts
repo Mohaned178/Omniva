@@ -1,8 +1,8 @@
 import type { Overview } from '@omniva/schemas';
 import { useFormatter, useTranslations } from 'next-intl';
 
-/** The summary counts a day: from the decision, the renewals ahead, and Tasks overdue. */
-const RENEWALS_WITHIN_DAYS = 14;
+/** The summary counts the decision, the dates inside this many days, and Tasks overdue. */
+const DATES_WITHIN_DAYS = 14;
 /** Nothing "needs you this week" when no date falls inside this many days. */
 const THIS_WEEK_DAYS = 7;
 
@@ -19,7 +19,7 @@ export function partOfDayAt(hour: number): PartOfDay {
   return 'evening';
 }
 
-type SummaryKind = 'decisions' | 'renewals' | 'overdue';
+type SummaryKind = 'decisions' | 'dates' | 'overdue';
 
 interface SummaryPart {
   readonly kind: SummaryKind;
@@ -28,24 +28,22 @@ interface SummaryPart {
 
 /**
  * What the greeting counts, from real data and in the order of its summary: the decision the
- * card asks about (none or one), the renewals and other dates in the next fortnight (the
+ * card asks about (none or one), the dates (renewals among them) in the next fortnight (the
  * decision's own date is not counted twice), and Tasks overdue. When there is no decision, no
  * date inside the week and no overdue Task, it counts nothing: the week is quiet.
  */
 export function summaryPartsOf({ decision, attention }: Overview): readonly SummaryPart[] {
   const isTheDecision = (item: { recordId: string; fieldKey: string }): boolean =>
     decision !== null && item.recordId === decision.recordId && item.fieldKey === decision.fieldKey;
-  const ahead = attention.upcoming.filter(
-    (item) => item.daysUntil >= 0 && !isTheDecision(item),
-  );
+  const ahead = attention.upcoming.filter((item) => item.daysUntil >= 0 && !isTheDecision(item));
   const overdue = attention.overdueTasks.length;
   const hasSomethingThisWeek = ahead.some(({ daysUntil }) => daysUntil <= THIS_WEEK_DAYS);
   if (decision === null && overdue === 0 && !hasSomethingThisWeek) return [];
   return [
     { kind: 'decisions' as const, count: decision === null ? 0 : 1 },
     {
-      kind: 'renewals' as const,
-      count: ahead.filter(({ daysUntil }) => daysUntil <= RENEWALS_WITHIN_DAYS).length,
+      kind: 'dates' as const,
+      count: ahead.filter(({ daysUntil }) => daysUntil <= DATES_WITHIN_DAYS).length,
     },
     { kind: 'overdue' as const, count: overdue },
   ].filter(({ count }) => count > 0);
@@ -53,7 +51,7 @@ export function summaryPartsOf({ decision, attention }: Overview): readonly Summ
 
 /**
  * The Overview's greeting: "Good morning." by the hour in the workspace's time zone, then a
- * summary of what needs the user, its first words as the accent ("One decision, two renewals.").
+ * summary of what needs the user, its first words as the accent ("One decision, two dates coming up.").
  * `lead` is the accent and `rest` what follows it, ending in a full stop. Until the Overview has
  * loaded there is only the greeting; a quiet week says "Nothing needs you this week."
  */
@@ -63,9 +61,7 @@ export function useGreeting(
 ): { greeting: string; lead?: string; rest?: string } {
   const t = useTranslations('overview');
   const format = useFormatter();
-  const hour = Number(
-    format.dateTime(now, { hour: 'numeric', hourCycle: 'h23', timeZone }),
-  );
+  const hour = Number(format.dateTime(now, { hour: 'numeric', hourCycle: 'h23', timeZone }));
   const greeting = t(`greeting.${partOfDayAt(hour)}`);
   if (overview === undefined) return { greeting };
 
@@ -76,7 +72,8 @@ export function useGreeting(
     greeting,
     lead: t(`summary.lead.${first.kind}`, { count: first.count }),
     rest:
-      others.map(({ kind, count }) => t('summary.then', { text: t(`summary.rest.${kind}`, { count }) })).join('') +
-      t('summary.end'),
+      others
+        .map(({ kind, count }) => t('summary.then', { text: t(`summary.rest.${kind}`, { count }) }))
+        .join('') + t('summary.end'),
   };
 }

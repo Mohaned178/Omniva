@@ -39,7 +39,7 @@ export function expectedAmountsOf(
   for (const { id, typeKey, fields } of obligations) {
     const type = types.find(typeKey);
     const field = type?.cycleCost && moneyFieldOf(type, type.cycleCost.amountField);
-    if (field === undefined || field === null) continue;
+    if (field === undefined) continue;
     const minorUnits = fields[field.amountField];
     const currency = fields[field.currencyField];
     if (typeof minorUnits === 'number' && typeof currency === 'string') {

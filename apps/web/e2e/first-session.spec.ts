@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndVerify } from './support/session';
 import { openAppLink } from './support/app-nav';
+import { expectOnOverview } from './support/overview';
 
 const MILLISECONDS_PER_DAY = 86_400_000;
 
@@ -102,7 +103,7 @@ test.describe('first session', () => {
 
     // The Overview shows real dates, and only the areas that were used.
     await expect(page).toHaveURL(/\/app$/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Overview');
+    await expectOnOverview(page);
     const areas = page.getByRole('region', { name: 'Your areas' });
     await expect(areas.getByRole('heading', { name: 'Assets & Possessions' })).toBeVisible();
     await expect(areas.getByRole('heading', { name: 'Subscriptions & Services' })).toBeVisible();
@@ -179,7 +180,7 @@ test.describe('first session', () => {
       expect(connected).toBeDefined();
 
       await page.getByRole('link', { name: 'Go to my Overview' }).click();
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Overview');
+      await expectOnOverview(page);
       await expectNoAccessibilityViolations(page);
       await openAppLink(page, 'Recurring', { exact: true });
       await page
@@ -216,7 +217,7 @@ test.describe('first session', () => {
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Add a document?');
       await page.getByRole('link', { name: 'Go to my Overview' }).click();
 
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Overview');
+      await expectOnOverview(page);
       await expect(
         page.getByText('Add your first record and its area will appear here.'),
       ).toBeVisible();

@@ -1045,13 +1045,13 @@
     "summary": {
       "lead": {
         "decisions": "{count, plural, one {One decision} =2 {Two decisions} =3 {Three decisions} other {# decisions}}",
-        "renewals": "{count, plural, one {One renewal} =2 {Two renewals} =3 {Three renewals} other {# renewals}}",
-        "overdue": "{count, plural, one {One task overdue} =2 {Two tasks overdue} =3 {Three tasks overdue} other {# tasks overdue}}"
+        "overdue": "{count, plural, one {One task overdue} =2 {Two tasks overdue} =3 {Three tasks overdue} other {# tasks overdue}}",
+        "dates": "{count, plural, one {One date coming up} =2 {Two dates coming up} =3 {Three dates coming up} other {# dates coming up}}"
       },
       "rest": {
         "decisions": "{count, plural, one {one decision} =2 {two decisions} =3 {three decisions} other {# decisions}}",
-        "renewals": "{count, plural, one {one renewal} =2 {two renewals} =3 {three renewals} other {# renewals}}",
-        "overdue": "{count, plural, one {one task overdue} =2 {two tasks overdue} =3 {three tasks overdue} other {# tasks overdue}}"
+        "overdue": "{count, plural, one {one task overdue} =2 {two tasks overdue} =3 {three tasks overdue} other {# tasks overdue}}",
+        "dates": "{count, plural, one {one date coming up} =2 {two dates coming up} =3 {three dates coming up} other {# dates coming up}}"
       },
       "then": ", {text}",
       "end": ".",

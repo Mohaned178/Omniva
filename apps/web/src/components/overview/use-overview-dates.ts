@@ -73,6 +73,11 @@ export function useOverviewDates(today: CalendarDate) {
     },
     /** "10:30", the start of a timed Event in the zone it keeps. */
     time: (instant: string, timeZone: string): string =>
-      format.dateTime(new Date(instant), { hour: '2-digit', minute: '2-digit', hour12: false, timeZone }),
+      format.dateTime(new Date(instant), {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+        timeZone,
+      }),
   };
 }

@@ -21,7 +21,10 @@ export function RecentChanges() {
       title={t('heading')}
       icon={History}
       action={
-        <Link href={ACTIVITY_PATH} className="text-primary-text font-bold underline underline-offset-2">
+        <Link
+          href={ACTIVITY_PATH}
+          className="text-primary-text font-bold underline underline-offset-2"
+        >
           {t('seeAll')}
         </Link>
       }

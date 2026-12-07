@@ -56,14 +56,14 @@ export function RecordRow({
       href={href}
       data-slot="record-row"
       className={cn(
-        'bg-card border-outline shadow-row lift flex items-center gap-x-3.5 gap-y-2 rounded-[14px] border-2 px-4 py-3 md:flex-nowrap',
+        'bg-card border-outline shadow-row lift flex items-center gap-x-3.5 gap-y-2 rounded-[14px] border-2 px-4 py-2 md:flex-nowrap',
         !isCompact && 'flex-wrap',
         className,
       )}
     >
       <AreaTile module={module} letter={letter} className="size-10 text-lg" />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span id={titleId} className="text-body truncate font-bold">
+        <span id={titleId} className="text-body truncate font-bold leading-[1.27]">
           {title}
         </span>
         {secondLine === undefined ? null : (
@@ -86,10 +86,7 @@ export function RecordRow({
           )}
           {when === undefined ? null : (
             <span
-              className={cn(
-                'text-secondary text-muted-foreground',
-                isCompact && 'max-md:sr-only',
-              )}
+              className={cn('text-secondary text-muted-foreground', isCompact && 'max-md:sr-only')}
             >
               {when}
               {exactDate === undefined ? null : <span className="sr-only"> ({exactDate})</span>}

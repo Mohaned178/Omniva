@@ -37,7 +37,7 @@ export function ComingUp() {
           <p className="text-secondary text-muted-foreground max-md:sr-only">{t('intro')}</p>
           {rows.length === 0 ? <p className="text-muted-foreground">{t('empty')}</p> : null}
           {rows.length > 0 ? (
-            <ul className="grid gap-3">
+            <ul className="grid grid-cols-[minmax(0,1fr)] gap-3">
               {rows.map((row) => (
                 <ComingUpRowItem key={row.key} row={row} workspaceToday={workspaceToday} />
               ))}

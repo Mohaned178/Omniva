@@ -39,7 +39,7 @@ describe('renewalDecisionWindowDays', () => {
 
 describe('chooseDecision', () => {
   it('is nothing when nothing needs the user to decide', () => {
-    expect(chooseDecision([], today)).toBeUndefined();
+    expect(chooseDecision<DecisionCandidate>([], today)).toBeUndefined();
   });
 
   it('asks about a renewal inside its window, and not one that is further off', () => {

@@ -44,7 +44,7 @@ test.describe('Reminders', () => {
     await expectNoAccessibilityViolations(page);
   });
 
-  test('a user sees a reminder on their attention list, marks one handled and snoozes another', async ({
+  test('a user sees a reminder under Coming up, marks one handled and snoozes another', async ({
     page,
   }) => {
     await signUpAndEnterApp(page);
@@ -58,7 +58,7 @@ test.describe('Reminders', () => {
     await addVehicle(page, 'Tourer', dayFromToday(20));
 
     await page.goto('/app');
-    const attention = page.getByRole('region', { name: 'Needs your attention' });
+    const attention = page.getByRole('region', { name: 'Coming up' });
     const runabout = attention.getByRole('listitem').filter({ hasText: 'Runabout' });
     const tourer = attention.getByRole('listitem').filter({ hasText: 'Tourer' });
     await expect(async () => {
@@ -75,6 +75,6 @@ test.describe('Reminders', () => {
     await expect(runabout).toBeHidden();
     await tourer.getByRole('button', { name: 'Snooze for a week' }).click();
     await expect(tourer).toBeHidden();
-    await expect(page.getByText('Nothing needs your attention right now.')).toBeVisible();
+    await expect(page.getByText('Nothing is coming up.')).toBeVisible();
   });
 });

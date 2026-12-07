@@ -56,7 +56,7 @@ function AreaCardList({ areas }: { readonly areas: readonly AreaCard[] }) {
   return (
     <>
       {arrange.isError ? <p role="alert">{t('failed')}</p> : null}
-      <ul className="grid gap-3">
+      <ul className="grid grid-cols-[minmax(0,1fr)] gap-3">
         {showing.map((area, index) => (
           <AreaCardView
             key={area.module}

@@ -24,7 +24,10 @@ export function OverviewHeader() {
   const greeting = useGreeting(overview.data, { now, timeZone });
 
   return (
-    <header data-slot="page-header" className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+    <header
+      data-slot="page-header"
+      className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4"
+    >
       <div className="grid min-w-0 flex-1 gap-2">
         <p className="text-primary-text text-eyebrow font-extrabold uppercase">
           {dates.dateLine(now, timeZone)}
