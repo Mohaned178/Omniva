@@ -27,7 +27,7 @@ Effort high · plan §4 "Overview" · Figma: [Overview](https://www.figma.com/de
 
 - [ ] Your areas with 12-week strips and Rearrange by buttons (no dragging)
 - [ ] What changed with Undo; quiet-week empty state ("Nothing needs you this week.")
-- [ ] This month card and the L8 Inbox nudge, only if D09 placed them in the spec
+- [ ] The L8 Inbox nudge (story 146); the This month card was declined by the owner on 7 Dec and is not built
 
 ### D12 Sign in, sign up, verify email
 Effort medium · plan §4 "Sign in, sign up and verify email" · Figma: [Sign in](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=2-2), [Sign up](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=2-37), [Check your email](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=21-21), [Second step](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=21-150) · specs it touches: sign-up
@@ -38,9 +38,8 @@ Effort medium · plan §4 "Sign in, sign up and verify email" · Figma: [Sign in
 ### D13 Calendar
 Effort high · plan §4 "Calendar", as cut back by the owner on 6 Dec · Figma: [Calendar](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=9-297), [Phone calendar list](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=29-1580) · specs it touches: overview (calendar part)
 
-- [ ] Month grid, selected-day panel, one-line legend, two dropdown filters (areas; events and key dates)
-- [ ] Month / Week / List switcher only for views D09 placed in the spec
-- [ ] Trips shown as one bar across their days, if D09 placed it in the spec
+- [ ] Month grid, selected-day panel, one-line legend, two dropdown filters (areas; events and key dates, story 126)
+- [ ] Month view only: Week and List views and the trip bar were declined by the owner on 7 Dec (D09), so no switcher and no trip bar
 
 ### D14 Area list and Archived
 Effort medium · plan §4 "Area list" · Figma: [Area: Subscriptions](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=10-643) · specs it touches: type-packs, documents, assets, vehicle

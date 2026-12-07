@@ -19,7 +19,6 @@ Effort medium · plan §7 Q7 · Figma: [Search](https://www.figma.com/design/HIF
 Work in the existing Figma file through the Figma MCP (`/figma-use` first). The starter plan caps the file at three pages: add frames to the existing pages.
 
 - [ ] Trip page designed in Figma
-- [ ] Desktop Week and List calendar views designed, if D09 placed them in the spec and the owner picked them
 - [ ] Phone versions of the remaining app screens designed
 
 ## Review G
@@ -32,7 +31,6 @@ The owner picks from the Figma frames.
 Effort high · plan §4 "New screens from upcoming tickets" · Figma: the frames picked in review G · specs it touches: search, trip, import, first-session (whichever exist in `apps/web/e2e/`)
 
 - [ ] Search results, Trip, Import and the first session match their picked frames on desktop and phone
-- [ ] Desktop Week and List calendar views, if D09 placed them in the spec and the owner picked them
 - [ ] Nothing these pages did before is lost
 
 ## Milestone done

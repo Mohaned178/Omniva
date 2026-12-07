@@ -49,7 +49,7 @@ Effort high · plan §3 group C; adds the Radix packages through shadcn · Figma
 
 - [ ] Toast with Undo and its provider in `app/providers.tsx`; polite status message; stays at least 10 seconds, pauses on hover or focus, never takes focus
 - [ ] Dialog and sheet trap and return focus; Esc closes them
-- [ ] Switch, chips, segmented control (Month / Week / List) and the Add menu
+- [ ] Switch, chips, segmented control (generic; the Calendar shows only Month for now, as D09 settled) and the Add menu
 
 ### D06 Timeline, 14-day strip, month grid; design kit page
 Effort high · plan §3 groups D and H · Figma: [Calendar](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=9-297), [Overview](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=6-6) · specs it touches: none
@@ -74,9 +74,9 @@ Effort low · plan §3 group I (story F67) · Figma: [Design system](https://www
 ### D09 Spec update for approved ideas and Figma extras (documents only)
 Effort medium · plan §7 Q11 · Figma: [Overview](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=6-6), [Calendar](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=9-297) · specs it touches: none
 
-- [ ] L8 (Inbox nudge), L9 (date spotting) and C3 (photo header) added to the spec and the product definition's decision log
-- [ ] Each Figma extra (Home search box, This month card, Calendar Week and List views, trip bar, Events/Key dates filter) is either matched to a spec story or added to the spec with the owner's approval
-- [ ] New terms go through `/domain-modeling` into `GLOSSARY.md`
+- [x] L8 (Inbox nudge), L9 (date spotting) and C3 (photo header) added to the spec and the product definition's decision log
+- [x] Each Figma extra (Home search box, This month card, Calendar Week and List views, trip bar, Events/Key dates filter) is either matched to a spec story or added to the spec with the owner's approval
+- [x] New terms go through `/domain-modeling` into `GLOSSARY.md`
 
 ## Review B
 
