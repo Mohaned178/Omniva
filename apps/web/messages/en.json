@@ -410,6 +410,23 @@
       "delete": "Delete the saved search {name}"
     }
   },
+  "toast": {
+    "notification": "Notification",
+    "viewport": "Notifications ({hotkey})",
+    "undo": "Undo",
+    "undoMessage": "Undo: {message}",
+    "dismiss": "Dismiss"
+  },
+  "dialog": {
+    "close": "Close"
+  },
+  "addMenu": {
+    "quickAdd": "Quick add",
+    "quickAddHint": "Put it in your Inbox and sort it later",
+    "newRecord": "New record",
+    "loading": "Loading…",
+    "unavailable": "The record types can’t be shown right now. Try again in a moment."
+  },
   "pageHeader": {
     "breadcrumbs": "Breadcrumbs"
   },
