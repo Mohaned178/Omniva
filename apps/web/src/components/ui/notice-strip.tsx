@@ -11,15 +11,19 @@ export function NoticeStrip({
   action,
   children,
   className,
+  role,
 }: {
   readonly icon: LucideIcon;
   readonly action?: ReactNode;
   readonly children: ReactNode;
   readonly className?: string;
+  /** `alert` for a problem that needs saying at once; none for a notice that can wait. */
+  readonly role?: 'alert';
 }) {
   return (
     <div
       data-slot="notice-strip"
+      role={role}
       className={cn(
         'bg-area-assets-tint border-border flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border-2 px-[18px] py-3.5',
         className,
@@ -31,7 +35,7 @@ export function NoticeStrip({
       >
         <Icon aria-hidden="true" focusable="false" size={15} strokeWidth={1.75} />
       </span>
-      <p className="min-w-0 flex-1 text-[length:var(--text-body)]">{children}</p>
+      <p className="min-w-48 flex-1 text-[length:var(--text-body)]">{children}</p>
       {action === undefined ? null : (
         <span className="text-primary-text text-[length:var(--text-label)] font-bold">
           {action}

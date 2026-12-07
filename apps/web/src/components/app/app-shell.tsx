@@ -2,19 +2,19 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type ReactNode, useEffect, useState } from 'react';
 import { SecondFactorResetNotice } from '@/components/security/second-factor-reset-notice';
 import { DeliveryProblemNotice } from '@/components/settings/delivery-problem-notice';
 import { TimeZonePrompt } from '@/components/settings/time-zone-prompt';
-import { Button } from '@/components/ui/button';
 import { ErrorState } from '@/components/ui/error-state';
 import { LoadingState } from '@/components/ui/loading-state';
 import { api } from '@/lib/api';
-import { APP_HOME_PATH, SIGN_IN_PATH } from '@/lib/routes';
+import { SIGN_IN_PATH } from '@/lib/routes';
+import { AccountBlock } from './account-block';
+import { AppLogo, LogoMark } from './app-logo';
 import { AppNav } from './app-nav';
-import { OmnivaMark } from '@/components/art/omniva-mark';
+import { PhoneSearchLink, SidebarAddButton, SidebarSearch } from './sidebar-tools';
 import { CURRENT_SESSION_QUERY_KEY, useCurrentSession } from './use-current-session';
 
 /**
@@ -23,7 +23,6 @@ import { CURRENT_SESSION_QUERY_KEY, useCurrentSession } from './use-current-sess
  */
 export function AppShell({ children }: { readonly children: ReactNode }) {
   const t = useTranslations('appShell');
-  const app = useTranslations('app');
   const router = useRouter();
   const queryClient = useQueryClient();
   const { data: session, isError, isFetching, refetch } = useCurrentSession();
@@ -62,40 +61,35 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
     );
   }
   return (
-    <div className="min-h-screen md:flex">
+    <div className="min-h-screen px-[max(env(safe-area-inset-left),env(safe-area-inset-right))] md:flex md:px-0">
       <a
         href="#content"
         className="bg-card border-outline sr-only rounded-md border-2 p-2 font-bold focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-50"
       >
         {t('skipToContent')}
       </a>
-      <aside className="bg-paper-raised border-outline flex items-center gap-3 border-b-2 px-4 py-3 md:sticky md:top-0 md:h-screen md:w-62 md:shrink-0 md:flex-col md:items-stretch md:gap-6 md:overflow-y-auto md:border-e-2 md:border-b-0 md:px-3.5 md:py-6">
-        <Link
-          href={APP_HOME_PATH}
-          className="font-display flex items-center gap-2.5 rounded-md px-2 text-2xl font-extrabold tracking-tight"
-        >
-          <OmnivaMark />
-          {app('name')}
-        </Link>
-        <AppNav />
-        <div className="ms-auto flex min-w-0 items-center gap-2 text-sm md:ms-0 md:flex-col md:items-stretch md:px-2.5">
-          <span className="text-muted-foreground min-w-0 truncate">
-            {t('signedInAs', { email: session.user.email })}
-          </span>
-          <Button
-            variant="outline"
-            onClick={() => void signOut()}
-            disabled={isSigningOut}
-            className="shrink-0 px-3 py-1.5"
-          >
-            {t('signOut')}
-          </Button>
-        </div>
+      {/* A phone: the top bar, with the logo and the search button. From md: the sidebar. */}
+      <aside className="flex items-center gap-2.5 px-5 pt-[18px] pb-2.5 md:border-outline md:bg-paper-raised md:sticky md:top-0 md:h-screen md:w-62 md:shrink-0 md:flex-col md:items-stretch md:gap-1.5 md:overflow-y-auto md:border-e-2 md:px-[18px] md:pt-6 md:pb-5">
+        <AppLogo />
+        <PhoneSearchLink />
+        <SidebarAddButton />
+        <SidebarSearch />
+        <AppNav
+          email={session.user.email}
+          onSignOut={() => void signOut()}
+          isSigningOut={isSigningOut}
+        />
+        <AccountBlock
+          email={session.user.email}
+          onSignOut={() => void signOut()}
+          isSigningOut={isSigningOut}
+          className="hidden pt-2.5 ps-2.5 md:flex"
+        />
       </aside>
       <main
         id="content"
         tabIndex={-1}
-        className="mx-auto w-full max-w-6xl min-w-0 flex-1 space-y-6 px-4 pt-8 pb-28 md:px-10 md:pb-16 outline-none"
+        className="mx-auto w-full max-w-[1192px] min-w-0 flex-1 space-y-7 px-4 pt-2 pb-[calc(7.5rem+env(safe-area-inset-bottom))] outline-none md:px-10 md:pt-10 md:pb-14 lg:px-12"
       >
         <SecondFactorResetNotice session={session} />
         <DeliveryProblemNotice />
@@ -112,7 +106,7 @@ function ShellStatus({ children }: { readonly children: ReactNode }) {
   return (
     <div className="mx-auto grid min-h-screen w-full max-w-md content-center gap-6 px-4">
       <div className="font-display flex items-center gap-2.5 text-2xl font-extrabold tracking-tight">
-        <OmnivaMark />
+        <LogoMark />
         {app('name')}
       </div>
       {children}

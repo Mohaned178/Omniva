@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
+import { openAppLink } from './support/app-nav';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -17,7 +18,7 @@ async function addRecord(
   dateLabel: string,
   date: string,
 ): Promise<void> {
-  await page.getByRole('link', { name: module }).click();
+  await openAppLink(page, module);
   await page.getByRole('link', { name: add }).click();
   await page.getByLabel('Name').fill(name);
   await page.getByLabel(dateLabel).fill(date);

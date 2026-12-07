@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
+import { openAppLink } from './support/app-nav';
 
 const TRIP_STARTS_IN_DAYS = 60;
 const TRIP_LASTS_DAYS = 7;
@@ -19,7 +20,7 @@ const PNG_BYTES = Buffer.from(
 );
 
 async function addRecord(page: Page, module: string, link: string, name: string): Promise<void> {
-  await page.getByRole('link', { name: module }).click();
+  await openAppLink(page, module);
   await page.getByRole('link', { name: link }).click();
   await page.getByLabel('Name').fill(name);
   await page.getByRole('button', { name: 'Save' }).click();
@@ -62,7 +63,7 @@ test.describe('a light trip', () => {
     }).toPass({ timeout: SUGGESTION_TIMEOUT_MS });
     await expect(capture).toContainText('Why Omniva asks');
     await expectNoAccessibilityViolations(page);
-    await page.getByRole('link', { name: 'Travel & Experiences' }).click();
+    await openAppLink(page, 'Travel & Experiences');
     await expect(page.getByRole('link', { name: 'New trip' })).toHaveCount(0);
 
     // Confirming makes the trip, which the booking now likely belongs with.
@@ -104,16 +105,18 @@ test.describe('a light trip', () => {
 
     // Ana travels, with a passport that lasts.
     await addRecord(page, 'Social & Relationships', 'Add a person', 'Ana');
-    await page.getByRole('link', { name: 'Documents & Files' }).click();
+    await openAppLink(page, 'Documents & Files');
     await page.getByRole('link', { name: 'Add a passport' }).click();
     await page.getByLabel('Name').fill('Ana passport');
     await page.getByLabel('Expires on').fill(dayFromNow(PASSPORT_EXPIRES_IN_DAYS));
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ana passport');
     await page.getByLabel('Whose is it?').selectOption({ label: 'Ana' });
-    await expect(page.getByRole('link', { name: 'Ana' })).toBeVisible();
+    await expect(
+      page.getByRole('region', { name: 'Holder' }).getByRole('link', { name: 'Ana' }),
+    ).toBeVisible();
 
-    await page.getByRole('link', { name: 'Travel & Experiences' }).click();
+    await openAppLink(page, 'Travel & Experiences');
     await page.getByRole('link', { name: 'Lisbon', exact: true }).click();
     await page.getByLabel('This record').selectOption({ label: 'involves' });
     await page.getByLabel('Record', { exact: true }).selectOption({ label: 'Ana (Person)' });

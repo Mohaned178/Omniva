@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
+import { openAppLink } from './support/app-nav';
 
 test.describe('the built-in Type packs', () => {
   test('a user adds a passport, a subscription and a booking, and finds each where it belongs', async ({
@@ -8,7 +9,7 @@ test.describe('the built-in Type packs', () => {
   }) => {
     await signUpAndEnterApp(page);
 
-    await page.getByRole('link', { name: 'Documents & Files' }).click();
+    await openAppLink(page, 'Documents & Files');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Documents & Files');
     await expect(page.getByRole('link', { name: 'Add a passport' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Add a warranty document' })).toBeVisible();
@@ -22,7 +23,7 @@ test.describe('the built-in Type packs', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('My passport');
     await expect(page.getByText('Passport · Valid')).toBeVisible();
 
-    await page.getByRole('link', { name: 'Subscriptions & Services' }).click();
+    await openAppLink(page, 'Subscriptions & Services');
     await page.getByRole('link', { name: 'Add an insurance policy' }).click();
     await page.getByLabel('Name').fill('Car insurance');
     await page.getByLabel('Insurer').fill('Acme Mutual');
@@ -30,12 +31,12 @@ test.describe('the built-in Type packs', () => {
     await expect(page.getByText('Insurance policy · Active')).toBeVisible();
 
     // One record, shown in a second module without a copy.
-    await page.getByRole('link', { name: 'Finance & Wealth' }).click();
+    await openAppLink(page, 'Finance & Wealth');
     await expect(page.getByRole('link', { name: 'Car insurance' })).toHaveCount(1);
-    await page.getByRole('link', { name: 'Social & Relationships' }).click();
+    await openAppLink(page, 'Social & Relationships');
     await expect(page.getByRole('link', { name: 'My passport' })).toHaveCount(1);
 
-    await page.getByRole('link', { name: 'Travel & Experiences' }).click();
+    await openAppLink(page, 'Travel & Experiences');
     await page.getByRole('link', { name: 'Add a booking' }).click();
     await page.getByLabel('Name').fill('Flight to Berlin');
     await page.getByLabel('Starts at').fill('2027-03-26');
@@ -54,6 +55,6 @@ test.describe('the built-in Type packs', () => {
 
     await page.goto('/app/health');
 
-    await expect(page.getByText('This page could not be found')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
   });
 });

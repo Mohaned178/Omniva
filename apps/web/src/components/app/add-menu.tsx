@@ -50,10 +50,13 @@ export function AddMenu({
   children,
   side,
   align = 'start',
+  sideOffset,
 }: {
   readonly children: ReactElement;
   readonly side?: ComponentProps<typeof DropdownMenuContent>['side'];
   readonly align?: ComponentProps<typeof DropdownMenuContent>['align'];
+  /** The gap to the button, for a button inside a bar the menu should clear. */
+  readonly sideOffset?: number;
 }) {
   const t = useTranslations('addMenu');
   const types = useTypes();
@@ -61,7 +64,7 @@ export function AddMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
-      <DropdownMenuContent side={side} align={align}>
+      <DropdownMenuContent side={side} align={align} sideOffset={sideOffset}>
         <DropdownMenuItem asChild>
           <Link href={CAPTURE_PATH}>
             <span className="flex flex-col">
