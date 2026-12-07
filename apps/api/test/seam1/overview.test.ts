@@ -115,16 +115,19 @@ describe('Overview and calendar', () => {
       renewsOn: string,
       fields: Record<string, string | number> = { cost: 15_99, currency: 'EUR' },
     ): Promise<string> {
-      const { data, error } = await member.visitor.api.POST('/v1/workspaces/{workspaceId}/records', {
-        params: { path: { workspaceId: member.workspaceId } },
-        body: {
-          typeKey: 'subscription',
-          title,
-          fields: { renewsOn, ...fields },
-          recurrence: { rule: 'FREQ=MONTHLY', isAutoRenewing: true },
-          reminderRules: [],
+      const { data, error } = await member.visitor.api.POST(
+        '/v1/workspaces/{workspaceId}/records',
+        {
+          params: { path: { workspaceId: member.workspaceId } },
+          body: {
+            typeKey: 'subscription',
+            title,
+            fields: { renewsOn, ...fields },
+            recurrence: { rule: 'FREQ=MONTHLY', isAutoRenewing: true },
+            reminderRules: [],
+          },
         },
-      });
+      );
       if (!data) throw new Error(`The subscription was not created: ${JSON.stringify(error)}`);
       await omniva.recordChangesPassedOn();
       return data.id;
@@ -255,7 +258,7 @@ describe('Overview and calendar', () => {
       });
     });
 
-    it('never offers another workspace\'s renewal', async () => {
+    it("never offers another workspace's renewal", async () => {
       const mine = await newMember();
       const theirs = await newMember();
       await subscribe(theirs, 'Their Netflix', '2027-03-04');

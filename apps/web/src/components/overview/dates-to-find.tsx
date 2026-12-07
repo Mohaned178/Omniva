@@ -18,7 +18,10 @@ import { TEXT_ACTION_CLASS } from './coming-up-row';
 export function DatesToFind({ items }: { readonly items: readonly MissingKeyDateItem[] }) {
   if (items.length === 0) return null;
   return (
-    <ul data-slot="dates-to-find" className="bg-muted grid grid-cols-[minmax(0,1fr)] gap-1 rounded-[14px] px-4 py-3">
+    <ul
+      data-slot="dates-to-find"
+      className="bg-muted grid grid-cols-[minmax(0,1fr)] gap-1 rounded-[14px] px-4 py-3"
+    >
       {items.map((item) => (
         <DateToFind key={`${item.recordId}-${item.fieldKey}`} item={item} />
       ))}

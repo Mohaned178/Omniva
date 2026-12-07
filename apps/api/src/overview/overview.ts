@@ -67,7 +67,10 @@ export class OverviewOfWorkspace {
           amounts,
         }),
         attention: {
-          upcoming: upcoming.map((item) => ({ ...item, amount: this.expectedAmountOf(item, amounts) })),
+          upcoming: upcoming.map((item) => ({
+            ...item,
+            amount: this.expectedAmountOf(item, amounts),
+          })),
           missing,
           overdueTasks: await this.overdueTasks(transaction, access, today),
           expiring: await this.expiringItems(transaction, access, today),

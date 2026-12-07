@@ -20,7 +20,11 @@ export function FocusedHeading({
     heading.current?.focus();
   }, []);
   return (
-    <h1 ref={heading} tabIndex={-1} className={cn('text-4xl font-extrabold outline-none sm:text-5xl', className)}>
+    <h1
+      ref={heading}
+      tabIndex={-1}
+      className={cn('text-4xl font-extrabold outline-none sm:text-5xl', className)}
+    >
       {children}
     </h1>
   );
