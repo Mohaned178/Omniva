@@ -68,7 +68,7 @@
   --row-hover: #f8f2e6;
 
   /* Paper grain: a faint fractal noise, kept light enough that text contrast is unchanged */
-  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.17 0 0 0 0 0.15 0 0 0 0 0.125 0 0 0 0.9 -0.35'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.17 0 0 0 0 0.15 0 0 0 0 0.125 0 0 0 0.9 -0.35'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.13'/%3E%3C/svg%3E");
 
   --radius: 0.875rem;
 }
@@ -109,13 +109,19 @@
   --radius-xl: calc(var(--radius) + 6px);
   --radius-2xl: calc(var(--radius) + 10px);
 
-  /* Solid ink offsets, straight down as in the mockups: 5px on cards, 3px on rows and buttons;
-     hovering lifts the element 2px and leaves a 2px ink edge (the lift utility). */
-  --shadow-card: 0 5px 0 var(--outline);
-  --shadow-row: 0 3px 0 var(--outline);
-  --shadow-lift: 0 2px 0 var(--outline);
+  /* Solid ink offsets, down and to the right as in Figma: 5px on cards, 3px on rows and buttons.
+     Hovering moves the element 2px up and left and grows the shadow by 2px, so the shadow's far
+     edge stays put (the lift utility). The offset is a print effect with its light source at the
+     top left, so it does not flip in right-to-left layouts. */
+  --shadow-card: 5px 5px 0 var(--outline);
+  --shadow-row: 3px 3px 0 var(--outline);
+  --shadow-lift: 5px 5px 0 var(--outline);
 
   /* Type scale (Figma Display/* and Body/*). Use as text-page-title, text-body, and so on. */
+  --text-hero: 64px;
+  --text-hero--line-height: 1;
+  --text-hero--letter-spacing: -0.03em;
+  --text-hero--font-weight: 800;
   --text-page-title: 44px;
   --text-page-title--line-height: 1.05;
   --text-page-title--letter-spacing: -0.03em;
@@ -195,7 +201,7 @@
     transform 150ms,
     box-shadow 150ms;
   &:hover:not(:disabled) {
-    transform: translateY(-2px);
+    transform: translate(-2px, -2px);
     box-shadow: var(--shadow-lift);
   }
   @media (prefers-reduced-motion: reduce) {
