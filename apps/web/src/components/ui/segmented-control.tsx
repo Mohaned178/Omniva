@@ -1,6 +1,5 @@
 'use client';
 
-import { Check } from 'lucide-react';
 import { RadioGroup as RadioGroupPrimitive } from 'radix-ui';
 import type { ComponentProps, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
@@ -10,20 +9,25 @@ export interface SegmentedOption {
   readonly label: ReactNode;
 }
 
+/** The Calendar's switcher is 48px tall with 44px segments; Settings' is 44px with 40px segments. */
+const SEGMENT_HEIGHT = { default: 'min-h-11', compact: 'min-h-10' } as const;
+
 /**
  * A row of connected choices where exactly one is selected (Figma "Segmented", "View switcher").
  * It is a radio group: one Tab stop, the arrow keys move the choice, and the screen reader hears
- * "radio button, 2 of 3". The selected segment is filled and ticked, so it is not shown by colour
- * alone. `label` names the group.
+ * "radio button, 2 of 3". The selected segment is filled and its text turns white. `label` names
+ * the group.
  */
 export function SegmentedControl({
   label,
   options,
+  size = 'default',
   className,
   ...props
 }: Omit<ComponentProps<typeof RadioGroupPrimitive.Root>, 'aria-label' | 'children'> & {
   readonly label: string;
   readonly options: readonly SegmentedOption[];
+  readonly size?: keyof typeof SEGMENT_HEIGHT;
 }) {
   return (
     <RadioGroupPrimitive.Root
@@ -41,15 +45,12 @@ export function SegmentedControl({
           key={value}
           value={value}
           data-slot="segmented-option"
-          className="relative focus-visible:z-10 first:rounded-s-[10px] last:rounded-e-[10px] text-label text-foreground hover:bg-muted data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground inline-flex min-h-11 items-center gap-1.5 px-4"
+          className={cn(
+            'text-label text-foreground relative inline-flex items-center px-4 first:rounded-s-[10px] last:rounded-e-[10px] focus-visible:z-10',
+            'data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=unchecked]:hover:bg-muted',
+            SEGMENT_HEIGHT[size],
+          )}
         >
-          <Check
-            aria-hidden="true"
-            focusable="false"
-            size={14}
-            strokeWidth={3}
-            className="hidden shrink-0 in-data-[state=checked]:block"
-          />
           {optionLabel}
         </RadioGroupPrimitive.Item>
       ))}

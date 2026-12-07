@@ -45,7 +45,7 @@ export function ChipGroup({
 }
 
 /**
- * One chip. Pressed is shown by an ink fill and a tick, so it never rests on colour alone; the
+ * One chip. Pressed is shown by a teal fill, white text and a tick, so it never rests on colour alone; the
  * button carries `aria-pressed`. At least 44px tall.
  */
 export function Chip({
@@ -57,8 +57,8 @@ export function Chip({
     <ToggleGroupPrimitive.Item
       data-slot="chip"
       className={cn(
-        'border-outline bg-card text-foreground hover:bg-muted text-label inline-flex min-h-11 items-center gap-2 rounded-full border-2 px-4 py-2',
-        'data-[state=on]:bg-foreground data-[state=on]:text-paper-raised',
+        'border-outline bg-card text-foreground text-label inline-flex min-h-11 items-center gap-2 rounded-full border-2 px-4 py-2',
+        'data-[state=on]:bg-primary data-[state=on]:text-primary-foreground data-[state=off]:hover:bg-muted',
         className,
       )}
       {...props}

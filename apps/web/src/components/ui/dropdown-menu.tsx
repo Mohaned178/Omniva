@@ -42,7 +42,7 @@ export function DropdownMenuContent({
   );
 }
 
-/** An item; the highlighted one (hover or keyboard) is ink-filled, as the current nav item is. */
+/** An item; the highlighted one (hover or keyboard) takes the teal tint, as the sidebar's current item does. */
 export function DropdownMenuItem({
   className,
   ...props
@@ -51,8 +51,9 @@ export function DropdownMenuItem({
     <DropdownMenuPrimitive.Item
       data-slot="dropdown-menu-item"
       className={cn(
-        'text-label flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-3 py-2 outline-none select-none',
-        'data-highlighted:bg-foreground data-highlighted:text-paper-raised',
+        // No outline-none: the global ink focus ring shows when the keyboard moves the highlight.
+        'text-label flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-3 py-2 select-none',
+        'data-highlighted:bg-primary-tint data-highlighted:text-foreground',
         'data-disabled:pointer-events-none data-disabled:opacity-60',
         className,
       )}
@@ -61,7 +62,7 @@ export function DropdownMenuItem({
   );
 }
 
-/** A small heading over a group of items. It is a group name, not an action. */
+/** A small heading over a group of items (Body/Eyebrow). It is a group name, not an action. */
 export function DropdownMenuLabel({
   className,
   ...props
@@ -70,7 +71,7 @@ export function DropdownMenuLabel({
     <DropdownMenuPrimitive.Label
       data-slot="dropdown-menu-label"
       className={cn(
-        'text-eyebrow text-faint-foreground flex items-center gap-2 px-3 pt-3 pb-1 uppercase',
+        'text-eyebrow text-muted-foreground flex items-center gap-2 px-3 pt-3 pb-1 uppercase',
         className,
       )}
       {...props}

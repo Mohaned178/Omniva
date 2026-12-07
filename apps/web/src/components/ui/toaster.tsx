@@ -53,7 +53,7 @@ export function Toaster() {
             <ToastPrimitive.Action
               altText={t('undoMessage', { message })}
               onClick={onUndo}
-              className={buttonClassName('outline', 'shadow-row px-4')}
+              className={buttonClassName('outline', 'px-4')}
             >
               {t('undo')}
             </ToastPrimitive.Action>

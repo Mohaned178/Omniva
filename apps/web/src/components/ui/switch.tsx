@@ -14,7 +14,7 @@ export function Switch({ className, ...props }: ComponentProps<typeof SwitchPrim
     <SwitchPrimitive.Root
       data-slot="switch"
       className={cn(
-        'border-outline bg-muted data-[state=checked]:bg-primary relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border-2 px-[3px] shadow-[2px_2px_0_var(--outline)]',
+        'border-outline bg-muted data-[state=checked]:bg-primary relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border-2 px-[3px] shadow-card',
         // The drawn switch is 28px tall; this reaches a 44px target without changing the look (the
         // pseudo-element is positioned from the padding box, inside the 2px border).
         'after:absolute after:inset-x-0 after:-inset-y-2.5 after:content-[""]',
