@@ -1813,5 +1813,30 @@
     "body": "Your records are safe.",
     "retry": "Try again",
     "overview": "Go to Overview"
+  },
+  "dayWording": {
+    "fullDay": "{weekday} {day} {month}"
+  },
+  "monthGrid": {
+    "dayName": "{count, plural, =0 {{date}} one {{date}, # entry} other {{date}, # entries}}",
+    "entryWords": "{kind}: {label}",
+    "kind": {
+      "event": "Event",
+      "keyDate": "Key date"
+    },
+    "more": "+{count} more",
+    "moreWords": "{count, plural, one {# more entry} other {# more entries}}"
+  },
+  "historyTimeline": {
+    "byYou": "by you",
+    "byOmniva": "by Omniva",
+    "byOmnivaAutomatic": "by Omniva, automatic",
+    "initial": {
+      "you": "Y",
+      "omniva": "O"
+    },
+    "undo": "Undo",
+    "undoLabel": "Undo: {change}",
+    "titleWithDetail": "{title}, {detail}"
   }
 }
