@@ -11,7 +11,7 @@ export function navItemClassName(current: boolean): string {
     // Phone slot
     'h-12.25 flex-col justify-center gap-[3px] py-1 text-[11px] leading-4 font-normal',
     // Sidebar row
-    'md:h-auto md:flex-row md:justify-start md:gap-2.5 md:rounded-[10px] md:px-2.5 md:py-2 md:text-start md:text-label md:font-bold',
+    'md:h-auto md:flex-row md:justify-start md:gap-2.5 md:rounded-[10px] md:px-2.5 md:py-2 md:[@media(max-height:899px)]:py-1 md:[@media(max-height:799px)]:py-[3px] md:text-start md:text-label md:font-bold',
     current ? 'bg-primary-tint' : 'hover:bg-muted',
   );
 }

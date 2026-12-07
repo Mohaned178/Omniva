@@ -69,7 +69,7 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
         {t('skipToContent')}
       </a>
       {/* A phone: the top bar, with the logo and the search button. From md: the sidebar. */}
-      <aside className="flex items-center gap-2.5 px-5 pt-[18px] pb-2.5 md:border-outline md:bg-paper-raised md:sticky md:top-0 md:h-screen md:w-62 md:shrink-0 md:flex-col md:items-stretch md:gap-1.5 md:overflow-y-auto md:border-e-2 md:px-[18px] md:pt-6 md:pb-5">
+      <aside className="flex items-center gap-2.5 px-5 pt-[18px] pb-2.5 md:border-outline md:bg-paper-raised md:sticky md:top-0 md:h-screen md:w-62 md:shrink-0 md:flex-col md:items-stretch md:gap-1.5 md:overflow-y-auto md:[scrollbar-width:none] md:[&::-webkit-scrollbar]:hidden md:border-e-2 md:px-[18px] md:pt-6 md:pb-5 md:[@media(max-height:899px)]:pt-4 md:[@media(max-height:899px)]:pb-3 md:[@media(max-height:899px)]:gap-1 md:[@media(max-height:799px)]:pt-3 md:[@media(max-height:799px)]:pb-2">
         <AppLogo />
         <PhoneSearchLink />
         <SidebarAddButton />
@@ -83,7 +83,7 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
           email={session.user.email}
           onSignOut={() => void signOut()}
           isSigningOut={isSigningOut}
-          className="hidden pt-2.5 ps-2.5 md:flex"
+          className="hidden pt-2.5 md:[@media(max-height:899px)]:pt-1 ps-2.5 md:flex"
         />
       </aside>
       <main

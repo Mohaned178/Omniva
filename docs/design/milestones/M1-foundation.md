@@ -65,11 +65,13 @@ Effort high · plan §3 group G and §4 "App frame" (Q1, Q2, Q14) · Figma: [Ove
 - [x] Safe area and bottom padding; one `<nav>` element laid out with CSS per size
 - [x] Shared `openAppLink` helper in `e2e/support/`; the nine specs above use it on phone; tablet and desktop unchanged
 
+Owner decisions on 7 Dec, to match Figma 5-43: the sidebar shows the short area names (Documents, Assets, Subscriptions, Finance, Home, Productivity, Travel, People), with the full name kept as the accessible name; Digest is not in the sidebar (it stays in the phone More sheet and is linked from Settings); the sidebar fits without a scroll bar: Figma spacing from 900px of window height, slightly tighter rows below, down to 740px.
+
 ### D08 Home-screen icons, favicon, manifest colours
 Effort low · plan §3 group I (story F67) · Figma: [Design system](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=0-1) · specs it touches: none
 
-- [ ] 192 and 512px icons, a maskable 512px, the 180px Apple icon and a favicon from the overprint logo
-- [ ] `app/manifest.ts` theme and background become paper `#F5EFE3`; Quick add stays the start page
+- [x] 192 and 512px icons, a maskable 512px, the 180px Apple icon and a favicon from the Figma logo (one teal circle with an ink outline; the owner chose it over the overprint mark on 7 Dec)
+- [x] `app/manifest.ts` theme and background become paper `#F5EFE3`; Quick add stays the start page
 
 ### D09 Spec update for approved ideas and Figma extras (documents only)
 Effort medium · plan §7 Q11 · Figma: [Overview](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=6-6), [Calendar](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=9-297) · specs it touches: none
