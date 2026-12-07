@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
+import { openAppLink } from './support/app-nav';
 
 test.describe('money', () => {
   test('a user records a cost in their own currency and sees what their car has cost, and what it includes', async ({
@@ -8,13 +9,13 @@ test.describe('money', () => {
   }) => {
     await signUpAndEnterApp(page);
 
-    await page.getByRole('link', { name: 'Assets & Possessions' }).click();
+    await openAppLink(page, 'Assets & Possessions');
     await page.getByRole('link', { name: 'Add a vehicle' }).click();
     await page.getByLabel('Name').fill('Family car');
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Family car');
 
-    await page.getByRole('link', { name: 'Finance & Wealth' }).click();
+    await openAppLink(page, 'Finance & Wealth');
     await page.getByRole('link', { name: 'Add a cost' }).click();
     await page.getByLabel('Name').fill('New brakes');
     // An amount is written as a person writes it, in the currency's major units.
@@ -35,12 +36,12 @@ test.describe('money', () => {
     await expect(cost.getByRole('listitem')).toHaveText(['New brakes']);
     await expectNoAccessibilityViolations(page);
 
-    await page.getByRole('link', { name: 'Settings' }).click();
+    await openAppLink(page, 'Settings');
     await page.getByLabel('Main currency').selectOption('EUR');
     await page.getByRole('button', { name: 'Save settings' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Settings saved' })).toBeVisible();
 
-    await page.getByRole('link', { name: 'Assets & Possessions' }).click();
+    await openAppLink(page, 'Assets & Possessions');
     await page.getByRole('link', { name: 'Family car' }).click();
     await expect(page.getByRole('region', { name: 'What it has cost' })).toContainText(
       'Total: €489.50',
@@ -49,7 +50,7 @@ test.describe('money', () => {
 
   test('a user cannot enter a fraction of a minor unit', async ({ page }) => {
     await signUpAndEnterApp(page);
-    await page.getByRole('link', { name: 'Finance & Wealth' }).click();
+    await openAppLink(page, 'Finance & Wealth');
     await page.getByRole('link', { name: 'Add a cost' }).click();
     await page.getByLabel('Name').fill('Half a cent');
     await page.getByLabel('Amount').fill('1.005');

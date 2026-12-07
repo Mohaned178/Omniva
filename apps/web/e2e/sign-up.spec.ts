@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { verificationLinkFor } from './support/mail';
+import { signOutOfApp } from './support/app-nav';
 
 const PASSWORD = 'correct horse battery staple';
 
@@ -29,7 +30,7 @@ test.describe('signing up', () => {
     await expect(page.getByText(email)).toBeVisible();
     await expectNoAccessibilityViolations(page);
 
-    await page.getByRole('button', { name: 'Sign out' }).click();
+    await signOutOfApp(page);
     await expect(page).toHaveURL(/\/sign-in$/);
     await page.goto('/app');
     await expect(page).toHaveURL(/\/sign-in$/);

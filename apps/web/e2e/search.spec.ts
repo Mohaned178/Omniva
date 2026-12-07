@@ -1,31 +1,32 @@
 import { expect, test } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
+import { openAppLink, openQuickAdd } from './support/app-nav';
 
 test.describe('finding things', () => {
   test('a user finds a record through what it is linked to, sees what is attached, and saves the search', async ({
     page,
   }) => {
     await signUpAndEnterApp(page);
-    await page.getByRole('link', { name: 'Assets & Possessions' }).click();
+    await openAppLink(page, 'Assets & Possessions');
     await page.getByRole('link', { name: 'Add a vehicle' }).click();
     await page.getByLabel('Name').fill('Family wagon');
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Family wagon');
 
-    await page.getByRole('link', { name: 'Subscriptions & Services' }).click();
+    await openAppLink(page, 'Subscriptions & Services');
     await page.getByRole('link', { name: 'Add an insurance policy' }).click();
     await page.getByLabel('Name').fill('Cover plan');
     await page.getByRole('checkbox', { name: /Family wagon/ }).check();
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cover plan');
 
-    await page.getByRole('link', { name: 'Quick add' }).click();
+    await openQuickAdd(page);
     await page.getByLabel('What do you want to remember?').fill('Garage quote for the wagon');
     await page.getByRole('button', { name: 'Add to Inbox' }).click();
     await expect(page.getByText('Added to your Inbox.')).toBeVisible();
 
-    await page.getByRole('link', { name: 'Search', exact: true }).click();
+    await page.goto('/app/search');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Search');
     await expectNoAccessibilityViolations(page);
     await page.getByLabel('What are you looking for?').fill('wagon');

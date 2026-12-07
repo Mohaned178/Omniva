@@ -99,6 +99,9 @@
   --color-destructive: var(--destructive);
   --color-destructive-tint: var(--destructive-tint);
   --color-destructive-ink: var(--destructive-ink);
+  /* The sunflower pair, for the notice strip and the Inbox count (the other areas use style=). */
+  --color-area-assets: var(--area-assets);
+  --color-area-assets-tint: var(--area-assets-tint);
   --color-divider-soft: var(--divider-soft);
   --color-weekend: var(--weekend);
   --color-weekend-faint: var(--weekend-faint);
@@ -149,6 +152,12 @@
 }
 
 @layer base {
+  /* Keep a focused field clear of the phone's bottom bar (WCAG 2.4.11): the bar is 90px tall. */
+  @media (width < 48rem) {
+    html {
+      scroll-padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+    }
+  }
   * {
     @apply border-border;
   }
