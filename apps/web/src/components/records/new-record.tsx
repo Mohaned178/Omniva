@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useCapture } from '@/components/capture/capture-queries';
 import { INBOX_PATH, modulePath } from '@/lib/routes';
-import { QueryStatus } from './query-status';
+import { QueryStatus } from '@/components/ui/query-status';
 import { RecordForm } from './record-form';
 import { useTypes } from './record-queries';
 import { useTypeWording } from './use-type-wording';

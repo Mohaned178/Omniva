@@ -6,7 +6,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { Circle, Diamond } from 'lucide-react';
 import Link from 'next/link';
 import { useId, useState } from 'react';
-import { QueryStatus } from '@/components/records/query-status';
+import { QueryStatus } from '@/components/ui/query-status';
 import { useTypes } from '@/components/records/record-queries';
 import { useTypeWording } from '@/components/records/use-type-wording';
 import { StatusPill } from '@/components/ui/status-pill';

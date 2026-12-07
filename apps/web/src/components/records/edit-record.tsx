@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { recordPath } from '@/lib/routes';
-import { QueryStatus } from './query-status';
+import { QueryStatus } from '@/components/ui/query-status';
 import { RecordForm } from './record-form';
 import { useRecord, useTypes } from './record-queries';
 

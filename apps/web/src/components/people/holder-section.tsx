@@ -8,7 +8,7 @@ import {
   useLinkChanges,
   useRecordLinks,
 } from '@/components/links/link-queries';
-import { QueryStatus } from '@/components/records/query-status';
+import { QueryStatus } from '@/components/ui/query-status';
 import { FormAlert } from '@/components/ui/form-alert';
 import { Label } from '@/components/ui/label';
 import { recordPath } from '@/lib/routes';

@@ -2,7 +2,7 @@
 
 import { useFormatter, useTranslations } from 'next-intl';
 import { useId } from 'react';
-import { QueryStatus } from '@/components/records/query-status';
+import { QueryStatus } from '@/components/ui/query-status';
 import { useSecurityLog } from './security-queries';
 
 /** The Security log: what happened to the user's sign-in, seen by them alone. */

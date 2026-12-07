@@ -11,7 +11,7 @@ import {
   ConnectionSuggestionFields,
   type ConfirmedLink,
 } from '@/components/links/connection-suggestion-fields';
-import { QueryStatus } from '@/components/records/query-status';
+import { QueryStatus } from '@/components/ui/query-status';
 import {
   recordFormSchemaFor,
   recordFormValuesOf,

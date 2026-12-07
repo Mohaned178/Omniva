@@ -307,6 +307,7 @@
   "appShell": {
     "loading": "Loading…",
     "unavailable": "Omniva can’t be reached right now. Try again in a moment.",
+    "skipToContent": "Skip to content",
     "signedInAs": "Signed in as {email}",
     "signOut": "Sign out",
     "nav": {
@@ -350,7 +351,7 @@
     "heading": "Inbox",
     "intro": "Things you captured that aren’t sorted yet. They set no reminders, calendar entries or totals until you sort them.",
     "add": "Quick add",
-    "empty": "Your Inbox is empty.",
+    "empty": "Your Inbox is clear.",
     "listLabel": "Captures waiting to be sorted",
     "filesLabel": "Files in this capture",
     "likelyRecord": "Likely for:",
@@ -377,7 +378,8 @@
         "question": "Create a trip?",
         "confirm": "Create a trip"
       }
-    }
+    },
+    "emptyBody": "Everything you captured has been sorted. Add a photo, a file or a note any time and sort it later."
   },
   "search": {
     "heading": "Search",
@@ -1752,5 +1754,24 @@
       "activity": "Activity page.",
       "overview": "Go to my Overview"
     }
+  },
+  "states": {
+    "loading": "Loading…",
+    "unavailable": "This can’t be shown right now. Try again in a moment.",
+    "tryAgain": "Try again"
+  },
+  "notFoundPage": {
+    "title": "Page not found",
+    "heading": "We can’t find that page",
+    "body": "The link may be old, or the page has moved. Your records are safe.",
+    "overview": "Go to Overview",
+    "home": "Home page"
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "heading": "Something went wrong on our side.",
+    "body": "Your records are safe.",
+    "retry": "Try again",
+    "overview": "Go to Overview"
   }
 }
