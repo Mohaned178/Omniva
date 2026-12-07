@@ -112,8 +112,12 @@ test.describe('Overview and calendar', () => {
     const keyDate = page.locator('[data-kind="keyDate"]', { hasText: 'Family car' });
     await expect(event).toBeVisible();
     await expect(event.getByText('Event', { exact: true })).toBeVisible();
+    await expect(event.locator('[data-slot="status-pill"] svg[aria-hidden="true"]')).toHaveCount(1);
     await expect(keyDate).toBeVisible();
     await expect(keyDate.getByText('Key date', { exact: true })).toBeVisible();
+    await expect(keyDate.locator('[data-slot="status-pill"] svg[aria-hidden="true"]')).toHaveCount(
+      1,
+    );
     await expectNoAccessibilityViolations(page);
 
     await page.getByLabel('Area').selectOption({ label: 'Travel & Experiences' });

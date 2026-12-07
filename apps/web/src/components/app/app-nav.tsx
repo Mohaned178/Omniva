@@ -18,6 +18,7 @@ import {
   SEARCH_PATH,
   SETTINGS_PATH,
 } from '@/lib/routes';
+import { AreaMark } from '@/components/ui/area-mark';
 import { NavIcon, type NavIconName } from './nav-icons';
 
 const MAIN_ITEMS: readonly { key: NavIconName; href: string }[] = [
@@ -143,11 +144,7 @@ function AreaLink({
       )}
       style={current ? { background: `var(--area-${module}-tint)` } : undefined}
     >
-      <span
-        aria-hidden="true"
-        className="border-outline size-3.5 shrink-0 rounded-[4px] border-2"
-        style={{ background: `var(--area-${module})` }}
-      />
+      <AreaMark module={module} />
       <span className="whitespace-nowrap">{label}</span>
     </Link>
   );

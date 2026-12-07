@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { APP_HOME_PATH, SIGN_IN_PATH } from '@/lib/routes';
 import { AppNav } from './app-nav';
-import { OmnivaMark } from './nav-icons';
+import { OmnivaMark } from '@/components/art/omniva-mark';
 import { CURRENT_SESSION_QUERY_KEY, useCurrentSession } from './use-current-session';
 
 /**

@@ -107,6 +107,11 @@ test.describe('Recurring', () => {
     await expect(timeline.getByRole('listitem').filter({ hasText: 'Netflix' })).toContainText(
       'Ending',
     );
+    await expect(
+      timeline
+        .locator('[data-slot="status-pill"]', { hasText: 'Ending' })
+        .locator('svg[aria-hidden="true"]'),
+    ).toHaveCount(1);
 
     await timeline.getByRole('link', { name: 'Netflix' }).click();
     await cancel.getByRole('button', { name: 'Yes, it has ended' }).click();

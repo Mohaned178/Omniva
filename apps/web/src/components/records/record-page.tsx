@@ -21,7 +21,7 @@ import { RecordCoverage } from '@/components/cover/record-coverage';
 import { useAmountText } from '@/components/costs/use-amount-text';
 import { RecordFiles } from '@/components/files/record-files';
 import { useKeyDateText, useKeyDateWords } from '@/components/key-dates/use-key-date-words';
-import { Badge } from '@/components/ui/badge';
+import { LifecyclePill } from '@/components/ui/lifecycle-pill';
 import { Button } from '@/components/ui/button';
 import { ButtonLink } from '@/components/ui/button-link';
 import { FormAlert } from '@/components/ui/form-alert';
@@ -81,7 +81,9 @@ function RecordPageContent({
           <span>
             {state === null ? typeName : t('page.typeAndState', { type: typeName, state })}
           </span>
-          {record.isArchived ? <Badge>{t('page.archived')}</Badge> : null}
+          {record.isArchived ? (
+            <LifecyclePill state="archived">{t('page.archived')}</LifecyclePill>
+          ) : null}
         </p>
         <div className="flex flex-wrap gap-2 pt-2">
           <ButtonLink href={editRecordPath(record.id)} variant="outline">

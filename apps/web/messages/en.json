@@ -408,6 +408,9 @@
       "delete": "Delete the saved search {name}"
     }
   },
+  "pageHeader": {
+    "breadcrumbs": "Breadcrumbs"
+  },
   "modules": {
     "productivity": "Productivity",
     "finance": "Finance & Wealth",
