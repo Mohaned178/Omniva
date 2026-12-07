@@ -18,10 +18,10 @@ The shared pieces every page is built from (plan §3, groups 0 and A–I), the a
 ### D01 Tokens, type scale, font weights
 Effort medium · plan §3 group 0 · Figma: [Design system](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=0-1) · specs it touches: none
 
-- [ ] Shadow token for the ink offset shadow (5px cards, 3px rows and buttons) and a paper-grain background, both in `globals.css` only
-- [ ] The missing colour tokens of plan §3 group 0
-- [ ] Type scale matches the Figma text styles Display/* and Body/*
-- [ ] Only the font weights the design uses are loaded
+- [x] Shadow token for the ink offset shadow (5px cards, 3px rows and buttons) and a paper-grain background, both in `globals.css` only
+- [x] The missing colour tokens of plan §3 group 0
+- [x] Type scale matches the Figma text styles Display/* and Body/*
+- [x] Only the font weights the design uses are loaded
 
 ### D02 Icons, pills, area mark, page header, notice strip
 Effort medium · plan §3 group A · Figma: [Design system](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=0-1) · specs it touches: any that read badge text
