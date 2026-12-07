@@ -55,6 +55,6 @@ test.describe('the built-in Type packs', () => {
 
     await page.goto('/app/health');
 
-    await expect(page.getByText('This page could not be found')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
   });
 });
