@@ -21,7 +21,7 @@ export function EmptyState({
     <section
       data-slot="empty-state"
       className={cn(
-        'bg-card border-outline mx-auto grid w-full max-w-lg justify-items-start gap-3.5 rounded-[28px] border-2 px-6 py-10 shadow-(--shadow-card) sm:px-11 sm:py-14',
+        'bg-card border-outline mx-auto grid w-full max-w-[536px] justify-items-center gap-3.5 text-center rounded-[28px] border-2 px-6 py-10 shadow-(--shadow-card) sm:px-11 sm:py-14',
         className,
       )}
     >

@@ -429,9 +429,7 @@
     "general": "General"
   },
   "records": {
-    "loading": "Loading…",
-    "unavailable": "This can’t be shown right now. Try again in a moment.",
-    "notFound": "This record doesn’t exist, or it isn’t in your workspace.",
+    "notFound": "This record isn’t here. It may have been deleted.",
     "titles": {
       "record": "Record",
       "newRecord": "New record",
