@@ -29,6 +29,7 @@ const SUNDAY = 0;
  */
 export function DayStrip({
   start,
+  today,
   days = DEFAULT_DAYS,
   entries,
   label,
@@ -37,6 +38,8 @@ export function DayStrip({
   className,
 }: {
   readonly start: CalendarDate;
+  /** Today, when the strip shows it: that cell is tinted and marked `aria-current="date"`. */
+  readonly today?: CalendarDate;
   readonly days?: number;
   readonly entries: readonly DayStripEntry[];
   /** What the strip is, for a screen reader: "The next 14 days". */
@@ -50,15 +53,16 @@ export function DayStrip({
   const cells = Array.from({ length: days }, (_, offset) => addCalendarDays(start, offset));
   return (
     <ol aria-label={label} data-slot="day-strip" className={cn('flex gap-1', className)}>
-      {cells.map((day, index) => {
+      {cells.map((day) => {
         const iso = isoDayOf(day);
         const ofDay = entries.filter(({ date }) => date === iso);
+        const isToday = today !== undefined && iso === isoDayOf(today);
         return (
-          <li key={iso} aria-current={index === 0 ? 'date' : undefined} className="min-w-0 flex-1">
+          <li key={iso} aria-current={isToday ? 'date' : undefined} className="min-w-0 flex-1">
             <StripDay
               iso={iso}
               day={day}
-              isToday={index === 0}
+              isToday={isToday}
               entries={ofDay}
               name={dayName(iso)}
               href={hrefFor(iso)}

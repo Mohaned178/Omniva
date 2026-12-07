@@ -1,19 +1,24 @@
 'use client';
 
-import { Calendar, Clock, TriangleAlert, type LucideIcon } from 'lucide-react';
+import { Calendar, Clock, Ellipsis, TriangleAlert, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { Fragment, useId, type ReactNode } from 'react';
-import { useMoneyFormat } from '@/components/costs/use-money-format';
+import { Fragment, type ReactNode } from 'react';
+import { useTidyMoneyFormat } from '@/components/costs/use-money-format';
 import { useKeyDatePhrase } from '@/components/key-dates/use-key-date-phrase';
 import { useReminderAction } from '@/components/key-dates/key-date-queries';
 import { useUpcomingWords } from '@/components/key-dates/upcoming-words';
 import { useTaskSteps } from '@/components/tasks/task-queries';
-import { FormAlert } from '@/components/ui/form-alert';
+import { useShortAreaName } from '@/components/ui/area-name';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { RecordRow } from '@/components/ui/record-row';
 import { StatusPill, type PillTone } from '@/components/ui/status-pill';
 import { toast } from '@/lib/toast';
 import { recordPath } from '@/lib/routes';
-import { cn } from '@/lib/utils';
 import { SOON_WITHIN_DAYS, type ComingUpRow } from './coming-up-rows';
 import { useOverviewDates } from './use-overview-dates';
 import type { WorkspaceToday } from './use-workspace-today';
@@ -21,6 +26,9 @@ import type { WorkspaceToday } from './use-workspace-today';
 /** The look of a quiet action: a link in words, bold and underlined, with a 44px target. */
 export const TEXT_ACTION_CLASS =
   'text-primary-text text-label inline-flex min-h-11 items-center px-1 font-bold underline underline-offset-2 disabled:opacity-60';
+
+/** Room at a row's end for its "…" button (44px and 4px beside it), so the pill never sits under it. */
+const MENU_ROOM_CLASS = 'pe-[54px]';
 
 interface Status {
   readonly tone: PillTone;
@@ -49,21 +57,18 @@ export function ComingUpRowItem({
   readonly workspaceToday: WorkspaceToday;
 }) {
   const t = useTranslations('overview.comingUp');
-  const area = useTranslations('modules')(row.module);
   const dates = useOverviewDates(workspaceToday.today);
   const upcomingWords = useUpcomingWords();
   const status = statusOf(row);
-  const titleId = useId();
 
   return (
-    <li className="grid grid-cols-[minmax(0,1fr)] gap-0.5">
+    <li className="relative">
       <RecordRow
         href={recordPath(row.recordId)}
         module={row.module}
         letter={row.recordTitle}
         title={row.recordTitle}
-        titleId={titleId}
-        secondLine={<SecondLine row={row} area={area} today={workspaceToday} />}
+        secondLine={<SecondLine row={row} today={workspaceToday} />}
         when={upcomingWords(row.daysUntil, row.precision)}
         exactDate={row.precision === 'month' ? dates.month(row.date) : dates.long(row.date)}
         status={
@@ -72,27 +77,21 @@ export function ComingUpRowItem({
           </StatusPill>
         }
         isCompact
+        className={MENU_ROOM_CLASS}
       />
-      <RowActions row={row} titleId={titleId} />
+      <RowMenu row={row} />
     </li>
   );
 }
 
 /** "Finance · renews 18 Dec · €412 expected · Reminder sent by email". */
-function SecondLine({
-  row,
-  area,
-  today,
-}: {
-  readonly row: ComingUpRow;
-  readonly area: string;
-  readonly today: WorkspaceToday;
-}) {
+function SecondLine({ row, today }: { readonly row: ComingUpRow; readonly today: WorkspaceToday }) {
+  const area = useShortAreaName()(row.module);
   const t = useTranslations('overview.comingUp');
   const reminders = useTranslations('keyDates.attention');
   const wording = useKeyDatePhrase();
   const dates = useOverviewDates(today.today);
-  const money = useMoneyFormat();
+  const money = useTidyMoneyFormat();
   const date = row.precision === 'month' ? dates.month(row.date) : dates.short(row.date);
 
   const parts: ReactNode[] = [area];
@@ -124,75 +123,98 @@ function SecondLine({
 }
 
 /**
- * What the user can do about a row without opening it. A reminder can be handled or snoozed for a
- * week; an overdue Task can be marked done, with Undo through reopen. Buttons sit beside the row,
- * not in it, since the whole row is one link.
+ * What the user can do about a row without opening it, in a small "…" menu at its end: a
+ * reminder can be handled or snoozed for a week; an overdue Task can be marked done, with Undo
+ * through reopen. The button sits over the row's end padding but outside its link, since the
+ * whole row is one link. A line with nothing to do about it has no menu.
  */
-function RowActions({ row, titleId }: { readonly row: ComingUpRow; readonly titleId: string }) {
-  if (row.kind === 'task') return <MarkDone row={row} titleId={titleId} />;
-  if (row.kind === 'keyDate') return <ReminderActions row={row} titleId={titleId} />;
+function RowMenu({ row }: { readonly row: ComingUpRow }) {
+  if (row.kind === 'task') return <TaskMenu row={row} />;
+  if (row.kind === 'keyDate') return <ReminderMenu row={row} />;
   return null;
 }
 
-function ReminderActions({
-  row,
-  titleId,
+function MenuShell({
+  title,
+  isBusy,
+  children,
 }: {
-  readonly row: ComingUpRow;
-  readonly titleId: string;
+  readonly title: string;
+  readonly isBusy: boolean;
+  readonly children: ReactNode;
 }) {
-  const t = useTranslations('keyDates.attention');
-  const action = useReminderAction(row);
+  const t = useTranslations('overview.comingUp');
   return (
-    <div className="flex flex-wrap items-center gap-x-3 ps-1">
-      {(['handled', 'snoozed'] as const).map((choice) => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
         <button
-          key={choice}
           type="button"
-          aria-describedby={titleId}
-          disabled={action.isPending}
-          onClick={() => {
-            action.mutate(choice);
-          }}
-          className={cn(TEXT_ACTION_CLASS)}
+          aria-label={t('rowActions', { title })}
+          disabled={isBusy}
+          className="text-foreground hover:bg-muted data-[state=open]:bg-muted absolute end-1 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-md disabled:opacity-60"
         >
-          {choice === 'handled' ? t('handled') : t('snooze')}
+          <Ellipsis aria-hidden="true" focusable="false" size={20} strokeWidth={2} />
         </button>
-      ))}
-      {action.isError ? <FormAlert>{t('actionFailed')}</FormAlert> : null}
-    </div>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-52">
+        {children}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
-function MarkDone({ row, titleId }: { readonly row: ComingUpRow; readonly titleId: string }) {
+function ReminderMenu({ row }: { readonly row: ComingUpRow }) {
+  const t = useTranslations('keyDates.attention');
+  const action = useReminderAction(row);
+  function answer(choice: 'handled' | 'snoozed'): void {
+    // Awaited, so a failure is told even though the row may be gone by then.
+    void action.mutateAsync(choice).catch(() => {
+      toast(t('actionFailed'));
+    });
+  }
+  return (
+    <MenuShell title={row.recordTitle} isBusy={action.isPending}>
+      <DropdownMenuItem
+        onSelect={() => {
+          answer('handled');
+        }}
+      >
+        {t('handled')}
+      </DropdownMenuItem>
+      <DropdownMenuItem
+        onSelect={() => {
+          answer('snoozed');
+        }}
+      >
+        {t('snooze')}
+      </DropdownMenuItem>
+    </MenuShell>
+  );
+}
+
+function TaskMenu({ row }: { readonly row: ComingUpRow }) {
   const t = useTranslations('overview.comingUp');
   const { markDone, reopen } = useTaskSteps();
   const title = row.recordTitle;
+  function markIt(): void {
+    // Awaited rather than given callbacks: marking it done removes the row, and a callback of a
+    // mutation whose component is gone would never run.
+    void markDone.mutateAsync(row.recordId).then(
+      () => {
+        toast(t('markedDone', { title }), {
+          onUndo: () => {
+            reopen.mutate(row.recordId);
+          },
+        });
+      },
+      () => {
+        toast(t('actionFailed'));
+      },
+    );
+  }
   return (
-    <div className="flex flex-wrap items-center gap-x-3 ps-1">
-      <button
-        type="button"
-        aria-describedby={titleId}
-        disabled={markDone.isPending}
-        onClick={() => {
-          // Awaited rather than given callbacks: marking it done removes the row, and a
-          // callback of a mutation whose component is gone would never run.
-          void markDone.mutateAsync(row.recordId).then(
-            () => {
-              toast(t('markedDone', { title }), {
-                onUndo: () => {
-                  reopen.mutate(row.recordId);
-                },
-              });
-            },
-            () => undefined,
-          );
-        }}
-        className={TEXT_ACTION_CLASS}
-      >
-        {t('markDone')}
-      </button>
-      {markDone.isError ? <FormAlert>{t('markDoneFailed')}</FormAlert> : null}
-    </div>
+    <MenuShell title={title} isBusy={markDone.isPending}>
+      <DropdownMenuItem onSelect={markIt}>{t('markDone')}</DropdownMenuItem>
+    </MenuShell>
   );
 }

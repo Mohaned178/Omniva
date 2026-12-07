@@ -5,7 +5,7 @@ import type { CalendarEntry, OverviewKeyDateItem } from '@omniva/schemas';
 import { Calendar } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useMoneyFormat } from '@/components/costs/use-money-format';
+import { useTidyMoneyFormat } from '@/components/costs/use-money-format';
 import { useKeyDatePhrase } from '@/components/key-dates/use-key-date-phrase';
 import { DayStrip, type DayStripEntry } from '@/components/ui/day-strip';
 import { QueryStatus } from '@/components/ui/query-status';
@@ -39,7 +39,7 @@ export function NextDays() {
   const overview = useOverview();
   const dates = useOverviewDates(workspaceToday.today);
   const phrase = useKeyDatePhrase();
-  const money = useMoneyFormat();
+  const money = useTidyMoneyFormat();
   const expected = useTranslations('overview.comingUp');
   const { today } = workspaceToday;
 
@@ -103,6 +103,7 @@ export function NextDays() {
         <>
           <DayStrip
             start={today}
+            today={today}
             days={STRIP_DAYS}
             entries={stripEntries}
             label={t('stripLabel')}

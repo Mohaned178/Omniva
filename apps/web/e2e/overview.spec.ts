@@ -54,7 +54,7 @@ test.describe('Overview and calendar', () => {
     await page.getByRole('link', { name: 'Overview' }).click();
 
     // The greeting counts what needs them, and Coming up lists it with a status in words.
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('one task overdue.');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('One date coming up.');
     const task = comingUp(page).getByRole('listitem').filter({ hasText: 'File the return' });
     await expect(task.getByText('Overdue', { exact: true })).toBeVisible();
     await expect(task).toContainText('5 days ago');

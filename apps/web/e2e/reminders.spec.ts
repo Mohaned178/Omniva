@@ -71,9 +71,11 @@ test.describe('Reminders', () => {
     }).toPass({ timeout: REMINDER_TIMEOUT_MS });
     await expectNoAccessibilityViolations(page);
 
-    await runabout.getByRole('button', { name: 'Handled' }).click();
+    await runabout.getByRole('button', { name: 'Actions for Runabout' }).click();
+    await page.getByRole('menuitem', { name: 'Handled' }).click();
     await expect(runabout).toBeHidden();
-    await tourer.getByRole('button', { name: 'Snooze for a week' }).click();
+    await tourer.getByRole('button', { name: 'Actions for Tourer' }).click();
+    await page.getByRole('menuitem', { name: 'Snooze for a week' }).click();
     await expect(tourer).toBeHidden();
     await expect(page.getByText('Nothing is coming up.')).toBeVisible();
   });

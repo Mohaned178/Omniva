@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useTypeWording } from '@/components/records/use-type-wording';
 import { AreaTile } from '@/components/ui/area-mark';
+import { AreaName, useShortAreaName } from '@/components/ui/area-name';
 import { Button } from '@/components/ui/button';
 import { QueryStatus } from '@/components/ui/query-status';
 import { SectionCard } from '@/components/ui/section-card';
@@ -104,6 +105,7 @@ function AreaCardView({ area, isFirst, isLast, isBusy, onChange }: AreaCardViewP
   const name = useTranslations('modules')(area.module);
   const wording = useTypeWording();
   const day = useDayWords();
+  const shortName = useShortAreaName();
   const { nextKeyDate } = area;
   return (
     <li
@@ -111,11 +113,15 @@ function AreaCardView({ area, isFirst, isLast, isBusy, onChange }: AreaCardViewP
       style={{ background: `var(--area-${area.module}-tint)` }}
     >
       <div className="flex items-center gap-3">
-        <AreaTile module={area.module} letter={name} className="size-9 text-base" />
+        <AreaTile
+          module={area.module}
+          letter={shortName(area.module)}
+          className="size-9 text-base"
+        />
         <div className="min-w-0 flex-1">
           <h3 className="text-label" style={{ color: `var(--area-${area.module}-deep)` }}>
             <Link href={modulePath(area.module)} className="underline">
-              {name}
+              <AreaName module={area.module} />
             </Link>
           </h3>
           <p className="text-secondary text-muted-foreground">

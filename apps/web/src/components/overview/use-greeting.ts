@@ -1,7 +1,8 @@
 import type { Overview } from '@omniva/schemas';
 import { useFormatter, useTranslations } from 'next-intl';
+import { useKeyDatePhrase } from '@/components/key-dates/use-key-date-phrase';
 
-/** The summary counts the decision, the dates inside this many days, and Tasks overdue. */
+/** The summary counts the renewals and other dates inside this many days. */
 const DATES_WITHIN_DAYS = 14;
 /** Nothing "needs you this week" when no date falls inside this many days. */
 const THIS_WEEK_DAYS = 7;
@@ -19,7 +20,7 @@ export function partOfDayAt(hour: number): PartOfDay {
   return 'evening';
 }
 
-type SummaryKind = 'decisions' | 'dates' | 'overdue';
+type SummaryKind = 'decisions' | 'renewals' | 'dates' | 'overdue';
 
 interface SummaryPart {
   readonly kind: SummaryKind;
@@ -27,31 +28,37 @@ interface SummaryPart {
 }
 
 /**
- * What the greeting counts, from real data and in the order of its summary: the decision the
- * card asks about (none or one), the dates (renewals among them) in the next fortnight (the
- * decision's own date is not counted twice), and Tasks overdue. When there is no decision, no
- * date inside the week and no overdue Task, it counts nothing: the week is quiet.
+ * What the greeting counts, from real data, in at most two clauses (Figma: "One decision, two
+ * renewals."): the decision the card asks about (none or one), then the renewals in the next
+ * fortnight, or, with none, the other dates in it. The decision's own date is not counted twice.
+ * A week with no decision and nothing inside it is quiet and counts nothing. An overdue Task is
+ * counted only when nothing else is, so that "nothing needs you" is never said over one.
  */
-export function summaryPartsOf({ decision, attention }: Overview): readonly SummaryPart[] {
+export function summaryPartsOf(
+  { decision, attention }: Overview,
+  isRenewal: (item: { typeKey: string; fieldKey: string }) => boolean,
+): readonly SummaryPart[] {
   const isTheDecision = (item: { recordId: string; fieldKey: string }): boolean =>
     decision !== null && item.recordId === decision.recordId && item.fieldKey === decision.fieldKey;
   const ahead = attention.upcoming.filter((item) => item.daysUntil >= 0 && !isTheDecision(item));
   const overdue = attention.overdueTasks.length;
   const hasSomethingThisWeek = ahead.some(({ daysUntil }) => daysUntil <= THIS_WEEK_DAYS);
   if (decision === null && overdue === 0 && !hasSomethingThisWeek) return [];
-  return [
-    { kind: 'decisions' as const, count: decision === null ? 0 : 1 },
-    {
-      kind: 'dates' as const,
-      count: ahead.filter(({ daysUntil }) => daysUntil <= DATES_WITHIN_DAYS).length,
-    },
-    { kind: 'overdue' as const, count: overdue },
-  ].filter(({ count }) => count > 0);
+
+  const fortnight = ahead.filter(({ daysUntil }) => daysUntil <= DATES_WITHIN_DAYS);
+  const renewals = fortnight.filter(isRenewal).length;
+  const others = fortnight.length - renewals;
+  const parts: SummaryPart[] = [];
+  if (decision !== null) parts.push({ kind: 'decisions', count: 1 });
+  if (renewals > 0) parts.push({ kind: 'renewals', count: renewals });
+  else if (others > 0) parts.push({ kind: 'dates', count: others });
+  if (parts.length === 0 && overdue > 0) parts.push({ kind: 'overdue', count: overdue });
+  return parts;
 }
 
 /**
  * The Overview's greeting: "Good morning." by the hour in the workspace's time zone, then a
- * summary of what needs the user, its first words as the accent ("One decision, two dates coming up.").
+ * summary of what needs the user, its first words as the accent ("One decision, two renewals.").
  * `lead` is the accent and `rest` what follows it, ending in a full stop. Until the Overview has
  * loaded there is only the greeting; a quiet week says "Nothing needs you this week."
  */
@@ -61,11 +68,15 @@ export function useGreeting(
 ): { greeting: string; lead?: string; rest?: string } {
   const t = useTranslations('overview');
   const format = useFormatter();
+  const phrase = useKeyDatePhrase();
   const hour = Number(format.dateTime(now, { hour: 'numeric', hourCycle: 'h23', timeZone }));
   const greeting = t(`greeting.${partOfDayAt(hour)}`);
   if (overview === undefined) return { greeting };
 
-  const parts = summaryPartsOf(overview);
+  // A date is a renewal when its field is worded "renews" (the second line's own rule).
+  const parts = summaryPartsOf(overview, ({ typeKey, fieldKey }) =>
+    phrase(typeKey, fieldKey).startsWith('renews'),
+  );
   const [first, ...others] = parts;
   if (first === undefined) return { greeting, lead: t('summary.quiet'), rest: '' };
   return {

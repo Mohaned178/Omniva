@@ -3,7 +3,7 @@
 import type { OverviewDecision } from '@omniva/schemas';
 import { useTranslations } from 'next-intl';
 import { useId, type ReactNode } from 'react';
-import { useMoneyFormat } from '@/components/costs/use-money-format';
+import { useTidyMoneyFormat } from '@/components/costs/use-money-format';
 import { useUpcomingWords } from '@/components/key-dates/upcoming-words';
 import { usePriceHistory } from '@/components/recurring/recurring-queries';
 import { buttonClassName } from '@/components/ui/button-styles';
@@ -95,7 +95,7 @@ function DecisionBody({ decision }: { readonly decision: OverviewDecision }) {
   const t = useTranslations('overview.decision');
   const { today } = useWorkspaceToday();
   const dates = useOverviewDates(today);
-  const money = useMoneyFormat();
+  const money = useTidyMoneyFormat();
   const cycle = useTranslations('overview.decision.cycle');
 
   switch (decision.kind) {

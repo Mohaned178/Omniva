@@ -140,4 +140,37 @@ test.describe('The Overview decision card', () => {
     await page.keyboard.press('Enter');
     await expect(page.getByRole('status').filter({ hasText: 'Kept.' })).toBeVisible();
   });
+
+  test('the greeting counts the decision and the renewals, in short names and plain money', async ({
+    page,
+  }) => {
+    await signUpAndEnterApp(page);
+    await addRenewal(page, 'Netflix', 3);
+    await addRenewal(page, 'Spotify', 9);
+    await openAppLink(page, 'Subscriptions & Services');
+    await page.getByRole('link', { name: 'Add an insurance policy' }).click();
+    await page.getByLabel('Name').fill('Car insurance');
+    await page.getByLabel('Cost').fill('412');
+    await page.getByLabel('Currency').fill('EUR');
+    await page.getByLabel('Renews on').fill(dayFromToday(12));
+    await page.getByLabel('How often it renews').selectOption({ label: 'every year' });
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Car insurance');
+    await openOverview(page);
+
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      'One decision, two renewals.',
+    );
+    // Whole amounts have no cents; a short area name shows, and the full one stays its link name.
+    const insurance = comingUp(page).getByRole('listitem').filter({ hasText: 'Car insurance' });
+    await expect(insurance).toContainText('Subscriptions · renews');
+    await expect(insurance).toContainText('€412 expected');
+    await expect(insurance).not.toContainText('€412.00');
+    await expect(
+      page
+        .getByRole('region', { name: 'Your areas' })
+        .getByRole('link', { name: 'Subscriptions & Services' }),
+    ).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+  });
 });

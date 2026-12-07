@@ -39,7 +39,8 @@ test.describe('Overview: Coming up and Next 14 days', () => {
     await expect(row.getByText('Overdue', { exact: true })).toBeVisible();
     await expectNoAccessibilityViolations(page);
 
-    await row.getByRole('button', { name: 'Mark done' }).click();
+    await row.getByRole('button', { name: 'Actions for File the return' }).click();
+    await page.getByRole('menuitem', { name: 'Mark done' }).click();
     await expect(row).toHaveCount(0);
     const toast = page.getByRole('listitem').filter({ hasText: 'Marked done: File the return' });
     await expect(toast).toBeVisible();

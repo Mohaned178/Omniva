@@ -15,7 +15,6 @@ export function RecordRow({
   module,
   letter,
   title,
-  titleId,
   secondLine,
   when,
   exactDate,
@@ -30,7 +29,6 @@ export function RecordRow({
   readonly letter: string;
   readonly title: string;
   /** An id for the title, so buttons beside the row can be described by it. */
-  readonly titleId?: string;
   /** "Documents · expires 14 Jan 2027". Text, or text with a part of its own. */
   readonly secondLine?: ReactNode;
   /** The date in relative words ("in 9 days"). */
@@ -63,9 +61,7 @@ export function RecordRow({
     >
       <AreaTile module={module} letter={letter} className="size-10 text-lg" />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span id={titleId} className="text-body truncate font-bold leading-[1.27]">
-          {title}
-        </span>
+        <span className="text-body truncate font-bold leading-[1.27]">{title}</span>
         {secondLine === undefined ? null : (
           <span className="text-secondary text-muted-foreground truncate">{secondLine}</span>
         )}

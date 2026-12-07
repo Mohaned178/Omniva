@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { AreaName } from '@/components/ui/area-name';
 import { AreaMark } from '@/components/ui/area-mark';
 import { APP_MODULES } from '@/lib/modules';
 import {
@@ -211,13 +212,6 @@ function AreaLink({
   readonly current: boolean;
 }) {
   const t = useTranslations('appShell.nav');
-  const modules = useTranslations('modules');
-  const short = useTranslations('modulesShort');
-  // The sidebar shows the short name (as in the design); a screen reader hears the rest of the
-  // full name after it, so the visible text stays inside the accessible name (WCAG 2.5.3).
-  const full = modules(module);
-  const visible = short(module);
-  const rest = full.startsWith(visible) ? full.slice(visible.length) : `, ${full}`;
   return (
     <Link
       href={modulePath(module)}
@@ -229,8 +223,7 @@ function AreaLink({
     >
       <AreaMark module={module} className="border-[1.5px]" />
       <span className="min-w-0 flex-1 truncate">
-        {visible}
-        <span className="sr-only">{rest}</span>
+        <AreaName module={module} />
       </span>
       {count !== undefined && (
         <>
