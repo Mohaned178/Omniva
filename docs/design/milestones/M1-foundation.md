@@ -68,7 +68,7 @@ Effort high · plan §3 group G and §4 "App frame" (Q1, Q2, Q14) · Figma: [Ove
 ### D08 Home-screen icons, favicon, manifest colours
 Effort low · plan §3 group I (story F67) · Figma: [Design system](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=0-1) · specs it touches: none
 
-- [x] 192 and 512px icons, a maskable 512px, the 180px Apple icon and a favicon from the overprint logo
+- [x] 192 and 512px icons, a maskable 512px, the 180px Apple icon and a favicon from the Figma logo (one teal circle with an ink outline; the owner chose it over the overprint mark on 7 Dec)
 - [x] `app/manifest.ts` theme and background become paper `#F5EFE3`; Quick add stays the start page
 
 ### D09 Spec update for approved ideas and Figma extras (documents only)
