@@ -10,8 +10,6 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('app');
   return {
     title: t('name'),
-    // iOS adds a home-screen icon from this link, not from the manifest.
-    icons: { apple: '/icons/icon-180.png' },
     appleWebApp: { capable: true, title: 'Omniva' },
   };
 }

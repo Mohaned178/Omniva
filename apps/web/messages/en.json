@@ -437,6 +437,21 @@
   "pageHeader": {
     "breadcrumbs": "Breadcrumbs"
   },
+  "modulesShort": {
+    "productivity": "Productivity",
+    "finance": "Finance",
+    "health": "Health",
+    "knowledge": "Knowledge",
+    "career": "Career",
+    "assets": "Assets",
+    "social": "People",
+    "travel": "Travel",
+    "home": "Home",
+    "subscriptions": "Subscriptions",
+    "documents": "Documents",
+    "entertainment": "Entertainment",
+    "general": "General"
+  },
   "modules": {
     "productivity": "Productivity",
     "finance": "Finance & Wealth",
@@ -1028,6 +1043,7 @@
     "actionFailed": "That didn’t work. Try again in a moment.",
     "settingsLink": "Change how your digest comes",
     "settings": {
+      "latestLink": "See your latest digest",
       "heading": "Your digest",
       "cadence": "How often it comes",
       "cadences": {
