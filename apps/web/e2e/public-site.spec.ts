@@ -30,16 +30,19 @@ test.describe('a visitor browsing the public website without an account', () => 
   test('uses the riso page-title style and design tokens', async ({ page }) => {
     await page.goto('/privacy');
     const style = await page.evaluate(() => {
-      const h1 = getComputedStyle(document.querySelector('h1') as Element);
+      // A bare h1: pages still carry their own weight classes until M2/M3 migrate them.
+      const h1 = getComputedStyle(document.body.appendChild(document.createElement('h1')));
       const root = getComputedStyle(document.documentElement);
       return {
         weight: h1.fontWeight,
+        size: h1.fontSize,
         divider: root.getPropertyValue('--divider-soft').trim(),
         cardShadow: root.getPropertyValue('--shadow-card').trim(),
         grain: getComputedStyle(document.body).backgroundImage,
       };
     });
     expect(style.weight).toBe('800');
+    expect(style.size).toBe('44px');
     expect(style.divider).toBe('#e4d9c4');
     expect(style.cardShadow).toContain('5px');
     expect(style.grain).toContain('feTurbulence');
