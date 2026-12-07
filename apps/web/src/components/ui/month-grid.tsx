@@ -110,7 +110,7 @@ export function MonthGrid({
                 <th
                   key={iso}
                   scope="col"
-                  className="text-faint-foreground pb-2.5 text-center text-[length:var(--text-eyebrow)] font-extrabold tracking-[0.1em] uppercase"
+                  className="text-faint-foreground pb-2.5 text-center text-[length:var(--text-eyebrow)] leading-[13px] font-extrabold tracking-[0.1em] uppercase"
                 >
                   <span aria-hidden="true">{wording.shortWeekday(iso)}</span>
                   <span className="sr-only">{wording.longWeekday(iso)}</span>
@@ -182,7 +182,7 @@ function DayCell({
   const shown = entries.slice(0, CHIPS_PER_DAY);
   const hidden = entries.length - shown.length;
   return (
-    <td className="border-border h-14 border p-0 align-top md:h-[104px]">
+    <td className="border-border relative h-14 border p-0 align-top md:h-[104px]">
       <button
         type="button"
         data-day={iso}
@@ -193,7 +193,7 @@ function DayCell({
         aria-pressed={isSelected}
         onClick={onSelect}
         className={cn(
-          'flex size-full min-h-11 flex-col items-start gap-1 p-1.5 text-start focus-visible:-outline-offset-3',
+          'absolute inset-0 flex min-h-11 flex-col items-start gap-1 p-1.5 text-start focus-visible:-outline-offset-3',
           isWeekend ? 'bg-paper-raised' : 'bg-card',
           'hover:bg-row-hover',
           isSelected && 'shadow-[inset_0_0_0_3px_var(--primary)]',
@@ -212,22 +212,28 @@ function DayCell({
         >
           {day.day}
         </span>
-        <span aria-hidden="true" className="hidden w-full flex-col gap-1 md:flex">
-          {shown.map((entry) => (
-            <Tag key={`${entry.kind}-${entry.label}`} entry={entry} />
-          ))}
-          {hidden > 0 ? (
-            <span className="text-muted-foreground text-[length:var(--text-eyebrow)] leading-4">
-              {t('more', { count: hidden })}
-            </span>
-          ) : null}
-        </span>
         <span aria-hidden="true" className="flex h-2 items-center gap-0.5 md:hidden">
           {distinctMarks(entries).map(({ kind, module }) => (
             <EntryMark key={`${kind}-${module}`} kind={kind} module={module} />
           ))}
         </span>
       </button>
+      <span
+        aria-hidden="true"
+        className={cn(
+          'pointer-events-none relative hidden flex-col gap-1 px-1.5 md:flex',
+          isToday ? 'pt-9' : 'pt-7',
+        )}
+      >
+        {shown.map((entry) => (
+          <Tag key={`${entry.kind}-${entry.label}`} entry={entry} />
+        ))}
+        {hidden > 0 ? (
+          <span className="text-muted-foreground text-[length:var(--text-eyebrow)] leading-4">
+            {t('more', { count: hidden })}
+          </span>
+        ) : null}
+      </span>
       {entries.length > 0 ? (
         <span id={describedBy} className="sr-only">
           {entries
@@ -246,7 +252,7 @@ function Tag({ entry: { kind, module, label } }: { readonly entry: DayStripEntry
     return (
       <span
         data-entry="event"
-        className="text-primary-foreground block max-w-full truncate rounded-md px-1.5 py-[3px] text-[length:var(--text-eyebrow)] leading-4"
+        className="text-primary-foreground block max-w-full truncate rounded-[6px] px-1.5 py-[3px] text-[length:var(--text-eyebrow)] leading-4"
         style={{ background: `var(--area-${module}-deep)` }}
       >
         {label}
@@ -256,7 +262,7 @@ function Tag({ entry: { kind, module, label } }: { readonly entry: DayStripEntry
   return (
     <span
       data-entry="keyDate"
-      className="flex max-w-full items-center gap-1 rounded-md border-[1.5px] border-dashed px-1.5 py-[3px] text-[length:var(--text-eyebrow)] leading-4"
+      className="flex max-w-full items-center gap-1 rounded-[6px] border-[1.5px] border-dashed px-1.5 py-[3.5px] text-[length:var(--text-eyebrow)] leading-4"
       style={{
         background: `var(--area-${module}-tint)`,
         borderColor: `var(--area-${module}-deep)`,
