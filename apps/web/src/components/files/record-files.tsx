@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { FormAlert } from '@/components/ui/form-alert';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { QueryStatus } from '@/components/records/query-status';
+import { QueryStatus } from '@/components/ui/query-status';
 import { UploadRefused, useDownloadLink, useRecordFiles, useUploadFile } from './file-queries';
 import { FilePreview } from './file-preview';
 import { useFileSizeText } from './use-file-size-text';

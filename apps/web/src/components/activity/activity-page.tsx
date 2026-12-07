@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useId } from 'react';
 import { useCurrentSession } from '@/components/app/use-current-session';
 import { Button } from '@/components/ui/button';
+import { QueryStatus } from '@/components/ui/query-status';
 import { recordPath } from '@/lib/routes';
 import { useActivityTimeline, useUndoAutomaticChange } from './activity-queries';
 
@@ -38,11 +39,13 @@ export function ActivityPage() {
 
 function TimelineStatus({ isError }: { readonly isError: boolean }) {
   const t = useTranslations('activity');
-  if (isError) return <p role="alert">{t('unavailable')}</p>;
   return (
-    <p role="status" className="text-muted-foreground">
-      {t('loading')}
-    </p>
+    <QueryStatus
+      isError={isError}
+      shape="rows"
+      loadingLabel={t('loading')}
+      errorMessage={t('unavailable')}
+    />
   );
 }
 

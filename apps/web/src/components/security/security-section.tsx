@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
-import { QueryStatus } from '@/components/records/query-status';
+import { QueryStatus } from '@/components/ui/query-status';
 import { DevicesPanel } from './devices-panel';
 import { PasskeysPanel } from './passkeys-panel';
 import { useSecurityOverview } from './security-queries';

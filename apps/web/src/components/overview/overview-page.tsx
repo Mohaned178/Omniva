@@ -5,7 +5,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useId } from 'react';
 import { KeyDateAttentionList } from '@/components/key-dates/attention-list';
-import { QueryStatus } from '@/components/records/query-status';
+import { QueryStatus } from '@/components/ui/query-status';
 import { useTypeWording } from '@/components/records/use-type-wording';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';

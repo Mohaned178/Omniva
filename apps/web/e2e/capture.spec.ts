@@ -82,7 +82,7 @@ test.describe('capture and the Inbox on a phone', () => {
     await expectNoAccessibilityViolations(page);
 
     await page.getByRole('link', { name: 'Inbox' }).click();
-    await expect(page.getByText('Your Inbox is empty.')).toBeVisible();
+    await expect(page.getByText('Your Inbox is clear.')).toBeVisible();
   });
 
   test('the app can be added to the home screen and opens on Quick add', async ({

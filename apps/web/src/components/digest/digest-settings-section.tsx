@@ -3,7 +3,7 @@
 import { DigestCadenceSchema, type DigestSettings } from '@omniva/schemas';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
-import { QueryStatus } from '@/components/records/query-status';
+import { QueryStatus } from '@/components/ui/query-status';
 import { FormAlert } from '@/components/ui/form-alert';
 import { Label } from '@/components/ui/label';
 import { useDigestSettings, useSaveDigestSettings } from './digest-queries';

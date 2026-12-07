@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useId } from 'react';
 import { UpcomingWords } from '@/components/key-dates/attention-list';
 import { useReminderAction } from '@/components/key-dates/key-date-queries';
-import { QueryStatus } from '@/components/records/query-status';
+import { QueryStatus } from '@/components/ui/query-status';
 import { Button } from '@/components/ui/button';
 import { FocusedHeading } from '@/components/ui/focused-heading';
 import { FormAlert } from '@/components/ui/form-alert';

@@ -4,7 +4,7 @@ import type { StoredFile } from '@omniva/schemas';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useWorkspaceId } from '@/components/app/use-workspace-id';
-import { QueryStatus } from '@/components/records/query-status';
+import { QueryStatus } from '@/components/ui/query-status';
 import { api } from '@/lib/api';
 
 const PDF_PREVIEW_TYPE = 'application/pdf';

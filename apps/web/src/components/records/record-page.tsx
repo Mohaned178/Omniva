@@ -31,7 +31,7 @@ import { RecordRecurring } from '@/components/recurring/record-recurring';
 import { RecordTrip } from '@/components/trips/record-trip';
 import { api } from '@/lib/api';
 import { editRecordPath } from '@/lib/routes';
-import { QueryStatus } from './query-status';
+import { QueryStatus } from '@/components/ui/query-status';
 import { recordKeys, useRecord, useRecordHistory, useTypes } from './record-queries';
 import { useTypeWording } from './use-type-wording';
 

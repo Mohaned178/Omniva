@@ -3,7 +3,7 @@
 import { DOCUMENT_VIEWS, type DocumentView } from '@omniva/schemas';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { QueryStatus } from '@/components/records/query-status';
+import { QueryStatus } from '@/components/ui/query-status';
 import { RecordRows } from '@/components/records/record-rows';
 import { Button } from '@/components/ui/button';
 import { useDocuments } from './document-queries';
