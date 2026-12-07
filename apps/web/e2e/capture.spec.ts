@@ -95,14 +95,21 @@ test.describe('capture and the Inbox on a phone', () => {
       name: string;
       display: string;
       start_url: string;
-      icons: { src: string; sizes: string }[];
+      background_color: string;
+      theme_color: string;
+      icons: { src: string; sizes: string; purpose: string }[];
     };
 
     expect(manifest).toMatchObject({
       name: 'Omniva',
       display: 'standalone',
       start_url: '/app/capture',
+      background_color: '#F5EFE3',
+      theme_color: '#F5EFE3',
     });
+    expect(manifest.icons).toContainEqual(
+      expect.objectContaining({ sizes: '512x512', purpose: 'maskable' }),
+    );
     expect(manifest.icons.map(({ sizes }) => sizes)).toEqual(
       expect.arrayContaining(['192x192', '512x512']),
     );
@@ -111,5 +118,7 @@ test.describe('capture and the Inbox on a phone', () => {
     }
     await page.goto('/');
     await expect(page.locator('link[rel="manifest"]')).toHaveCount(1);
+    await expect(page.locator('link[rel="icon"]')).not.toHaveCount(0);
+    await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
   });
 });
