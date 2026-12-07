@@ -41,7 +41,7 @@ export function MonthGrid({
   /** 1 to 12. */
   readonly month: number;
   readonly today: CalendarDate;
-  readonly selected?: CalendarDate;
+  readonly selected?: CalendarDate | undefined;
   readonly entries: readonly DayStripEntry[];
   readonly onSelect: (day: CalendarDate) => void;
   readonly className?: string;
