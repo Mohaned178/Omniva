@@ -60,10 +60,10 @@ Effort high · plan §3 groups D and H · Figma: [Calendar](https://www.figma.co
 ### D07 Sidebar and 5-slot phone bar with More sheet
 Effort high · plan §3 group G and §4 "App frame" (Q1, Q2, Q14) · Figma: [Overview](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=6-6), [Phone overview](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=25-1441) · specs it touches: activity, capture, coverage, money, overview, recurring, reminders, settings, sign-up
 
-- [ ] Sidebar: Add button at the top, search field, Recurring in the main list, Activity beside Settings at the bottom
-- [ ] Phone bar: Overview, Calendar, Add (teal, centre), Inbox, More; search button in the phone top bar
-- [ ] Safe area and bottom padding; one `<nav>` element laid out with CSS per size
-- [ ] Shared `openAppLink` helper in `e2e/support/`; the nine specs above use it on phone; tablet and desktop unchanged
+- [x] Sidebar: Add button at the top, search field, Recurring in the main list, Activity beside Settings at the bottom
+- [x] Phone bar: Overview, Calendar, Add (teal, centre), Inbox, More; search button in the phone top bar
+- [x] Safe area and bottom padding; one `<nav>` element laid out with CSS per size
+- [x] Shared `openAppLink` helper in `e2e/support/`; the nine specs above use it on phone; tablet and desktop unchanged
 
 ### D08 Home-screen icons, favicon, manifest colours
 Effort low · plan §3 group I (story F67) · Figma: [Design system](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=0-1) · specs it touches: none
