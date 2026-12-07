@@ -1,5 +1,5 @@
+<!-- Follows the Figma logo: one teal circle (--primary) with a 2px-in-28 ink outline (--outline) on paper (--background). The circle is 62% of the square, inside the maskable safe zone, so one source serves the "any" and maskable icons. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <rect width="512" height="512" fill="#F5EFE3"/>
-  <circle cx="214" cy="256" r="132" fill="#00838A" style="mix-blend-mode:multiply"/>
-  <circle cx="298" cy="256" r="132" fill="#FFB511" style="mix-blend-mode:multiply"/>
+  <circle cx="256" cy="256" r="147.5" fill="#00838A" stroke="#2B2620" stroke-width="22" />
 </svg>
