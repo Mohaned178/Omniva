@@ -5,6 +5,7 @@ import { RemindersModule } from '../reminders/reminders.module.js';
 import { AreaCards } from './area-cards.js';
 import { WorkspaceCalendar } from './calendar.js';
 import { CalendarController } from './calendar.controller.js';
+import { OverviewDecisions } from './overview-decisions.js';
 import { OverviewOfWorkspace } from './overview.js';
 import { OverviewController } from './overview.controller.js';
 
@@ -15,7 +16,7 @@ import { OverviewController } from './overview.controller.js';
 @Module({
   imports: [HistoryModule, RecordsModule, RemindersModule],
   controllers: [OverviewController, CalendarController],
-  providers: [AreaCards, OverviewOfWorkspace, WorkspaceCalendar],
+  providers: [AreaCards, OverviewDecisions, OverviewOfWorkspace, WorkspaceCalendar],
   exports: [WorkspaceCalendar],
 })
 export class OverviewModule {}

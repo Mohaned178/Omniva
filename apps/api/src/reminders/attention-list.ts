@@ -108,6 +108,7 @@ function itemOf(keyDate: RemindableKeyDate) {
     recordId: keyDate.recordId,
     recordTitle: keyDate.record.title,
     typeKey: keyDate.record.typeKey,
+    module: keyDate.record.homeModule,
     fieldKey: keyDate.fieldKey,
   };
 }

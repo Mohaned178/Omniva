@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { LifeModuleSchema } from './life-module.js';
 import { FieldKeySchema } from './type-definition.js';
 import { RecordIdSchema } from './record-id.js';
 import { TypeKeySchema } from './type-key.js';
@@ -9,6 +10,8 @@ export const KeyDateAttentionItemSchema = z
     recordId: RecordIdSchema,
     recordTitle: z.string(),
     typeKey: TypeKeySchema,
+    /** The area the record is at home in, for its tile and colour. */
+    module: LifeModuleSchema,
     fieldKey: FieldKeySchema,
     precision: z.enum(['exact', 'month']),
     /** The exact day, or the first of the month for a month-only date. */
@@ -31,6 +34,7 @@ export const MissingKeyDateItemSchema = z
     recordId: RecordIdSchema,
     recordTitle: z.string(),
     typeKey: TypeKeySchema,
+    module: LifeModuleSchema,
     fieldKey: FieldKeySchema,
   })
   .meta({ id: 'MissingKeyDateItem' });

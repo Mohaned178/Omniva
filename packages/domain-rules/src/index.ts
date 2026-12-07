@@ -184,3 +184,9 @@ export {
   type RecordedProductEvent,
 } from './measurement/product-event.js';
 export { m8Report, type CriterionResult, type M8Report } from './measurement/m8-report.js';
+export {
+  chooseDecision,
+  renewalDecisionWindowDays,
+  type DecisionCandidate,
+  type DecisionKind,
+} from './reminders/choose-decision.js';

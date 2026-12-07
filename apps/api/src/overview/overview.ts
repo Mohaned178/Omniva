@@ -9,6 +9,8 @@ import type {
   AreaCard,
   CalendarDate,
   ExpiringItem,
+  KeyDateAttentionItem,
+  MoneyAmount,
   OverdueTaskItem,
   Overview,
   RecentChange,
@@ -18,12 +20,14 @@ import { ActivityTimeline } from '../history/activity-timeline.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
 import { KeyDateReader, type RemindableKeyDate } from '../records/key-dates/key-date-reader.js';
+import { MoneyRecords } from '../records/money-records.js';
 import { RecordSummaries } from '../records/record-summaries.js';
 import { TypeCatalog } from '../records/type-catalog.js';
 import { AttentionList } from '../reminders/attention-list.js';
 import { WorkspaceToday } from '../reminders/workspace-today.js';
 import { inUsersOrder } from './area-card-order.js';
 import { AreaCards } from './area-cards.js';
+import { expectedAmountsOf, OverviewDecisions } from './overview-decisions.js';
 
 const RECENT_CHANGES_SHOWN = 10;
 /** How far ahead an area card looks for the next Key date it has coming. */
@@ -45,21 +49,42 @@ export class OverviewOfWorkspace {
     private readonly types: TypeCatalog,
     private readonly areaCards: AreaCards,
     private readonly workspaceToday: WorkspaceToday,
+    private readonly moneyRecords: MoneyRecords,
+    private readonly decisions: OverviewDecisions,
   ) {}
 
   async of(access: WorkspaceAccess): Promise<Overview> {
     const today = await this.workspaceToday.of(access.workspaceId);
     const { upcoming, missing } = await this.attentionList.list(access);
-    return this.database.$scopedTransaction(access, async (transaction) => ({
-      attention: {
-        upcoming,
-        missing,
-        overdueTasks: await this.overdueTasks(transaction, access, today),
-        expiring: await this.expiringItems(transaction, access, today),
-      },
-      areas: await this.areas(transaction, access, today),
-      recentChanges: await this.recentChanges(transaction, access),
-    }));
+    return this.database.$scopedTransaction(access, async (transaction) => {
+      const obligations = await this.moneyRecords.obligationsInUse(transaction, access.workspaceId);
+      const amounts = expectedAmountsOf(obligations, this.types);
+      return {
+        decision: await this.decisions.of(transaction, access.workspaceId, {
+          today,
+          upcoming,
+          obligations,
+          amounts,
+        }),
+        attention: {
+          upcoming: upcoming.map((item) => ({ ...item, amount: this.expectedAmountOf(item, amounts) })),
+          missing,
+          overdueTasks: await this.overdueTasks(transaction, access, today),
+          expiring: await this.expiringItems(transaction, access, today),
+        },
+        areas: await this.areas(transaction, access, today),
+        recentChanges: await this.recentChanges(transaction, access),
+      };
+    });
+  }
+
+  /** What one cycle of an Obligation is expected to cost, on the date that renews it. */
+  private expectedAmountOf(
+    { recordId, typeKey, fieldKey }: KeyDateAttentionItem,
+    amounts: ReadonlyMap<string, MoneyAmount>,
+  ): MoneyAmount | null {
+    const isRenewal = this.types.find(typeKey)?.recurringKeyDateField === fieldKey;
+    return (isRenewal ? amounts.get(recordId) : undefined) ?? null;
   }
 
   /** Open Tasks whose due date has passed, the longest overdue first. */
@@ -161,7 +186,13 @@ export class OverviewOfWorkspace {
 }
 
 function pointerTo({ recordId, fieldKey, record }: RemindableKeyDate) {
-  return { recordId, recordTitle: record.title, typeKey: record.typeKey, fieldKey };
+  return {
+    recordId,
+    recordTitle: record.title,
+    typeKey: record.typeKey,
+    module: record.homeModule,
+    fieldKey,
+  };
 }
 
 /** The Key date as an area's next one; undefined for one with no day, which is never next. */
