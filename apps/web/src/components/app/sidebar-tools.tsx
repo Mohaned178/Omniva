@@ -16,7 +16,7 @@ export function SidebarAddButton() {
       <AddMenu>
         <button
           type="button"
-          className="bg-primary text-primary-foreground border-outline hover:bg-primary-deep text-button flex w-full items-center justify-center gap-2 rounded-xl border-2 py-[11px] transition-colors"
+          className="bg-primary text-primary-foreground border-outline hover:bg-primary-deep text-button flex w-full items-center justify-center gap-2 rounded-md border-2 py-[11px] transition-colors"
         >
           <span aria-hidden="true">+</span>
           {t('add')}
@@ -68,7 +68,7 @@ export function SidebarSearch() {
       role="search"
       aria-label={t('search')}
       onSubmit={run}
-      className="bg-card border-border focus-within:border-outline hidden items-center gap-2 rounded-xl border-2 px-3 py-[9px] md:flex"
+      className="bg-card border-border focus-within:border-outline hidden items-center gap-2 rounded-md border-2 px-3 py-[9px] md:flex"
     >
       <input
         ref={input}
@@ -96,7 +96,7 @@ export function PhoneSearchLink() {
     <Link
       href={SEARCH_PATH}
       aria-label={t('search')}
-      className="-my-2.25 -me-2.75 flex size-11 items-center justify-center rounded-xl md:hidden"
+      className="-my-2.25 -me-2.75 flex size-11 items-center justify-center rounded-md md:hidden"
     >
       <NavIcon name="search" className="size-5.5" />
     </Link>

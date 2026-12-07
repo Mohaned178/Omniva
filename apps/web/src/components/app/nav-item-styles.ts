@@ -7,11 +7,11 @@ import { cn } from '@/lib/utils';
  */
 export function navItemClassName(current: boolean): string {
   return cn(
-    'text-foreground flex w-full items-center rounded-xl text-center transition-colors',
+    'text-foreground flex w-full items-center rounded-md text-center transition-colors',
     // Phone slot
     'h-12.25 flex-col justify-center gap-[3px] py-1 text-[11px] leading-4 font-normal',
     // Sidebar row
-    'md:h-auto md:flex-row md:justify-start md:gap-2.5 md:rounded-[10px] md:px-2.5 md:py-2 md:text-start md:text-label',
+    'md:h-auto md:flex-row md:justify-start md:gap-2.5 md:rounded-[10px] md:px-2.5 md:py-2 md:text-start md:text-label md:font-bold',
     current ? 'bg-primary-tint' : 'hover:bg-muted',
   );
 }
