@@ -17,7 +17,8 @@ The shared pieces every page is built from (plan §3, groups 0 and A–I), the a
 
 - **Merged and ticked:** every item, D01 to D09 (D04 checked on the design kit page on 8 Dec; the file tile got Figma's 12px corner).
 - **Overview fast-track (M2's D10–D11, on its own branch, not part of the M1 PR):** D10 built and within 1px of Figma 6:6; fixes in progress (row actions in a "…" menu, short area names on the Overview, two-part greeting, money without ".00"). D11 next.
-- **Still to do for M1:** Review B, full verification, `/code-review`, the PR.
+- **Review B:** approved by the owner on 8 Dec.
+- **Still to do for M1:** full verification, `/code-review`, the PR.
 
 ## Items
 
@@ -90,7 +91,7 @@ Effort medium · plan §7 Q11 · Figma: [Overview](https://www.figma.com/design/
 
 Show the owner the design kit page and the sidebar and phone bar in the running app, at phone, tablet and desktop.
 
-- [ ] The owner approves, or their changes are made
+- [x] The owner approves, or their changes are made (approved on 8 Dec)
 
 ## Milestone done
 
