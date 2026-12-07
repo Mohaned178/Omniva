@@ -19,13 +19,13 @@ export async function generateMetadata(): Promise<Metadata> {
 // Served from Omniva's own origin by next/font: no request reaches a font provider.
 const headingFont = Bricolage_Grotesque({
   subsets: ['latin'],
-  weight: ['600', '800'],
+  weight: ['800'],
   variable: '--font-heading',
   display: 'swap',
 });
 const bodyFont = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
+  weight: ['400', '700', '800'],
   variable: '--font-body',
   display: 'swap',
 });

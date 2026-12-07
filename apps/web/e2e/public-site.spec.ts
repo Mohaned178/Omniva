@@ -27,6 +27,24 @@ test.describe('a visitor browsing the public website without an account', () => 
     });
   }
 
+  test('uses the riso page-title style and design tokens', async ({ page }) => {
+    await page.goto('/privacy');
+    const style = await page.evaluate(() => {
+      const h1 = getComputedStyle(document.querySelector('h1') as Element);
+      const root = getComputedStyle(document.documentElement);
+      return {
+        weight: h1.fontWeight,
+        divider: root.getPropertyValue('--divider-soft').trim(),
+        cardShadow: root.getPropertyValue('--shadow-card').trim(),
+        grain: getComputedStyle(document.body).backgroundImage,
+      };
+    });
+    expect(style.weight).toBe('800');
+    expect(style.divider).toBe('#e4d9c4');
+    expect(style.cardShadow).toContain('5px');
+    expect(style.grain).toContain('feTurbulence');
+  });
+
   test('reaches every public page from the navigation', async ({ page }) => {
     await page.goto('/');
     for (const name of ['Features', 'How it works', 'Pricing', 'Privacy', 'FAQ']) {
