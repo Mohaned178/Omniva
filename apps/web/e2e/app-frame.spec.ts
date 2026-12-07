@@ -68,16 +68,19 @@ test.describe('the sidebar, on a tablet and a computer', () => {
     expect(addBox.y).toBeLessThan(searchBox.y);
     expect(searchBox.y).toBeLessThan(navBox.y);
 
-    // Main items, the areas in their order, then Activity, Digest and Settings. Quick add and
+    // Main items, the areas in their order, then Activity and Settings. Quick add and
     // Search are no links of the list: Quick add is in the Add menu, Search is the field.
     await expect(nav.getByRole('link')).toHaveText([
       /^Overview$/,
       /^Inbox/,
       /^Calendar$/,
       /^Recurring$/,
-      ...AREA_NAMES.map((name) => new RegExp(`^${name.replace('&', '\\&')}`)),
+      // The sidebar shows People for Social & Relationships; the link is still named in full.
+      ...AREA_NAMES.map((name) => {
+        const prefix = name === 'Social & Relationships' ? 'People, ' : '';
+        return new RegExp(`^${prefix}${name}`);
+      }),
       /^Activity$/,
-      /^Digest$/,
       /^Settings$/,
     ]);
 
