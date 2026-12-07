@@ -13,12 +13,11 @@ The shared pieces every page is built from (plan §3, groups 0 and A–I), the a
 | 3 | D03, D04, D05 | each needs D02 |
 | 4 | D06, D07, D08 | D06 needs D04 and D05; D07 needs D05; D08 needs D04 |
 
-## Progress (7 Dec 2026)
+## Progress (8 Dec 2026)
 
-- **Merged and ticked:** D01, D02, D03, D05, D06, D07, D08, D09.
-- **D04:** merged, not ticked; it is checked against Figma on D06's design kit page.
+- **Merged and ticked:** every item, D01 to D09 (D04 checked on the design kit page on 8 Dec; the file tile got Figma's 12px corner).
 - **Overview fast-track (M2's D10–D11, on its own branch, not part of the M1 PR):** D10 built and within 1px of Figma 6:6; fixes in progress (row actions in a "…" menu, short area names on the Overview, two-part greeting, money without ".00"). D11 next.
-- **Still to do for M1:** tick D04 (checked on the design kit page), Review B, full verification, `/code-review`, the PR.
+- **Still to do for M1:** Review B, full verification, `/code-review`, the PR.
 
 ## Items
 
@@ -47,9 +46,9 @@ Effort medium · plan §3 group E · Figma: [404](https://www.figma.com/design/H
 ### D04 Record row, date tile, section card, file tile, illustrations
 Effort medium · plan §3 groups B and F · Figma: [Overview](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=6-6), [Record](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=11-719) · specs it touches: none
 
-- [ ] Section card (white, 2px ink outline, offset shadow, optional title icon)
-- [ ] Record row (table row on desktop, stacked card on phone), date tile and file tile (with "Checking for malware…" and "Rejected" states) match Figma
-- [ ] Illustration kit in `components/art/` holds the mascot and stays inline SVG
+- [x] Section card (white, 2px ink outline, offset shadow, optional title icon)
+- [x] Record row (table row on desktop, stacked card on phone), date tile and file tile (with "Checking for malware…" and "Rejected" states) match Figma
+- [x] Illustration kit in `components/art/` holds the mascot and stays inline SVG
 
 ### D05 Toast with Undo, dialog, sheet, switch, chips, segmented control, Add menu
 Effort high · plan §3 group C; adds the Radix packages through shadcn · Figma: [Quick add](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=7-130) · specs it touches: none
