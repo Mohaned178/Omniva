@@ -61,7 +61,7 @@ test.describe('the sidebar, on a tablet and a computer', () => {
     const email = await signUpWithSomethingToCount(page);
     const nav = appNav(page);
     const add = page.getByRole('button', { name: 'Add', exact: true });
-    const search = page.getByRole('searchbox', { name: 'Search' });
+    const search = page.getByRole('search', { name: 'Search' });
 
     // Add, then the search field, then the navigation: the order down the sidebar.
     const [addBox, searchBox, navBox] = [await boxOf(add), await boxOf(search), await boxOf(nav)];
@@ -101,7 +101,8 @@ test.describe('the sidebar, on a tablet and a computer', () => {
     expect((await boxOf(sidebar)).width).toBe(248);
     expect(addBox.width).toBe(210);
     expect(addBox.height).toBe(44);
-    expect(searchBox.width).toBeGreaterThanOrEqual(200);
+    expect(searchBox.width).toBe(210);
+    expect(searchBox.height).toBe(45);
 
     await expectNoAccessibilityViolations(page);
   });

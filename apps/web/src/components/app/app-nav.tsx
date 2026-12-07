@@ -31,6 +31,9 @@ const BOTTOM_ITEMS: readonly { key: 'activity' | 'digest' | 'settings'; href: st
   { key: 'settings', href: SETTINGS_PATH },
 ];
 
+/** The Add menu opens above the whole bar: the circle sits 14px under the bar's top edge, plus the usual 8px gap. */
+const PHONE_ADD_MENU_OFFSET = 22;
+
 /**
  * The app's one navigation, laid out by CSS for each size. From the medium width up it is the
  * sidebar's list: Overview, Inbox, Calendar, Recurring, then the areas, which scroll, and Activity,
@@ -83,7 +86,7 @@ export function AppNav({
           {t('nav.calendar')}
         </MainItem>
         <li className="flex flex-1 justify-center py-1 md:hidden">
-          <AddMenu side="top" align="center">
+          <AddMenu side="top" align="center" sideOffset={PHONE_ADD_MENU_OFFSET}>
             <button
               type="button"
               aria-label={t('nav.add')}
