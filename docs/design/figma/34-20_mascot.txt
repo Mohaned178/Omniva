@@ -1,0 +1,14 @@
+Component "Mascot" 160x160
+  Vector "Vector" 112x117 fill=#ffb511 stroke=#2b2620/4.705882549285889
+  Vector "Vector" 17x23 fill=#2b2620
+  Vector "Vector" 17x23 fill=#2b2620
+  Vector "Vector" 6x6 fill=#ffffff
+  Vector "Vector" 6x6 fill=#ffffff
+  Vector "Vector" 30x6 stroke=#2b2620/4.705882549285889
+  Vector "Vector" 15x9 fill=#ff48b0 opacity=0.70
+  Vector "Vector" 15x9 fill=#ff48b0 opacity=0.70
+  Vector "Vector" 43x38 fill=#fffdf8 stroke=#2b2620/3.7647058963775635
+  Vector "Vector" 43x0 stroke=#2b2620/3.7647058963775635
+  Vector "Vector" 21x11 stroke=#2b2620/3.7647058963775635
+  Vector "Vector" 17x11 stroke=#00838a/3.7647058963775635
+  Vector "Vector" 13x6 stroke=#2b2620/4.705882549285889

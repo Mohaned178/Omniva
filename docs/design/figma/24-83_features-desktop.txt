@@ -1,0 +1,57 @@
+Frame "Features — desktop" 1440x914 fill=paper/background layout=VERTICAL gap0 pad0,0,0,0
+  Rectangle "Paper grain" 1440x914 fill=paper/background noise
+  Instance "Site header" 1440x82 layout=HORIZONTAL gap28 pad18,64,18,64 instance
+    Frame "Frame" 120x30 layout=HORIZONTAL gap10 pad0,0,0,0
+      Ellipse "Ellipse" 30x30 fill=primary/default stroke=ink/outline/2
+      Text "Omniva" 80x25 fill=ink/foreground text="Omniva" Display/Card title Bricolage ExtraBold 22px
+    Frame "Nav" 934x18 layout=HORIZONTAL gap26 pad0,0,0,0
+      Text "Features" 60x18 fill=ink/foreground text="Features" Body/Label Plus Bold 14px
+      Text "How it works" 88x18 fill=ink/foreground text="How it works" Body/Label Plus Bold 14px
+      Text "Pricing" 48x18 fill=ink/foreground text="Pricing" Body/Label Plus Bold 14px
+      Text "FAQ" 30x18 fill=ink/foreground text="FAQ" Body/Label Plus Bold 14px
+      Text "Privacy" 51x18 fill=ink/foreground text="Privacy" Body/Label Plus Bold 14px
+    Text "Sign in" 45x18 fill=primary/text text="Sign in" Body/Label Plus Bold 14px
+    Instance "Button" 129x46 fill=primary/default stroke=ink/outline/2 r=12 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,20,12,20 instance
+      Text "Label" 85x18 fill=primary/foreground text="Get started" Body/Button Plus ExtraBold 15px
+  Frame "Body" 1440x709 layout=VERTICAL gap32 pad56,160,88,160
+    Frame "Page intro" 1120x93 layout=VERTICAL gap14 pad0,0,0,0
+      Text "Features" 1120x56 fill=ink/foreground text="Features"  Bricolage ExtraBold 56px
+      Text "Omniva stores information and, more importantly, connects it." 1120x23 fill=ink/muted text="Omniva stores information and, more importantly, connects it." Body/Default Plus Regular 15px
+    Frame "Frame" 1120x440 layout=HORIZONTAL gap20 pad0,0,0,0
+      Frame "Frame" 360x210 fill=area/documents-tint stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=VERTICAL gap10 pad26,26,26,26
+        Frame "Frame" 40x40 fill=area/documents stroke=ink/outline/2 r=12 layout=HORIZONTAL gap0 pad0,0,0,0
+        Text "Records for everything" 304x25 fill=area/documents-deep text="Records for everything" Display/Card title Bricolage ExtraBold 22px
+        Text "Keep cars, documents, subscriptions, insurance policies and household items as connected records." 304x69 fill=ink/foreground text="Keep cars, documents, subscriptions, insurance policies and household items as connected records." Body/Default Plus Regular 15px
+      Frame "Frame" 360x210 fill=area/assets-tint stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=VERTICAL gap10 pad26,26,26,26
+        Frame "Frame" 40x40 fill=area/assets stroke=ink/outline/2 r=12 layout=HORIZONTAL gap0 pad0,0,0,0
+        Text "Key dates and reminders" 304x25 fill=area/assets-deep text="Key dates and reminders" Display/Card title Bricolage ExtraBold 22px
+        Text "Each record carries the date that matters, such as an expiry, a renewal or the end of a warranty, with reminders before it." 304x69 fill=ink/foreground text="Each record carries the date that matters, such as an expiry, a renewal or the end of a warranty, with reminders before it." Body/Default Plus Regular 15px
+      Frame "Frame" 360x210 fill=area/travel-tint stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=VERTICAL gap10 pad26,26,26,26
+        Frame "Frame" 40x40 fill=area/travel stroke=ink/outline/2 r=12 layout=HORIZONTAL gap0 pad0,0,0,0
+        Text "Links between records" 304x25 fill=area/travel-deep text="Links between records" Display/Card title Bricolage ExtraBold 22px
+        Text "Connect a car to its policy and a repair to its invoice. Omniva also suggests connections you may have missed." 304x69 fill=ink/foreground text="Connect a car to its policy and a repair to its invoice. Omniva also suggests connections you may have missed." Body/Default Plus Regular 15px
+      Frame "Frame" 360x187 fill=area/home-tint stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=VERTICAL gap10 pad26,26,26,26
+        Frame "Frame" 40x40 fill=area/home stroke=ink/outline/2 r=12 layout=HORIZONTAL gap0 pad0,0,0,0
+        Text "Capture from anywhere" 304x25 fill=area/home-deep text="Capture from anywhere" Display/Card title Bricolage ExtraBold 22px
+        Text "Send a photo, a file or a forwarded email and turn it into a record when you are ready." 304x46 fill=ink/foreground text="Send a photo, a file or a forwarded email and turn it into a record when you are ready." Body/Default Plus Regular 15px
+      Frame "Frame" 360x210 fill=area/social-tint stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=VERTICAL gap10 pad26,26,26,26
+        Frame "Frame" 40x40 fill=area/social stroke=ink/outline/2 r=12 layout=HORIZONTAL gap0 pad0,0,0,0
+        Text "Share on your terms" 304x25 fill=area/social-deep text="Share on your terms" Display/Card title Bricolage ExtraBold 22px
+        Text "Invite family or others to a workspace with the access you choose. Nothing is shared unless you share it." 304x69 fill=ink/foreground text="Invite family or others to a workspace with the access you choose. Nothing is shared unless you share it." Body/Default Plus Regular 15px
+      Frame "Frame" 360x187 fill=area/finance-tint stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=VERTICAL gap10 pad26,26,26,26
+        Frame "Frame" 40x40 fill=area/finance stroke=ink/outline/2 r=12 layout=HORIZONTAL gap0 pad0,0,0,0
+        Text "Export, anytime" 304x25 fill=area/finance-deep text="Export, anytime" Display/Card title Bricolage ExtraBold 22px
+        Text "Take everything with you in an open format whenever you want." 304x46 fill=ink/foreground text="Take everything with you in an open format whenever you want." Body/Default Plus Regular 15px
+  Instance "Site footer" 1440x123 fill=paper/raised stroke=ink/outline/mix layout=HORIZONTAL gap28 pad36,64,36,64 instance
+    Frame "Frame" 859x49 layout=VERTICAL gap6 pad0,0,0,0
+      Frame "Frame" 87x24 layout=HORIZONTAL gap10 pad0,0,0,0
+        Ellipse "Ellipse" 24x24 fill=primary/default stroke=ink/outline/2
+        Text "Omniva" 53x18 fill=ink/foreground text="Omniva" Body/Label Plus Bold 14px
+      Text "A calm, private home for the important parts of your life." 337x19 fill=ink/muted text="A calm, private home for the important parts of your life." Body/Secondary Plus Regular 13px
+    Frame "Frame" 335x19 layout=HORIZONTAL gap22 pad0,0,0,0
+      Text "Features" 54x19 fill=ink/foreground text="Features" Body/Secondary Plus Regular 13px
+      Text "How it works" 78x19 fill=ink/foreground text="How it works" Body/Secondary Plus Regular 13px
+      Text "Pricing" 43x19 fill=ink/foreground text="Pricing" Body/Secondary Plus Regular 13px
+      Text "FAQ" 27x19 fill=ink/foreground text="FAQ" Body/Secondary Plus Regular 13px
+      Text "Privacy" 45x19 fill=ink/foreground text="Privacy" Body/Secondary Plus Regular 13px
+    Text "© Omniva" 62x19 fill=ink/faint text="© Omniva" Body/Secondary Plus Regular 13px

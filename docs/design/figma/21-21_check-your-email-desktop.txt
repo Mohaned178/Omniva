@@ -1,0 +1,25 @@
+Frame "Check your email — desktop" 1440x900 fill=paper/background layout=HORIZONTAL gap32 pad32,32,32,32
+  Rectangle "Paper grain" 1440x900 fill=paper/background noise
+  Frame "Promise panel" 784x836 fill=paper/raised stroke=ink/outline/2 r=22
+    Ellipse "Overprint" 300x300 fill=#ffb511 opacity=0.85 blend=MULTIPLY
+    Ellipse "Overprint" 240x240 fill=#ff48b0 opacity=0.85 blend=MULTIPLY
+    Ellipse "Overprint" 200x200 fill=#0078bf opacity=0.85 blend=MULTIPLY
+    Ellipse "Overprint" 230x230 fill=#00a95c opacity=0.85 blend=MULTIPLY
+    Frame "Logo" 122x32 layout=HORIZONTAL gap10 pad0,0,0,0
+      Ellipse "Mark" 32x32 fill=primary/default stroke=ink/outline/2
+      Text "Omniva" 80x25 fill=ink/foreground text="Omniva" Display/Card title Bricolage ExtraBold 22px
+    Text "Nothing important slips." 520x128 fill=ink/foreground text="Nothing important slips." Display/Hero Bricolage ExtraBold 64px
+    Text "Add a passport, a car or a subscription, and Omniva reminds you before it renews, expires or needs you." 440x46 fill=ink/foreground text="Add a passport, a car or a subscription, and Omniva reminds you before it renews, expires or needs you." Body/Default Plus Regular 15px
+  Frame "Form column" 560x836 layout=VERTICAL gap20 pad0,0,0,0
+    Frame "Card" 440x414 fill=paper/card stroke=ink/outline/2 r=22 shadow(0,4,r0) layout=VERTICAL gap18 pad36,36,36,36
+      Frame "Frame" 64x64 fill=primary/tint stroke=ink/outline/2 r=16 shadow(3,3,r0) layout=HORIZONTAL gap0 pad0,0,0,0
+        Frame "Frame" 30x30
+          Vector "Vector" 23x15 stroke=#00585d/2.5
+          Vector "Vector" 23x8 stroke=#00585d/2.5
+      Text "Almost there" 364x13 fill=primary/text text="Almost there" Body/Eyebrow Plus ExtraBold 11px
+      Text "Check your email" 364x38 fill=ink/foreground text="Check your email"  Bricolage ExtraBold 36px
+      Text "We’ve sent a link to sam@example.com. Open it to verify your address and sign in. The link works for 24 hours." 364x69 fill=ink/muted text="We’ve sent a link to sam@example.com. Open it to verify your address and sign in. The link works for 24 hours." Body/Default Plus Regular 15px
+      Instance "Button" 364x46 fill=paper/card stroke=ink/outline/2 r=12 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,20,12,20 instance
+        Text "Label" 94x18 fill=ink/foreground text="Send it again" Body/Button Plus ExtraBold 15px
+      Text "Back to sign in" 97x18 fill=primary/text text="Back to sign in" Body/Label Plus Bold 14px
+    Text "← Back to the home page" 154x19 fill=ink/muted text="← Back to the home page" Body/Secondary Plus Regular 13px

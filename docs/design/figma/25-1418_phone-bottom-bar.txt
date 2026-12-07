@@ -1,0 +1,23 @@
+Component "Phone bottom bar" 390x90 fill=paper/raised stroke=ink/outline/mix layout=HORIZONTAL gap0 pad8,8,20,8
+  Frame "Slot/overview" 75x49 layout=VERTICAL gap3 pad4,0,4,0
+    Frame "Frame" 22x22
+      Vector "Vector" 17x16 stroke=#2b2620/1.8333333730697632
+    Text "Overview" 50x16 fill=ink/foreground text="Overview"  Plus Regular 11px
+  Frame "Slot/calendar" 75x49 layout=VERTICAL gap3 pad4,0,4,0
+    Frame "Frame" 22x22
+      Vector "Vector" 17x15 stroke=#2b2620/1.8333333730697632
+      Vector "Vector" 17x6 stroke=#2b2620/1.8333333730697632
+    Text "Calendar" 48x16 fill=ink/foreground text="Calendar"  Plus Regular 11px
+  Frame "Slot/add" 75x60 layout=VERTICAL gap3 pad4,0,4,0
+    Frame "Frame" 52x52 fill=primary/default stroke=ink/outline/2 r=999 layout=HORIZONTAL gap0 pad0,0,0,0
+      Frame "Frame" 26x26
+        Vector "Vector" 15x15 stroke=#ffffff/2.816666603088379
+  Frame "Slot/inbox" 75x49 layout=VERTICAL gap3 pad4,0,4,0
+    Frame "Frame" 22x22
+      Vector "Vector" 15x3 stroke=#2b2620/1.8333333730697632
+      Vector "Vector" 15x13 stroke=#2b2620/1.8333333730697632
+    Text "Inbox" 29x16 fill=ink/foreground text="Inbox"  Plus Regular 11px
+  Frame "Slot/more" 75x49 layout=VERTICAL gap3 pad4,0,4,0
+    Frame "Frame" 22x22
+      Vector "Vector" 15x9 stroke=#2b2620/1.8333333730697632
+    Text "More" 27x16 fill=ink/foreground text="More"  Plus Regular 11px
