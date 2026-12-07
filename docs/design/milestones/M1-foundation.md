@@ -15,11 +15,10 @@ The shared pieces every page is built from (plan §3, groups 0 and A–I), the a
 
 ## Progress (7 Dec 2026)
 
-- **Merged and ticked:** D01, D02, D03, D05, D07, D08, D09.
+- **Merged and ticked:** D01, D02, D03, D05, D06, D07, D08, D09.
 - **D04:** merged, not ticked; it is checked against Figma on D06's design kit page.
-- **D06:** built on `item/m1-d06-kit` (month grid, history timeline, design kit page at `/design-kit`, 404 in production). Left: axe at three sizes and right-to-left, screenshots, measurements against Figma, then merge.
 - **Overview fast-track (M2's D10–D11, on its own branch, not part of the M1 PR):** D10 built and within 1px of Figma 6:6; fixes in progress (row actions in a "…" menu, short area names on the Overview, two-part greeting, money without ".00"). D11 next.
-- **Still to do for M1:** finish and merge D06, tick D04, Review B, full verification, `/code-review`, the PR.
+- **Still to do for M1:** tick D04 (checked on the design kit page), Review B, full verification, `/code-review`, the PR.
 
 ## Items
 
@@ -62,8 +61,8 @@ Effort high · plan §3 group C; adds the Radix packages through shadcn · Figma
 ### D06 Timeline, 14-day strip, month grid; design kit page
 Effort high · plan §3 groups D and H · Figma: [Calendar](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=9-297), [Overview](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=6-6) · specs it touches: none
 
-- [ ] History timeline, 14-day strip and month grid (days are buttons; week starts Monday; shape and colour both show the kind of entry)
-- [ ] Development-only design kit page showing every M1 piece with invented data, with a right-to-left switch; not built into production
+- [x] History timeline, 14-day strip and month grid (days are buttons; week starts Monday; shape and colour both show the kind of entry)
+- [x] Development-only design kit page showing every M1 piece with invented data, with a right-to-left switch; not built into production
 
 ### D07 Sidebar and 5-slot phone bar with More sheet
 Effort high · plan §3 group G and §4 "App frame" (Q1, Q2, Q14) · Figma: [Overview](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=6-6), [Phone overview](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=25-1441) · specs it touches: activity, capture, coverage, money, overview, recurring, reminders, settings, sign-up
