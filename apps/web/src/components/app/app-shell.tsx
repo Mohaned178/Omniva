@@ -23,7 +23,6 @@ import { CURRENT_SESSION_QUERY_KEY, useCurrentSession } from './use-current-sess
  */
 export function AppShell({ children }: { readonly children: ReactNode }) {
   const t = useTranslations('appShell');
-  const app = useTranslations('app');
   const router = useRouter();
   const queryClient = useQueryClient();
   const { data: session, isError, isFetching, refetch } = useCurrentSession();
