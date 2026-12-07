@@ -112,7 +112,9 @@ test.describe('a light trip', () => {
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ana passport');
     await page.getByLabel('Whose is it?').selectOption({ label: 'Ana' });
-    await expect(page.getByRole('link', { name: 'Ana' })).toBeVisible();
+    await expect(
+      page.getByRole('region', { name: 'Holder' }).getByRole('link', { name: 'Ana' }),
+    ).toBeVisible();
 
     await openAppLink(page, 'Travel & Experiences');
     await page.getByRole('link', { name: 'Lisbon', exact: true }).click();
