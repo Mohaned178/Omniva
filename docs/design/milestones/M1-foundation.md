@@ -13,6 +13,14 @@ The shared pieces every page is built from (plan §3, groups 0 and A–I), the a
 | 3 | D03, D04, D05 | each needs D02 |
 | 4 | D06, D07, D08 | D06 needs D04 and D05; D07 needs D05; D08 needs D04 |
 
+## Progress (7 Dec 2026)
+
+- **Merged and ticked:** D01, D02, D03, D05, D07, D08, D09.
+- **D04:** merged, not ticked; it is checked against Figma on D06's design kit page.
+- **D06:** built on `item/m1-d06-kit` (month grid, history timeline, design kit page at `/design-kit`, 404 in production). Left: axe at three sizes and right-to-left, screenshots, measurements against Figma, then merge.
+- **Overview fast-track (M2's D10–D11, on its own branch, not part of the M1 PR):** D10 built and within 1px of Figma 6:6; fixes in progress (row actions in a "…" menu, short area names on the Overview, two-part greeting, money without ".00"). D11 next.
+- **Still to do for M1:** finish and merge D06, tick D04, Review B, full verification, `/code-review`, the PR.
+
 ## Items
 
 ### D01 Tokens, type scale, font weights
