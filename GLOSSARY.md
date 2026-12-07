@@ -114,6 +114,10 @@ _Avoid_: File, attachment, upload
 The bytes of one uploaded file, kept apart from the database, attached to one record and scanned for malware before anyone can open it. It is scanning, available or infected; an infected file is thrown away and the user is told. A Document is a record about a file, while any record can have stored files attached.
 _Avoid_: Attachment, blob, upload
 
+**Cover photo**:
+One of a record's own image files that the user chooses to show as the record's header picture instead of the drawing for its Type. The user can change or remove it at any time, and removing it only restores the drawing; the file stays attached. It is a display choice, never a Link.
+_Avoid_: Thumbnail, avatar, banner
+
 **Smart view**:
 A saved question that answers by what things are, never by where they were put. Over Documents Omniva ships three: expiring soon (valid, with an expiry within the next 90 days), without a link (connected to no record, a Holder not counting as a connection) and recently added. A member can also save any search (its words, and optionally one Type or tag) under a name; it keeps the question, never the answer, and is the member's own. Omniva has no folder tree.
 _Avoid_: Folder, filter, collection
@@ -325,6 +329,14 @@ _Avoid_: Draft record, unsorted item, inbox item
 **Capture suggestion**:
 What Omniva works out, by fixed rules in the background, that a capture may be: it may belong with a record already there (an email from a known sender matches a subscription), or it may duplicate another capture in the Inbox. The user confirms or dismisses it; confirming a duplicate merges the two, and nothing is merged or linked unasked.
 _Avoid_: Auto-sort, smart sort, auto-merge
+
+**Inbox nudge**:
+One quiet line on the Overview, such as "3 things waiting in your Inbox", shown only when captures have waited a while. It is a pointer to the Inbox, not a count badge, a Reminder or an Attention list entry, and it is absent when nothing has waited.
+_Avoid_: Inbox alert, unread badge, backlog warning
+
+**Date spotting**:
+Omniva noticing, by fixed rules and without AI, a date in the text of a capture as it is typed ("renews 14 Dec") and offering it as the capture's optional date hint. The user confirms or dismisses it; nothing is filled in unasked, and the hint is never a Key date.
+_Avoid_: Auto-date, date detection, smart date
 
 **Forwarding address**:
 A user's own private email address with a random, unguessable name. An email sent to it from one of the user's verified senders becomes a capture. The user can replace it at any time; the old one stops working at once.

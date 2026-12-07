@@ -81,6 +81,7 @@ Actor: **visitor** (not signed in), **user** (signed in; Owner of their personal
 39. As a user, I want to add People (a technician, an insurer, a landlord, a family member), so that I can link them to records.
 40. As a user, I want to set the Holder of an Identity document, so that Omniva knows whose passport it is.
 41. As a user, I want to set my workspace's main currency and my time zone, so that totals and reminders are right for me.
+148. As a user, I want to choose one of a record's own photos as its header picture instead of the drawing, and to change or remove it at any time, so that my records look like my things.
 
 ### D. Key dates and reminders
 
@@ -126,6 +127,8 @@ Actor: **visitor** (not signed in), **user** (signed in; Owner of their personal
 75. As a user, I want rule-based suggestions for Captures (an email from a known sender matches an existing subscription; a booking confirmation suggests creating a trip), which I confirm, so that sorting is fast.
 76. As a user, I want Omniva to suggest possible duplicates (the same subscription forwarded and typed) with a merge option, never merging silently, so that my records stay clean.
 77. As a user, I want gentle reminders in the digest to sort my Inbox, so that it doesn't become a graveyard.
+146. As a user, I want one quiet line on my Overview ("3 things waiting in your Inbox") when Captures have waited a while, and nothing when none have, so that the Inbox gets a gentle nudge without a badge or an alarm.
+147. As a user, I want Quick add to spot a date in what I type ("renews 14 Dec") and offer it as the optional date hint, which I confirm or dismiss, so that dating a Capture takes no extra step and Omniva never assumes.
 
 ### G. Links and connections
 
@@ -201,7 +204,8 @@ Actor: **visitor** (not signed in), **user** (signed in; Owner of their personal
 
 124. As a user, I want an attention-first Overview (upcoming Key dates, overdue tasks, expiring items, missing dates), then a card per active area, then recent changes, so that I see what matters first.
 125. As a user, I want to hide or reorder area cards, so that the Overview fits me without a setup burden.
-126. As a user, I want a calendar showing Events and Key dates together, visually distinct, filterable by module and type, so that I see my life's timeline in one place.
+149. As a user, I want each area card on the Overview to show a small strip of the next 12 weeks with that area's dates marked, so that I see how busy each area is ahead without opening it.
+126. As a user, I want a calendar showing Events and Key dates together, visually distinct, filterable by module, Type and kind of entry (Events, Key dates or both), so that I see my life's timeline in one place.
 127. As a user, I want to search across all my records and Captures by title, type, tag and field, and find records through the titles of linked records ("washing machine" finds its warranty), so that I can find anything in seconds.
 128. As a user, I want search results to show each record with what is attached to it, so that the answer is one click away.
 129. As a user, I want saved smart views for things I look up often, so that recurring questions are instant.
