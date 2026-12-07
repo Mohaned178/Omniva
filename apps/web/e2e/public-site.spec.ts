@@ -44,7 +44,7 @@ test.describe('a visitor browsing the public website without an account', () => 
     expect(style.weight).toBe('800');
     expect(style.size).toBe('44px');
     expect(style.divider).toBe('#e4d9c4');
-    expect(style.cardShadow).toContain('5px');
+    expect(style.cardShadow).toBe('5px 5px 0 var(--outline)');
     expect(style.grain).toContain('feTurbulence');
   });
 
