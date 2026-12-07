@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 /** The app's one navigation: the sidebar on a tablet or computer, the bottom bar on a phone. */
 export function appNav(page: Page): Locator {
@@ -49,4 +49,16 @@ export async function signOutOfApp(page: Page): Promise<void> {
 export async function openQuickAdd(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await page.getByRole('menuitem', { name: /Quick add/ }).click();
+}
+
+/** Checks the signed-in email is shown: in the sidebar, or on a phone in the "More" sheet. */
+export async function expectSignedInAs(page: Page, email: string): Promise<void> {
+  if (await moreButton(page).isVisible()) {
+    const sheet = await openMoreSheet(page);
+    await expect(sheet.getByText(email)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+  } else {
+    await expect(page.getByText(email)).toBeVisible();
+  }
 }

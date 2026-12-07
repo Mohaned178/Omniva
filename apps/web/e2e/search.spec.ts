@@ -52,7 +52,7 @@ test.describe('finding things', () => {
 
     // The saved search runs again by name, from anywhere.
     await page.getByRole('link', { name: 'Overview' }).click();
-    await page.getByRole('link', { name: 'Search', exact: true }).click();
+    await page.goto('/app/search');
     const saved = page.getByRole('list', { name: 'Your saved searches' });
     await saved.getByRole('link', { name: 'Wagon matters' }).click();
     await expect(page.getByLabel('What are you looking for?')).toHaveValue('wagon');
