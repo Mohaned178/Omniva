@@ -44,7 +44,8 @@ test.describe('a visitor browsing the public website without an account', () => 
     expect(style.weight).toBe('800');
     expect(style.size).toBe('44px');
     expect(style.divider).toBe('#e4d9c4');
-    expect(style.cardShadow).toBe('5px 5px 0 var(--outline)');
+    // The production build may inline the outline colour, so check the offset, not the colour's spelling.
+    expect(style.cardShadow).toMatch(/^5px 5px 0 /);
     expect(style.grain).toContain('feTurbulence');
   });
 

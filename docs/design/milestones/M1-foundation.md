@@ -26,9 +26,9 @@ Effort medium · plan §3 group 0 · Figma: [Design system](https://www.figma.co
 ### D02 Icons, pills, area mark, page header, notice strip
 Effort medium · plan §3 group A · Figma: [Design system](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=0-1) · specs it touches: any that read badge text
 
-- [ ] Icons from lucide-react, including the card-title icons (calendar, clock, history, grid, wallet, file, link, inbox, repeat, mail, search…); the hand-drawn paths in `app/nav-icons.tsx` move to it
-- [ ] Status and lifecycle pills always carry words and an icon, replacing `badge.tsx` uses
-- [ ] Area mark, page header (keeps `focused-heading.tsx`) and notice strip as shared pieces
+- [x] Icons from lucide-react, including the card-title icons (calendar, clock, history, grid, wallet, file, link, inbox, repeat, mail, search…); the hand-drawn paths in `app/nav-icons.tsx` move to it
+- [x] Status and lifecycle pills always carry words and an icon, replacing `badge.tsx` uses
+- [x] Area mark, page header (keeps `focused-heading.tsx`) and notice strip as shared pieces
 
 ### D03 Empty, loading and error states; 404 and error pages
 Effort medium · plan §3 group E · Figma: [404](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=13-1538), [Inbox empty](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=34-1938) · specs it touches: all (loading text)
