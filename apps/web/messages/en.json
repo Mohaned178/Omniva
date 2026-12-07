@@ -521,6 +521,8 @@
     },
     "status": {
       "scanning": "Checking for malware…",
+      "scannedSafe": "Scanned, safe",
+      "rejected": "Rejected",
       "infected": "Rejected: malware was found, so this file was deleted."
     },
     "preview": "Preview",
