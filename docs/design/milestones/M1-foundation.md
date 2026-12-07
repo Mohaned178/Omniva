@@ -33,9 +33,9 @@ Effort medium · plan §3 group A · Figma: [Design system](https://www.figma.co
 ### D03 Empty, loading and error states; 404 and error pages
 Effort medium · plan §3 group E · Figma: [404](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=13-1538), [Inbox empty](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=34-1938) · specs it touches: all (loading text)
 
-- [ ] Shared empty, loading and error pieces; every empty state teaches and offers one action; loading replaces `records/query-status.tsx`
-- [ ] Mascot as an inline SVG, used only on welcome, success and empty states, hidden from screen readers
-- [ ] 404 (`not-found.tsx`) and error pages (`error.tsx`, `global-error.tsx`); "Skip to content" link in the app frame; shell loading and "unavailable" states
+- [x] Shared empty, loading and error pieces; every empty state teaches and offers one action; loading replaces `records/query-status.tsx`
+- [x] Mascot as an inline SVG, used only on welcome, success and empty states, hidden from screen readers
+- [x] 404 (`not-found.tsx`) and error pages (`error.tsx`, `global-error.tsx`); "Skip to content" link in the app frame; shell loading and "unavailable" states
 
 ### D04 Record row, date tile, section card, file tile, illustrations
 Effort medium · plan §3 groups B and F · Figma: [Overview](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=6-6), [Record](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=11-719) · specs it touches: none
