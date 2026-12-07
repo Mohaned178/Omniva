@@ -47,9 +47,9 @@ Effort medium · plan §3 groups B and F · Figma: [Overview](https://www.figma.
 ### D05 Toast with Undo, dialog, sheet, switch, chips, segmented control, Add menu
 Effort high · plan §3 group C; adds the Radix packages through shadcn · Figma: [Quick add](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=7-130) · specs it touches: none
 
-- [ ] Toast with Undo and its provider in `app/providers.tsx`; polite status message; stays at least 10 seconds, pauses on hover or focus, never takes focus
-- [ ] Dialog and sheet trap and return focus; Esc closes them
-- [ ] Switch, chips, segmented control (generic; the Calendar shows only Month for now, as D09 settled) and the Add menu
+- [x] Toast with Undo and its provider in `app/providers.tsx`; polite status message; stays at least 10 seconds, pauses on hover or focus, never takes focus
+- [x] Dialog and sheet trap and return focus; Esc closes them
+- [x] Switch, chips, segmented control (generic; the Calendar shows only Month for now, as D09 settled) and the Add menu
 
 ### D06 Timeline, 14-day strip, month grid; design kit page
 Effort high · plan §3 groups D and H · Figma: [Calendar](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=9-297), [Overview](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=6-6) · specs it touches: none
