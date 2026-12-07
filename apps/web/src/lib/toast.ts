@@ -10,10 +10,18 @@ export interface ToastMessage {
    * undoable from What changed or Activity, because a toast goes away.
    */
   readonly onUndo?: () => void;
+  /** A link to what the message is about ("Open the task"). */
+  readonly link?: ToastLink;
+}
+
+export interface ToastLink {
+  readonly label: string;
+  readonly href: string;
 }
 
 export interface ToastOptions {
   readonly onUndo?: () => void;
+  readonly link?: ToastLink;
 }
 
 const NO_TOASTS: readonly ToastMessage[] = [];
@@ -34,6 +42,7 @@ export function toast(message: string, options: ToastOptions = {}): number {
     id: lastId,
     message,
     ...(options.onUndo !== undefined && { onUndo: options.onUndo }),
+    ...(options.link !== undefined && { link: options.link }),
   };
   replaceToasts([...toasts, shown]);
   return shown.id;
