@@ -27,10 +27,9 @@ export function SheetContent({
         className={cn(
           'bg-card text-card-foreground border-outline shadow-card fixed z-50 flex flex-col gap-4 overflow-y-auto border-2 p-6 outline-none',
           // Phone: a panel along the bottom edge, clear of the home indicator.
-          'animate-riso-sheet-up inset-x-0 bottom-0 max-h-[85dvh] rounded-t-2xl border-b-0 pb-[max(1.5rem,env(safe-area-inset-bottom))]',
+          'motion-safe:animate-riso-sheet-up inset-x-0 bottom-0 max-h-[85dvh] rounded-t-2xl border-b-0 pb-[max(1.5rem,env(safe-area-inset-bottom))]',
           // Tablet and up: a panel along the end edge, as tall as the screen.
-          'md:animate-riso-sheet-end rtl:md:animate-riso-sheet-end-rtl md:inset-x-auto md:inset-y-0 md:end-0 md:max-h-none md:w-96 md:max-w-[calc(100%-2rem)] md:rounded-none md:rounded-s-2xl md:border-e-0 md:border-b-2 md:pb-6',
-          'motion-reduce:animate-none',
+          'motion-safe:md:animate-riso-sheet-end motion-safe:rtl:md:animate-riso-sheet-end-rtl md:inset-x-auto md:inset-y-0 md:end-0 md:max-h-none md:w-96 md:max-w-[calc(100%-2rem)] md:rounded-none md:rounded-s-2xl md:border-e-0 md:border-b-2 md:pb-6',
           className,
         )}
         {...props}

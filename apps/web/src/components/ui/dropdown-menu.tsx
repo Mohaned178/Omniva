@@ -25,7 +25,7 @@ export function DropdownMenuContent({
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
         className={cn(
-          'bg-card text-card-foreground border-outline shadow-row animate-riso-pop motion-reduce:animate-none',
+          'bg-card text-card-foreground border-outline shadow-row motion-safe:animate-riso-pop',
           'z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-64 overflow-y-auto rounded-xl border-2 p-2 outline-none',
           className,
         )}

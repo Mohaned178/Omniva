@@ -63,13 +63,15 @@ export function AddMenu({
       <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
       <DropdownMenuContent side={side} align={align}>
         <DropdownMenuItem asChild>
-          <Link href={CAPTURE_PATH} className="flex-col items-start gap-0">
-            <span>{t('quickAdd')}</span>
-            <span className="text-secondary font-normal">{t('quickAddHint')}</span>
+          <Link href={CAPTURE_PATH}>
+            <span className="flex flex-col">
+              <span>{t('quickAdd')}</span>
+              <span className="text-secondary font-normal">{t('quickAddHint')}</span>
+            </span>
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <p className="text-label px-3 pt-1 pb-1">{t('newRecord')}</p>
+        <DropdownMenuLabel>{t('newRecord')}</DropdownMenuLabel>
         {types.isError && <MenuNote>{t('unavailable')}</MenuNote>}
         {types.isPending && <MenuNote>{t('loading')}</MenuNote>}
         {types.data !== undefined &&
@@ -81,11 +83,12 @@ export function AddMenu({
   );
 }
 
+/** A line of plain text in the menu: a disabled item, so the menu keeps only items and groups. */
 function MenuNote({ children }: { readonly children: string }) {
   return (
-    <p role="status" className="text-secondary text-muted-foreground px-3 py-2">
+    <DropdownMenuItem disabled className="text-secondary h-auto font-normal">
       {children}
-    </p>
+    </DropdownMenuItem>
   );
 }
 

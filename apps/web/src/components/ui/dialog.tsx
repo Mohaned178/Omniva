@@ -22,10 +22,7 @@ export function DialogOverlay({
   return (
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
-      className={cn(
-        'bg-foreground/40 animate-riso-fade motion-reduce:animate-none fixed inset-0 z-50',
-        className,
-      )}
+      className={cn('bg-foreground/40 motion-safe:animate-riso-fade fixed inset-0 z-50', className)}
       {...props}
     />
   );
@@ -59,7 +56,7 @@ export function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          'bg-card text-card-foreground border-outline shadow-card animate-riso-pop motion-reduce:animate-none',
+          'bg-card text-card-foreground border-outline shadow-card motion-safe:animate-riso-pop',
           // inset-0 with auto margins centres the card in either reading direction.
           'fixed inset-0 z-50 m-auto flex h-fit max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg flex-col gap-4 overflow-y-auto rounded-2xl border-2 p-6 outline-none',
           className,

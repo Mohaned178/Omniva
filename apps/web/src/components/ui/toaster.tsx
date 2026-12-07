@@ -12,6 +12,9 @@ import { buttonClassName } from './button-styles';
  */
 const TOAST_DURATION_MS = 12_000;
 
+/** The key that moves focus to the messages: the only way focus gets there without the user's choice. */
+const TOAST_HOTKEY = 'F8';
+
 const CORNER_BUTTON =
   'border-outline hover:bg-muted flex size-11 shrink-0 items-center justify-center rounded-md border-2';
 
@@ -41,7 +44,7 @@ export function Toaster() {
           onOpenChange={(open) => {
             if (!open) dismissToast(id);
           }}
-          className="bg-card text-card-foreground border-outline shadow-card animate-riso-pop motion-reduce:animate-none flex items-center gap-3 rounded-2xl border-2 py-3 ps-5 pe-3 data-[swipe=end]:translate-x-(--radix-toast-swipe-end-x) data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x)"
+          className="bg-card text-card-foreground border-outline shadow-card motion-safe:animate-riso-pop flex items-center gap-3 rounded-2xl border-2 py-3 ps-5 pe-3 data-[swipe=end]:translate-x-(--radix-toast-swipe-end-x) data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x)"
         >
           <ToastPrimitive.Description className="text-body flex-1 font-bold">
             {message}
@@ -61,7 +64,8 @@ export function Toaster() {
         </ToastPrimitive.Root>
       ))}
       <ToastPrimitive.Viewport
-        label={t('viewport')}
+        hotkey={[TOAST_HOTKEY]}
+        label={t('viewport', { hotkey: TOAST_HOTKEY })}
         // Above the phone's bottom bar; in the lower corner of a larger screen.
         className="fixed inset-x-4 bottom-24 z-[60] m-0 flex list-none flex-col gap-3 p-0 md:inset-x-auto md:end-6 md:bottom-6 md:w-[28rem]"
       />
