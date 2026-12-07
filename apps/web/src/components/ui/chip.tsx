@@ -31,6 +31,8 @@ export function ChipGroup({
       data-slot="chip-group"
       type="multiple"
       rovingFocus={false}
+      // Radix would call this a toolbar, which promises arrow-key movement the chips don't have.
+      role="group"
       aria-label={label}
       className={cn('flex flex-wrap gap-2', className)}
       {...(value !== undefined && { value })}

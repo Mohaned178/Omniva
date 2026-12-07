@@ -8,7 +8,14 @@ import { cn } from '@/lib/utils';
  * A menu of actions (Radix Dropdown Menu): opens with Enter, Space or the down arrow; the arrow
  * keys move; Esc closes it and hands focus back to the trigger.
  */
-export const DropdownMenu = DropdownMenuPrimitive.Root;
+/**
+ * Not modal: a modal Radix menu hides the page with aria-hidden while its links stay focusable,
+ * which axe reports (aria-hidden-focus). A non-modal menu leaves the page alone; Tab or a press
+ * outside closes it.
+ */
+export function DropdownMenu(props: ComponentProps<typeof DropdownMenuPrimitive.Root>) {
+  return <DropdownMenuPrimitive.Root modal={false} {...props} />;
+}
 export const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
 export const DropdownMenuGroup = DropdownMenuPrimitive.Group;
 
