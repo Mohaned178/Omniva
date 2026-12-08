@@ -599,7 +599,7 @@
         "label": "Drop a file here, or choose one",
         "hint": "PDF or image. Scanned for safety first.",
         "listLabel": "Files you are adding",
-        "uploading": "Uploading…",
+        "remove": "Remove {name}",
         "attachFailed": "The record is saved, but {count, plural, one {a file} other {# files}} could not be attached. Add {count, plural, one {it} other {them}} from the record’s page."
       },
       "preview": {
@@ -1716,6 +1716,10 @@
       "year": "Year",
       "other": "Other…",
       "otherLabel": "Another cycle",
+      "custom": "Custom…",
+      "customEvery": "Every",
+      "customUnit": "Unit",
+      "unit": "{frequency, select, daily {{count, plural, one {day} other {days}}} weekly {{count, plural, one {week} other {weeks}}} monthly {{count, plural, one {month} other {months}}} yearly {{count, plural, one {year} other {years}}} other {days}}",
       "note": "Used to show what is expected. Omniva never marks anything as paid."
     }
   },

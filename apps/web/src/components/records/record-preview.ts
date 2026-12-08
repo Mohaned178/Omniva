@@ -12,7 +12,14 @@ import {
   type CalendarDate,
   type TypeDefinition,
 } from '@omniva/schemas';
-import type { RecordFormValues } from './record-form-schema';
+
+/** What the form holds so far; any part may still be missing while the form is watched. */
+export interface PreviewValues {
+  readonly title?: string | undefined;
+  readonly fields?: Readonly<Record<string, string | undefined>> | undefined;
+  readonly reminders?: Readonly<Record<string, string | undefined>> | undefined;
+  readonly cycle?: string | undefined;
+}
 
 /** What the Preview row and its note say, read from what is typed so far. */
 export interface RecordPreviewFacts {
@@ -37,16 +44,16 @@ export function previewKeyDateField(type: TypeDefinition): string | undefined {
  * Reads the form's raw text leniently: a half-typed amount or currency, or a date not yet
  * complete, simply leaves that part out rather than failing.
  */
-export function previewFactsOf(type: TypeDefinition, values: RecordFormValues): RecordPreviewFacts {
+export function previewFactsOf(type: TypeDefinition, values: PreviewValues): RecordPreviewFacts {
   const field = previewKeyDateField(type);
-  const value = field === undefined ? undefined : keyDateValueOf(values.fields[field] ?? '');
+  const value = field === undefined ? undefined : keyDateValueOf(values.fields?.[field] ?? '');
   const day = value?.precision === 'exact' ? value.date : undefined;
-  const lead = field === undefined ? '' : (values.reminders[field] ?? '');
+  const lead = field === undefined ? '' : (values.reminders?.[field] ?? '');
   const reminderDaysBefore = lead === '' ? undefined : Number(lead);
   return {
-    title: values.title.trim(),
+    title: (values.title ?? '').trim(),
     price: priceOf(type, values),
-    cycle: type.cycleCost === undefined ? undefined : parseRecurrenceRule(values.cycle),
+    cycle: type.cycleCost === undefined ? undefined : parseRecurrenceRule(values.cycle ?? ''),
     day,
     reminderDaysBefore,
     reminderDay:
@@ -57,12 +64,12 @@ export function previewFactsOf(type: TypeDefinition, values: RecordFormValues): 
   };
 }
 
-function priceOf(type: TypeDefinition, values: RecordFormValues): RecordPreviewFacts['price'] {
+function priceOf(type: TypeDefinition, values: PreviewValues): RecordPreviewFacts['price'] {
   if (type.cycleCost === undefined) return undefined;
   const money = moneyFieldOf(type, type.cycleCost.amountField);
   if (money === undefined) return undefined;
-  const text = (values.fields[money.amountField] ?? '').trim();
-  const currency = (values.fields[money.currencyField] ?? '').trim().toUpperCase();
+  const text = (values.fields?.[money.amountField] ?? '').trim();
+  const currency = (values.fields?.[money.currencyField] ?? '').trim().toUpperCase();
   if (text === '' || !isKnownCurrency(currency)) return undefined;
   const minorUnits = minorUnitsOfAmountText(text, currency);
   return minorUnits === undefined ? undefined : { minorUnits, currency };

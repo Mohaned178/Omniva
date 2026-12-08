@@ -6,6 +6,8 @@ import { useId, useState } from 'react';
 import { deviceTimeZone, timeZonesOffered } from '@/components/settings/time-zones';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
+import { FORM_INPUT_CLASS } from './form-styles';
 
 const MINUTES_PER_HOUR = 60;
 const TWO_DIGITS = 2;
@@ -45,7 +47,7 @@ export function DateTimeField({ label, value, onChange, onBlur, error }: DateTim
   }
 
   return (
-    <div className="space-y-1.5">
+    <div className="grid gap-1.5">
       <Label htmlFor={`${id}-day`}>{label}</Label>
       <div className="flex flex-wrap items-end gap-2">
         <Input
@@ -58,7 +60,7 @@ export function DateTimeField({ label, value, onChange, onBlur, error }: DateTim
           onBlur={onBlur}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
-          className="w-auto min-w-0 flex-1"
+          className={`${FORM_INPUT_CLASS} w-auto min-w-0 flex-1`}
         />
         <div className="space-y-1">
           <Label htmlFor={`${id}-time`} className="text-sm">
@@ -72,7 +74,7 @@ export function DateTimeField({ label, value, onChange, onBlur, error }: DateTim
               change({ time: event.target.value });
             }}
             onBlur={onBlur}
-            className="w-auto"
+            className={`${FORM_INPUT_CLASS} w-auto`}
           />
         </div>
         {parts.time === '' ? null : (
@@ -80,26 +82,26 @@ export function DateTimeField({ label, value, onChange, onBlur, error }: DateTim
             <Label htmlFor={`${id}-zone`} className="text-sm">
               {t('timeZone')}
             </Label>
-            <select
+            <Select
               id={`${id}-zone`}
               value={parts.timeZone}
               onChange={(event) => {
                 change({ timeZone: event.target.value });
               }}
               onBlur={onBlur}
-              className="bg-background block rounded-md border px-3 py-2 text-base"
+              className={`${FORM_INPUT_CLASS} w-auto`}
             >
               {timeZonesOffered(parts.timeZone).map((zone) => (
                 <option key={zone} value={zone}>
                   {zone}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         )}
       </div>
       {error ? (
-        <p id={errorId} className="text-destructive text-sm">
+        <p id={errorId} className="text-secondary text-destructive">
           {error}
         </p>
       ) : null}

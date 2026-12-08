@@ -43,17 +43,11 @@ export function RemindMeField({
   const t = useTranslations('records.form.remind');
   const selectId = useId();
   const [isOtherChosen, setIsOtherChosen] = useState(false);
-  const leads = [
-    ...new Set([...(suggested === undefined ? [] : [suggested]), WEEK, ON_THE_DAY]),
-  ];
+  const leads = [...new Set([...(suggested === undefined ? [] : [suggested]), WEEK, ON_THE_DAY])];
   const current = daysBefore === '' ? undefined : Number(daysBefore);
   const isShown = current === undefined || leads.includes(current);
   const showsOther = isOtherChosen || !isShown;
-  const value = showsOther
-    ? OTHER
-    : current === undefined
-      ? NO_REMINDER
-      : String(current);
+  const value = showsOther ? OTHER : current === undefined ? NO_REMINDER : String(current);
   const offered = [...new Set([...ALL_LEADS, ...(current === undefined ? [] : [current])])].sort(
     (a, b) => a - b,
   );

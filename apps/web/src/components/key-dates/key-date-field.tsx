@@ -4,7 +4,12 @@ import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { precisionOf, precisionOfText, valueAfterChangingTo, type Precision } from './date-precision';
+import {
+  precisionOf,
+  precisionOfText,
+  valueAfterChangingTo,
+  type Precision,
+} from './date-precision';
 import { ReminderSelect, type ReminderChoice } from './reminder-select';
 import { useKeyDateWords } from './use-key-date-words';
 

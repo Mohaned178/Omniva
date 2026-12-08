@@ -21,8 +21,8 @@ async function addSubscription(
     await page.getByLabel('Currency').fill('EUR');
   }
   if (renewsIn !== undefined) {
-    await page.getByLabel('Renews on').fill(dayFromToday(renewsIn));
-    await page.getByLabel('How often it renews').selectOption({ label: 'every month' });
+    await page.getByLabel('Next renewal').fill(dayFromToday(renewsIn));
+    await page.getByRole('radio', { name: 'Month' }).click();
   }
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);

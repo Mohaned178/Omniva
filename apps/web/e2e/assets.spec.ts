@@ -37,7 +37,7 @@ test.describe('the car lifecycle', () => {
     await openAppLink(page, 'Subscriptions & Services');
     await addInArea(page, 'Add an insurance policy');
     await page.getByLabel('Name').fill('Car insurance');
-    await page.getByLabel('Renews on').fill(dayFromNow(90));
+    await page.getByLabel('Next renewal').fill(dayFromNow(90));
     await page.getByRole('checkbox', { name: /Family car/ }).check();
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Car insurance');

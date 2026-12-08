@@ -19,7 +19,7 @@ test.describe('the built-in Type packs', () => {
     await expectNoAccessibilityViolations(page);
 
     await addInArea(page, 'Add a passport');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('New passport');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Add a passport');
     await page.getByLabel('Name').fill('My passport');
     await page.getByLabel('Expires on').fill('2031-05-01');
     await page.getByRole('button', { name: 'Save' }).click();

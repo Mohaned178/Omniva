@@ -19,7 +19,7 @@ test.describe('a vehicle in Assets & Possessions', () => {
     await expectNoAccessibilityViolations(page);
 
     await addInArea(page, 'Add a vehicle');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('New vehicle');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Add a vehicle');
     await expectNoAccessibilityViolations(page);
     await page.getByLabel('Name').fill('Family car');
     await page.getByLabel('Make').fill('Toyota');

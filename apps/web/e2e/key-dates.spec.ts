@@ -55,7 +55,7 @@ test.describe('Key dates', () => {
     await expect(page.getByRole('alert').filter({ hasText: 'look like a typo' })).toContainText(
       'Registration expires is a very long way off.',
     );
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('New vehicle');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Add a vehicle');
     await expectNoAccessibilityViolations(page);
 
     await page.getByLabel('Registration expires').fill('2027-06-30');

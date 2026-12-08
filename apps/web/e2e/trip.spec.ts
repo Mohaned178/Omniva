@@ -87,7 +87,7 @@ test.describe('a light trip', () => {
 
     // The trip is given its dates and a destination.
     await links.getByRole('link', { name: 'New trip' }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('New trip');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Add a trip');
     await page.getByRole('link', { name: 'Edit' }).click();
     await page.getByLabel('Name').fill('Lisbon');
     await page.getByLabel('Destination').fill('Portugal');
