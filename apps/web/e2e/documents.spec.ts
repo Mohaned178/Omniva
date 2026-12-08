@@ -35,7 +35,7 @@ test.describe('documents', () => {
       name: 'My passport',
       expiresOn: dayFromNow(DAYS_FROM_NOW_EXPIRING_SOON),
     });
-    await page.getByLabel('Add a file').setInputFiles({
+    await page.getByLabel('Add file').setInputFiles({
       name: 'passport-scan.png',
       mimeType: 'image/png',
       buffer: Buffer.from(

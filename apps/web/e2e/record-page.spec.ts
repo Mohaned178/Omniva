@@ -99,8 +99,9 @@ test.describe('a record’s page', () => {
     const policyId = await createRecordViaApi(page, {
       typeKey: 'insurance_policy',
       title: 'Car insurance',
-      fields: { cost: 41200, currency: 'EUR', renewsOn: dayFromToday(10) },
-      recurrence: { rule: 'FREQ=YEARLY' },
+      // Far enough ahead that only one payment falls in the window Omniva looks at.
+      fields: { cost: 41200, currency: 'EUR', renewsOn: dayFromToday(60) },
+      recurrence: { rule: 'FREQ=YEARLY', isAutoRenewing: true },
     });
     await linkViaApi(page, { from: policyId, to: carId, relationship: 'costs' });
     await page.goto(`/app/records/${carId}`);
@@ -143,7 +144,7 @@ test.describe('a record’s page', () => {
     await expect(page.getByText('Nothing is linked to this yet.')).toBeVisible();
 
     const files = page.getByRole('region', { name: 'Files', exact: true });
-    await expect(files.getByLabel('Add a file')).toBeAttached();
+    await expect(files.getByLabel('Add file')).toBeAttached();
     await expect(files.getByRole('link', { name: 'Download all files as a ZIP' })).toHaveText(
       'Download all',
     );

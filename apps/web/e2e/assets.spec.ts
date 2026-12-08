@@ -24,6 +24,8 @@ test.describe('the car lifecycle', () => {
   test('a user follows their car from the warranty to the sale, and a new car replaces it', async ({
     page,
   }) => {
+    // A car's whole life in one journey.
+    test.slow();
     await signUpAndEnterApp(page);
 
     // The car, with a warranty that has not ended.
@@ -104,6 +106,7 @@ test.describe('the car lifecycle', () => {
 
     // A new car replaces it, and the old one keeps its history.
     await addCar(page, 'New car');
+    await page.getByRole('button', { name: 'Connect something' }).click();
     await page.getByLabel('This record').selectOption({ label: 'replaces' });
     await page
       .getByLabel('Record', { exact: true })
@@ -122,7 +125,7 @@ test.describe('the car lifecycle', () => {
       'Replaced by',
     );
     await expect(
-      page.getByRole('list', { name: 'History' }).getByRole('listitem').first(),
+      page.getByRole('list', { name: 'History' }).getByRole('listitem').last(),
     ).toContainText('Created by you');
     await expectNoAccessibilityViolations(page);
   });

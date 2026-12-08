@@ -31,7 +31,7 @@ test.describe('a vehicle in Assets & Possessions', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Family car');
     await expect(page.getByText('Vehicle · Owned')).toBeVisible();
     await expect(page.getByText('Corolla')).toBeVisible();
-    await expect(page.getByText('Jun 30, 2027')).toBeVisible();
+    await expect(page.getByText('30 Jun 2027')).toBeVisible();
     await expect(historyOf(page)).toHaveText([/Created by you/]);
     await expectNoAccessibilityViolations(page);
 
@@ -40,7 +40,7 @@ test.describe('a vehicle in Assets & Possessions', () => {
     await page.getByLabel('Model').fill('Yaris');
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByText('Yaris', { exact: true })).toBeVisible();
-    await expect(historyOf(page)).toHaveText([/Created by you/, /Edited by you/]);
+    await expect(historyOf(page)).toHaveText([/Edited by you/, /Created by you/]);
 
     await openAppLink(page, 'Assets & Possessions');
     await expect(page.getByRole('link', { name: 'Family car' })).toBeVisible();
@@ -51,7 +51,7 @@ test.describe('a vehicle in Assets & Possessions', () => {
     // The pill's icon backs up its word and stays out of the accessibility tree.
     const archivedPill = page.locator('[data-slot="status-pill"]', { hasText: 'Archived' });
     await expect(archivedPill.locator('svg[aria-hidden="true"]')).toHaveCount(1);
-    await expect(historyOf(page)).toHaveText([/Created/, /Edited/, /Archived by you/]);
+    await expect(historyOf(page)).toHaveText([/Archived by you/, /Edited/, /Created/]);
     await expectNoAccessibilityViolations(page);
 
     await openAppLink(page, 'Assets & Possessions');

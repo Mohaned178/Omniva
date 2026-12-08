@@ -22,7 +22,11 @@ export async function createRecordViaApi(
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(record),
       });
-      if (!response.ok) throw new Error(`Creating the record failed: ${String(response.status)}`);
+      if (!response.ok) {
+        throw new Error(
+          `Creating the record failed: ${String(response.status)} ${await response.text()}`,
+        );
+      }
       return ((await response.json()) as { id: string }).id;
     },
     [API_URL, body] as const,

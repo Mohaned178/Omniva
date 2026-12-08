@@ -44,9 +44,9 @@ test.describe('money', () => {
 
     await openAppLink(page, 'Assets & Possessions');
     await page.getByRole('link', { name: 'Family car' }).click();
-    await expect(page.getByRole('region', { name: 'What it has cost' })).toContainText(
-      'Total: €489.50',
-    );
+    const total = page.getByRole('region', { name: 'What it has cost' });
+    await expect(total).toContainText('€489.50');
+    await expect(total).not.toContainText('Choose a main currency in Settings');
   });
 
   test('a user cannot enter a fraction of a minor unit', async ({ page }) => {

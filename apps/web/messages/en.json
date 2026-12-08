@@ -1410,7 +1410,7 @@
   "links": {
     "heading": "Connected",
     "empty": "Nothing is linked to this yet.",
-    "unmade": "A link you ticked could not be made. You can add it below.",
+    "unmade": "A link you ticked could not be made. Use “Connect something” to add it.",
     "relationship": {
       "attached_to": {
         "forward": "attached to",
