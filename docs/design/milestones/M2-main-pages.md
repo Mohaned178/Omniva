@@ -20,8 +20,8 @@ As run (started 8 Dec): D10 and D11 were built early during M1 (owner's fast-tra
 | D10, D11 Overview | Merged and ticked; the owner saw it in M1, and looks again at Review C (the 14-day strip changed since) |
 | D12 Sign in | Merged and ticked (new resend endpoint; one input drawn as six code boxes) |
 | D13 Calendar | Building |
-| D14 Area list | Building |
-| D15 Record page, D16 Record form | Waiting for D14 |
+| D14 Area list | Merged and ticked (New… menu; every spec adds records through it) |
+| D15 Record page, D16 Record form | Building |
 | D17 Tags and custom fields | Waiting for D15 and D16 |
 
 ## Owner decisions (8 Dec)
@@ -64,8 +64,8 @@ Effort high · plan §4 "Calendar", as cut back by the owner on 6 Dec · Figma: 
 ### D14 Area list and Archived
 Effort medium · plan §4 "Area list" · Figma: [Area: Subscriptions](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=10-643) · specs it touches: type-packs, documents, assets, vehicle
 
-- [ ] Area list matches Figma, with each row's next date, amount per cycle and reminder
-- [ ] Archived, Documents smart views and People kept
+- [x] Area list matches Figma, with each row's next date, amount per cycle and reminder
+- [x] Archived, Documents smart views and People kept
 
 ### D15 Record page
 Effort high · plan §4 "Record page" · Figma: [Record](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=11-719) · specs it touches: vehicle, assets, coverage, links, files, money, recurring, activity, documents
