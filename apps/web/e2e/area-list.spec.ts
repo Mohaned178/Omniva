@@ -68,9 +68,10 @@ test.describe('an area list', () => {
     await expect(rows.nth(2)).toContainText('No renewal date yet');
 
     // The summary points at the next renewal, with money as expected.
-    const next = page.getByRole('region', { name: /^Gym membership, / });
+    // Gym is what Decide soon asks about, so Next renewal is the one after it.
+    const next = page.getByRole('region', { name: /^Spotify, / });
     await expect(next).toContainText('Next renewal');
-    await expect(next).toContainText('in 2 days · €39 expected');
+    await expect(next).toContainText('€17.99 expected');
     const decide = page.getByRole('region', { name: 'Gym membership: keep or cancel?' });
     await expect(decide.getByRole('link', { name: 'Answer now' })).toHaveAttribute('href', '/app');
     await expectNoAccessibilityViolations(page);
@@ -102,6 +103,8 @@ test.describe('an area list', () => {
 
   test('a subscription being cancelled shows as ending, with the day it ends', async ({ page }) => {
     await signUpAndEnterApp(page);
+    await addSubscription(page, 'iCloud+', { cost: '12', renewsIn: 60 });
+    await addSubscription(page, 'The Guardian', {});
     await addSubscription(page, 'Adobe Creative Cloud', { cost: '24', renewsIn: 40 });
     await page
       .getByRole('region', { name: 'Cancel this' })
@@ -110,12 +113,19 @@ test.describe('an area list', () => {
     await expect(page.getByText('Subscription · Ending')).toBeVisible();
 
     await openAppLink(page, AREA);
-    const row = allSubscriptions(page).getByRole('listitem').first();
+    // Going-on subscriptions come first by date, then the one being cancelled, then the undated.
+    const rows = allSubscriptions(page).getByRole('listitem');
+    await expect(rows).toHaveCount(3);
+    await expect(rows.nth(0)).toContainText('iCloud+');
+    // The tile shows the title's first letter as typed.
+    await expect(rows.nth(0).locator('[data-slot="area-tile"]')).toHaveText('i');
+    await expect(rows.nth(2)).toContainText('The Guardian');
+    const row = rows.nth(1);
     await expect(row).toContainText('€24 every month · cancellation started');
     await expect(row).toContainText('ends ');
     await expect(row.getByText('Ending', { exact: true })).toBeVisible();
-    // Ending is not a renewal to look forward to.
-    await expect(page.getByText('Next renewal')).toHaveCount(0);
+    // Ending is not a renewal to look forward to: the next renewal is iCloud+.
+    await expect(page.getByRole('region', { name: /^iCloud\+, / })).toContainText('Next renewal');
   });
 });
 

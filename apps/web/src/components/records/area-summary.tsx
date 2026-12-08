@@ -31,13 +31,17 @@ export function AreaSummary({
   /** The Overview's decision; shown here only when it is about a record of this area. */
   readonly decision: OverviewDecision | null | undefined;
 }) {
-  const next = module === 'social' ? undefined : nextUpRow(rows);
   const decisionHere =
     decision !== null &&
     decision !== undefined &&
     rows.some(({ record }) => record.id === decision.recordId)
       ? decision
       : undefined;
+  // The record Decide soon asks about is not shown again as the next renewal.
+  const next =
+    module === 'social'
+      ? undefined
+      : nextUpRow(rows.filter(({ record }) => record.id !== decisionHere?.recordId));
   if (next === undefined && decisionHere === undefined) return null;
   return (
     <div className="grid gap-5 md:grid-cols-2" data-slot="area-summary">

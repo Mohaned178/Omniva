@@ -101,22 +101,26 @@ function warrantyOf(
 }
 
 /**
- * The rows in the order a list shows them: Me first among people, then by next date (a date that
- * has passed leads, since it needs a look), the undated last, and by title between equals.
+ * Where a row sits: Me first among people, then the records going on by next date (a date that
+ * has passed leads, since it needs a look), then those being cancelled, then the undated.
  */
+function groupOf({ record, next }: AreaRowFacts, mePersonId: string | undefined): number {
+  if (record.id === mePersonId) return 0;
+  if (next === undefined) return 3;
+  return record.lifecycleState === 'ending' ? 2 : 1;
+}
+
+/** The rows in the order a list shows them (see `groupOf`), by next date and then title within a group. */
 export function sortedByNextDate(
   rows: readonly AreaRowFacts[],
   mePersonId: string | undefined,
 ): readonly AreaRowFacts[] {
-  const rank = ({ record, next }: AreaRowFacts): number =>
-    record.id === mePersonId
-      ? Number.NEGATIVE_INFINITY
-      : (next?.daysUntil ?? Number.POSITIVE_INFINITY);
-  return [...rows].sort((a, b) => {
-    const [first, second] = [rank(a), rank(b)];
-    if (first !== second) return first < second ? -1 : 1;
-    return a.record.title.localeCompare(b.record.title);
-  });
+  return [...rows].sort(
+    (a, b) =>
+      groupOf(a, mePersonId) - groupOf(b, mePersonId) ||
+      (a.next?.daysUntil ?? 0) - (b.next?.daysUntil ?? 0) ||
+      a.record.title.localeCompare(b.record.title),
+  );
 }
 
 /** Lifecycle states that end or close a record: its date is no longer a renewal to look forward to. */
