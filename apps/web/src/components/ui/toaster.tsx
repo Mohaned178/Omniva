@@ -2,6 +2,7 @@
 
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { Toast as ToastPrimitive } from 'radix-ui';
 import { dismissToast, useToastMessages } from '@/lib/toast';
 import { buttonClassName } from './button-styles';
@@ -37,7 +38,7 @@ export function Toaster() {
       duration={TOAST_DURATION_MS}
       swipeDirection="right"
     >
-      {messages.map(({ id, message, onUndo }) => (
+      {messages.map(({ id, message, onUndo, link }) => (
         <ToastPrimitive.Root
           key={id}
           type="background"
@@ -49,6 +50,13 @@ export function Toaster() {
           <ToastPrimitive.Description className="text-body flex-1 font-bold">
             {message}
           </ToastPrimitive.Description>
+          {link !== undefined && (
+            <ToastPrimitive.Action altText={link.label} asChild>
+              <Link href={link.href} className={buttonClassName('outline', 'px-4')}>
+                {link.label}
+              </Link>
+            </ToastPrimitive.Action>
+          )}
           {onUndo !== undefined && (
             <ToastPrimitive.Action
               altText={t('undoMessage', { message })}

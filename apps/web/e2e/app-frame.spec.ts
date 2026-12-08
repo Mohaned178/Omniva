@@ -61,7 +61,7 @@ test.describe('the sidebar, on a tablet and a computer', () => {
     const email = await signUpWithSomethingToCount(page);
     const nav = appNav(page);
     const add = page.getByRole('button', { name: 'Add', exact: true });
-    const search = page.getByRole('search', { name: 'Search' });
+    const search = page.getByRole('search', { name: 'Search', exact: true });
 
     // Add, then the search field, then the navigation: the order down the sidebar.
     const [addBox, searchBox, navBox] = [await boxOf(add), await boxOf(search), await boxOf(nav)];
@@ -123,23 +123,29 @@ test.describe('the sidebar, on a tablet and a computer', () => {
 
   test('the search field searches on Enter, and Ctrl K or Cmd K focuses it', async ({ page }) => {
     await signUpAndEnterApp(page);
-    const search = page.getByRole('searchbox', { name: 'Search' });
-    await expect(page.getByText('Ctrl K')).toBeVisible();
+    // The Overview has a search field of its own beside the sidebar's, each with its hint.
+    const sidebarSearch = page.getByRole('searchbox', { name: 'Search', exact: true });
+    const pageSearch = page.getByRole('searchbox', { name: 'Search your records' });
+    await expect(page.locator('kbd', { hasText: 'Ctrl K' })).toHaveCount(2);
 
+    // Ctrl K takes the page's own field when it has one, and only that one.
     await page.getByRole('heading', { level: 1 }).click();
     await page.keyboard.press('Control+K');
-    await expect(search).toBeFocused();
+    await expect(pageSearch).toBeFocused();
+    await expect(sidebarSearch).not.toBeFocused();
 
-    await search.fill('passport');
-    await search.press('Enter');
+    await pageSearch.fill('passport');
+    await pageSearch.press('Enter');
     await expect(page).toHaveURL(/\/app\/search\?q=passport$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Search');
     // Both the page's own field and the sidebar's field keep working side by side.
     await expect(page.getByLabel('What are you looking for?')).toHaveValue('passport');
 
+    // Where the page has no field of its own, the sidebar's takes it.
     await page.getByRole('heading', { level: 1 }).click();
     await page.keyboard.press('Meta+K');
-    await expect(search).toBeFocused();
+    await expect(sidebarSearch).toBeFocused();
+    await expect(page.getByLabel('What are you looking for?')).not.toBeFocused();
   });
 });
 
@@ -175,7 +181,7 @@ test.describe('the phone bar and its More sheet', () => {
     expect(Math.abs(centre - (viewport?.width ?? 0) / 2)).toBeLessThan(1);
 
     // The sidebar's pieces are not shown on a phone.
-    await expect(page.getByText('Ctrl K')).toBeHidden();
+    await expect(page.locator('kbd:visible', { hasText: 'Ctrl K' })).toHaveCount(0);
 
     // Add opens its menu above the bar.
     await slots.nth(2).click();

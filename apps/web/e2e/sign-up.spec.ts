@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { verificationLinkFor } from './support/mail';
 import { expectSignedInAs, signOutOfApp } from './support/app-nav';
+import { expectOnOverview } from './support/overview';
 
 const PASSWORD = 'correct horse battery staple';
 
@@ -26,7 +27,7 @@ test.describe('signing up', () => {
     await expect(page).toHaveURL(/\/app\/welcome$/);
     await page.getByRole('link', { name: 'Skip setup' }).click();
     await expect(page).toHaveURL(/\/app$/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Overview');
+    await expectOnOverview(page);
     await expectSignedInAs(page, email);
     await expectNoAccessibilityViolations(page);
 

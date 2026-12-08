@@ -12,7 +12,7 @@ async function startNewVehicle(page: Page, name: string): Promise<void> {
 }
 
 test.describe('Key dates', () => {
-  test('a user gives one date as a month and marks another missing, then finds both on their attention list', async ({
+  test('a user gives one date as a month and marks another missing, then finds the missing one under Dates to find', async ({
     page,
   }) => {
     await signUpAndEnterApp(page);
@@ -32,9 +32,13 @@ test.describe('Key dates', () => {
     await expectNoAccessibilityViolations(page);
 
     await page.goto('/app');
-    await expect(page.getByRole('heading', { name: 'Needs your attention' })).toBeVisible();
-    await expect(page.getByText('Next inspection due is missing.')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Add it' })).toBeVisible();
+    const comingUp = page.getByRole('region', { name: 'Coming up' });
+    await expect(comingUp).toBeVisible();
+    await expect(
+      comingUp.getByText(/Family car has no date for .Next inspection due. yet/),
+    ).toBeVisible();
+    await expect(comingUp.getByRole('link', { name: 'Add it' })).toBeVisible();
+    await expect(comingUp.getByRole('button', { name: 'Make a task to find it' })).toBeVisible();
     await expectNoAccessibilityViolations(page);
   });
 

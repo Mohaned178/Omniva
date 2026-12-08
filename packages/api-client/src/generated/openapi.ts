@@ -2261,6 +2261,7 @@ export interface components {
             recordId: components["schemas"]["RecordId"];
             recordTitle: string;
             typeKey: components["schemas"]["TypeKey"];
+            module: components["schemas"]["LifeModule"];
             fieldKey: components["schemas"]["FieldKey"];
             /** @enum {string} */
             precision: "exact" | "month";
@@ -2274,6 +2275,7 @@ export interface components {
             recordId: components["schemas"]["RecordId"];
             recordTitle: string;
             typeKey: components["schemas"]["TypeKey"];
+            module: components["schemas"]["LifeModule"];
             fieldKey: components["schemas"]["FieldKey"];
         };
         KeyDateAttentionList: {
@@ -2467,10 +2469,88 @@ export interface components {
         Calendar: {
             entries: components["schemas"]["CalendarEntry"][];
         };
+        MoneyAmount: {
+            minorUnits: number;
+            currency: components["schemas"]["CurrencyCode"];
+        };
+        AppliedExchangeRate: {
+            from: components["schemas"]["CurrencyCode"];
+            to: components["schemas"]["CurrencyCode"];
+            /** @description Units of `to` for one whole unit of `from` */
+            rate: number;
+            /** Format: date */
+            publishedOn: string;
+            source: string;
+        };
+        MoneySubtotal: {
+            converted: components["schemas"]["MoneyAmount"] | null;
+            unconverted: components["schemas"]["MoneyAmount"][];
+        };
+        IncludedCost: {
+            recordId: components["schemas"]["RecordId"];
+            title: string;
+            /** @enum {string} */
+            kind: "recorded" | "projected";
+            parts: number;
+        };
+        CostOfOwnership: {
+            mainCurrency: components["schemas"]["CurrencyCode"] | null;
+            recorded: components["schemas"]["MoneySubtotal"];
+            projected: components["schemas"]["MoneySubtotal"];
+            total: components["schemas"]["MoneySubtotal"];
+            isApproximate: boolean;
+            conversions: components["schemas"]["AppliedExchangeRate"][];
+            included: components["schemas"]["IncludedCost"][];
+            /**
+             * Format: date
+             * @description The first day projected cycles are counted from
+             */
+            projectedFrom: string;
+            /**
+             * Format: date
+             * @description The day projected cycles stop at, not included
+             */
+            projectedUntil: string;
+        };
+        RecurringCycle: {
+            /** @enum {string} */
+            frequency: "daily" | "weekly" | "monthly" | "yearly";
+            interval: number;
+        };
+        RecurringItem: {
+            recordId: components["schemas"]["RecordId"];
+            title: string;
+            typeKey: components["schemas"]["TypeKey"];
+            homeModule: components["schemas"]["LifeModule"];
+            /** @enum {string} */
+            lifecycleState: "active" | "ending";
+            price: components["schemas"]["MoneyAmount"] | null;
+            cycle: components["schemas"]["RecurringCycle"] | null;
+            /** Format: date */
+            nextRenewalOn: string | null;
+            monthly: components["schemas"]["MoneyAmount"] | null;
+            yearly: components["schemas"]["MoneyAmount"] | null;
+            isCounted: boolean;
+        };
+        RecurringAreaTotals: {
+            homeModule: components["schemas"]["LifeModule"];
+            monthly: components["schemas"]["MoneySubtotal"];
+            yearly: components["schemas"]["MoneySubtotal"];
+        };
+        RecurringView: {
+            mainCurrency: components["schemas"]["CurrencyCode"] | null;
+            items: components["schemas"]["RecurringItem"][];
+            monthly: components["schemas"]["MoneySubtotal"];
+            yearly: components["schemas"]["MoneySubtotal"];
+            byArea: components["schemas"]["RecurringAreaTotals"][];
+            isApproximate: boolean;
+            conversions: components["schemas"]["AppliedExchangeRate"][];
+        };
         OverdueTaskItem: {
             recordId: components["schemas"]["RecordId"];
             recordTitle: string;
             typeKey: components["schemas"]["TypeKey"];
+            module: components["schemas"]["LifeModule"];
             fieldKey: components["schemas"]["FieldKey"];
             /** Format: date */
             date: string;
@@ -2480,13 +2560,29 @@ export interface components {
             recordId: components["schemas"]["RecordId"];
             recordTitle: string;
             typeKey: components["schemas"]["TypeKey"];
+            module: components["schemas"]["LifeModule"];
             fieldKey: components["schemas"]["FieldKey"];
             /** Format: date */
             date: string;
             daysUntil: number;
         };
+        OverviewKeyDateItem: {
+            recordId: components["schemas"]["RecordId"];
+            recordTitle: string;
+            typeKey: components["schemas"]["TypeKey"];
+            module: components["schemas"]["LifeModule"];
+            fieldKey: components["schemas"]["FieldKey"];
+            /** @enum {string} */
+            precision: "exact" | "month";
+            /** Format: date */
+            date: string;
+            daysUntil: number;
+            /** @enum {string|null} */
+            remindedVia: "email" | "app" | "digest" | null;
+            amount: components["schemas"]["MoneyAmount"] | null;
+        };
         OverviewAttention: {
-            upcoming: components["schemas"]["KeyDateAttentionItem"][];
+            upcoming: components["schemas"]["OverviewKeyDateItem"][];
             overdueTasks: components["schemas"]["OverdueTaskItem"][];
             expiring: components["schemas"]["ExpiringItem"][];
             missing: components["schemas"]["MissingKeyDateItem"][];
@@ -2495,6 +2591,7 @@ export interface components {
             recordId: components["schemas"]["RecordId"];
             recordTitle: string;
             typeKey: components["schemas"]["TypeKey"];
+            module: components["schemas"]["LifeModule"];
             fieldKey: components["schemas"]["FieldKey"];
             /** Format: date */
             date: string;
@@ -2515,7 +2612,22 @@ export interface components {
             /** Format: date-time */
             occurredAt: string;
         };
+        OverviewDecision: {
+            /** @enum {string} */
+            kind: "renewal" | "ending" | "expired";
+            recordId: components["schemas"]["RecordId"];
+            recordTitle: string;
+            typeKey: components["schemas"]["TypeKey"];
+            module: components["schemas"]["LifeModule"];
+            fieldKey: components["schemas"]["FieldKey"];
+            /** Format: date */
+            date: string;
+            daysUntil: number;
+            amount: components["schemas"]["MoneyAmount"] | null;
+            cycle: components["schemas"]["RecurringCycle"] | null;
+        };
         Overview: {
+            decision: components["schemas"]["OverviewDecision"] | null;
             attention: components["schemas"]["OverviewAttention"];
             areas: components["schemas"]["AreaCard"][];
             recentChanges: components["schemas"]["RecentChange"][];
@@ -2565,49 +2677,6 @@ export interface components {
             /** Format: date-time */
             importedAt: string;
             isUndone: boolean;
-        };
-        MoneyAmount: {
-            minorUnits: number;
-            currency: components["schemas"]["CurrencyCode"];
-        };
-        AppliedExchangeRate: {
-            from: components["schemas"]["CurrencyCode"];
-            to: components["schemas"]["CurrencyCode"];
-            /** @description Units of `to` for one whole unit of `from` */
-            rate: number;
-            /** Format: date */
-            publishedOn: string;
-            source: string;
-        };
-        MoneySubtotal: {
-            converted: components["schemas"]["MoneyAmount"] | null;
-            unconverted: components["schemas"]["MoneyAmount"][];
-        };
-        IncludedCost: {
-            recordId: components["schemas"]["RecordId"];
-            title: string;
-            /** @enum {string} */
-            kind: "recorded" | "projected";
-            parts: number;
-        };
-        CostOfOwnership: {
-            mainCurrency: components["schemas"]["CurrencyCode"] | null;
-            recorded: components["schemas"]["MoneySubtotal"];
-            projected: components["schemas"]["MoneySubtotal"];
-            total: components["schemas"]["MoneySubtotal"];
-            isApproximate: boolean;
-            conversions: components["schemas"]["AppliedExchangeRate"][];
-            included: components["schemas"]["IncludedCost"][];
-            /**
-             * Format: date
-             * @description The first day projected cycles are counted from
-             */
-            projectedFrom: string;
-            /**
-             * Format: date
-             * @description The day projected cycles stop at, not included
-             */
-            projectedUntil: string;
         };
         CoverRecord: {
             id: components["schemas"]["RecordId"];
@@ -2665,40 +2734,6 @@ export interface components {
             currency: components["schemas"]["CurrencyCode"] | null;
             prices: components["schemas"]["PriceSince"][];
             yearOnYear: components["schemas"]["YearOnYearChange"] | null;
-        };
-        RecurringCycle: {
-            /** @enum {string} */
-            frequency: "daily" | "weekly" | "monthly" | "yearly";
-            interval: number;
-        };
-        RecurringItem: {
-            recordId: components["schemas"]["RecordId"];
-            title: string;
-            typeKey: components["schemas"]["TypeKey"];
-            homeModule: components["schemas"]["LifeModule"];
-            /** @enum {string} */
-            lifecycleState: "active" | "ending";
-            price: components["schemas"]["MoneyAmount"] | null;
-            cycle: components["schemas"]["RecurringCycle"] | null;
-            /** Format: date */
-            nextRenewalOn: string | null;
-            monthly: components["schemas"]["MoneyAmount"] | null;
-            yearly: components["schemas"]["MoneyAmount"] | null;
-            isCounted: boolean;
-        };
-        RecurringAreaTotals: {
-            homeModule: components["schemas"]["LifeModule"];
-            monthly: components["schemas"]["MoneySubtotal"];
-            yearly: components["schemas"]["MoneySubtotal"];
-        };
-        RecurringView: {
-            mainCurrency: components["schemas"]["CurrencyCode"] | null;
-            items: components["schemas"]["RecurringItem"][];
-            monthly: components["schemas"]["MoneySubtotal"];
-            yearly: components["schemas"]["MoneySubtotal"];
-            byArea: components["schemas"]["RecurringAreaTotals"][];
-            isApproximate: boolean;
-            conversions: components["schemas"]["AppliedExchangeRate"][];
         };
         TrackClaimRequest: {
             title: string;

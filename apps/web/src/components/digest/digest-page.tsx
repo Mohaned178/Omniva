@@ -4,7 +4,7 @@ import type { Digest, DigestKeyDateEntry } from '@omniva/schemas';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useId } from 'react';
-import { UpcomingWords } from '@/components/key-dates/attention-list';
+import { UpcomingWords } from '@/components/key-dates/upcoming-words';
 import { useReminderAction } from '@/components/key-dates/key-date-queries';
 import { QueryStatus } from '@/components/ui/query-status';
 import { Button } from '@/components/ui/button';

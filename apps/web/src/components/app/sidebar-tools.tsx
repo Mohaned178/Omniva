@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { type SyntheticEvent, useEffect, useRef, useState } from 'react';
+import { type ReactNode, type SyntheticEvent, useEffect, useState } from 'react';
 import { SEARCH_PATH, searchPath } from '@/lib/routes';
 import { AddMenu } from './add-menu';
 import { NavIcon } from './nav-icons';
@@ -31,22 +31,95 @@ function isSearchShortcut(event: KeyboardEvent): boolean {
   return (event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'k';
 }
 
+/** Which search field takes the shortcut: the page's own field when it has one, else the sidebar's. */
+const SEARCH_FIELD_SELECTOR = {
+  page: 'input[data-search-field="page"]',
+  sidebar: 'input[data-search-field="sidebar"]',
+} as const;
+
+/** The field Ctrl K or Cmd K should focus: the first one that shows (a phone hides both). */
+function visibleSearchField(): HTMLInputElement | null {
+  for (const selector of [SEARCH_FIELD_SELECTOR.page, SEARCH_FIELD_SELECTOR.sidebar]) {
+    const field = document.querySelector<HTMLInputElement>(selector);
+    if (field !== null && field.offsetParent !== null) return field;
+  }
+  return null;
+}
+
+const SEARCH_BOX_LOOK = {
+  sidebar:
+    'bg-card border-border focus-within:border-outline has-focus-visible:outline-outline hidden items-center gap-2 rounded-md border-2 px-3 py-[9px] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 md:flex',
+  page: 'bg-card border-outline has-focus-visible:outline-outline hidden w-[300px] items-center gap-2.5 rounded-md border-2 px-3.5 py-[11px] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 md:flex',
+} as const;
+
 /**
- * The sidebar's search field with its "Ctrl K" hint (Figma "Search"). Enter goes to the search
- * page with the words; Ctrl K or Cmd K, from anywhere, moves focus into the field. Not on a phone,
- * where the top bar's search button leads to the search page.
+ * A search field with its "Ctrl K" hint (Figma "Search"). Enter goes to the search page with the
+ * words; Ctrl K or Cmd K, from anywhere, moves focus into the field: the page's own when it has
+ * one, otherwise the sidebar's. Not on a phone, where the top bar's search button leads to the
+ * search page.
  */
+export function SearchBox({
+  where,
+  label,
+  placeholder,
+  hint,
+  icon,
+}: {
+  readonly where: 'sidebar' | 'page';
+  /** Names the search landmark; each field on a page needs its own name. */
+  readonly label: string;
+  readonly placeholder: string;
+  readonly hint: string;
+  /** Shown before the field, in the header's. */
+  readonly icon?: ReactNode;
+}) {
+  const router = useRouter();
+  const [text, setText] = useState('');
+
+  function run(event: SyntheticEvent): void {
+    event.preventDefault();
+    const words = text.trim();
+    if (words !== '') router.push(searchPath({ q: words }));
+  }
+
+  return (
+    <form role="search" aria-label={label} onSubmit={run} className={SEARCH_BOX_LOOK[where]}>
+      {icon}
+      <input
+        type="search"
+        data-search-field={where}
+        value={text}
+        onChange={(event) => {
+          setText(event.target.value);
+        }}
+        placeholder={placeholder}
+        aria-label={label}
+        aria-keyshortcuts="Control+K Meta+K"
+        className="text-body placeholder:text-faint-foreground min-w-0 flex-1 bg-transparent leading-[23px] outline-none [&::-webkit-search-cancel-button]:hidden"
+      />
+      <kbd
+        aria-hidden="true"
+        className={
+          where === 'page'
+            ? 'text-secondary text-muted-foreground bg-muted rounded-md px-1.5 font-sans'
+            : 'text-secondary text-faint-foreground font-sans'
+        }
+      >
+        {hint}
+      </kbd>
+    </form>
+  );
+}
+
+/** The sidebar's search field. It also owns the one Ctrl K handler, so there is never a second. */
 export function SidebarSearch() {
   const t = useTranslations('appShell.nav');
-  const router = useRouter();
-  const input = useRef<HTMLInputElement>(null);
-  const [text, setText] = useState('');
 
   useEffect(() => {
     function focusOnShortcut(event: KeyboardEvent): void {
-      const field = input.current;
+      const field = visibleSearchField();
       // Hidden on a phone: leave the key to the browser.
-      if (field === null || field.offsetParent === null || !isSearchShortcut(event)) return;
+      if (field === null || !isSearchShortcut(event)) return;
       event.preventDefault();
       field.focus();
       field.select();
@@ -57,35 +130,13 @@ export function SidebarSearch() {
     };
   }, []);
 
-  function run(event: SyntheticEvent): void {
-    event.preventDefault();
-    const words = text.trim();
-    if (words !== '') router.push(searchPath({ q: words }));
-  }
-
   return (
-    <form
-      role="search"
-      aria-label={t('search')}
-      onSubmit={run}
-      className="bg-card border-border focus-within:border-outline has-focus-visible:outline-outline hidden items-center gap-2 rounded-md border-2 px-3 py-[9px] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 md:flex"
-    >
-      <input
-        ref={input}
-        type="search"
-        value={text}
-        onChange={(event) => {
-          setText(event.target.value);
-        }}
-        placeholder={t('search')}
-        aria-label={t('search')}
-        aria-keyshortcuts="Control+K Meta+K"
-        className="text-body placeholder:text-faint-foreground min-w-0 flex-1 bg-transparent leading-[23px] outline-none [&::-webkit-search-cancel-button]:hidden"
-      />
-      <kbd aria-hidden="true" className="text-secondary text-faint-foreground font-sans">
-        {t('searchHint')}
-      </kbd>
-    </form>
+    <SearchBox
+      where="sidebar"
+      label={t('search')}
+      placeholder={t('search')}
+      hint={t('searchHint')}
+    />
   );
 }
 

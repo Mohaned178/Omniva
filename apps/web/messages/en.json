@@ -621,12 +621,6 @@
       "heading": "Important dates"
     },
     "attention": {
-      "heading": "Needs your attention",
-      "empty": "Nothing needs your attention right now.",
-      "upcoming": "Coming up",
-      "missing": "Dates to find",
-      "missingItem": "{field} is missing.",
-      "fill": "Add it",
       "remindedByEmail": "Reminder sent by email",
       "reminded": "Reminder",
       "handled": "Handled",
@@ -1059,52 +1053,154 @@
     }
   },
   "overview": {
-    "heading": "Overview",
-    "overdue": {
-      "heading": "Overdue tasks",
-      "item": "{days, plural, one {1 day overdue} other {# days overdue}}, due {date}"
+    "inboxNudge": {
+      "text": "{count, plural, one {thing is waiting in your Inbox. It sets no reminders until you sort it.} other {things are waiting in your Inbox. They set no reminders until you sort them.}}",
+      "sort": "{count, plural, one {Sort it} other {Sort them}}",
+      "sortLabel": "{count, plural, one {Sort it in your Inbox} other {Sort them in your Inbox}}"
     },
-    "expiring": {
-      "heading": "Expiring soon",
-      "item": "{days, plural, =0 {expires today} one {expires in 1 day} other {expires in # days}}, on {date}"
+    "heading": "Overview",
+    "greeting": {
+      "morning": "Good morning.",
+      "afternoon": "Good afternoon.",
+      "evening": "Good evening."
+    },
+    "summary": {
+      "lead": {
+        "decisions": "{count, plural, one {One decision} =2 {Two decisions} =3 {Three decisions} other {# decisions}}",
+        "overdue": "{count, plural, one {One task overdue} =2 {Two tasks overdue} =3 {Three tasks overdue} other {# tasks overdue}}",
+        "dates": "{count, plural, one {One date coming up} =2 {Two dates coming up} =3 {Three dates coming up} other {# dates coming up}}",
+        "renewals": "{count, plural, one {One renewal} =2 {Two renewals} =3 {Three renewals} other {# renewals}}"
+      },
+      "rest": {
+        "decisions": "{count, plural, one {one decision} =2 {two decisions} =3 {three decisions} other {# decisions}}",
+        "dates": "{count, plural, one {one date coming up} =2 {two dates coming up} =3 {three dates coming up} other {# dates coming up}}",
+        "renewals": "{count, plural, one {one renewal} =2 {two renewals} =3 {three renewals} other {# renewals}}",
+        "overdue": "{count, plural, one {one task overdue} =2 {two tasks overdue} =3 {three tasks overdue} other {# tasks overdue}}"
+      },
+      "then": ", {text}",
+      "end": ".",
+      "quiet": "Nothing needs you this week."
+    },
+    "search": {
+      "label": "Search your records",
+      "placeholder": "Search your records",
+      "hint": "Ctrl K"
+    },
+    "quickAdd": "Quick add",
+    "decision": {
+      "eyebrow": "Needs your decision",
+      "failed": "That didn’t work. Try again in a moment.",
+      "renewal": {
+        "title": "{title} renews {when}. Keep it?",
+        "bodyExpected": "{cost}, expected on {date}.",
+        "bodyNoAmount": "It renews on {date}.",
+        "cost": "{amount} {cycle}",
+        "priceUp": "Up {percent}% on a year ago.",
+        "priceDown": "Down {percent}% on a year ago."
+      },
+      "cycle": {
+        "one": "{frequency, select, daily {a day} weekly {a week} monthly {a month} yearly {a year} other {each cycle}}",
+        "many": "{frequency, select, daily {every {interval} days} weekly {every {interval} weeks} monthly {every {interval} months} yearly {every {interval} years} other {each cycle}}"
+      },
+      "ending": {
+        "title": "Has {title} ended?",
+        "body": "You started cancelling it. Omniva marks it ended only when you say so."
+      },
+      "expired": {
+        "title": "{title} has expired.",
+        "body": "It ran out on {date}. Add the new date to bring it back into use; Omniva never assumes it was renewed."
+      },
+      "answers": {
+        "keep": "Keep it",
+        "cancel": "Cancel it",
+        "askMeOn": "Ask me on…",
+        "hasEnded": "Yes, it has ended",
+        "addNewDate": "Add the new date"
+      },
+      "askMeOn": {
+        "title": "Ask me on…",
+        "description": "Choose the day to be asked about {title} again.",
+        "day": "Day",
+        "submit": "Ask me then",
+        "cancel": "Cancel"
+      },
+      "confirmation": {
+        "eyebrow": "Noted",
+        "kept": "Kept. You won’t be asked about this renewal of {title} again.",
+        "cancelling": "Started cancelling {title}. It is marked Ending, and a task to cancel it is on your list. Omniva marks it ended only when you say so.",
+        "snoozed": "Okay, you will be asked about {title} again on {date}.",
+        "ended": "Marked {title} as ended.",
+        "backInUse": "{title} is back in use.",
+        "undo": "Undo",
+        "okay": "Okay",
+        "undoFailed": "That couldn’t be undone. Try again in a moment."
+      }
+    },
+    "comingUp": {
+      "heading": "Coming up",
+      "intro": "Sorted by date. A reminder stays here until you mark it handled.",
+      "empty": "Nothing is coming up.",
+      "task": "task",
+      "wasDue": "was due {date}",
+      "keyDate": "{phrase} {date}",
+      "expected": "{amount} expected",
+      "markDone": "Mark done",
+      "markedDone": "Marked done: {title}",
+      "status": {
+        "soon": "Soon",
+        "later": "Later",
+        "overdue": "Overdue",
+        "passed": "Passed"
+      },
+      "rowActions": "Actions for {title}",
+      "actionFailed": "That didn’t work. Try again in a moment."
+    },
+    "datesToFind": {
+      "line": "Dates to find: {title} has no date for “{field}” yet.",
+      "add": "Add it",
+      "makeTask": "Make a task to find it",
+      "taskTitle": "Find a date for {title}: {field}",
+      "taskMade": "Made a task to find a date for {title}.",
+      "openTask": "Open the task",
+      "taskFailed": "That didn’t work. Try again in a moment."
+    },
+    "nextDays": {
+      "heading": "Next 14 days",
+      "openCalendar": "Open calendar",
+      "stripLabel": "The next 14 days",
+      "empty": "Nothing is dated in the next 14 days.",
+      "keyDate": "{title} {phrase}",
+      "eventAt": "{title}, {time}",
+      "withAmount": "{text} · {expected}"
     },
     "areas": {
-      "heading": "Your areas",
       "none": "Add your first record and its area will appear here.",
       "records": "{count, plural, one {1 record} other {# records}}",
       "nothingComing": "Nothing dated coming up.",
-      "next": "Next: {title}, {field}, {date}",
+      "next": "Next: {title}, {date}",
       "earlier": "Move earlier: {area}",
       "later": "Move later: {area}",
       "hide": "Hide {area}",
-      "show": "Show {area}",
+      "show": "Show again: {area}",
       "earlierShort": "Move earlier",
       "laterShort": "Move later",
       "hideShort": "Hide",
-      "showShort": "Show",
+      "showShort": "Show again",
       "hiddenHeading": "Hidden areas",
       "failed": "That didn’t work. Try again in a moment.",
-      "startFirstSession": "Start the first session"
+      "startFirstSession": "Start the first session",
+      "heading": "Your areas",
+      "rearrange": "Rearrange",
+      "done": "Done",
+      "allHidden": "All your areas are hidden. Choose Rearrange to bring one back.",
+      "weeks": "{count, plural, =0 {Nothing dated in the next 12 weeks} one {# dated week in the next 12} other {# dated weeks in the next 12}}"
     },
     "recent": {
-      "heading": "Recent changes",
+      "heading": "What changed",
       "empty": "Nothing has changed yet.",
-      "byOmniva": "by Omniva",
-      "action": {
-        "created": "added",
-        "updated": "changed",
-        "archived": "put away",
-        "unarchived": "brought back",
-        "rolled_forward": "renewal moved on",
-        "expired": "marked expired",
-        "undone": "change undone",
-        "linked": "linked",
-        "unlinked": "link removed",
-        "file_attached": "file attached",
-        "imported": "imported from a spreadsheet",
-        "import_undone": "import undone",
-        "deleted": "deleted"
-      }
+      "undone": "Undone: {change}",
+      "undoError": "That didn’t work. Try again in a moment.",
+      "seeAll": "See all changes"
     }
   },
   "activity": {
@@ -1816,7 +1912,15 @@
     "overview": "Go to Overview"
   },
   "dayWording": {
-    "fullDay": "{weekday} {day} {month}"
+    "fullDay": "{weekday} {day} {month}",
+    "short": "{day} {month}",
+    "long": "{day} {month}",
+    "withYear": "{date} {year}",
+    "monthOnly": "{month} {year}",
+    "weekdayAndDay": "{weekday} {day}"
+  },
+  "whenWords": {
+    "justNow": "Just now"
   },
   "monthGrid": {
     "dayName": "{count, plural, =0 {{date}} one {{date}, # entry} other {{date}, # entries}}",
@@ -1831,14 +1935,16 @@
   "historyTimeline": {
     "byYou": "by you",
     "byOmniva": "by Omniva",
+    "byMember": "by another member",
     "byOmnivaAutomatic": "by Omniva, automatic",
     "initial": {
       "you": "Y",
-      "omniva": "O"
+      "omniva": "O",
+      "member": "M"
     },
     "undo": "Undo",
     "undoLabel": "Undo: {change}",
-    "titleWithDetail": "{title}, {detail}",
+    "titleWithDetail": "<title></title>, {detail}",
     "pageLine": "{detail} · {by} · {time}",
     "pageLineNoDetail": "{by} · {time}",
     "compactLine": "{time} · {by}",
