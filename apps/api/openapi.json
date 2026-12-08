@@ -9769,6 +9769,24 @@
         ],
         "additionalProperties": false
       },
+      "MoneyAmount": {
+        "type": "object",
+        "properties": {
+          "minorUnits": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "currency": {
+            "$ref": "#/components/schemas/CurrencyCode"
+          }
+        },
+        "required": [
+          "minorUnits",
+          "currency"
+        ],
+        "additionalProperties": false
+      },
       "CalendarEntry": {
         "type": "object",
         "properties": {
@@ -9815,6 +9833,22 @@
           "timeZone": {
             "nullable": true,
             "type": "string"
+          },
+          "reminderDaysBefore": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "amount": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyAmount"
+              }
+            ]
           }
         },
         "required": [
@@ -9843,24 +9877,6 @@
         },
         "required": [
           "entries"
-        ],
-        "additionalProperties": false
-      },
-      "MoneyAmount": {
-        "type": "object",
-        "properties": {
-          "minorUnits": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "currency": {
-            "$ref": "#/components/schemas/CurrencyCode"
-          }
-        },
-        "required": [
-          "minorUnits",
-          "currency"
         ],
         "additionalProperties": false
       },
