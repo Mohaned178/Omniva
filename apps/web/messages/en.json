@@ -319,7 +319,6 @@
       "more": "More",
       "searchHint": "Ctrl K",
       "waiting": "{count} waiting",
-      "areaRecords": "{count, plural, one {# record} other {# records}}",
       "areaRecordsAfterName": ", {count, plural, one {# record} other {# records}}",
       "fullNameAfterShort": ", {full}",
       "areas": "Your areas",

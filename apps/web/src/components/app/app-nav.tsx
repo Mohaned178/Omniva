@@ -1,11 +1,9 @@
 'use client';
 
-import type { LifeModule } from '@omniva/schemas';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { AreaMark } from '@/components/ui/area-mark';
 import { APP_MODULES } from '@/lib/modules';
 import {
   ACTIVITY_PATH,
@@ -18,6 +16,7 @@ import {
 } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 import { AddMenu } from './add-menu';
+import { AreaLink } from './area-link';
 import { isCurrentPath } from './current-path';
 import { MoreSheet } from './more-sheet';
 import { NavIcon, type NavIconName } from './nav-icons';
@@ -50,6 +49,9 @@ export function AppNav({
   readonly isSigningOut: boolean;
 }) {
   const t = useTranslations('appShell');
+  // The sidebar shows the short name (as in the design); a screen reader hears the full name.
+  const modules = useTranslations('modules');
+  const short = useTranslations('modulesShort');
   const pathname = usePathname();
   const inboxCount = useInboxCount();
   const areaCounts = useAreaRecordCounts();
@@ -134,8 +136,12 @@ export function AppNav({
             <li key={module}>
               <AreaLink
                 module={module}
+                name={short(module)}
+                fullName={modules(module)}
                 count={areaCounts.get(module)}
                 current={current(modulePath(module))}
+                className="text-body gap-2.5 rounded-[10px] px-2.5 py-[7px] leading-[23px] md:[@media(max-height:899px)]:py-[3px] md:[@media(max-height:799px)]:py-[2px]"
+                markClassName="border-[1.5px]"
               />
             </li>
           ))}
@@ -197,51 +203,5 @@ function MainItem({
         )}
       </Link>
     </li>
-  );
-}
-
-/** One area of the sidebar: its ink square, its name and a quiet count of the records in it. */
-function AreaLink({
-  module,
-  count,
-  current,
-}: {
-  readonly module: LifeModule;
-  readonly count: number | undefined;
-  readonly current: boolean;
-}) {
-  const t = useTranslations('appShell.nav');
-  const modules = useTranslations('modules');
-  const short = useTranslations('modulesShort');
-  // The sidebar shows the short name (as in the design); a screen reader hears the rest of the
-  // full name after it, so the visible text stays inside the accessible name (WCAG 2.5.3).
-  const full = modules(module);
-  const visible = short(module);
-  const rest = full.startsWith(visible)
-    ? full.slice(visible.length)
-    : t('fullNameAfterShort', { full });
-  return (
-    <Link
-      href={modulePath(module)}
-      aria-current={current ? 'page' : undefined}
-      className={cn(
-        'text-foreground text-body flex items-center gap-2.5 rounded-[10px] px-2.5 py-[7px] md:[@media(max-height:899px)]:py-[3px] md:[@media(max-height:799px)]:py-[2px] leading-[23px] transition-colors',
-        current ? 'bg-primary-tint' : 'hover:bg-muted',
-      )}
-    >
-      <AreaMark module={module} className="border-[1.5px]" />
-      <span className="min-w-0 flex-1 truncate">
-        {visible}
-        <span className="sr-only">{rest}</span>
-      </span>
-      {count !== undefined && (
-        <>
-          <span aria-hidden="true" className="text-secondary text-faint-foreground">
-            {count}
-          </span>
-          <span className="sr-only">{t('areaRecordsAfterName', { count })}</span>
-        </>
-      )}
-    </Link>
   );
 }
