@@ -1,7 +1,6 @@
 import type { MetadataRoute } from 'next';
+import { PAPER } from '@/lib/paper';
 import { CAPTURE_PATH } from '@/lib/routes';
-
-const PAPER = '#F5EFE3';
 
 /**
  * What lets a phone add Omniva to its home screen (spec F67): the app opens on Quick add, so
