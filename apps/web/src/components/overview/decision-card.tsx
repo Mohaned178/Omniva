@@ -14,7 +14,7 @@ import Link from 'next/link';
 import { AskMeOnDialog } from './ask-me-on-dialog';
 import type { DecisionConfirmation } from './decision-types';
 import { useDecisionAnswers } from './use-decision-answers';
-import { useOverviewDates } from './use-overview-dates';
+import { useDayWording } from '@/components/ui/use-day-wording';
 import { useWorkspaceToday } from './use-workspace-today';
 
 /** The teal card's own look: the one loud element of the page (frontend plan §2). */
@@ -94,7 +94,7 @@ function useDecisionHeading(decision: OverviewDecision): string {
 function DecisionBody({ decision }: { readonly decision: OverviewDecision }) {
   const t = useTranslations('overview.decision');
   const { today } = useWorkspaceToday();
-  const dates = useOverviewDates(today);
+  const dates = useDayWording(today);
   const money = useTidyMoneyFormat();
   const cycle = useTranslations('overview.decision.cycle');
 

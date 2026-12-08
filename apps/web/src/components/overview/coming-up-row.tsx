@@ -20,7 +20,7 @@ import { StatusPill, type PillTone } from '@/components/ui/status-pill';
 import { toast } from '@/lib/toast';
 import { recordPath } from '@/lib/routes';
 import { SOON_WITHIN_DAYS, type ComingUpRow } from './coming-up-rows';
-import { useOverviewDates } from './use-overview-dates';
+import { useDayWording } from '@/components/ui/use-day-wording';
 import type { WorkspaceToday } from './use-workspace-today';
 
 /** The look of a quiet action: a link in words, bold and underlined, with a 44px target. */
@@ -57,7 +57,7 @@ export function ComingUpRowItem({
   readonly workspaceToday: WorkspaceToday;
 }) {
   const t = useTranslations('overview.comingUp');
-  const dates = useOverviewDates(workspaceToday.today);
+  const dates = useDayWording(workspaceToday.today);
   const upcomingWords = useUpcomingWords();
   const status = statusOf(row);
 
@@ -90,7 +90,7 @@ function SecondLine({ row, today }: { readonly row: ComingUpRow; readonly today:
   const t = useTranslations('overview.comingUp');
   const reminders = useTranslations('keyDates.attention');
   const wording = useKeyDatePhrase();
-  const dates = useOverviewDates(today.today);
+  const dates = useDayWording(today.today);
   const money = useTidyMoneyFormat();
   const date = row.precision === 'month' ? dates.month(row.date) : dates.short(row.date);
 

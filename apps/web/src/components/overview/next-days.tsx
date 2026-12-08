@@ -13,7 +13,7 @@ import { SectionCard } from '@/components/ui/section-card';
 import { CALENDAR_PATH, recordPath } from '@/lib/routes';
 import { useOverview } from './overview-queries';
 import { useOverviewCalendar } from './use-overview-calendar';
-import { useOverviewDates } from './use-overview-dates';
+import { useDayWording } from '@/components/ui/use-day-wording';
 import { useWorkspaceToday } from './use-workspace-today';
 
 const STRIP_DAYS = 14;
@@ -37,7 +37,7 @@ export function NextDays() {
   const workspaceToday = useWorkspaceToday();
   const calendar = useOverviewCalendar();
   const overview = useOverview();
-  const dates = useOverviewDates(workspaceToday.today);
+  const dates = useDayWording(workspaceToday.today);
   const phrase = useKeyDatePhrase();
   const money = useTidyMoneyFormat();
   const expected = useTranslations('overview.comingUp');
@@ -103,7 +103,6 @@ export function NextDays() {
         <>
           <DayStrip
             start={today}
-            today={today}
             days={STRIP_DAYS}
             entries={stripEntries}
             label={t('stripLabel')}

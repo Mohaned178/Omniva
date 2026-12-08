@@ -47,7 +47,7 @@ export function FileTile({
       data-slot="file-tile"
       data-status={status}
       className={cn(
-        'bg-paper-raised flex items-center gap-3 rounded-xl border-2 px-3 py-2.5',
+        'bg-paper-raised flex items-center gap-3 rounded-md border-2 px-3 py-2.5',
         rejected ? 'border-destructive' : 'border-border',
         className,
       )}

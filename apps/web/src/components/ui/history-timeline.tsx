@@ -1,0 +1,194 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
+import { buttonClassName } from './button-styles';
+import { cn } from '@/lib/utils';
+
+/** Who made a change: the user, or Omniva on its own (which is always automatic and undoable). */
+export type HistoryActor = 'you' | 'omniva';
+
+export interface HistoryEntry {
+  readonly id: string;
+  readonly actor: HistoryActor;
+  /** What was done, before what it was done to: "Renewal moved on for". */
+  readonly action: string;
+  /** What it was done to, named in bold: "Spotify". */
+  readonly subject?: string;
+  /** A second fact about the change: "to 4 January". */
+  readonly detail?: string;
+  /** When, already worded for where it shows: "09:12", "Yesterday". */
+  readonly time: string;
+  /**
+   * Reverses the change. Give it only on an entry that can be undone (a change Omniva made on its
+   * own that nothing has changed since); an entry without it shows no Undo.
+   */
+  readonly onUndo?: () => void;
+}
+
+/**
+ * How the list looks. `page` is the Activity page's: an actor circle ("Y" or "O"), the change in
+ * words, and an Undo button. `compact` is the Overview's "What changed": a small dot and an Undo
+ * link. `lines` is the record's History: plain lines with a bullet. In every look the words
+ * "by you" or "by Omniva" carry who acted, so neither the colour nor the circle is the only signal.
+ */
+export type HistoryLook = 'page' | 'compact' | 'lines';
+
+/** What happened, newest first, with who did it, when, and Undo where there is one. */
+export function HistoryTimeline({
+  entries,
+  look = 'page',
+  className,
+}: {
+  readonly entries: readonly HistoryEntry[];
+  readonly look?: HistoryLook;
+  readonly className?: string;
+}) {
+  return (
+    <ol
+      data-slot="history-timeline"
+      className={cn(look === 'lines' ? 'grid gap-2' : 'grid', className)}
+    >
+      {entries.map((entry) => (
+        <li key={entry.id}>
+          {look === 'page' ? (
+            <PageRow entry={entry} />
+          ) : look === 'compact' ? (
+            <CompactRow entry={entry} />
+          ) : (
+            <LineRow entry={entry} />
+          )}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function useByWords(actor: HistoryActor, automatic: boolean): string {
+  const t = useTranslations('historyTimeline');
+  if (actor === 'you') return t('byYou');
+  return automatic ? t('byOmnivaAutomatic') : t('byOmniva');
+}
+
+/** The change as one phrase, for Undo's name: "Renewal moved on for Spotify". */
+function changeOf({ action, subject }: HistoryEntry): string {
+  return subject === undefined ? action : `${action} ${subject}`;
+}
+
+function UndoAction({
+  entry,
+  className,
+}: {
+  readonly entry: HistoryEntry;
+  readonly className: string;
+}) {
+  const t = useTranslations('historyTimeline');
+  if (entry.onUndo === undefined) return null;
+  return (
+    <button
+      type="button"
+      onClick={entry.onUndo}
+      aria-label={t('undoLabel', { change: changeOf(entry) })}
+      className={className}
+    >
+      {t('undo')}
+    </button>
+  );
+}
+
+function Title({
+  entry,
+  bold,
+}: {
+  readonly entry: HistoryEntry;
+  readonly bold: boolean;
+}): ReactNode {
+  return (
+    <>
+      {entry.action}
+      {entry.subject === undefined ? null : (
+        <>
+          {' '}
+          <span className={bold ? 'font-bold' : undefined}>{entry.subject}</span>
+        </>
+      )}
+    </>
+  );
+}
+
+function PageRow({ entry }: { readonly entry: HistoryEntry }) {
+  const t = useTranslations('historyTimeline');
+  const by = useByWords(entry.actor, false);
+  const mine = entry.actor === 'you';
+  const second = [entry.detail, by, entry.time].filter((part) => part !== undefined).join(' · ');
+  return (
+    <div className="flex items-center gap-3.5 py-2.5">
+      <span
+        aria-hidden="true"
+        data-actor={entry.actor}
+        style={mine ? { color: 'var(--area-assets-deep)' } : undefined}
+        className={cn(
+          'border-outline text-label shadow-card flex size-8 shrink-0 items-center justify-center rounded-full border-2',
+          mine ? 'bg-card' : 'bg-primary text-primary-foreground',
+        )}
+      >
+        {t(`initial.${entry.actor}`)}
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <p className="text-body">
+          <Title entry={entry} bold />
+        </p>
+        <p className="text-secondary text-muted-foreground">{second}</p>
+      </div>
+      <UndoAction entry={entry} className={buttonClassName('outline', 'shrink-0')} />
+    </div>
+  );
+}
+
+function CompactRow({ entry }: { readonly entry: HistoryEntry }) {
+  const t = useTranslations('historyTimeline');
+  const by = useByWords(entry.actor, true);
+  return (
+    <div className="flex items-start gap-2.5 py-1.5">
+      <span
+        aria-hidden="true"
+        data-actor={entry.actor}
+        className={cn(
+          'border-outline mt-[7px] size-2.5 shrink-0 rounded-full border-[1.5px]',
+          entry.actor === 'you' ? 'bg-area-assets' : 'bg-primary',
+        )}
+      />
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <p className="text-body">
+          {entry.detail === undefined
+            ? changeOf(entry)
+            : t('titleWithDetail', { title: changeOf(entry), detail: entry.detail })}
+        </p>
+        <p className="text-secondary text-muted-foreground">
+          {entry.time} · {by}
+        </p>
+      </div>
+      <UndoAction
+        entry={entry}
+        className="text-primary-text text-label inline-flex min-h-11 shrink-0 items-center px-1 underline underline-offset-2"
+      />
+    </div>
+  );
+}
+
+function LineRow({ entry }: { readonly entry: HistoryEntry }) {
+  const by = useByWords(entry.actor, false);
+  return (
+    <p className="text-secondary text-muted-foreground flex flex-wrap items-center gap-x-1">
+      <span aria-hidden="true">•</span>
+      <span>
+        <Title entry={entry} bold={false} /> {by}, {entry.time}
+        {entry.detail === undefined ? null : <> · {entry.detail}</>}
+      </span>
+      <UndoAction
+        entry={entry}
+        className="text-primary-text text-label ms-2 inline-flex min-h-11 items-center px-1 underline underline-offset-2"
+      />
+    </p>
+  );
+}

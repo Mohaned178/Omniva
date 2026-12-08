@@ -8,7 +8,7 @@ import { FocusedHeading } from '@/components/ui/focused-heading';
 import { CAPTURE_PATH } from '@/lib/routes';
 import { useGreeting } from './use-greeting';
 import { useOverview } from './overview-queries';
-import { useOverviewDates } from './use-overview-dates';
+import { useDayWording } from '@/components/ui/use-day-wording';
 import { useWorkspaceToday } from './use-workspace-today';
 
 /**
@@ -19,7 +19,7 @@ import { useWorkspaceToday } from './use-workspace-today';
 export function OverviewHeader() {
   const t = useTranslations('overview');
   const { now, timeZone, today } = useWorkspaceToday();
-  const dates = useOverviewDates(today);
+  const dates = useDayWording(today);
   const overview = useOverview();
   const greeting = useGreeting(overview.data, { now, timeZone });
 

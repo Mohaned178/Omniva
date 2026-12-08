@@ -13,6 +13,13 @@ The shared pieces every page is built from (plan §3, groups 0 and A–I), the a
 | 3 | D03, D04, D05 | each needs D02 |
 | 4 | D06, D07, D08 | D06 needs D04 and D05; D07 needs D05; D08 needs D04 |
 
+## Progress (8 Dec 2026)
+
+- **Merged and ticked:** every item, D01 to D09 (D04 checked on the design kit page on 8 Dec; the file tile got Figma's 12px corner).
+- **Overview fast-track (M2's D10–D11, on its own branch, not part of the M1 PR):** D10 built and within 1px of Figma 6:6; fixes in progress (row actions in a "…" menu, short area names on the Overview, two-part greeting, money without ".00"). D11 next.
+- **Review B:** approved by the owner on 8 Dec.
+- **Still to do for M1:** full verification, `/code-review`, the PR.
+
 ## Items
 
 ### D01 Tokens, type scale, font weights
@@ -40,9 +47,9 @@ Effort medium · plan §3 group E · Figma: [404](https://www.figma.com/design/H
 ### D04 Record row, date tile, section card, file tile, illustrations
 Effort medium · plan §3 groups B and F · Figma: [Overview](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=6-6), [Record](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=11-719) · specs it touches: none
 
-- [ ] Section card (white, 2px ink outline, offset shadow, optional title icon)
-- [ ] Record row (table row on desktop, stacked card on phone), date tile and file tile (with "Checking for malware…" and "Rejected" states) match Figma
-- [ ] Illustration kit in `components/art/` holds the mascot and stays inline SVG
+- [x] Section card (white, 2px ink outline, offset shadow, optional title icon)
+- [x] Record row (table row on desktop, stacked card on phone), date tile and file tile (with "Checking for malware…" and "Rejected" states) match Figma
+- [x] Illustration kit in `components/art/` holds the mascot and stays inline SVG
 
 ### D05 Toast with Undo, dialog, sheet, switch, chips, segmented control, Add menu
 Effort high · plan §3 group C; adds the Radix packages through shadcn · Figma: [Quick add](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=7-130) · specs it touches: none
@@ -54,8 +61,8 @@ Effort high · plan §3 group C; adds the Radix packages through shadcn · Figma
 ### D06 Timeline, 14-day strip, month grid; design kit page
 Effort high · plan §3 groups D and H · Figma: [Calendar](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=9-297), [Overview](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=6-6) · specs it touches: none
 
-- [ ] History timeline, 14-day strip and month grid (days are buttons; week starts Monday; shape and colour both show the kind of entry)
-- [ ] Development-only design kit page showing every M1 piece with invented data, with a right-to-left switch; not built into production
+- [x] History timeline, 14-day strip and month grid (days are buttons; week starts Monday; shape and colour both show the kind of entry)
+- [x] Development-only design kit page showing every M1 piece with invented data, with a right-to-left switch; not built into production
 
 ### D07 Sidebar and 5-slot phone bar with More sheet
 Effort high · plan §3 group G and §4 "App frame" (Q1, Q2, Q14) · Figma: [Overview](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=6-6), [Phone overview](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=25-1441) · specs it touches: activity, capture, coverage, money, overview, recurring, reminders, settings, sign-up
@@ -84,7 +91,7 @@ Effort medium · plan §7 Q11 · Figma: [Overview](https://www.figma.com/design/
 
 Show the owner the design kit page and the sidebar and phone bar in the running app, at phone, tablet and desktop.
 
-- [ ] The owner approves, or their changes are made
+- [x] The owner approves, or their changes are made (approved on 8 Dec)
 
 ## Milestone done
 

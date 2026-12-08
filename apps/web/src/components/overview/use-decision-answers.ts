@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useReminderAction } from '@/components/key-dates/key-date-queries';
 import { useCancellationSteps } from '@/components/recurring/cancellation-queries';
 import type { DecisionConfirmation } from './decision-types';
-import { useOverviewDates } from './use-overview-dates';
+import { useDayWording } from '@/components/ui/use-day-wording';
 import { useWorkspaceToday } from './use-workspace-today';
 
 /**
@@ -23,7 +23,7 @@ export function useDecisionAnswers(
 ) {
   const t = useTranslations('overview.decision.confirmation');
   const { today } = useWorkspaceToday();
-  const dates = useOverviewDates(today);
+  const dates = useDayWording(today);
   const reminder = useReminderAction(decision);
   const { start, confirm, withdraw } = useCancellationSteps(decision.recordId);
   const [hasFailed, setHasFailed] = useState(false);
