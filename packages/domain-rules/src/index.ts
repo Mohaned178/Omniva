@@ -55,6 +55,7 @@ export {
   type OccurringKeyDate,
 } from './recurrence/key-date-occurrences-within.js';
 export { longestReminderLead } from './recurrence/longest-reminder-lead.js';
+export { suggestedReminderLead } from './recurrence/suggested-reminder-lead.js';
 export { occurrenceWindowFrom } from './recurrence/occurrence-window.js';
 export {
   nextOccurrenceOnOrAfter,
