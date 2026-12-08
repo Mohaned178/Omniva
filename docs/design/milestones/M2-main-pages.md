@@ -17,7 +17,7 @@ As run (started 8 Dec): D10 and D11 were built early during M1 (owner's fast-tra
 
 | Item | State |
 |---|---|
-| D10, D11 Overview | Merged and ticked; the owner saw it in M1, and looks again at Review C (the 14-day strip changed since) |
+| D10, D11 Overview | Merged and ticked; Review C approved 9 Dec |
 | D12 Sign in | Merged and ticked (new resend endpoint; one input drawn as six code boxes) |
 | D13 Calendar | Merged and ticked (reminder and amount added to calendar entries; Type filter kept as a third dropdown) |
 | D14 Area list | Merged and ticked (New… menu; every spec adds records through it) |
@@ -29,6 +29,7 @@ As run (started 8 Dec): D10 and D11 were built early during M1 (owner's fast-tra
 - **The bar is a 100% match with Figma.** Where `frontend-plan.md` and a Figma frame disagree on look or copy, Figma wins; the plan still decides behaviour Figma does not show, and nothing a page did is lost.
 - **D12:** Figma's "Send it again" on Check your email is built, with a new rate-limited `POST /v1/auth/email-verification/resend` (same answer for every address). The poster is cream as in Figma; no privacy line Figma does not show.
 - **D13:** the Type filter ("Kind of record") stays, as a third dropdown after Figma's two. Reminder and expected amount are added to calendar entries (additive) so the day panel and phone list can show them as Figma does.
+- **Review C (9 Dec):** the owner approved the Overview (after a tablet header fix). A date pill says "Soon" within 14 days, not 7, to match Figma and the Next 14 days strip; one rule for every date pill.
 - **D16:** the cycle control is Figma's Week | Month | Year plus an "Other…" choice for every 3 or 6 months and a custom rule. Figma's "Notes" box is left out (records have no notes field; a note can be a custom field).
 
 ## Items
@@ -89,7 +90,7 @@ Effort medium · plan §4 "Tags and custom fields" (gap C33) · Figma: [New reco
 
 The Overview in the running app, desktop and phone.
 
-- [ ] The owner approves, or their changes are made
+- [x] The owner approves, or their changes are made
 
 ## Review D
 
