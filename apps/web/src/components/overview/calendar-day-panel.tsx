@@ -69,7 +69,7 @@ function PanelEntry({ entry }: { readonly entry: CalendarEntry }) {
       <Link
         href={recordPath(entry.recordId)}
         aria-label={t('openRecordNamed', { title: entry.recordTitle })}
-        className="text-label text-primary-text -my-[13px] inline-flex min-h-11 items-center self-start underline-offset-2 hover:underline"
+        className="text-label text-primary-text -my-[13px] inline-flex min-h-11 items-center self-start underline underline-offset-2"
       >
         {t('openRecord')}
       </Link>
