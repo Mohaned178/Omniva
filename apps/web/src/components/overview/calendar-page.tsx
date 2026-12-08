@@ -188,7 +188,9 @@ export function CalendarPage({ initialDay }: { readonly initialDay?: string | un
               move(-1);
             }}
           >
-            <span aria-hidden="true">‹</span>
+            <span aria-hidden="true" className="inline-block rtl:-scale-x-100">
+              ‹
+            </span>
           </Button>
           <Button
             variant="outline"
@@ -208,7 +210,9 @@ export function CalendarPage({ initialDay }: { readonly initialDay?: string | un
               move(1);
             }}
           >
-            <span aria-hidden="true">›</span>
+            <span aria-hidden="true" className="inline-block rtl:-scale-x-100">
+              ›
+            </span>
           </Button>
           <AddMenu align="end">
             <Button className="max-md:hidden">{t('add')}</Button>

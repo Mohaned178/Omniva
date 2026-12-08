@@ -11,7 +11,7 @@ import { useDayWording } from '@/components/ui/use-day-wording';
  */
 export function useCalendarWords() {
   const t = useTranslations('calendar');
-  const modules = useTranslations('modules');
+  const areaNames = useTranslations('modulesShort');
   const format = useFormatter();
   const dates = useDayWording();
   const phrase = useKeyDatePhrase();
@@ -41,6 +41,7 @@ export function useCalendarWords() {
       ? t('monthOnly', {
           month: format.dateTime(new Date(`${entry.date}T00:00:00Z`), {
             month: 'long',
+            year: 'numeric',
             timeZone: 'UTC',
           }),
         })
@@ -63,7 +64,7 @@ export function useCalendarWords() {
       ? undefined
       : t('expected', { amount: money(amount.minorUnits, amount.currency) });
 
-  const area = (entry: CalendarEntry): string => modules(entry.module);
+  const area = (entry: CalendarEntry): string => areaNames(entry.module);
 
   const present = (parts: readonly (string | undefined)[]): string =>
     parts.filter((part) => part !== undefined).join(' · ');

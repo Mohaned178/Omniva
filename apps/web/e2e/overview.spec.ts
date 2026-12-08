@@ -128,14 +128,13 @@ test.describe('Overview and calendar', () => {
       await expect(event.getByRole('link')).toHaveCSS('border-top-style', 'solid');
       await expect(keyDate.getByRole('link')).toHaveCSS('border-top-style', 'dashed');
     } else {
-      await expect(page.locator('[data-entry="event"]').first()).toHaveCSS(
-        'border-top-style',
-        'none',
-      );
-      await expect(page.locator('[data-entry="keyDate"]').first()).toHaveCSS(
-        'border-top-style',
-        'dashed',
-      );
+      // In the grid a Key date's tag is dashed and carries a diamond; an Event's is a solid bar.
+      const keyDateTag = page.locator('[data-entry="keyDate"]', { hasText: 'Family car' });
+      await expect(keyDateTag).toHaveCSS('border-top-style', 'dashed');
+      await expect(keyDateTag.locator('svg')).toHaveCount(1);
+      const eventTag = page.locator('[data-entry="event"]', { hasText: 'Flight to Berlin' });
+      await expect(eventTag).toBeVisible();
+      await expect(eventTag.locator('svg')).toHaveCount(0);
     }
     await expectNoAccessibilityViolations(page);
 
@@ -195,9 +194,7 @@ test.describe('Overview and calendar', () => {
       await expect(page.getByText('Reminder sent by email')).toBeVisible();
     } else {
       await expect(page.getByText('1 item')).toBeVisible();
-      await expect(
-        page.getByText(/Assets & Possessions · Reminders? .+ before, sent by email/),
-      ).toBeVisible();
+      await expect(page.getByText(/Assets · Reminders? .+ before, sent by email/)).toBeVisible();
       await page.getByRole('link', { name: 'Open record: Family car' }).click();
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Family car');
     }
