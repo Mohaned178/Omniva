@@ -16,18 +16,18 @@ The pages people use every day, rebuilt from the M1 pieces: Overview, sign in, C
 ### D10 Overview, top half
 Effort high · plan §4 "Overview" and §7 Q4, Q6 · Figma: [Overview](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=6-6) · specs it touches: overview, key-dates, reminders
 
-- [ ] Greeting in the workspace time zone
-- [ ] Decision card follows Q4 (one decision at a time, soonest first) with its three answers
-- [ ] Next 14 days strip and list; Coming up with status pills; Dates to find with "Make a task to find it"
-- [ ] Mark done on Tasks (new Seam 3 test)
-- [ ] Each section loads and fails on its own; at most one calendar request for the page
+- [x] Greeting in the workspace time zone
+- [x] Decision card follows Q4 (one decision at a time, soonest first) with its three answers
+- [x] Next 14 days strip and list; Coming up with status pills; Dates to find with "Make a task to find it"
+- [x] Mark done on Tasks (new Seam 3 test)
+- [x] Each section loads and fails on its own; at most one calendar request for the page
 
 ### D11 Overview, bottom half
 Effort high · plan §4 "Overview" · Figma: [Overview](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=6-6) · specs it touches: overview, activity
 
-- [ ] Your areas with 12-week strips and Rearrange by buttons (no dragging)
-- [ ] What changed with Undo; quiet-week empty state ("Nothing needs you this week.")
-- [ ] The L8 Inbox nudge (story 146); the This month card was declined by the owner on 7 Dec and is not built
+- [x] Your areas with 12-week strips and Rearrange by buttons (no dragging)
+- [x] What changed with Undo; quiet-week empty state ("Nothing needs you this week.")
+- [x] The L8 Inbox nudge (story 146); the This month card was declined by the owner on 7 Dec and is not built
 
 ### D12 Sign in, sign up, verify email
 Effort medium · plan §4 "Sign in, sign up and verify email" · Figma: [Sign in](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=2-2), [Sign up](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=2-37), [Check your email](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=21-21), [Second step](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=21-150) · specs it touches: sign-up
