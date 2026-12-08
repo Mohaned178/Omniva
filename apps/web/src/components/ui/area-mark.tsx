@@ -11,7 +11,7 @@ export function AreaMark({
   className,
 }: {
   readonly module: LifeModule;
-  readonly className?: string;
+  readonly className?: string | undefined;
 }) {
   return (
     <span
@@ -31,7 +31,7 @@ export function AreaTile({
   readonly module: LifeModule;
   /** The first letter of the area's or record's name. */
   readonly letter: string;
-  readonly className?: string;
+  readonly className?: string | undefined;
 }) {
   return (
     <span

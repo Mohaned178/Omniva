@@ -41,7 +41,7 @@ export function AreaLink({
     <Link
       href={modulePath(module)}
       aria-current={current ? 'page' : undefined}
-      onClick={onClick}
+      {...(onClick === undefined ? {} : { onClick })}
       className={cn(
         'text-foreground flex items-center transition-colors',
         navCurrentClassName(current),
