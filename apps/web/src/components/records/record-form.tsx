@@ -28,7 +28,6 @@ import { ButtonLink } from '@/components/ui/button-link';
 import { FormAlert } from '@/components/ui/form-alert';
 import { PageHeader, type Crumb } from '@/components/ui/page-header';
 import { SectionCard } from '@/components/ui/section-card';
-import { cn } from '@/lib/utils';
 import { capturePrefillOf } from './capture-prefill';
 import { CapturePanel } from './capture-panel';
 import { FileDrop } from './file-drop';
@@ -138,15 +137,10 @@ export function RecordForm({
           titleClassName={TITLE_CLASS}
         />
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-          {capture === undefined ? null : (
-            <div className="lg:col-start-2 lg:row-start-1">
-              <CapturePanel capture={capture} />
-            </div>
-          )}
           <form
             noValidate
             onSubmit={(event) => void handleSubmit(submit)(event)}
-            className="grid gap-6 lg:col-start-1 lg:row-span-2 lg:row-start-1"
+            className="grid gap-6 lg:col-start-1 lg:row-start-1"
           >
             {hasFailed ? <FormAlert>{t('errors.saveFailed')}</FormAlert> : null}
             <BasicsSection type={type} groups={groups} onCycleChange={fitReminderTo} />
@@ -187,14 +181,17 @@ export function RecordForm({
               </ButtonLink>
             </div>
           </form>
-          <div
-            className={cn(
-              'grid gap-6 lg:col-start-2',
-              capture === undefined ? 'lg:row-start-1' : 'lg:row-start-2',
+          {/* Beside the form on a desktop; on a phone the Capture comes first and the rest after. */}
+          <div className="contents lg:col-start-2 lg:row-start-1 lg:grid lg:gap-6">
+            {capture === undefined ? null : (
+              <div className="max-lg:order-first">
+                <CapturePanel capture={capture} />
+              </div>
             )}
-          >
-            <RecordPreviewCard type={type} />
-            {capture === undefined ? <HurryCard /> : null}
+            <div className="grid gap-6 max-lg:order-last">
+              <RecordPreviewCard type={type} />
+              {capture === undefined ? <HurryCard /> : null}
+            </div>
           </div>
         </div>
       </div>

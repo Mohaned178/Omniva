@@ -38,5 +38,8 @@ export function formGroupsOf(type: TypeDefinition): FormGroups {
     );
     if (type.cycleCost?.amountField === field.key) basics.push({ kind: 'cycle' });
   }
-  return { basics, dates: type.fields.filter(isDateKind) };
+  const dates = type.fields.filter(isDateKind);
+  // The dates Omniva keeps an eye on come first; the others follow in the Type's order.
+  const isKey = ({ key }: FieldDefinition): boolean => type.keyDateFields.includes(key);
+  return { basics, dates: [...dates.filter(isKey), ...dates.filter((field) => !isKey(field))] };
 }

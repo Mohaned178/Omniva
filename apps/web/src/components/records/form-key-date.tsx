@@ -82,7 +82,7 @@ export function FormKeyDate({
           className={FORM_INPUT_CLASS}
         />
         {sentence ? (
-          <p id={wordsId} aria-live="polite" className="text-secondary text-primary-text">
+          <p id={wordsId} aria-live="polite" className="text-secondary text-primary-text mt-2.5">
             {sentence}
           </p>
         ) : null}

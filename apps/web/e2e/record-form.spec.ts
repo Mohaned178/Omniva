@@ -115,7 +115,12 @@ test.describe('the record form', () => {
     await page.getByLabel('Currency').fill('EUR');
     await page.getByLabel('Next renewal').fill(dayFromToday(20));
 
-    await cycleChoices(page).getByRole('radio', { name: 'Other…' }).click();
+    // The segments are one choice for the keyboard: arrow keys move it, as in any radio group.
+    await cycleChoices(page).getByRole('radio', { name: 'Month' }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(cycleChoices(page).getByRole('radio', { name: 'Year' })).toBeChecked();
+    await page.keyboard.press('ArrowRight');
+    await expect(cycleChoices(page).getByRole('radio', { name: 'Other…' })).toBeChecked();
     await page.getByLabel('Another cycle').selectOption({ label: 'every 3 months' });
     await expectNoAccessibilityViolations(page);
     await page.getByRole('button', { name: 'Save', exact: true }).click();
