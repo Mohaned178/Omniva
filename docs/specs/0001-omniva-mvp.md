@@ -127,7 +127,7 @@ Actor: **visitor** (not signed in), **user** (signed in; Owner of their personal
 75. As a user, I want rule-based suggestions for Captures (an email from a known sender matches an existing subscription; a booking confirmation suggests creating a trip), which I confirm, so that sorting is fast.
 76. As a user, I want Omniva to suggest possible duplicates (the same subscription forwarded and typed) with a merge option, never merging silently, so that my records stay clean.
 77. As a user, I want gentle reminders in the digest to sort my Inbox, so that it doesn't become a graveyard.
-146. As a user, I want one quiet line on my Overview ("3 things waiting in your Inbox") when Captures have waited a while, and nothing when none have, so that the Inbox gets a gentle nudge without a badge or an alarm.
+146. As a user, I want one quiet line on my Overview ("3 things are waiting in your Inbox. They set no reminders until you sort them.", with the action "Sort them") when Captures have waited a while, and nothing when none have, so that the Inbox gets a gentle nudge without a badge or an alarm.
 147. As a user, I want Quick add to spot a date in what I type ("renews 14 Dec") and offer it as the optional date hint, which I confirm or dismiss, so that dating a Capture takes no extra step and Omniva never assumes.
 
 ### G. Links and connections
