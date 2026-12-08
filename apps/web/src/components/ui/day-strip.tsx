@@ -2,6 +2,7 @@ import { addCalendarDays, isoDayOf } from '@omniva/domain-rules';
 import type { CalendarDate, LifeModule } from '@omniva/schemas';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { distinctMarks, EntryMark } from './entry-mark';
 
 /** What happens on a day: an Event (a circle) or a Key date (a diamond), in its area's ink. */
 export interface DayStripEntry {
@@ -14,8 +15,6 @@ export interface DayStripEntry {
 }
 
 const DEFAULT_DAYS = 14;
-/** Two kinds of mark fit a day's cell; a day with more shows the first two. */
-const MARKS_PER_DAY = 2;
 const SATURDAY = 6;
 const SUNDAY = 0;
 
@@ -97,7 +96,7 @@ function StripDay({
       <span aria-hidden="true">{day.day}</span>
       <span aria-hidden="true" className="flex h-2 items-center gap-0.5">
         {marks.map(({ kind, module }) => (
-          <Mark key={`${kind}-${module}`} kind={kind} module={module} />
+          <EntryMark key={`${kind}-${module}`} kind={kind} module={module} />
         ))}
       </span>
     </>
@@ -119,29 +118,5 @@ function StripDay({
     >
       {content}
     </Link>
-  );
-}
-
-function distinctMarks(entries: readonly DayStripEntry[]): readonly DayStripEntry[] {
-  return entries
-    .filter(
-      (entry, index) =>
-        entries.findIndex(({ kind, module }) => kind === entry.kind && module === entry.module) ===
-        index,
-    )
-    .slice(0, MARKS_PER_DAY);
-}
-
-/** 8px mark: a circle for an Event, a diamond for a Key date, filled in the area's ink. */
-function Mark({ kind, module }: Pick<DayStripEntry, 'kind' | 'module'>) {
-  const common = { fill: `var(--area-${module})`, stroke: 'var(--outline)', strokeWidth: 1 };
-  return (
-    <svg width="8" height="8" viewBox="0 0 8 8" focusable="false" data-mark={kind}>
-      {kind === 'event' ? (
-        <circle cx="4" cy="4" r="3.5" {...common} />
-      ) : (
-        <polygon points="4,0.5 7.5,4 4,7.5 0.5,4" {...common} />
-      )}
-    </svg>
   );
 }
