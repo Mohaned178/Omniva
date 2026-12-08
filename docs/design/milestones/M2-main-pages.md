@@ -19,7 +19,7 @@ As run (started 8 Dec): D10 and D11 were built early during M1 (owner's fast-tra
 |---|---|
 | D10, D11 Overview | Merged and ticked; the owner saw it in M1, and looks again at Review C (the 14-day strip changed since) |
 | D12 Sign in | Merged and ticked (new resend endpoint; one input drawn as six code boxes) |
-| D13 Calendar | Building |
+| D13 Calendar | Merged and ticked (reminder and amount added to calendar entries; Type filter kept as a third dropdown) |
 | D14 Area list | Merged and ticked (New… menu; every spec adds records through it) |
 | D15 Record page, D16 Record form | Building |
 | D17 Tags and custom fields | Waiting for D15 and D16 |
@@ -58,8 +58,8 @@ Effort medium · plan §4 "Sign in, sign up and verify email" · Figma: [Sign in
 ### D13 Calendar
 Effort high · plan §4 "Calendar", as cut back by the owner on 6 Dec · Figma: [Calendar](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=9-297), [Phone calendar list](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=29-1580) · specs it touches: overview (calendar part)
 
-- [ ] Month grid, selected-day panel, one-line legend, two dropdown filters (areas; events and key dates, story 126)
-- [ ] Month view only: Week and List views and the trip bar were declined by the owner on 7 Dec (D09), so no switcher and no trip bar
+- [x] Month grid, selected-day panel, one-line legend, two dropdown filters (areas; events and key dates, story 126)
+- [x] Month view only: Week and List views and the trip bar were declined by the owner on 7 Dec (D09), so no switcher and no trip bar
 
 ### D14 Area list and Archived
 Effort medium · plan §4 "Area list" · Figma: [Area: Subscriptions](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=10-643) · specs it touches: type-packs, documents, assets, vehicle
