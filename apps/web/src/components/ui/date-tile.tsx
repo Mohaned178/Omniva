@@ -2,6 +2,7 @@
 
 import type { LifeModule } from '@omniva/schemas';
 import { useFormatter } from 'next-intl';
+import { areaInk } from '@/lib/modules';
 import { cn } from '@/lib/utils';
 
 /** A calendar date, or a month when the day is not known (month-only precision). */
@@ -42,7 +43,7 @@ export function DateTile({
         'border-outline flex size-12 shrink-0 flex-col items-center justify-center rounded-[10px] border-2 leading-none',
         className,
       )}
-      style={{ background: `var(--area-${module}-tint)`, color: `var(--area-${module}-deep)` }}
+      style={{ background: areaInk(module, 'tint'), color: areaInk(module, 'deep') }}
     >
       <span className="sr-only">{full}</span>
       <span aria-hidden="true" className="text-eyebrow font-extrabold uppercase">

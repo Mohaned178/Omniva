@@ -1,3 +1,4 @@
+import { areaInk } from '@/lib/modules';
 import type { DayStripEntry } from './day-strip';
 
 /** Two kinds of mark fit a small day cell; a day with more shows the first two. */
@@ -16,7 +17,7 @@ export function distinctMarks(entries: readonly DayStripEntry[]): readonly DaySt
 
 /** 8px mark: a circle for an Event, a diamond for a Key date, filled in the area's ink. */
 export function EntryMark({ kind, module }: Pick<DayStripEntry, 'kind' | 'module'>) {
-  const common = { fill: `var(--area-${module})`, stroke: 'var(--outline)', strokeWidth: 1 };
+  const common = { fill: areaInk(module, 'fill'), stroke: 'var(--outline)', strokeWidth: 1 };
   return (
     <svg
       width="8"

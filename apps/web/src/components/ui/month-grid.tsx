@@ -4,6 +4,7 @@ import { isoDayOf, mondayIndexOf, weeksOfMonth } from '@omniva/domain-rules';
 import type { CalendarDate } from '@omniva/schemas';
 import { useTranslations } from 'next-intl';
 import { type KeyboardEvent, useId, useRef, useState } from 'react';
+import { areaInk } from '@/lib/modules';
 import { cn } from '@/lib/utils';
 import type { DayStripEntry } from './day-strip';
 import { distinctMarks, EntryMark } from './entry-mark';
@@ -253,7 +254,7 @@ function Tag({ entry: { kind, module, label } }: { readonly entry: DayStripEntry
       <span
         data-entry="event"
         className="text-primary-foreground block max-w-full truncate rounded-[6px] px-1.5 py-[3px] text-[length:var(--text-eyebrow)] leading-4"
-        style={{ background: `var(--area-${module}-deep)` }}
+        style={{ background: areaInk(module, 'deep') }}
       >
         {label}
       </span>
@@ -264,9 +265,9 @@ function Tag({ entry: { kind, module, label } }: { readonly entry: DayStripEntry
       data-entry="keyDate"
       className="flex max-w-full items-center gap-1 rounded-[6px] border-[1.5px] border-dashed px-1.5 py-[3.5px] text-[length:var(--text-eyebrow)] leading-4"
       style={{
-        background: `var(--area-${module}-tint)`,
-        borderColor: `var(--area-${module}-deep)`,
-        color: `var(--area-${module}-deep)`,
+        background: areaInk(module, 'tint'),
+        borderColor: areaInk(module, 'deep'),
+        color: areaInk(module, 'deep'),
       }}
     >
       <svg width="8" height="8" viewBox="0 0 8 8" focusable="false" className="shrink-0">
