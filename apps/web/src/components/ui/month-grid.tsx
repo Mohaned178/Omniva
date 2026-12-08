@@ -111,7 +111,7 @@ export function MonthGrid({
                 <th
                   key={iso}
                   scope="col"
-                  className="text-faint-foreground pb-2.5 text-center text-[length:var(--text-eyebrow)] leading-[13px] font-extrabold tracking-[0.1em] uppercase"
+                  className="text-faint-foreground pb-2.5 text-center text-eyebrow leading-[13px] font-extrabold tracking-[0.1em] uppercase"
                 >
                   <span aria-hidden="true">{wording.shortWeekday(iso)}</span>
                   <span className="sr-only">{wording.longWeekday(iso)}</span>
@@ -230,7 +230,7 @@ function DayCell({
           <Tag key={`${entry.kind}-${entry.label}`} entry={entry} />
         ))}
         {hidden > 0 ? (
-          <span className="text-muted-foreground text-[length:var(--text-eyebrow)] leading-4">
+          <span className="text-muted-foreground text-eyebrow font-normal tracking-normal leading-4">
             {t('more', { count: hidden })}
           </span>
         ) : null}
@@ -253,7 +253,7 @@ function Tag({ entry: { kind, module, label } }: { readonly entry: DayStripEntry
     return (
       <span
         data-entry="event"
-        className="text-primary-foreground block max-w-full truncate rounded-[6px] px-1.5 py-[3px] text-[length:var(--text-eyebrow)] leading-4"
+        className="text-primary-foreground block max-w-full truncate rounded-[6px] px-1.5 py-[3px] text-eyebrow font-normal tracking-normal leading-4"
         style={{ background: areaInk(module, 'deep') }}
       >
         {label}
@@ -263,7 +263,7 @@ function Tag({ entry: { kind, module, label } }: { readonly entry: DayStripEntry
   return (
     <span
       data-entry="keyDate"
-      className="flex max-w-full items-center gap-1 rounded-[6px] border-[1.5px] border-dashed px-1.5 py-[3.5px] text-[length:var(--text-eyebrow)] leading-4"
+      className="flex max-w-full items-center gap-1 rounded-[6px] border-[1.5px] border-dashed px-1.5 py-[3.5px] text-eyebrow font-normal tracking-normal leading-4"
       style={{
         background: areaInk(module, 'tint'),
         borderColor: areaInk(module, 'deep'),

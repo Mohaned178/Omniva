@@ -40,7 +40,7 @@ export function PageHeader({
     <header data-slot="page-header" className={cn('grid gap-3', className)}>
       {breadcrumbs === undefined || breadcrumbs.length === 0 ? null : (
         <nav aria-label={t('breadcrumbs')}>
-          <ol className="flex flex-wrap items-center gap-x-2 text-[length:var(--text-label)] font-bold">
+          <ol className="flex flex-wrap items-center gap-x-2 text-label font-bold">
             {breadcrumbs.map(({ label, href }, index) => (
               <li key={`${label}-${index.toString()}`} className="flex items-center gap-2">
                 {index === 0 ? null : (
@@ -68,7 +68,7 @@ export function PageHeader({
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div className="grid min-w-0 gap-2">
           {eyebrow === undefined ? null : (
-            <p className="text-primary-text text-[length:var(--text-eyebrow)] font-extrabold tracking-[0.1em] uppercase">
+            <p className="text-primary-text text-eyebrow font-extrabold tracking-[0.1em] uppercase">
               {eyebrow}
             </p>
           )}
@@ -82,7 +82,7 @@ export function PageHeader({
             )}
           </FocusedHeading>
           {description === undefined ? null : (
-            <p className="text-muted-foreground text-[length:var(--text-body)]">{description}</p>
+            <p className="text-muted-foreground text-body">{description}</p>
           )}
         </div>
         {actions === undefined ? null : <div className="flex flex-wrap gap-2.5">{actions}</div>}

@@ -29,7 +29,7 @@ export function EmptyState({
       <h2 className="font-display text-3xl leading-tight font-extrabold tracking-tight sm:text-page-title">
         {title}
       </h2>
-      <p className="text-muted-foreground text-[length:var(--text-body)]">{description}</p>
+      <p className="text-muted-foreground text-body">{description}</p>
       <div className="pt-1">{action}</div>
     </section>
   );
