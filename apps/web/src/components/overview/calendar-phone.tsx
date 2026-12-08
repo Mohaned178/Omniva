@@ -87,14 +87,15 @@ export function CalendarWeekStrip({
     const monday = isoDayOf(addCalendarDays(selected, -mondayIndexOf(selected)));
     const target =
       list.querySelector<HTMLElement>(`[data-day="${monday}"]`) ?? list.firstElementChild;
-    if (target instanceof HTMLElement) list.scrollLeft = target.offsetLeft - list.offsetLeft;
+    if (target instanceof HTMLElement)
+      list.scrollLeft = target.offsetLeft - (list.firstElementChild as HTMLElement).offsetLeft;
   }, [selected]);
 
   return (
     <ol
       ref={strip}
       aria-label={t('weekLabel', { month: wording.monthAndYear(year, month) })}
-      className="relative -mx-4 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="relative flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {days.map((day) => {
         const iso = isoDayOf(day);
@@ -102,27 +103,30 @@ export function CalendarWeekStrip({
         const first = ofDay[0];
         const isSelected = iso === selectedIso;
         return (
-          <li key={iso} data-day={iso} className="shrink-0">
+          <li key={iso} data-day={iso} className="w-[calc((100%-1.5rem)/7)] min-w-12 shrink-0">
             <button
               type="button"
               aria-pressed={isSelected}
-              aria-label={t('dayName', { date: wording.fullDay(iso), count: ofDay.length })}
               onClick={() => {
                 onSelect(day);
               }}
               className={cn(
-                'text-label flex h-[65px] w-12 flex-col items-center justify-center gap-[3px] rounded-md border-2',
+                'text-label flex h-[65px] w-full flex-col items-center justify-center gap-[3px] rounded-md border-2',
                 isSelected
                   ? 'border-outline bg-primary text-primary-foreground'
                   : 'border-border bg-card text-foreground',
               )}
             >
-              <span aria-hidden="true" className="text-[10px] leading-[15px] font-normal">
-                <span className={isSelected ? '' : 'text-muted-foreground'}>
-                  {wording.shortWeekday(iso)}
-                </span>
+              <span
+                className={cn(
+                  'text-[10px] leading-[15px] font-normal',
+                  !isSelected && 'text-muted-foreground',
+                )}
+              >
+                {wording.shortWeekday(iso)}
               </span>
-              <span aria-hidden="true">{day.day}</span>
+              <span>{day.day}</span>
+              <span className="sr-only">{t('itemsAfterDay', { count: ofDay.length })}</span>
               <span
                 aria-hidden="true"
                 className="size-1.5 rounded-full"
@@ -206,7 +210,7 @@ function PhoneEntry({ entry }: { readonly entry: CalendarEntry }) {
           aria-hidden="true"
           className={cn(
             'border-outline size-3 shrink-0 border-[1.5px]',
-            isEvent ? 'rounded-full' : 'rounded-[2px]',
+            isEvent ? 'rounded-full' : 'size-2.5 rotate-45 rounded-[2px]',
           )}
           style={{ background: areaInk(entry.module, 'fill') }}
         />

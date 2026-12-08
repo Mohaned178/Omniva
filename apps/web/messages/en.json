@@ -1261,6 +1261,7 @@
     "itemCount": "{count, plural, =0 {No items} one {1 item} other {# items}}",
     "nothingToday": "Nothing on this day. Enjoy it.",
     "openRecord": "Open record",
+    "openRecordNamed": "Open record: {title}",
     "reminder": "{count, plural, one {Reminder} other {Reminders}} {days} {last, plural, one {day} other {days}} before, sent by email",
     "reminderOnDay": "Reminder on the day, sent by email",
     "reminderShort": "Reminder sent by email",
@@ -1272,7 +1273,7 @@
     },
     "phone": {
       "weekLabel": "Days of {month}",
-      "dayName": "{date}, {count, plural, =0 {nothing} one {1 item} other {# items}}"
+      "itemsAfterDay": "{count, plural, =0 {} one {, 1 item} other {, # items}}"
     }
   },
   "assets": {
