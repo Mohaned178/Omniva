@@ -132,7 +132,9 @@ function Slot({
   readonly order?: keyof typeof SLOT_ORDER;
   readonly children: ReactNode;
 }) {
-  return <div className={`${SLOT_ORDER[order]} empty:hidden lg:order-none`}>{children}</div>;
+  return (
+    <div className={`${SLOT_ORDER[order]} grid gap-6 empty:hidden lg:order-none`}>{children}</div>
+  );
 }
 
 /** The sections "Jump to" leads to: those the page shows, in the order of Figma's chips. */

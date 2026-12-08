@@ -151,6 +151,42 @@ test.describe('a record’s page', () => {
     await expectNoAccessibilityViolations(page);
   });
 
+  test('every card can be reached and used from the keyboard', async ({ page }) => {
+    await signUpAndEnterApp(page);
+    const carId = await addCar(page);
+    const policyId = await createRecordViaApi(page, {
+      typeKey: 'insurance_policy',
+      title: 'Car insurance',
+      fields: {},
+    });
+    await linkViaApi(page, { from: policyId, to: carId, relationship: 'covers' });
+    await page.goto(`/app/records/${carId}`);
+
+    // A Jump to chip is a link: Enter takes the keyboard to the card.
+    const jump = page.getByRole('list', { name: 'Jump to' });
+    await jump.getByRole('link', { name: 'History' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/#record-history$/);
+
+    // Removing a connection is a button the keyboard can press, and it says it is pressed.
+    const removeMode = page.getByRole('button', { name: 'Remove a connection' });
+    await removeMode.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Done removing' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(page.getByRole('button', { name: 'Remove link to Car insurance' })).toBeVisible();
+
+    // "Add file" is a picker the keyboard can reach, and its ring shows where it is.
+    await page.getByLabel('Add file').focus();
+    await expect(page.locator('label', { hasText: 'Add file' })).toHaveCSS(
+      'outline-style',
+      'solid',
+    );
+    await expectNoAccessibilityViolations(page);
+  });
+
   test('History offers Undo on what Omniva changed, and says politely when it can no longer be undone', async ({
     page,
   }) => {

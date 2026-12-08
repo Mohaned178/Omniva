@@ -113,7 +113,6 @@ function LinkList({
   readonly isRemoving: boolean;
 }) {
   const t = useTranslations('links');
-  const wording = useTypeWording();
   const areas = useTranslations('modulesShort');
   const words = useRelationshipWords();
   const types = useTypes().data;
@@ -124,7 +123,7 @@ function LinkList({
     <>
       <ul className="grid gap-2.5">
         {links.map(({ id, relationship, direction, record }) => {
-          const module = types?.find(({ key }) => key === record.typeKey)?.homeModule ?? 'general';
+          const area = types?.find(({ key }) => key === record.typeKey)?.homeModule ?? 'general';
           // What the other record is to this one, so it reads "insures this car".
           const theirWords = words(
             relationship,
@@ -134,11 +133,11 @@ function LinkList({
             <li key={id} className="grid gap-1.5">
               <RecordRow
                 href={recordPath(record.id)}
-                module={module}
+                module={area}
                 letter={record.title}
                 title={record.title}
                 secondLine={t('line', {
-                  area: areas(module),
+                  area: areas(area),
                   relationship: theirWords,
                   type: typeName,
                 })}

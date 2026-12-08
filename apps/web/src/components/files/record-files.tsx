@@ -33,7 +33,14 @@ export function RecordFiles({ recordId }: { readonly recordId: string }) {
       title={t('heading')}
       icon={FileIcon}
       className="scroll-mt-6 gap-2.5"
-      action={<AddFile isUploading={upload.isPending} onFile={(file) => upload.mutate(file)} />}
+      action={
+        <AddFile
+          isUploading={upload.isPending}
+          onFile={(file) => {
+            upload.mutate(file);
+          }}
+        />
+      }
     >
       {upload.isPending ? (
         <p role="status" className="text-muted-foreground">
