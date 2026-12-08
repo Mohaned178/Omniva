@@ -20,8 +20,8 @@ jobs:
     # Branch protection on main requires this check by name.
     name: Lint, types and tests
     runs-on: ubuntu-latest
-    # The whole run took about 24 minutes once account security added its tests.
-    timeout-minutes: 30
+    # Lint, types, Seam 1 and Seam 3 together outgrew the old 30 minute limit (Seam 3 alone runs 234 tests).
+    timeout-minutes: 60
 
     # Same images and host ports as docker-compose.yml, so the tests' defaults work here too.
     services:
