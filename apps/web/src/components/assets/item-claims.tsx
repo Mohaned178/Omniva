@@ -1,6 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { ShieldCheck } from 'lucide-react';
 import { RecordTitleSchema, type RecordView } from '@omniva/schemas';
 import { CALENDAR_DAY } from './calendar-day';
 import { useTranslations } from 'next-intl';
@@ -15,6 +16,7 @@ import { FormAlert } from '@/components/ui/form-alert';
 import { FormField } from '@/components/ui/form-field';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { SectionCard } from '@/components/ui/section-card';
 import { recordPath } from '@/lib/routes';
 import { useClaims, useTrackClaim, type TrackClaimBody } from './assets-queries';
 
@@ -39,18 +41,13 @@ function requestOf({ title, referenceNumber, notes, followUpOn }: FormValues): T
 export function ItemClaims({ record }: { readonly record: RecordView }) {
   const t = useTranslations('assets.claims');
   const dayText = useDayText();
-  const headingId = useId();
   const links = useRecordLinks(record.id);
   const claims = useClaims();
   const linkedIds = new Set((links.data ?? []).map((link) => link.record.id));
   const ofThisItem = (claims.data ?? []).filter(({ id }) => linkedIds.has(id));
 
   return (
-    <section aria-labelledby={headingId} className="space-y-3">
-      <h2 id={headingId} className="text-xl font-semibold">
-        {t('heading')}
-      </h2>
-      <p className="text-muted-foreground">{t('intro')}</p>
+    <SectionCard title={t('heading')} icon={ShieldCheck} description={t('intro')}>
       {ofThisItem.length === 0 ? (
         <p className="text-muted-foreground">{t('empty')}</p>
       ) : (
@@ -74,7 +71,7 @@ export function ItemClaims({ record }: { readonly record: RecordView }) {
         </ul>
       )}
       <TrackClaimForm recordId={record.id} />
-    </section>
+    </SectionCard>
   );
 }
 

@@ -8,8 +8,8 @@ import {
   type PriceHistory,
   type RecordView,
 } from '@omniva/schemas';
+import { TrendingUp } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useId } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { useMoneyFormat } from '@/components/costs/use-money-format';
@@ -19,6 +19,7 @@ import { FormField } from '@/components/ui/form-field';
 import { usePriceHistory } from './recurring-queries';
 import { useCycleWords } from './use-cycle-words';
 import { useRecordPriceChange } from './use-record-price-change';
+import { SectionCard } from '@/components/ui/section-card';
 
 interface RecordPriceHistoryProps {
   readonly record: RecordView;
@@ -32,15 +33,11 @@ interface RecordPriceHistoryProps {
  */
 export function RecordPriceHistory({ record, cost }: RecordPriceHistoryProps) {
   const t = useTranslations('recurring.price');
-  const headingId = useId();
   const history = usePriceHistory(record.id);
   const currency = record.fields[cost.currencyField];
 
   return (
-    <section aria-labelledby={headingId} className="space-y-3">
-      <h2 id={headingId} className="text-xl font-semibold">
-        {t('heading')}
-      </h2>
+    <SectionCard title={t('heading')} icon={TrendingUp}>
       <RepeatsLine record={record} />
       {history.data === undefined ? (
         history.isError ? (
@@ -54,7 +51,7 @@ export function RecordPriceHistory({ record, cost }: RecordPriceHistoryProps) {
       ) : (
         <p className="text-muted-foreground">{t('needsPrice')}</p>
       )}
-    </section>
+    </SectionCard>
   );
 }
 

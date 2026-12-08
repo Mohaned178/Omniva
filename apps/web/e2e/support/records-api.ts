@@ -11,7 +11,9 @@ export async function createRecordViaApi(
 ): Promise<string> {
   return page.evaluate(
     async ([api, record]) => {
-      const session = (await (await fetch(`${api}/v1/session`, { credentials: 'include' })).json()) as {
+      const session = (await (
+        await fetch(`${api}/v1/session`, { credentials: 'include' })
+      ).json()) as {
         personalWorkspace: { id: string };
       };
       const response = await fetch(`${api}/v1/workspaces/${session.personalWorkspace.id}/records`, {
@@ -34,7 +36,9 @@ export async function linkViaApi(
 ): Promise<void> {
   await page.evaluate(
     async ([api, { from, to, relationship }]) => {
-      const session = (await (await fetch(`${api}/v1/session`, { credentials: 'include' })).json()) as {
+      const session = (await (
+        await fetch(`${api}/v1/session`, { credentials: 'include' })
+      ).json()) as {
         personalWorkspace: { id: string };
       };
       const response = await fetch(

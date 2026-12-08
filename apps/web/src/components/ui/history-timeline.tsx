@@ -198,16 +198,20 @@ const ROW_OF_LOOK: Readonly<
 export function HistoryTimeline({
   entries,
   look = 'page',
+  label,
   className,
 }: {
   readonly entries: readonly HistoryEntry[];
   readonly look?: HistoryLook;
+  /** Names the list for a screen reader ("History"). */
+  readonly label?: string;
   readonly className?: string;
 }) {
   const Row = ROW_OF_LOOK[look];
   return (
     <ol
       data-slot="history-timeline"
+      aria-label={label}
       className={cn(look === 'lines' ? 'grid gap-2' : 'grid', className)}
     >
       {entries.map((entry) => (

@@ -34,7 +34,12 @@ export function RecordImportantDates({
   if (fields.length === 0) return null;
 
   return (
-    <SectionCard id={IMPORTANT_DATES_ID} title={t('heading')} icon={CalendarDays}>
+    <SectionCard
+      id={IMPORTANT_DATES_ID}
+      title={t('heading')}
+      icon={CalendarDays}
+      className="scroll-mt-6"
+    >
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3">
         {fields.map((field) => (
           <DateTile key={field} record={record} field={field} />

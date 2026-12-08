@@ -1,13 +1,14 @@
 'use client';
 
 import type { LinkView } from '@omniva/schemas';
+import { Boxes } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useId } from 'react';
 import { useRecordLinks } from '@/components/links/link-queries';
 import { QueryStatus } from '@/components/ui/query-status';
 import { useTypes } from '@/components/records/record-queries';
 import { recordPath } from '@/lib/routes';
+import { SectionCard } from '@/components/ui/section-card';
 
 const INSURANCE_POLICY_TYPE_KEY = 'insurance_policy';
 const LOAN_TYPE_KEY = 'loan';
@@ -31,7 +32,6 @@ type Group = (typeof GROUPS)[number];
  */
 export function ItemConnections({ recordId }: { readonly recordId: string }) {
   const t = useTranslations('assets.connections');
-  const headingId = useId();
   const links = useRecordLinks(recordId);
   const types = useTypes();
   if (links.data === undefined || types.data === undefined) {
@@ -53,10 +53,7 @@ export function ItemConnections({ recordId }: { readonly recordId: string }) {
   })).filter(({ links: inGroup }) => inGroup.length > 0);
 
   return (
-    <section aria-labelledby={headingId} className="space-y-3">
-      <h2 id={headingId} className="text-xl font-semibold">
-        {t('heading')}
-      </h2>
+    <SectionCard title={t('heading')} icon={Boxes}>
       {grouped.length === 0 ? (
         <p className="text-muted-foreground">{t('empty')}</p>
       ) : (
@@ -79,6 +76,6 @@ export function ItemConnections({ recordId }: { readonly recordId: string }) {
           ))}
         </dl>
       )}
-    </section>
+    </SectionCard>
   );
 }

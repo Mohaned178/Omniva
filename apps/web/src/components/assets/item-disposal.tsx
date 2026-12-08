@@ -12,6 +12,7 @@ import {
   type RecordView,
 } from '@omniva/schemas';
 import { CALENDAR_DAY } from './calendar-day';
+import { PackageX } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { useForm } from 'react-hook-form';
@@ -29,6 +30,7 @@ import {
   useDisposal,
   type DisposeBody,
 } from './assets-queries';
+import { SectionCard } from '@/components/ui/section-card';
 
 const formSchema = z
   .object({
@@ -62,17 +64,13 @@ function requestOf({ how, price, currency, disposedOn }: FormValues): DisposeBod
  */
 export function ItemDisposal({ record }: { readonly record: RecordView }) {
   const t = useTranslations('assets.disposal');
-  const headingId = useId();
   const disposal = useDisposal(record.id);
 
   return (
-    <section aria-labelledby={headingId} className="space-y-3">
-      <h2 id={headingId} className="text-xl font-semibold">
-        {t('heading')}
-      </h2>
+    <SectionCard title={t('heading')} icon={PackageX}>
       {disposal.isError ? <p role="alert">{t('failed')}</p> : null}
       {disposal.data === undefined ? null : <DisposalPanel record={record} state={disposal.data} />}
-    </section>
+    </SectionCard>
   );
 }
 

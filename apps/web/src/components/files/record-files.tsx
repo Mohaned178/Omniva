@@ -1,76 +1,40 @@
 'use client';
 
 import type { StoredFile } from '@omniva/schemas';
+import { Download, Eye, EyeOff, File as FileIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { useWorkspaceId } from '@/components/app/use-workspace-id';
-import { buttonClassName } from '@/components/ui/button-styles';
-import { API_URL } from '@/lib/api';
-import { Button } from '@/components/ui/button';
+import { FileTile } from '@/components/ui/file-tile';
 import { FormAlert } from '@/components/ui/form-alert';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { QueryStatus } from '@/components/ui/query-status';
+import { SectionCard } from '@/components/ui/section-card';
+import { API_URL } from '@/lib/api';
 import { UploadRefused, useDownloadLink, useRecordFiles, useUploadFile } from './file-queries';
 import { FilePreview } from './file-preview';
 import { useFileSizeText } from './use-file-size-text';
 
-/** A record's files: add one, see where its scan stands, preview it and download it. */
+/** The id the Jump to chips lead to. */
+export const FILES_ID = 'record-files';
+
+const TEXT_ACTION =
+  'text-primary-text text-label underline underline-offset-2 inline-flex min-h-11 items-center';
+
+/** A record's files (Figma "Card: Files"): add one, see where its scan stands, preview, download. */
 export function RecordFiles({ recordId }: { readonly recordId: string }) {
   const t = useTranslations('files');
-  const headingId = useId();
   const files = useRecordFiles(recordId);
-
-  return (
-    <section aria-labelledby={headingId} className="space-y-3">
-      <h2 id={headingId} className="text-xl font-semibold">
-        {t('heading')}
-      </h2>
-      <AddFile recordId={recordId} />
-      <DocumentPackLink recordId={recordId} />
-      {files.data === undefined ? (
-        <QueryStatus isError={files.isError} />
-      ) : (
-        <FileList files={files.data} />
-      )}
-    </section>
-  );
-}
-
-/** Saves the record's files, and those of the Documents linked to it, together as one ZIP. */
-function DocumentPackLink({ recordId }: { readonly recordId: string }) {
-  const t = useTranslations('files');
-  const workspaceId = useWorkspaceId();
-  return (
-    <a
-      href={`${API_URL}/v1/workspaces/${workspaceId}/records/${recordId}/files.zip`}
-      className={buttonClassName('outline')}
-    >
-      {t('downloadAll')}
-    </a>
-  );
-}
-
-function AddFile({ recordId }: { readonly recordId: string }) {
-  const t = useTranslations('files');
-  const inputId = useId();
   const upload = useUploadFile(recordId);
   const refusal = upload.error instanceof UploadRefused ? upload.error : undefined;
 
   return (
-    <div className="space-y-2">
-      <Label htmlFor={inputId}>{t('add')}</Label>
-      <Input
-        id={inputId}
-        type="file"
-        disabled={upload.isPending}
-        onChange={(event) => {
-          const [file] = event.target.files ?? [];
-          if (file) upload.mutate(file);
-          // So choosing the same file again still counts as a change.
-          event.target.value = '';
-        }}
-      />
+    <SectionCard
+      id={FILES_ID}
+      title={t('heading')}
+      icon={FileIcon}
+      className="scroll-mt-6 gap-2.5"
+      action={<AddFile isUploading={upload.isPending} onFile={(file) => upload.mutate(file)} />}
+    >
       {upload.isPending ? (
         <p role="status" className="text-muted-foreground">
           {t('uploading')}
@@ -81,7 +45,55 @@ function AddFile({ recordId }: { readonly recordId: string }) {
           {refusal?.isTooLarge === true ? t('errors.tooLarge') : t('errors.uploadFailed')}
         </FormAlert>
       ) : null}
-    </div>
+      {files.data === undefined ? (
+        <QueryStatus isError={files.isError} />
+      ) : (
+        <FileList files={files.data} />
+      )}
+      <DocumentPackLink recordId={recordId} />
+    </SectionCard>
+  );
+}
+
+/** Saves the record's files, and those of the Documents linked to it, together as one ZIP. */
+function DocumentPackLink({ recordId }: { readonly recordId: string }) {
+  const t = useTranslations('files');
+  const workspaceId = useWorkspaceId();
+  return (
+    <a
+      href={`${API_URL}/v1/workspaces/${workspaceId}/records/${recordId}/files.zip`}
+      aria-label={t('downloadAll')}
+      className={`${TEXT_ACTION} self-start`}
+    >
+      {t('downloadAllShort')}
+    </a>
+  );
+}
+
+/** "Add file": the label is the visible control, and the file input inside it takes the pick. */
+function AddFile({
+  isUploading,
+  onFile,
+}: {
+  readonly isUploading: boolean;
+  readonly onFile: (file: File) => void;
+}) {
+  const t = useTranslations('files');
+  return (
+    <label className="text-primary-text text-label cursor-pointer underline underline-offset-2 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-outline">
+      {t('add')}
+      <input
+        type="file"
+        className="sr-only"
+        disabled={isUploading}
+        onChange={(event) => {
+          const [file] = event.target.files ?? [];
+          if (file) onFile(file);
+          // So choosing the same file again still counts as a change.
+          event.target.value = '';
+        }}
+      />
+    </label>
   );
 }
 
@@ -93,7 +105,7 @@ function FileList({ files }: { readonly files: readonly StoredFile[] }) {
   if (files.length === 0) return <p className="text-muted-foreground">{t('empty')}</p>;
   return (
     <>
-      <ul aria-label={t('listLabel')} className="space-y-3">
+      <ul aria-label={t('listLabel')} className="grid gap-2.5">
         {files.map((file) => (
           <FileRow
             key={file.id}
@@ -117,6 +129,9 @@ function FileList({ files }: { readonly files: readonly StoredFile[] }) {
   );
 }
 
+const ICON_BUTTON =
+  'text-foreground hover:bg-muted -my-1.5 inline-flex size-11 items-center justify-center rounded-full';
+
 function FileRow({
   file,
   isPreviewed,
@@ -132,46 +147,47 @@ function FileRow({
   const sizeText = useFileSizeText();
 
   return (
-    <li className="space-y-2">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <span className="font-medium">{file.name}</span>
-        <span className="text-muted-foreground">{sizeText(file.sizeBytes)}</span>
-        {file.status === 'available' ? (
-          <span className="flex gap-2">
-            {file.previewType !== null ? (
-              <Button
-                variant="outline"
-                aria-expanded={isPreviewed}
-                aria-label={isPreviewed ? undefined : t('previewOf', { name: file.name })}
-                onClick={onPreview}
+    <li className="grid gap-2">
+      <FileTile
+        name={file.name}
+        sizeText={sizeText(file.sizeBytes)}
+        status={file.status}
+        words={{
+          scanning: t('status.scanning'),
+          scannedSafe: t('status.scannedSafe').toLocaleLowerCase(),
+          rejected: t('status.infected'),
+        }}
+        actions={
+          file.status === 'available' ? (
+            <>
+              {file.previewType !== null ? (
+                <button
+                  type="button"
+                  aria-expanded={isPreviewed}
+                  aria-label={isPreviewed ? t('closePreview') : t('previewOf', { name: file.name })}
+                  className={ICON_BUTTON}
+                  onClick={onPreview}
+                >
+                  {isPreviewed ? (
+                    <EyeOff aria-hidden="true" size={18} />
+                  ) : (
+                    <Eye aria-hidden="true" size={18} />
+                  )}
+                </button>
+              ) : null}
+              <button
+                type="button"
+                aria-label={t('downloadOf', { name: file.name })}
+                className={ICON_BUTTON}
+                onClick={onDownload}
               >
-                {isPreviewed ? t('closePreview') : t('preview')}
-              </Button>
-            ) : null}
-            <Button
-              variant="outline"
-              aria-label={t('downloadOf', { name: file.name })}
-              onClick={onDownload}
-            >
-              {t('download')}
-            </Button>
-          </span>
-        ) : (
-          <FileStatusText status={file.status} />
-        )}
-      </div>
+                <Download aria-hidden="true" size={18} />
+              </button>
+            </>
+          ) : undefined
+        }
+      />
       {isPreviewed ? <FilePreview file={file} /> : null}
     </li>
   );
-}
-
-function FileStatusText({ status }: { readonly status: StoredFile['status'] }) {
-  const t = useTranslations('files.status');
-  if (status === 'infected')
-    return (
-      <p role="alert" className="text-destructive">
-        {t('infected')}
-      </p>
-    );
-  return <span className="text-muted-foreground">{t('scanning')}</span>;
 }

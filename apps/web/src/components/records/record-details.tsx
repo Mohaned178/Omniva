@@ -80,8 +80,10 @@ function useDetails(record: RecordView, type: TypeDefinition | undefined): reado
     record.tags.length === 0
       ? []
       : [{ key: 'tags', label: t('history.field.tags'), value: record.tags.join(', ') }];
-  const custom = record.customFields.map(
-    ({ label, value }): Detail => ({ key: `custom:${label}`, label, value: String(value) }),
-  );
+  const custom = record.customFields.map(({ label, value }): Detail => ({
+    key: `custom:${label}`,
+    label,
+    value: String(value),
+  }));
   return [...ofType, ...tags, ...custom];
 }

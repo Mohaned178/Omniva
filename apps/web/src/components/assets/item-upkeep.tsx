@@ -10,6 +10,7 @@ import {
   type RecordView,
 } from '@omniva/schemas';
 import { CALENDAR_DAY } from './calendar-day';
+import { Wrench } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useId } from 'react';
@@ -25,6 +26,7 @@ import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { recordPath } from '@/lib/routes';
 import { useLogMaintenance, type LogMaintenanceBody } from './assets-queries';
+import { SectionCard } from '@/components/ui/section-card';
 
 const formSchema = z
   .object({
@@ -66,17 +68,13 @@ function requestOf({
 export function ItemUpkeep({ record }: { readonly record: RecordView }) {
   const t = useTranslations('assets.upkeep');
   const wording = useTypeWording();
-  const headingId = useId();
   const links = useRecordLinks(record.id);
   const work = (links.data ?? []).filter(
     ({ relationship, direction }) => relationship === 'maintains' && direction === 'incoming',
   );
 
   return (
-    <section aria-labelledby={headingId} className="space-y-3">
-      <h2 id={headingId} className="text-xl font-semibold">
-        {t('heading')}
-      </h2>
+    <SectionCard title={t('heading')} icon={Wrench}>
       {work.length === 0 ? (
         <p className="text-muted-foreground">{t('empty')}</p>
       ) : (
@@ -94,7 +92,7 @@ export function ItemUpkeep({ record }: { readonly record: RecordView }) {
         </ul>
       )}
       <LogWorkForm recordId={record.id} />
-    </section>
+    </SectionCard>
   );
 }
 
