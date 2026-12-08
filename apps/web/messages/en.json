@@ -563,6 +563,64 @@
       "dateTime": {
         "time": "Time (optional)",
         "timeZone": "Time zone"
+      },
+      "intro": "Only the name is required. Everything else can wait.",
+      "editIntro": "Change what is out of date. Nothing is saved until you press Save.",
+      "crumbNew": "New",
+      "crumbEdit": "Edit",
+      "basics": "The basics",
+      "dates": "Dates and reminders",
+      "extras": "Extras",
+      "nextRenewal": "Next renewal",
+      "echo": {
+        "exact": "{words}, on {day}.",
+        "renews": "Renews {words}, on {day}."
+      },
+      "remind": {
+        "label": "Remind me",
+        "suggested": "{lead} (suggested)",
+        "lead": "{days, plural, =0 {On the day} =7 {1 week before} one {# day before} other {# days before}}",
+        "leadInSentence": "{days, plural, =0 {on the day} =7 {1 week before} one {# day before} other {# days before}}",
+        "none": "No reminder",
+        "other": "Other…",
+        "otherLabel": "Another reminder time",
+        "reason": "Suggested for {types}: {lead}. You can change it any time.",
+        "reasonCancel": "Suggested for {types}: {lead}, so there is time to cancel. You can change it any time.",
+        "generalTypes": "this kind of record",
+        "typePlurals": {
+          "subscription": "subscriptions",
+          "insurance_policy": "insurance policies",
+          "membership": "memberships",
+          "service_contract": "service contracts",
+          "free_trial": "free trials"
+        }
+      },
+      "drop": {
+        "label": "Drop a file here, or choose one",
+        "hint": "PDF or image. Scanned for safety first.",
+        "listLabel": "Files you are adding",
+        "uploading": "Uploading…",
+        "attachFailed": "The record is saved, but {count, plural, one {a file} other {# files}} could not be attached. Add {count, plural, one {it} other {them}} from the record’s page."
+      },
+      "preview": {
+        "title": "Preview",
+        "untitled": "Your record",
+        "withDate": "It will show on your Overview and Calendar, and Omniva will remind you on {day}.",
+        "noReminder": "It will show on your Overview and Calendar. No reminder is set.",
+        "reminderPassed": "It will show on your Overview and Calendar. The reminder day has already passed.",
+        "noDate": "Add the date and it will show on your Overview and Calendar, with a reminder if you want one.",
+        "noDates": "It will be kept in {area}. It has no dates to show."
+      },
+      "hurry": {
+        "title": "In a hurry?",
+        "body": "Use Add to drop a photo or a note in your Inbox and sort it later.",
+        "link": "Quick add"
+      },
+      "capture": {
+        "title": "From your Inbox",
+        "emailFrom": "Forwarded by {sender}",
+        "emailSubject": "Subject: {subject}",
+        "noText": "This capture has no text."
       }
     }
   },
@@ -1651,7 +1709,14 @@
       "autoRenewing": "Renews automatically",
       "autoRenewingHint": "Leave this off if you have to renew it yourself.",
       "needsDate": "Add the exact renewal date so Omniva can work out the cycle.",
-      "reminderTooEarly": "That reminder would come before the previous renewal. Choose a shorter one."
+      "reminderTooEarly": "That reminder would come before the previous renewal. Choose a shorter one.",
+      "every": "Every",
+      "week": "Week",
+      "month": "Month",
+      "year": "Year",
+      "other": "Other…",
+      "otherLabel": "Another cycle",
+      "note": "Used to show what is expected. Omniva never marks anything as paid."
     }
   },
   "security": {
