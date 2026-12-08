@@ -2,13 +2,13 @@
 
 import type { CostOfOwnership, MoneyAmount, ProjectedMoney } from '@omniva/schemas';
 import { Wallet } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import { useId, type ReactNode } from 'react';
 import { SectionCard } from '@/components/ui/section-card';
 import { areaInk } from '@/lib/modules';
 import { useCostOfOwnership, useProjectedMoney } from './costs-queries';
 import { useDayText } from './use-day-text';
-import { useMoneyFormat } from './use-money-format';
+import { useTidyMoneyFormat } from './use-money-format';
 
 /** The id the Jump to chips lead to. */
 export const COSTS_ID = 'record-costs';
@@ -65,11 +65,15 @@ function CostTile({
   headingId,
   figure,
   children,
+  workedOut,
 }: {
   readonly label: string;
   readonly headingId: string;
   readonly figure?: string | undefined;
+  /** The figure's one line, and whatever must be seen at once (a total that leaves amounts out). */
   readonly children: ReactNode;
+  /** What the figure is made of: kept, but behind "How this is worked out". */
+  readonly workedOut?: ReactNode;
 }) {
   return (
     <section
@@ -90,7 +94,21 @@ function CostTile({
         </p>
       )}
       {children}
+      {workedOut === undefined ? null : <WorkedOut>{workedOut}</WorkedOut>}
     </section>
+  );
+}
+
+/** "How this is worked out": closed until asked for, a teal link-button like the card's other actions. */
+function WorkedOut({ children }: { readonly children: ReactNode }) {
+  const t = useTranslations('costs.card');
+  return (
+    <details className="group mt-1">
+      <summary className="text-primary-text text-label inline-flex min-h-11 cursor-pointer list-none items-center underline underline-offset-2 [&::-webkit-details-marker]:hidden">
+        {t('workedOut')}
+      </summary>
+      <div className="grid gap-1.5 pb-1">{children}</div>
+    </details>
   );
 }
 
@@ -103,7 +121,7 @@ function OwnCycles({ projected }: { readonly projected: ProjectedMoney['projecte
   const t = useTranslations('costs.projected');
   const headingId = useId();
   const dayText = useDayText();
-  const money = useMoneyFormat();
+  const money = useTidyMoneyFormat();
   const [next, ...later] = projected;
   if (next === undefined) return null;
 
@@ -112,18 +130,25 @@ function OwnCycles({ projected }: { readonly projected: ProjectedMoney['projecte
       label={t('heading')}
       headingId={headingId}
       figure={money(next.amount.minorUnits, next.amount.currency)}
+      workedOut={
+        <>
+          {later.length === 0 ? null : (
+            <ul>
+              {later.map(({ on, amount }) => (
+                <li key={on} className="text-secondary text-muted-foreground">
+                  {t('then', {
+                    date: dayText(on),
+                    amount: money(amount.minorUnits, amount.currency),
+                  })}
+                </li>
+              ))}
+            </ul>
+          )}
+          <Meta>{t('note')}</Meta>
+        </>
+      }
     >
       <Meta>{t('expectedOn', { date: dayText(next.on) })}</Meta>
-      {later.length === 0 ? null : (
-        <ul>
-          {later.map(({ on, amount }) => (
-            <li key={on} className="text-secondary text-muted-foreground">
-              {t('then', { date: dayText(on), amount: money(amount.minorUnits, amount.currency) })}
-            </li>
-          ))}
-        </ul>
-      )}
-      <Meta>{t('note')}</Meta>
     </CostTile>
   );
 }
@@ -132,7 +157,7 @@ function OwnCycles({ projected }: { readonly projected: ProjectedMoney['projecte
 function LinkedUpcoming({ cost }: { readonly cost: CostOfOwnership }) {
   const t = useTranslations('costs.projected');
   const headingId = useId();
-  const money = useMoneyFormat();
+  const money = useTidyMoneyFormat();
   const text = (amount: MoneyAmount) => money(amount.minorUnits, amount.currency);
   const { converted, unconverted } = cost.projected;
   const figure = converted === null ? unconverted.map(text).join(', ') : text(converted);
@@ -151,7 +176,7 @@ function LinkedUpcoming({ cost }: { readonly cost: CostOfOwnership }) {
 function CostOfOwnership({ cost }: { readonly cost: CostOfOwnership }) {
   const t = useTranslations('costs.ownership');
   const headingId = useId();
-  const money = useMoneyFormat();
+  const money = useTidyMoneyFormat();
   const text = (amount: MoneyAmount) => money(amount.minorUnits, amount.currency);
   const { total, recorded, projected } = cost;
 
@@ -160,7 +185,21 @@ function CostOfOwnership({ cost }: { readonly cost: CostOfOwnership }) {
       label={t('heading')}
       headingId={headingId}
       figure={total.converted === null ? undefined : text(total.converted)}
+      workedOut={
+        <>
+          {recorded.converted === null ? null : (
+            <Meta>{t('recordedPart', { amount: text(recorded.converted) })}</Meta>
+          )}
+          {projected.converted === null || projected.converted.minorUnits === 0 ? null : (
+            <Meta>{t('projectedPart', { amount: text(projected.converted) })}</Meta>
+          )}
+          <Inclusions cost={cost} />
+        </>
+      }
     >
+      <Meta>
+        <MadeOf cost={cost} />
+      </Meta>
       {total.converted === null ? (
         <Meta>{t('noMainCurrency')}</Meta>
       ) : total.unconverted.length > 0 ? (
@@ -174,19 +213,25 @@ function CostOfOwnership({ cost }: { readonly cost: CostOfOwnership }) {
       ) : cost.isApproximate ? (
         <Meta>{t('approximateTotal', { amount: text(total.converted) })}</Meta>
       ) : null}
-      {recorded.converted === null ? null : (
-        <Meta>{t('recordedPart', { amount: text(recorded.converted) })}</Meta>
-      )}
-      {projected.converted === null || projected.converted.minorUnits === 0 ? null : (
-        <Meta>{t('projectedPart', { amount: text(projected.converted) })}</Meta>
-      )}
       {total.converted === null && total.unconverted.length > 0 ? (
         <Meta>{t('unconverted', { amounts: total.unconverted.map(text).join(', ') })}</Meta>
       ) : null}
-      <Inclusions cost={cost} />
     </CostTile>
   );
 }
+
+/** The figure's one line: what it counts, by name ("Counts New brakes and Car insurance"). */
+function MadeOf({ cost }: { readonly cost: CostOfOwnership }) {
+  const t = useTranslations('costs.ownership');
+  const format = useFormatter();
+  const titles = [...new Set(cost.included.map(({ title }) => title))];
+  const shown = titles.slice(0, MADE_OF_NAMES);
+  const rest = titles.length - shown.length;
+  return t(rest > 0 ? 'madeOfMore' : 'madeOf', { titles: format.list(shown), count: rest });
+}
+
+/** How many names the line gives before it says "and 2 more". */
+const MADE_OF_NAMES = 3;
 
 /** What the total is made of, so it never has to be taken on trust. */
 function Inclusions({ cost }: { readonly cost: CostOfOwnership }) {
@@ -196,7 +241,7 @@ function Inclusions({ cost }: { readonly cost: CostOfOwnership }) {
   const hasProjected = cost.included.some(({ kind }) => kind === 'projected');
 
   return (
-    <div className="mt-2 space-y-1.5">
+    <div className="space-y-1.5">
       <h4 id={listId} className="text-label">
         {t('includes')}
       </h4>

@@ -16,6 +16,7 @@ import { FormAlert } from '@/components/ui/form-alert';
 import { FormField } from '@/components/ui/form-field';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { RevealForm } from '@/components/ui/reveal-form';
 import { SectionCard } from '@/components/ui/section-card';
 import { recordPath } from '@/lib/routes';
 import { useClaims, useTrackClaim, type TrackClaimBody } from './assets-queries';
@@ -70,13 +71,22 @@ export function ItemClaims({ record }: { readonly record: RecordView }) {
           ))}
         </ul>
       )}
-      <TrackClaimForm recordId={record.id} />
+      <RevealForm openLabel={t('newHeading')}>
+        {(close) => <TrackClaimForm recordId={record.id} onClose={close} />}
+      </RevealForm>
     </SectionCard>
   );
 }
 
-function TrackClaimForm({ recordId }: { readonly recordId: string }) {
+function TrackClaimForm({
+  recordId,
+  onClose,
+}: {
+  readonly recordId: string;
+  readonly onClose: () => void;
+}) {
   const t = useTranslations('assets.claims');
+  const tReveal = useTranslations('assets.reveal');
   const notesId = useId();
   const track = useTrackClaim(recordId);
   const {
@@ -93,6 +103,7 @@ function TrackClaimForm({ recordId }: { readonly recordId: string }) {
     track.mutate(requestOf(values), {
       onSuccess: () => {
         reset();
+        onClose();
       },
     });
   }
@@ -117,9 +128,14 @@ function TrackClaimForm({ recordId }: { readonly recordId: string }) {
         <Textarea id={notesId} {...register('notes')} />
       </div>
       <FormField label={t('followUpOn')} type="date" {...register('followUpOn')} />
-      <Button type="submit" disabled={track.isPending}>
-        {track.isPending ? t('saving') : t('save')}
-      </Button>
+      <div className="flex flex-wrap gap-2.5">
+        <Button type="submit" disabled={track.isPending}>
+          {track.isPending ? t('saving') : t('save')}
+        </Button>
+        <Button variant="outline" onClick={onClose}>
+          {tReveal('cancel')}
+        </Button>
+      </div>
     </form>
   );
 }

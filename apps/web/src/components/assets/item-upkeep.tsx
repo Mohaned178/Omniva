@@ -26,6 +26,7 @@ import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { recordPath } from '@/lib/routes';
 import { useLogMaintenance, type LogMaintenanceBody } from './assets-queries';
+import { RevealForm } from '@/components/ui/reveal-form';
 import { SectionCard } from '@/components/ui/section-card';
 
 const formSchema = z
@@ -91,13 +92,22 @@ export function ItemUpkeep({ record }: { readonly record: RecordView }) {
           ))}
         </ul>
       )}
-      <LogWorkForm recordId={record.id} />
+      <RevealForm openLabel={t('logHeading')}>
+        {(close) => <LogWorkForm recordId={record.id} onClose={close} />}
+      </RevealForm>
     </SectionCard>
   );
 }
 
-function LogWorkForm({ recordId }: { readonly recordId: string }) {
+function LogWorkForm({
+  recordId,
+  onClose,
+}: {
+  readonly recordId: string;
+  readonly onClose: () => void;
+}) {
   const t = useTranslations('assets.upkeep');
+  const tReveal = useTranslations('assets.reveal');
   const kindId = useId();
   const detailsId = useId();
   const log = useLogMaintenance(recordId);
@@ -115,6 +125,7 @@ function LogWorkForm({ recordId }: { readonly recordId: string }) {
     log.mutate(requestOf(values), {
       onSuccess: () => {
         reset();
+        onClose();
       },
     });
   }
@@ -167,9 +178,14 @@ function LogWorkForm({ recordId }: { readonly recordId: string }) {
         autoComplete="off"
         {...register('currency')}
       />
-      <Button type="submit" disabled={log.isPending}>
-        {log.isPending ? t('saving') : t('save')}
-      </Button>
+      <div className="flex flex-wrap gap-2.5">
+        <Button type="submit" disabled={log.isPending}>
+          {log.isPending ? t('saving') : t('save')}
+        </Button>
+        <Button variant="outline" onClick={onClose}>
+          {tReveal('cancel')}
+        </Button>
+      </div>
     </form>
   );
 }

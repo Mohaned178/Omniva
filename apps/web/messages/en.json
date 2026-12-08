@@ -1339,6 +1339,9 @@
       "replacedBy": "Replaced by",
       "empty": "Nothing is linked to this item yet. Link its documents, its policy, its loan and the people involved below."
     },
+    "reveal": {
+      "cancel": "Cancel"
+    },
     "upkeep": {
       "heading": "Maintenance and repairs",
       "empty": "No work is logged for this item yet.",
@@ -1378,6 +1381,7 @@
     },
     "disposal": {
       "heading": "Disposing of this item",
+      "open": "Sold it or got rid of it?",
       "intro": "Sold it, given it away or thrown it out? Say so here. Omniva will then ask about what is linked to it, and ends nothing until you confirm.",
       "how": "What happened to it",
       "methods": {
@@ -1530,6 +1534,13 @@
     "description": "Everything linked to this {type}, in one place.",
     "line": "{area} · {relationship} this {type}",
     "connect": "Connect something",
+    "taskLine": "Task · due {date} · {relationship} this {type}",
+    "taskLineUndated": "Task · {relationship} this {type}",
+    "taskLineDone": "Task · done · {relationship} this {type}",
+    "markDone": "Mark done",
+    "markDoneLabel": "Mark done: {title}",
+    "markedDone": "Marked done: {title}",
+    "markDoneFailed": "That didn’t work. Try again in a moment.",
     "removeMode": "Remove a connection",
     "removeDone": "Done removing"
   },
@@ -1553,6 +1564,8 @@
     },
     "ownership": {
       "heading": "What it has cost",
+      "madeOf": "Counts {titles}",
+      "madeOfMore": "Counts {titles} and {count} more",
       "approximateTotal": "About {amount} in total",
       "recordedPart": "Entered: {amount}",
       "projectedPart": "Upcoming, projected: {amount}",
@@ -1566,7 +1579,8 @@
     },
     "card": {
       "heading": "Costs",
-      "note": "At a glance. Expected costs are never marked as paid."
+      "note": "At a glance. Expected costs are never marked as paid.",
+      "workedOut": "How this is worked out"
     }
   },
   "coverage": {

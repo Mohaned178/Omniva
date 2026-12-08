@@ -25,6 +25,9 @@ async function addVehicle(page: Page, name: string, registrationExpires: string 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
 }
 
+/** The API's calendar data, not the Calendar page (whose links Next prefetches as `/app/calendar?day=…`). */
+const CALENDAR_DATA_REQUEST = /\/v1\/workspaces\/[^/]+\/calendar\?/;
+
 test.describe('Overview: Coming up and Next 14 days', () => {
   test('an overdue Task is marked done from Coming up, and Undo reopens it', async ({ page }) => {
     await signUpAndEnterApp(page);
@@ -77,7 +80,7 @@ test.describe('Overview: Coming up and Next 14 days', () => {
     await addVehicle(page, 'Family car', dayFromToday(10));
     const calendarRequests: string[] = [];
     page.on('request', (request) => {
-      if (/\/calendar\?/.test(request.url()) && !request.url().includes('feed')) {
+      if (CALENDAR_DATA_REQUEST.test(request.url()) && !request.url().includes('feed')) {
         calendarRequests.push(request.url());
       }
     });
@@ -88,7 +91,7 @@ test.describe('Overview: Coming up and Next 14 days', () => {
     ).toHaveCount(1);
     expect(calendarRequests).toHaveLength(1);
 
-    await page.route(/\/calendar\?/, (route) => route.abort());
+    await page.route(CALENDAR_DATA_REQUEST, (route) => route.abort());
     await page.reload();
     // The request is retried a few times before the card gives up and says so.
     await expect(page.getByRole('region', { name: 'Next 14 days' }).getByRole('alert')).toBeVisible(

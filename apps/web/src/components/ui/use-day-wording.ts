@@ -66,7 +66,10 @@ export function useDayWording(today?: CalendarDate) {
     dated: (iso: string): string => {
       const day = asDay(iso);
       return t('withYear', {
-        date: t('short', { day: part(day, { day: 'numeric' }), month: part(day, { month: 'short' }) }),
+        date: t('short', {
+          day: part(day, { day: 'numeric' }),
+          month: part(day, { month: 'short' }),
+        }),
         year: yearOf(iso),
       });
     },

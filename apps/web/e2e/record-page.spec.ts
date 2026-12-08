@@ -15,6 +15,8 @@ async function addCar(page: Page): Promise<string> {
     title: 'Toyota Corolla',
     fields: {
       registrationNumber: 'AB12 CDE',
+      purchasePrice: 2140000,
+      currency: 'EUR',
       registrationExpiresOn: dayFromToday(WEEKS_AHEAD * DAYS_PER_WEEK),
       warrantyExpiresOn: dayFromToday(WARRANTY_DAYS_AHEAD),
     },
@@ -62,6 +64,9 @@ test.describe('a record’s page', () => {
     const details = page.getByRole('region', { name: 'Details' });
     await expect(details).toContainText('Registration number');
     await expect(details).toContainText('AB12 CDE');
+    // A whole amount drops its cents, as on the Overview.
+    await expect(details).toContainText('€21,400');
+    await expect(details).not.toContainText('€21,400.00');
     await expect(details).toContainText('Tags');
     await expect(details).toContainText('car, family');
     await expect(details).toContainText('Mileage note');
@@ -112,11 +117,25 @@ test.describe('a record’s page', () => {
     await expect(costs).toContainText('Expected costs are never marked as paid.');
     await expect(costs).toContainText('Upcoming costs');
     await expect(costs).toContainText('€412');
-    await expect(costs).toContainText('expected');
+    await expect(costs).not.toContainText('€412.00');
+    await expect(costs).toContainText('Car insurance · expected');
+    await expect(costs).toContainText('Counts Car insurance');
+    // Each figure has one line; what it is made of waits behind a link.
+    await expect(costs.getByRole('heading', { name: 'Includes' })).toBeHidden();
+    await costs.getByText('How this is worked out').click();
+    await expect(costs.getByRole('heading', { name: 'Includes' })).toBeVisible();
+    await expect(costs).toContainText('Car insurance: 1 projected payment');
     await expect(costs).not.toContainText(/\bpaid\b(?!\.)/);
     await expect(
       page.getByRole('list', { name: 'Jump to' }).getByRole('link', { name: 'Costs' }),
     ).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+
+    // The policy's own page shows its coming payment as the figure.
+    await page.goto(`/app/records/${policyId}`);
+    const own = page.getByRole('region', { name: 'Costs', exact: true });
+    await expect(own).toContainText('€412');
+    await expect(own).toContainText('· expected');
     await expectNoAccessibilityViolations(page);
   });
 
@@ -151,6 +170,64 @@ test.describe('a record’s page', () => {
       'Download all',
     );
     await expectNoAccessibilityViolations(page);
+  });
+
+  test('the item cards stay calm: each form opens on request, takes focus, and gives it back', async ({
+    page,
+  }) => {
+    await signUpAndEnterApp(page);
+    await addCar(page);
+
+    const cards = [
+      { card: 'Maintenance and repairs', open: 'Log work done', first: 'What was done' },
+      { card: 'Claims', open: 'Track a claim', first: 'What the claim is for' },
+      {
+        card: 'Disposing of this item',
+        open: 'Sold it or got rid of it?',
+        first: 'What happened to it',
+      },
+    ];
+    for (const { card, open, first } of cards) {
+      const region = page.getByRole('region', { name: card });
+      await expect(region.getByRole('form')).toHaveCount(0);
+      const opener = region.getByRole('button', { name: open });
+      await opener.click();
+      await expect(region.getByRole('form')).toBeVisible();
+      await expect(region.getByLabel(first)).toBeFocused();
+      await region.getByRole('button', { name: 'Cancel' }).click();
+      await expect(region.getByRole('form')).toHaveCount(0);
+      await expect(opener).toBeFocused();
+    }
+    await expectNoAccessibilityViolations(page);
+  });
+
+  test('an open Task linked to the record is marked done from Connected, and Undo reopens it', async ({
+    page,
+  }) => {
+    await signUpAndEnterApp(page);
+    const carId = await addCar(page);
+    const taskId = await createRecordViaApi(page, {
+      typeKey: 'task',
+      title: 'Book the MOT',
+      fields: { dueOn: dayFromToday(11) },
+    });
+    await linkViaApi(page, { from: taskId, to: carId, relationship: 'related_to' });
+    await page.goto(`/app/records/${carId}`);
+
+    const connected = page.getByRole('region', { name: 'Connected', exact: true });
+    const row = connected.getByRole('listitem').filter({ hasText: 'Book the MOT' });
+    await expect(row).toContainText(/Task · due \d{1,2} \w{3}/);
+    await row.getByRole('button', { name: 'Mark done: Book the MOT' }).click();
+
+    const toast = page.getByRole('listitem').filter({ hasText: 'Marked done: Book the MOT' });
+    await expect(toast).toBeVisible();
+    await expect(row).toContainText('Task · done');
+    await expect(row.getByRole('button', { name: /Mark done/ })).toHaveCount(0);
+    await expectNoAccessibilityViolations(page);
+
+    await toast.getByRole('button', { name: 'Undo' }).click();
+    await expect(row).toContainText(/Task · due/);
+    await expect(row.getByRole('button', { name: 'Mark done: Book the MOT' })).toBeVisible();
   });
 
   test('every card can be reached and used from the keyboard', async ({ page }) => {

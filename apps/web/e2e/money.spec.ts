@@ -34,6 +34,10 @@ test.describe('money', () => {
     // No main currency is chosen yet, so Omniva converts nothing and says so.
     await expect(cost).toContainText('Choose a main currency in Settings');
     await expect(cost).toContainText('€489.50');
+    await expect(cost).toContainText('Counts New brakes');
+    // What the total is made of is kept, behind "How this is worked out".
+    await expect(cost.getByRole('listitem')).toHaveCount(0);
+    await cost.getByText('How this is worked out').click();
     await expect(cost.getByRole('listitem')).toHaveText(['New brakes']);
     await expectNoAccessibilityViolations(page);
 
