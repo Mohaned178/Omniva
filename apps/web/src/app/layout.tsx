@@ -18,7 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
 // Served from Omniva's own origin by next/font: no request reaches a font provider.
 const headingFont = Bricolage_Grotesque({
   subsets: ['latin'],
-  weight: ['800'],
+  // The variable font with its optical-size axis, as Figma sets it: large type draws narrower.
+  axes: ['opsz'],
   variable: '--font-heading',
   display: 'swap',
 });
