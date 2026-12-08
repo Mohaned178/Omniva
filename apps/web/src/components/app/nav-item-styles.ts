@@ -1,5 +1,10 @@
 import { cn } from '@/lib/utils';
 
+/** The current destination takes the teal tint; the others a quiet hover. */
+export function navCurrentClassName(current: boolean): string {
+  return current ? 'bg-primary-tint' : 'hover:bg-muted';
+}
+
 /**
  * How one main item looks. Below the medium width it is a slot of the phone bar: a 75px-wide
  * column with the icon over an 11px label (Figma "Phone bottom bar"). From the medium width up it
@@ -12,7 +17,7 @@ export function navItemClassName(current: boolean): string {
     'h-12.25 flex-col justify-center gap-[3px] py-1 text-[11px] leading-4 font-normal',
     // Sidebar row
     'md:h-auto md:flex-row md:justify-start md:gap-2.5 md:rounded-[10px] md:px-2.5 md:py-2 md:[@media(max-height:899px)]:py-1 md:[@media(max-height:799px)]:py-[3px] md:text-start md:text-label md:font-bold',
-    current ? 'bg-primary-tint' : 'hover:bg-muted',
+    navCurrentClassName(current),
   );
 }
 

@@ -1,5 +1,6 @@
 import type { LifeModule } from '@omniva/schemas';
 import { useTranslations } from 'next-intl';
+import { areaInk } from '@/lib/modules';
 import { cn } from '@/lib/utils';
 
 /** How the strip reads: twelve weeks, a cell each (frontend plan §4, story 149). */
@@ -38,7 +39,7 @@ export function AreaStrip({
             style={
               count === 0
                 ? undefined
-                : { background: `var(--area-${module}${count > 1 ? '-deep' : ''})` }
+                : { background: areaInk(module, count > 1 ? 'deep' : 'fill') }
             }
           />
         ))}

@@ -1,6 +1,6 @@
-// Regenerates the home-screen PNGs from src/app/icon.svg (the overprint logo on paper).
+// Regenerates the home-screen PNGs from src/app/icon.svg (the Figma logo: one teal circle on paper).
 // Run: node apps/web/scripts/render-icons.mjs   (needs Playwright's Chromium).
-// The mark spans 68% of the width, inside the 80% maskable safe zone, so one source serves
+// The mark spans 62% of the width, inside the 80% maskable safe zone, so one source serves
 // both the "any" and the maskable icons.
 import { readFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

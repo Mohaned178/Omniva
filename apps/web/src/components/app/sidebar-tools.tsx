@@ -48,8 +48,8 @@ function visibleSearchField(): HTMLInputElement | null {
 
 const SEARCH_BOX_LOOK = {
   sidebar:
-    'bg-card border-border focus-within:border-outline hidden items-center gap-2 rounded-md border-2 px-3 py-[9px] md:flex',
-  page: 'bg-card border-outline hidden w-[300px] items-center gap-2.5 rounded-md border-2 px-3.5 py-[11px] md:flex',
+    'bg-card border-border focus-within:border-outline has-focus-visible:outline-outline hidden items-center gap-2 rounded-md border-2 px-3 py-[9px] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 md:flex',
+  page: 'bg-card border-outline has-focus-visible:outline-outline hidden w-[300px] items-center gap-2.5 rounded-md border-2 px-3.5 py-[11px] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 md:flex',
 } as const;
 
 /**

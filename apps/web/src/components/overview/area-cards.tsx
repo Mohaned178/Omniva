@@ -12,6 +12,7 @@ import { buttonClassName } from '@/components/ui/button-styles';
 import { QueryStatus } from '@/components/ui/query-status';
 import { SectionCard } from '@/components/ui/section-card';
 import { useDayWording } from '@/components/ui/use-day-wording';
+import { areaInk } from '@/lib/modules';
 import { FIRST_SESSION_PATH, modulePath } from '@/lib/routes';
 import { AreaStrip, STRIP_WEEKS } from './area-strip';
 import { useArrangeAreaCards, useOverview } from './overview-queries';
@@ -177,8 +178,8 @@ function AreaCardView({ area, isRearranging, isFirst, isLast, onChange }: AreaCa
     <li
       className="border-outline shadow-row grid gap-3 rounded-[14px] border-2 p-3"
       style={{
-        background: `var(--area-${area.module}-tint)`,
-        color: `var(--area-${area.module}-deep)`,
+        background: areaInk(area.module, 'tint'),
+        color: areaInk(area.module, 'deep'),
       }}
     >
       <div className="flex items-start gap-3">

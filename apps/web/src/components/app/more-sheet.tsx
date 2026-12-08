@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useId, useState } from 'react';
-import { AreaMark } from '@/components/ui/area-mark';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { APP_MODULES } from '@/lib/modules';
 import {
@@ -17,9 +16,10 @@ import {
 } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 import { AccountBlock } from './account-block';
+import { AreaLink } from './area-link';
 import { isCurrentPath } from './current-path';
 import { NavIcon } from './nav-icons';
-import { NAV_ICON_SIZE, navItemClassName } from './nav-item-styles';
+import { NAV_ICON_SIZE, navCurrentClassName, navItemClassName } from './nav-item-styles';
 
 const OTHER_ITEMS: readonly {
   key: 'recurring' | 'activity' | 'digest' | 'settings';
@@ -84,23 +84,15 @@ export function MoreSheet({
               const count = areaCounts.get(module);
               return (
                 <li key={module}>
-                  <Link
-                    href={modulePath(module)}
-                    aria-current={current ? 'page' : undefined}
+                  <AreaLink
+                    module={module}
+                    name={modules(module)}
+                    fullName={modules(module)}
+                    count={count}
+                    current={current}
                     onClick={close}
-                    className={cn(ROW, current ? 'bg-primary-tint' : 'hover:bg-muted')}
-                  >
-                    <AreaMark module={module} />
-                    <span className="min-w-0 flex-1">{modules(module)}</span>
-                    {count !== undefined && (
-                      <>
-                        <span aria-hidden="true" className="text-secondary text-faint-foreground">
-                          {count}
-                        </span>
-                        <span className="sr-only">{t('nav.areaRecords', { count })}</span>
-                      </>
-                    )}
-                  </Link>
+                    className={ROW}
+                  />
                 </li>
               );
             })}
@@ -115,7 +107,7 @@ export function MoreSheet({
                   href={href}
                   aria-current={current ? 'page' : undefined}
                   onClick={close}
-                  className={cn(ROW, 'text-label', current ? 'bg-primary-tint' : 'hover:bg-muted')}
+                  className={cn(ROW, 'text-label', navCurrentClassName(current))}
                 >
                   <NavIcon name={key} />
                   {t(`nav.${key}`)}

@@ -1,4 +1,5 @@
 import type { LifeModule } from '@omniva/schemas';
+import { areaInk } from '@/lib/modules';
 import { cn } from '@/lib/utils';
 
 /**
@@ -11,14 +12,14 @@ export function AreaMark({
   className,
 }: {
   readonly module: LifeModule;
-  readonly className?: string;
+  readonly className?: string | undefined;
 }) {
   return (
     <span
       aria-hidden="true"
       data-slot="area-mark"
       className={cn('border-outline size-3.5 shrink-0 rounded-[4px] border-2', className)}
-      style={{ background: `var(--area-${module})` }}
+      style={{ background: areaInk(module, 'fill') }}
     />
   );
 }
@@ -33,7 +34,7 @@ export function AreaTile({
   /** The first letter of the area's or record's name. */
   readonly letter: string;
   readonly tone?: 'tint' | 'fill';
-  readonly className?: string;
+  readonly className?: string | undefined;
 }) {
   return (
     <span
@@ -46,8 +47,8 @@ export function AreaTile({
       )}
       style={
         tone === 'fill'
-          ? { background: `var(--area-${module})` }
-          : { background: `var(--area-${module}-tint)`, color: `var(--area-${module}-deep)` }
+          ? { background: areaInk(module, 'fill') }
+          : { background: areaInk(module, 'tint'), color: areaInk(module, 'deep') }
       }
     >
       {letter.slice(0, 1).toUpperCase()}

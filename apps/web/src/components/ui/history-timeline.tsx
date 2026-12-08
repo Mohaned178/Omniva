@@ -40,37 +40,8 @@ export interface HistoryEntry {
  */
 export type HistoryLook = 'page' | 'compact' | 'lines';
 
-/** What happened, newest first, with who did it, when, and Undo where there is one. */
-export function HistoryTimeline({
-  entries,
-  look = 'page',
-  className,
-}: {
-  readonly entries: readonly HistoryEntry[];
-  readonly look?: HistoryLook;
-  readonly className?: string;
-}) {
-  return (
-    <ol
-      data-slot="history-timeline"
-      className={cn(look === 'lines' ? 'grid gap-2' : 'grid', className)}
-    >
-      {entries.map((entry) => (
-        <li key={entry.id}>
-          {look === 'page' ? (
-            <PageRow entry={entry} />
-          ) : look === 'compact' ? (
-            <CompactRow entry={entry} />
-          ) : (
-            <LineRow entry={entry} />
-          )}
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-function useByWords(actor: HistoryActor, automatic: boolean): string {
+/** Who acted, in words. An Omniva change says it was automatic where `automatic` is set. */
+function useByWords(actor: HistoryActor, { automatic }: { readonly automatic: boolean }): string {
   const t = useTranslations('historyTimeline');
   if (actor === 'you') return t('byYou');
   if (actor === 'member') return t('byMember');
@@ -131,9 +102,12 @@ function Title({
 
 function PageRow({ entry }: { readonly entry: HistoryEntry }) {
   const t = useTranslations('historyTimeline');
-  const by = useByWords(entry.actor, false);
+  const by = useByWords(entry.actor, { automatic: false });
   const mine = entry.actor !== 'omniva';
-  const second = [entry.detail, by, entry.time].filter((part) => part !== undefined).join(' · ');
+  const second =
+    entry.detail === undefined
+      ? t('pageLineNoDetail', { by, time: entry.time })
+      : t('pageLine', { detail: entry.detail, by, time: entry.time });
   return (
     <div className="flex items-center gap-3.5 py-2.5">
       <span
@@ -160,7 +134,7 @@ function PageRow({ entry }: { readonly entry: HistoryEntry }) {
 
 function CompactRow({ entry }: { readonly entry: HistoryEntry }) {
   const t = useTranslations('historyTimeline');
-  const by = useByWords(entry.actor, true);
+  const by = useByWords(entry.actor, { automatic: true });
   return (
     <div className="flex items-start gap-2.5 py-1.5">
       <span
@@ -183,7 +157,7 @@ function CompactRow({ entry }: { readonly entry: HistoryEntry }) {
           )}
         </p>
         <p className="text-secondary text-muted-foreground">
-          {entry.time} · {by}
+          {t('compactLine', { time: entry.time, by })}
         </p>
       </div>
       <UndoAction
@@ -195,18 +169,52 @@ function CompactRow({ entry }: { readonly entry: HistoryEntry }) {
 }
 
 function LineRow({ entry }: { readonly entry: HistoryEntry }) {
-  const by = useByWords(entry.actor, false);
+  const t = useTranslations('historyTimeline');
+  const by = useByWords(entry.actor, { automatic: false });
   return (
     <p className="text-secondary text-muted-foreground flex flex-wrap items-center gap-x-1">
       <span aria-hidden="true">•</span>
       <span>
-        <Title entry={entry} bold={false} /> {by}, {entry.time}
-        {entry.detail === undefined ? null : <> · {entry.detail}</>}
+        <Title entry={entry} bold={false} /> {t('lineWho', { by, time: entry.time })}
+        {entry.detail === undefined ? null : <> {t('lineDetail', { detail: entry.detail })}</>}
       </span>
       <UndoAction
         entry={entry}
         className="text-primary-text text-label ms-2 inline-flex min-h-11 items-center px-1 underline underline-offset-2"
       />
     </p>
+  );
+}
+
+const ROW_OF_LOOK: Readonly<
+  Record<HistoryLook, (props: { readonly entry: HistoryEntry }) => ReactNode>
+> = {
+  page: PageRow,
+  compact: CompactRow,
+  lines: LineRow,
+};
+
+/** What happened, newest first, with who did it, when, and Undo where there is one. */
+export function HistoryTimeline({
+  entries,
+  look = 'page',
+  className,
+}: {
+  readonly entries: readonly HistoryEntry[];
+  readonly look?: HistoryLook;
+  readonly className?: string;
+}) {
+  const Row = ROW_OF_LOOK[look];
+  return (
+    <ol
+      data-slot="history-timeline"
+      className={cn(look === 'lines' ? 'grid gap-2' : 'grid', className)}
+    >
+      {entries.map((entry) => (
+        <li key={entry.id}>
+          <Row entry={entry} />
+        </li>
+      ))}
+    </ol>
   );
 }

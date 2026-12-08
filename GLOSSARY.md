@@ -331,7 +331,7 @@ What Omniva works out, by fixed rules in the background, that a capture may be: 
 _Avoid_: Auto-sort, smart sort, auto-merge
 
 **Inbox nudge**:
-One quiet line on the Overview, such as "3 things waiting in your Inbox", shown only when captures have waited a while. It is a pointer to the Inbox, not a count badge, a Reminder or an Attention list entry, and it is absent when nothing has waited.
+One quiet line on the Overview, worded "N things are waiting in your Inbox. They set no reminders until you sort them." with the action "Sort them", shown only when captures have waited a while. It is a pointer to the Inbox, not a count badge, a Reminder or an Attention list entry, and it is absent when nothing has waited.
 _Avoid_: Inbox alert, unread badge, backlog warning
 
 **Date spotting**:

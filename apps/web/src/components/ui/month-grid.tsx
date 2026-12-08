@@ -4,6 +4,7 @@ import { isoDayOf, mondayIndexOf, weeksOfMonth } from '@omniva/domain-rules';
 import type { CalendarDate } from '@omniva/schemas';
 import { useTranslations } from 'next-intl';
 import { type KeyboardEvent, useId, useRef, useState } from 'react';
+import { areaInk } from '@/lib/modules';
 import { cn } from '@/lib/utils';
 import type { DayStripEntry } from './day-strip';
 import { distinctMarks, EntryMark } from './entry-mark';
@@ -110,7 +111,7 @@ export function MonthGrid({
                 <th
                   key={iso}
                   scope="col"
-                  className="text-faint-foreground pb-2.5 text-center text-[length:var(--text-eyebrow)] leading-[13px] font-extrabold tracking-[0.1em] uppercase"
+                  className="text-faint-foreground pb-2.5 text-center text-eyebrow leading-[13px] font-extrabold tracking-[0.1em] uppercase"
                 >
                   <span aria-hidden="true">{wording.shortWeekday(iso)}</span>
                   <span className="sr-only">{wording.longWeekday(iso)}</span>
@@ -229,7 +230,7 @@ function DayCell({
           <Tag key={`${entry.kind}-${entry.label}`} entry={entry} />
         ))}
         {hidden > 0 ? (
-          <span className="text-muted-foreground text-[length:var(--text-eyebrow)] leading-4">
+          <span className="text-muted-foreground text-eyebrow font-normal tracking-normal leading-4">
             {t('more', { count: hidden })}
           </span>
         ) : null}
@@ -252,8 +253,8 @@ function Tag({ entry: { kind, module, label } }: { readonly entry: DayStripEntry
     return (
       <span
         data-entry="event"
-        className="text-primary-foreground block max-w-full truncate rounded-[6px] px-1.5 py-[3px] text-[length:var(--text-eyebrow)] leading-4"
-        style={{ background: `var(--area-${module}-deep)` }}
+        className="text-primary-foreground block max-w-full truncate rounded-[6px] px-1.5 py-[3px] text-eyebrow font-normal tracking-normal leading-4"
+        style={{ background: areaInk(module, 'deep') }}
       >
         {label}
       </span>
@@ -262,11 +263,11 @@ function Tag({ entry: { kind, module, label } }: { readonly entry: DayStripEntry
   return (
     <span
       data-entry="keyDate"
-      className="flex max-w-full items-center gap-1 rounded-[6px] border-[1.5px] border-dashed px-1.5 py-[3.5px] text-[length:var(--text-eyebrow)] leading-4"
+      className="flex max-w-full items-center gap-1 rounded-[6px] border-[1.5px] border-dashed px-1.5 py-[3.5px] text-eyebrow font-normal tracking-normal leading-4"
       style={{
-        background: `var(--area-${module}-tint)`,
-        borderColor: `var(--area-${module}-deep)`,
-        color: `var(--area-${module}-deep)`,
+        background: areaInk(module, 'tint'),
+        borderColor: areaInk(module, 'deep'),
+        color: areaInk(module, 'deep'),
       }}
     >
       <svg width="8" height="8" viewBox="0 0 8 8" focusable="false" className="shrink-0">

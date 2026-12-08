@@ -63,8 +63,3 @@ export function useToastMessages(): readonly ToastMessage[] {
     () => NO_TOASTS,
   );
 }
-
-/** The same two calls as the module functions, for components that prefer a hook. */
-export function useToast() {
-  return { toast, dismissToast };
-}

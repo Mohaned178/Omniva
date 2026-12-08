@@ -51,14 +51,12 @@ export function NoticeStrip({
           <Icon aria-hidden="true" focusable="false" size={15} strokeWidth={1.75} />
         )}
       </span>
-      <p className="min-w-48 flex-1 text-[length:var(--text-body)]">
+      <p className="min-w-48 flex-1 text-body">
         {count === undefined ? null : <span className="sr-only">{count} </span>}
         {children}
       </p>
       {action === undefined ? null : (
-        <span className="text-primary-text text-[length:var(--text-label)] font-bold">
-          {action}
-        </span>
+        <span className="text-primary-text text-label font-bold">{action}</span>
       )}
     </div>
   );

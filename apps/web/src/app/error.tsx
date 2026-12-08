@@ -20,7 +20,7 @@ export default function ErrorPage({
       <h1 className="font-display text-3xl leading-tight font-extrabold tracking-tight sm:text-page-title">
         {t('heading')}
       </h1>
-      <p className="text-muted-foreground text-[length:var(--text-body)]">{t('body')}</p>
+      <p className="text-muted-foreground text-body">{t('body')}</p>
       <div className="flex flex-wrap justify-center gap-3">
         <Button onClick={reset}>{t('retry')}</Button>
         <ButtonLink href={APP_HOME_PATH} variant="outline">

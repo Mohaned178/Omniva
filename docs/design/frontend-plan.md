@@ -156,7 +156,7 @@ Every page also meets the "Definition of done" in section 8. Each page lists its
    - Moving works by buttons, never by dragging alone (WCAG 2.5.7).
    - The 12-week strip uses one calendar request for all cards.
 6. **What changed:** the last three changes; "by Omniva" with Undo; "See all changes" to Activity.
-7. **Inbox nudge (L8, story 146)**: one quiet line, "3 things waiting in your Inbox", only when captures have waited a while (three days). It sits directly under the decision card (Figma "Inbox reminder").
+7. **Inbox nudge (L8, story 146)**: one quiet line, "3 things are waiting in your Inbox. They set no reminders until you sort them.", with the action "Sort them", only when captures have waited a while (three days; Figma 6:6). It sits directly under the decision card.
 8. **Search:** a box in the header once T25 lands ("Search your records", Ctrl K; story 127). There is **no "This month" card**: the owner declined it on 7 December 2026 (money is shown on Recurring only).
 
 **Stories:** B27, D44, D46, D52, D55, D57, H3 105, H6 116, I124, I125, I127, K132, K133, F146, I149.
@@ -465,7 +465,7 @@ These come from research on comparable apps, ranked by the principle order.
 | L5 | **Quick capture box** at the top of the Overview | visual-direction §9 | In spec (placement) | Overview (optional; the Add button already covers it) |
 | L6 | **Live plain-language echo** under every date field | Spec D46; Todoist | In spec | Form |
 | L7 | **At most two digest suggestions**, switchable off | Spec E60, E64 | In spec (T27) | Digest, Settings |
-| L8 | **Inbox nudge on the Overview** ("3 things waiting in your Inbox") | visual-direction §9 | In spec (story 146, D09) | Overview (PR D11) |
+| L8 | **Inbox nudge on the Overview** ("3 things are waiting in your Inbox. They set no reminders until you sort them.") | visual-direction §9 | In spec (story 146, D09) | Overview (PR D11) |
 | L9 | **Date spotting in Quick add**: "renews 14 Dec" is highlighted and offered as the optional date hint. Rule-based, no AI. | Todoist, Fantastical | In spec (story 147, D09) | Quick add (PR D28) |
 
 ### Connection

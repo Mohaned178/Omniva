@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Bricolage_Grotesque, Plus_Jakarta_Sans } from 'next/font/google';
 import type { ReactNode } from 'react';
+import { PAPER } from '@/lib/paper';
 import { Providers } from './providers';
 import './globals.css';
 
@@ -29,7 +30,7 @@ const bodyFont = Plus_Jakarta_Sans({
 });
 
 // Next needs a literal here, so this repeats --background in globals.css: keep the two in step.
-export const viewport: Viewport = { themeColor: '#f5efe3' };
+export const viewport: Viewport = { themeColor: PAPER };
 
 export default async function RootLayout({ children }: { readonly children: ReactNode }) {
   const locale = await getLocale();
