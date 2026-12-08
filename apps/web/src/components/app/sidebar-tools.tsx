@@ -68,7 +68,7 @@ export function SidebarSearch() {
       role="search"
       aria-label={t('search')}
       onSubmit={run}
-      className="bg-card border-border focus-within:border-outline hidden items-center gap-2 rounded-md border-2 px-3 py-[9px] md:flex"
+      className="bg-card border-border focus-within:border-outline has-focus-visible:outline-outline hidden items-center gap-2 rounded-md border-2 px-3 py-[9px] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 md:flex"
     >
       <input
         ref={input}
