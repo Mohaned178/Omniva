@@ -2223,5 +2223,148 @@
       "whenTodayMorning": "today 08:40",
       "whenYesterdayLower": "yesterday"
     }
+  },
+  "areaList": {
+    "eyebrow": "Area",
+    "archivedEyebrow": "{area}",
+    "newMenu": "New…",
+    "newMenuLoading": "Loading…",
+    "newMenuUnavailable": "The list of types can’t be shown right now.",
+    "archivedLink": "Archived ({count})",
+    "summaryLabel": "At a glance",
+    "sortedBy": "Sorted by next date",
+    "filterNoMatch": "Nothing matches “{query}”.",
+    "empty": "Nothing here yet.",
+    "emptyArchived": "Nothing is archived here.",
+    "showArchived": "Show archived ({count})",
+    "expected": "{amount} expected",
+    "nextCard": {
+      "in": "{words} · {amount} expected",
+      "inNoAmount": "{words}",
+      "title": "{title}, {date}"
+    },
+    "decide": {
+      "eyebrow": "Decide soon",
+      "renewal": "{title}: keep or cancel?",
+      "ending": "Has {title} ended?",
+      "expired": "{title} has expired.",
+      "answer": "Answer now"
+    },
+    "row": {
+      "price": "{amount} {cycle}",
+      "noPrice": "No price yet",
+      "reminder": "{count, plural, =0 {Reminder on the day} one {Reminder # day before} other {Reminder # days before}}",
+      "noReminder": "No reminder",
+      "cancellationStarted": "cancellation started",
+      "ends": "ends {date}",
+      "dateAndWords": "{date} · {words}",
+      "noRenewalDate": "No renewal date yet",
+      "noDate": "No date yet",
+      "typeAndRest": "{type} · {rest}",
+      "status": {
+        "soon": "Soon",
+        "later": "Later",
+        "passed": "Passed",
+        "overdue": "Overdue"
+      }
+    },
+    "emptyStates": {
+      "documents": "Passports, licences, warranties and the papers you keep. Add one and Omniva keeps its dates.",
+      "assets": "Cars, appliances and the things you own. Add one and Omniva keeps its dates.",
+      "subscriptions": "Subscriptions, insurance and memberships. Add one and Omniva reminds you before it renews.",
+      "finance": "Loans, policies and what you owe. Add one and Omniva keeps its dates.",
+      "home": "Your home, its contracts and what needs looking after. Add one and Omniva keeps its dates.",
+      "productivity": "Things to do. Add one with a day and Omniva shows it when it is due.",
+      "travel": "Trips and bookings. Add one and Omniva keeps the dates together.",
+      "social": "The people in your life. Add one and link what involves them.",
+      "health": "Add the first one and Omniva keeps its dates.",
+      "knowledge": "Add the first one and Omniva keeps its dates.",
+      "career": "Add the first one and Omniva keeps its dates.",
+      "entertainment": "Add the first one and Omniva keeps its dates.",
+      "general": "Add the first one and Omniva keeps its dates."
+    },
+    "areas": {
+      "documents": {
+        "count": "{count, plural, one {# document} other {# documents}}",
+        "all": "All documents",
+        "filter": "Filter documents",
+        "next": "Next expiry"
+      },
+      "assets": {
+        "count": "{count, plural, one {# item} other {# items}}",
+        "all": "All assets",
+        "filter": "Filter assets",
+        "next": "Next date"
+      },
+      "subscriptions": {
+        "count": "{count, plural, one {# subscription} other {# subscriptions}}",
+        "all": "All subscriptions",
+        "filter": "Filter subscriptions",
+        "next": "Next renewal"
+      },
+      "finance": {
+        "count": "{count, plural, one {# record} other {# records}}",
+        "all": "All finance records",
+        "filter": "Filter finance records",
+        "next": "Next renewal"
+      },
+      "home": {
+        "count": "{count, plural, one {# record} other {# records}}",
+        "all": "All home records",
+        "filter": "Filter home records",
+        "next": "Next renewal"
+      },
+      "productivity": {
+        "count": "{count, plural, one {# task} other {# tasks}}",
+        "all": "All tasks",
+        "filter": "Filter tasks",
+        "next": "Next due"
+      },
+      "travel": {
+        "count": "{count, plural, one {# record} other {# records}}",
+        "all": "All travel records",
+        "filter": "Filter travel records",
+        "next": "Next date"
+      },
+      "social": {
+        "count": "{count, plural, one {# person} other {# people}}",
+        "all": "All people",
+        "filter": "Filter people",
+        "next": "Next date"
+      },
+      "health": {
+        "count": "{count, plural, one {# record} other {# records}}",
+        "all": "All records",
+        "filter": "Filter records",
+        "next": "Next date"
+      },
+      "knowledge": {
+        "count": "{count, plural, one {# record} other {# records}}",
+        "all": "All records",
+        "filter": "Filter records",
+        "next": "Next date"
+      },
+      "career": {
+        "count": "{count, plural, one {# record} other {# records}}",
+        "all": "All records",
+        "filter": "Filter records",
+        "next": "Next date"
+      },
+      "entertainment": {
+        "count": "{count, plural, one {# record} other {# records}}",
+        "all": "All records",
+        "filter": "Filter records",
+        "next": "Next date"
+      },
+      "general": {
+        "count": "{count, plural, one {# record} other {# records}}",
+        "all": "All records",
+        "filter": "Filter records",
+        "next": "Next date"
+      }
+    },
+    "archivedCard": "Archived in {area}",
+    "filterLabelArchived": "Filter archived records",
+    "emptyArchivedHint": "Records you put away are kept here, and you can bring them back."
   }
 }

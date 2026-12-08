@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
 import { openAppLink } from './support/app-nav';
+import { addInArea } from './support/area';
 
 /** The record page's history, as the user reads it. */
 function historyOf(page: Page) {
@@ -17,7 +18,7 @@ test.describe('a vehicle in Assets & Possessions', () => {
     await expect(page.getByText('Nothing here yet.')).toBeVisible();
     await expectNoAccessibilityViolations(page);
 
-    await page.getByRole('link', { name: 'Add a vehicle' }).click();
+    await addInArea(page, 'Add a vehicle');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('New vehicle');
     await expectNoAccessibilityViolations(page);
     await page.getByLabel('Name').fill('Family car');
@@ -63,7 +64,7 @@ test.describe('a vehicle in Assets & Possessions', () => {
   test('a user is told plainly when a field holds something it cannot', async ({ page }) => {
     await signUpAndEnterApp(page);
     await openAppLink(page, 'Assets & Possessions');
-    await page.getByRole('link', { name: 'Add a vehicle' }).click();
+    await addInArea(page, 'Add a vehicle');
 
     await page.getByRole('button', { name: 'Save' }).click();
 

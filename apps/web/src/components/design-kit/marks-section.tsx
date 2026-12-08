@@ -72,7 +72,7 @@ export function MarksSection() {
         {AREAS.map((module) => (
           <div key={module} className="flex items-center gap-3">
             <AreaMark module={module} />
-            <AreaTile module={module} letter={module} />
+            <AreaTile module={module} letter={module.charAt(0).toUpperCase()} />
           </div>
         ))}
       </KitDemo>

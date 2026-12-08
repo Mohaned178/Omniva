@@ -3,6 +3,7 @@ import { expectNoAccessibilityViolations } from './support/accessibility';
 import { openAppLink } from './support/app-nav';
 import { comingUp } from './support/overview';
 import { signUpAndEnterApp } from './support/session';
+import { addInArea } from './support/area';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -13,7 +14,7 @@ function dayFromToday(days: number): string {
 
 async function addVehicle(page: Page, name: string, registrationExpires: string | null) {
   await openAppLink(page, 'Assets & Possessions');
-  await page.getByRole('link', { name: 'Add a vehicle' }).click();
+  await addInArea(page, 'Add a vehicle');
   await page.getByLabel('Name').fill(name);
   if (registrationExpires === null) {
     await page.getByLabel('How well do you know this date?').nth(0).selectOption('missing');
@@ -28,7 +29,7 @@ test.describe('Overview: Coming up and Next 14 days', () => {
   test('an overdue Task is marked done from Coming up, and Undo reopens it', async ({ page }) => {
     await signUpAndEnterApp(page);
     await openAppLink(page, 'Productivity');
-    await page.getByRole('link', { name: 'Add a task' }).click();
+    await addInArea(page, 'Add a task');
     await page.getByLabel('Name').fill('File the return');
     await page.getByLabel('Due on').fill(dayFromToday(-5));
     await page.getByRole('button', { name: 'Save', exact: true }).click();

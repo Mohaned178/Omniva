@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
 import { openAppLink } from './support/app-nav';
+import { addInArea } from './support/area';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** The worker checks every second here, and email goes out in real time. */
@@ -14,7 +15,7 @@ function dayFromToday(days: number): string {
 
 async function addVehicle(page: Page, name: string, registrationExpiresOn: string): Promise<void> {
   await openAppLink(page, 'Assets & Possessions');
-  await page.getByRole('link', { name: 'Add a vehicle' }).click();
+  await addInArea(page, 'Add a vehicle');
   await page.getByLabel('Name').fill(name);
   await page.getByLabel('Registration expires').fill(registrationExpiresOn);
   await page.getByRole('button', { name: 'Save', exact: true }).click();
@@ -27,7 +28,7 @@ test.describe('Reminders', () => {
   }) => {
     await signUpAndEnterApp(page);
     await openAppLink(page, 'Assets & Possessions');
-    await page.getByRole('link', { name: 'Add a vehicle' }).click();
+    await addInArea(page, 'Add a vehicle');
     await page.getByLabel('Name').fill('Family car');
     await page.getByLabel('Registration expires').fill(dayFromToday(90));
 

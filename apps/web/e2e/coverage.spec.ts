@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
 import { openAppLink } from './support/app-nav';
+import { addInArea } from './support/area';
 
 test.describe('home and coverage', () => {
   test('a user whose washing machine breaks sees which policy may cover it, and where two policies overlap', async ({
@@ -10,20 +11,20 @@ test.describe('home and coverage', () => {
     await signUpAndEnterApp(page);
 
     await openAppLink(page, 'Home Management');
-    await page.getByRole('link', { name: 'Add a property' }).click();
+    await addInArea(page, 'Add a property');
     await page.getByLabel('Name').fill('Flat');
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Flat');
 
     await openAppLink(page, 'Subscriptions & Services');
-    await page.getByRole('link', { name: 'Add an insurance policy' }).click();
+    await addInArea(page, 'Add an insurance policy');
     await page.getByLabel('Name').fill('Home contents policy');
     await page.getByRole('checkbox', { name: /Flat/ }).check();
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Home contents policy');
 
     await openAppLink(page, 'Assets & Possessions');
-    await page.getByRole('link', { name: 'Add an appliance' }).click();
+    await addInArea(page, 'Add an appliance');
     await page.getByLabel('Name').fill('Washing machine');
     await page.getByRole('checkbox', { name: /Flat/ }).check();
     await page.getByRole('button', { name: 'Save' }).click();
@@ -45,7 +46,7 @@ test.describe('home and coverage', () => {
     // Two policies that each cover the machine itself are pointed out.
     for (const policy of ['Appliance plan', 'Extended warranty plan']) {
       await openAppLink(page, 'Subscriptions & Services');
-      await page.getByRole('link', { name: 'Add an insurance policy' }).click();
+      await addInArea(page, 'Add an insurance policy');
       await page.getByLabel('Name').fill(policy);
       await page.getByRole('checkbox', { name: /Washing machine/ }).check();
       await page.getByRole('button', { name: 'Save' }).click();
@@ -68,13 +69,13 @@ test.describe('home and coverage', () => {
   }) => {
     await signUpAndEnterApp(page);
     await openAppLink(page, 'Home Management');
-    await page.getByRole('link', { name: 'Add a property' }).click();
+    await addInArea(page, 'Add a property');
     await page.getByLabel('Name').fill('Flat');
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Flat');
 
     await openAppLink(page, 'Home Management');
-    await page.getByRole('link', { name: 'Add rent or a mortgage' }).click();
+    await addInArea(page, 'Add rent or a mortgage');
     await page.getByLabel('Name').fill('Flat rent');
     await expect(
       page.getByText('Is this the rent or mortgage of one of your properties?'),

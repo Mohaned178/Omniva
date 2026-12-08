@@ -3,6 +3,7 @@ import { expectNoAccessibilityViolations } from './support/accessibility';
 import { openAppLink } from './support/app-nav';
 import { comingUp, decisionCard } from './support/overview';
 import { signUpAndEnterApp } from './support/session';
+import { addInArea } from './support/area';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -148,7 +149,7 @@ test.describe('The Overview decision card', () => {
     await addRenewal(page, 'Netflix', 3);
     await addRenewal(page, 'Spotify', 9);
     await openAppLink(page, 'Subscriptions & Services');
-    await page.getByRole('link', { name: 'Add an insurance policy' }).click();
+    await addInArea(page, 'Add an insurance policy');
     await page.getByLabel('Name').fill('Car insurance');
     await page.getByLabel('Cost').fill('412');
     await page.getByLabel('Currency').fill('EUR');

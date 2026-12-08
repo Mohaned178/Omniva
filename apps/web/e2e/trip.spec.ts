@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
 import { openAppLink } from './support/app-nav';
+import { addInArea } from './support/area';
 
 const TRIP_STARTS_IN_DAYS = 60;
 const TRIP_LASTS_DAYS = 7;
@@ -21,7 +22,7 @@ const PNG_BYTES = Buffer.from(
 
 async function addRecord(page: Page, module: string, link: string, name: string): Promise<void> {
   await openAppLink(page, module);
-  await page.getByRole('link', { name: link }).click();
+  await addInArea(page, link);
   await page.getByLabel('Name').fill(name);
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
@@ -106,7 +107,7 @@ test.describe('a light trip', () => {
     // Ana travels, with a passport that lasts.
     await addRecord(page, 'Social & Relationships', 'Add a person', 'Ana');
     await openAppLink(page, 'Documents & Files');
-    await page.getByRole('link', { name: 'Add a passport' }).click();
+    await addInArea(page, 'Add a passport');
     await page.getByLabel('Name').fill('Ana passport');
     await page.getByLabel('Expires on').fill(dayFromNow(PASSPORT_EXPIRES_IN_DAYS));
     await page.getByRole('button', { name: 'Save' }).click();
@@ -117,7 +118,7 @@ test.describe('a light trip', () => {
     ).toBeVisible();
 
     await openAppLink(page, 'Travel & Experiences');
-    await page.getByRole('link', { name: 'Lisbon', exact: true }).click();
+    await page.getByRole('link', { name: /^Lisbon/ }).click();
     await page.getByLabel('This record').selectOption({ label: 'involves' });
     await page.getByLabel('Record', { exact: true }).selectOption({ label: 'Ana (Person)' });
     await page.getByRole('button', { name: 'Add link' }).click();

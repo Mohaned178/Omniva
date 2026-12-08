@@ -71,7 +71,14 @@ export function RecordRow({
           {title}
         </span>
         {secondLine === undefined ? null : (
-          <span className="text-secondary text-muted-foreground truncate">{secondLine}</span>
+          <span
+            className={cn(
+              'text-secondary text-muted-foreground',
+              isCompact ? 'truncate' : 'max-md:line-clamp-2 max-md:break-words md:truncate',
+            )}
+          >
+            {secondLine}
+          </span>
         )}
       </span>
       {hasExtras ? (
