@@ -1236,16 +1236,44 @@
   },
   "calendar": {
     "heading": "Calendar",
+    "eyebrow": "{kinds}, {area}",
+    "allAreasLine": "all areas",
     "previous": "Previous month",
     "next": "Next month",
-    "today": "This month",
+    "today": "Today",
+    "add": "Add",
+    "filtersLabel": "Filter the calendar",
     "filterModule": "Area",
+    "filterKind": "Show",
     "filterType": "Kind of record",
-    "all": "All",
+    "allAreas": "All areas",
+    "allKinds": "Events and key dates",
+    "onlyEvents": "Events",
+    "onlyKeyDates": "Key dates",
+    "allTypes": "All kinds of record",
     "empty": "Nothing is dated in this month.",
     "event": "Event",
     "keyDate": "Key date",
-    "monthOnly": "(sometime this month)"
+    "monthOnly": "sometime in {month}",
+    "titleOfKeyDate": "{title} {phrase}",
+    "eventTag": "{title} {time}",
+    "panelDay": "{weekday} {day} {month}",
+    "itemCount": "{count, plural, =0 {No items} one {1 item} other {# items}}",
+    "nothingToday": "Nothing on this day. Enjoy it.",
+    "openRecord": "Open record",
+    "reminder": "{count, plural, one {Reminder} other {Reminders}} {days} {last, plural, one {day} other {days}} before, sent by email",
+    "reminderOnDay": "Reminder on the day, sent by email",
+    "reminderShort": "Reminder sent by email",
+    "expected": "{amount} expected",
+    "key": {
+      "event": "Event: something you attend",
+      "keyDate": "Key date: a renewal, expiry or deadline",
+      "colours": "Colours follow the area"
+    },
+    "phone": {
+      "weekLabel": "Days of {month}",
+      "dayName": "{date}, {count, plural, =0 {nothing} one {1 item} other {# items}}"
+    }
   },
   "assets": {
     "warranty": {

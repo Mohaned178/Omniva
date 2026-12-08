@@ -1,208 +1,275 @@
 'use client';
 
-import { addCalendarDays, addCalendarMonths, isoDayOf } from '@omniva/domain-rules';
-import type { CalendarEntry, LifeModule } from '@omniva/schemas';
+import {
+  addCalendarDays,
+  addCalendarMonths,
+  dayOfIso,
+  defaultDayOfMonth,
+  isoDayOf,
+} from '@omniva/domain-rules';
+import type { CalendarDate, CalendarEntry, LifeModule } from '@omniva/schemas';
 import { useFormatter, useTranslations } from 'next-intl';
-import { Circle, Diamond } from 'lucide-react';
-import Link from 'next/link';
-import { useId, useState } from 'react';
-import { QueryStatus } from '@/components/ui/query-status';
+import { useState } from 'react';
+import { AddMenu } from '@/components/app/add-menu';
 import { useTypes } from '@/components/records/record-queries';
 import { useTypeWording } from '@/components/records/use-type-wording';
-import { StatusPill } from '@/components/ui/status-pill';
 import { Button } from '@/components/ui/button';
+import { FilterSelect } from '@/components/ui/filter-select';
+import { FocusedHeading } from '@/components/ui/focused-heading';
+import { MonthGrid } from '@/components/ui/month-grid';
+import { QueryStatus } from '@/components/ui/query-status';
+import { useDayWording } from '@/components/ui/use-day-wording';
+import { useMediaQuery } from '@/components/ui/use-media-query';
 import { APP_MODULES } from '@/lib/modules';
-import { recordPath } from '@/lib/routes';
+import { CalendarDayPanel } from './calendar-day-panel';
+import { CalendarKey } from './calendar-key';
+import { CalendarAreaPills, CalendarPhoneList, CalendarWeekStrip } from './calendar-phone';
 import { useCalendar } from './overview-queries';
-import { useDayWords } from './use-day-words';
+import { useCalendarWords } from './use-calendar-words';
+import { useWorkspaceToday } from './use-workspace-today';
 
 const ALL = '';
+type KindFilter = typeof ALL | CalendarEntry['kind'];
+const DESKTOP_QUERY = '(min-width: 768px)';
 
 interface Month {
   readonly year: number;
   readonly month: number;
 }
 
-function thisMonth(): Month {
-  const now = new Date();
-  return { year: now.getFullYear(), month: now.getMonth() + 1 };
-}
-
-/** The calendar (spec I126): Events and Key dates of one month together, by day. */
-export function CalendarPage() {
+/**
+ * The calendar (spec I126; Figma "Calendar"): Events and Key dates of one month. A wide screen
+ * has the month grid with the selected day's panel beside it and a one-line key under it; a
+ * phone has a strip of the month's days and a list from the selected day on. "Today" is the
+ * day it is in the workspace's time zone, never the device's. `initialDay` is a day the page
+ * was opened on, from the Overview's strip (`?day=2026-12-09`).
+ */
+export function CalendarPage({ initialDay }: { readonly initialDay?: string | undefined }) {
   const t = useTranslations('calendar');
   const modules = useTranslations('modules');
   const wording = useTypeWording();
-  const day = useDayWords();
+  const dates = useDayWording();
+  const format = useFormatter();
   const types = useTypes();
-  const headingId = useId();
-  const moduleId = useId();
-  const typeId = useId();
-  const [shown, setShown] = useState<Month>(thisMonth);
+  const { isReady, today } = useWorkspaceToday();
+  const isDesktop = useMediaQuery(DESKTOP_QUERY);
+
+  const [monthShown, setMonthShown] = useState<Month | undefined>(undefined);
+  const [picked, setPicked] = useState<CalendarDate | undefined>(
+    initialDay === undefined ? undefined : dayOfIso(initialDay),
+  );
   const [module, setModule] = useState<LifeModule | typeof ALL>(ALL);
+  const [kind, setKind] = useState<KindFilter>(ALL);
   const [typeKey, setTypeKey] = useState(ALL);
 
+  const shown: Month = monthShown ?? picked ?? today;
   const firstDay = { ...shown, day: 1 };
-  const first = isoDayOf(firstDay);
-  const last = isoDayOf(addCalendarDays(addCalendarMonths(firstDay, 1), -1));
-  const calendar = useCalendar({
-    from: first,
-    to: last,
-    ...(module !== ALL && { module }),
-    ...(typeKey !== ALL && { typeKey }),
-  });
+  const calendar = useCalendar(
+    {
+      from: isoDayOf(firstDay),
+      to: isoDayOf(addCalendarDays(addCalendarMonths(firstDay, 1), -1)),
+      ...(module !== ALL && { module }),
+      ...(typeKey !== ALL && { typeKey }),
+    },
+    { isEnabled: isReady },
+  );
+  const entries = (calendar.data?.entries ?? []).filter(
+    (entry) => kind === ALL || entry.kind === kind,
+  );
+  const selected =
+    picked ??
+    defaultDayOfMonth(
+      shown,
+      today,
+      entries.map(({ date }) => date),
+    );
+  const selectedIso = isoDayOf(selected);
   const typeChoices = (types.data ?? []).filter(
     ({ homeModule }) => module === ALL || homeModule === module,
   );
 
   function move(by: number): void {
     const { year, month } = addCalendarMonths(firstDay, by);
-    setShown({ year, month });
+    setMonthShown({ year, month });
+    setPicked(undefined);
   }
 
+  function select(day: CalendarDate): void {
+    setMonthShown({ year: day.year, month: day.month });
+    setPicked(day);
+  }
+
+  function chooseModule(next: LifeModule | typeof ALL): void {
+    setModule(next);
+    setTypeKey(ALL);
+  }
+
+  const words = useCalendarWords();
+  const stripEntries = entries.map((entry) => ({
+    date: entry.date,
+    kind: entry.kind,
+    module: entry.module,
+    label: words.tag(entry),
+  }));
+  const kinds = kind === ALL ? t('allKinds') : t(kind === 'event' ? 'onlyEvents' : 'onlyKeyDates');
+  const monthName = dates.monthAndYear(shown.year, shown.month);
+  const monthOnly = format.dateTime(new Date(Date.UTC(shown.year, shown.month - 1, 1)), {
+    month: 'long',
+    timeZone: 'UTC',
+  });
+  const yearIsShown = shown.year !== today.year;
+
+  const moduleSelect = (
+    <FilterSelect
+      label={t('filterModule')}
+      value={module}
+      onChange={(value) => {
+        chooseModule(value as LifeModule | typeof ALL);
+      }}
+      options={[
+        { value: ALL, label: t('allAreas') },
+        ...APP_MODULES.map((choice) => ({ value: choice, label: modules(choice) })),
+      ]}
+    />
+  );
+  const otherSelects = (
+    <>
+      <FilterSelect
+        label={t('filterKind')}
+        value={kind}
+        onChange={(value) => {
+          setKind(value as KindFilter);
+        }}
+        options={[
+          { value: ALL, label: t('allKinds') },
+          { value: 'event', label: t('onlyEvents') },
+          { value: 'keyDate', label: t('onlyKeyDates') },
+        ]}
+      />
+      <FilterSelect
+        label={t('filterType')}
+        value={typeKey}
+        onChange={setTypeKey}
+        options={[
+          { value: ALL, label: t('allTypes') },
+          ...typeChoices.map(({ key }) => ({ value: key, label: wording.typeName(key) })),
+        ]}
+      />
+    </>
+  );
+
   return (
-    <section aria-labelledby={headingId} className="space-y-6">
-      <h1 id={headingId} className="text-3xl font-semibold">
-        {t('heading')}
-      </h1>
-      <div className="flex flex-wrap items-center gap-3">
-        <Button
-          variant="outline"
-          className="py-1"
-          onClick={() => {
-            move(-1);
-          }}
-        >
-          {t('previous')}
-        </Button>
-        <h2 className="min-w-40 text-center text-xl font-semibold" aria-live="polite">
-          {day.month(first)}
-        </h2>
-        <Button
-          variant="outline"
-          className="py-1"
-          onClick={() => {
-            move(1);
-          }}
-        >
-          {t('next')}
-        </Button>
-        <Button
-          variant="outline"
-          className="py-1"
-          onClick={() => {
-            setShown(thisMonth());
-          }}
-        >
-          {t('today')}
-        </Button>
-      </div>
-      <div className="flex flex-wrap gap-4">
-        <div className="space-y-1">
-          <label htmlFor={moduleId} className="block text-sm font-medium">
-            {t('filterModule')}
-          </label>
-          <select
-            id={moduleId}
-            className="rounded-md border px-2 py-1.5"
-            value={module}
-            onChange={(event) => {
-              setModule(event.target.value as LifeModule | typeof ALL);
-              setTypeKey(ALL);
+    <div data-slot="calendar" className="grid gap-3.5 md:gap-7">
+      <header
+        data-slot="page-header"
+        className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4"
+      >
+        <div className="grid min-w-0 gap-2">
+          <p className="text-primary-text text-eyebrow font-extrabold tracking-[0.1em] uppercase max-md:hidden">
+            {t('eyebrow', {
+              kinds,
+              area: module === ALL ? t('allAreasLine') : modules(module),
+            })}
+          </p>
+          <FocusedHeading className="text-[30px] leading-[1.05] tracking-[-0.03em] md:text-[44px] md:leading-[1.05]">
+            {monthOnly}
+            <span className={yearIsShown ? '' : 'max-md:sr-only'}> {shown.year}</span>
+          </FocusedHeading>
+          <p aria-live="polite" className="sr-only">
+            {monthName}
+          </p>
+        </div>
+        <div className="flex items-center gap-2 md:gap-2.5">
+          <Button
+            variant="outline"
+            aria-label={t('previous')}
+            className="max-md:min-h-11 max-md:px-3.5"
+            onClick={() => {
+              move(-1);
             }}
           >
-            <option value={ALL}>{t('all')}</option>
-            {APP_MODULES.map((choice) => (
-              <option key={choice} value={choice}>
-                {modules(choice)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="space-y-1">
-          <label htmlFor={typeId} className="block text-sm font-medium">
-            {t('filterType')}
-          </label>
-          <select
-            id={typeId}
-            className="rounded-md border px-2 py-1.5"
-            value={typeKey}
-            onChange={(event) => {
-              setTypeKey(event.target.value);
+            <span aria-hidden="true">‹</span>
+          </Button>
+          <Button
+            variant="outline"
+            className="max-md:min-h-11 max-md:px-3.5"
+            onClick={() => {
+              setMonthShown({ year: today.year, month: today.month });
+              setPicked(today);
             }}
           >
-            <option value={ALL}>{t('all')}</option>
-            {typeChoices.map(({ key }) => (
-              <option key={key} value={key}>
-                {wording.typeName(key)}
-              </option>
-            ))}
-          </select>
+            {t('today')}
+          </Button>
+          <Button
+            variant="outline"
+            aria-label={t('next')}
+            className="max-md:min-h-11 max-md:px-3.5"
+            onClick={() => {
+              move(1);
+            }}
+          >
+            <span aria-hidden="true">›</span>
+          </Button>
+          <AddMenu align="end">
+            <Button className="max-md:hidden">{t('add')}</Button>
+          </AddMenu>
         </div>
-      </div>
-      {calendar.data === undefined ? (
-        <QueryStatus isError={calendar.isError} />
-      ) : calendar.data.entries.length === 0 ? (
-        <p className="text-muted-foreground">{t('empty')}</p>
+      </header>
+
+      {isDesktop === undefined ? null : isDesktop ? (
+        <>
+          <div role="group" aria-label={t('filtersLabel')} className="flex flex-wrap gap-2">
+            {moduleSelect}
+            {otherSelects}
+          </div>
+          {calendar.data === undefined ? (
+            <QueryStatus isError={calendar.isError} />
+          ) : (
+            <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
+              <div className="grid min-w-0 gap-6">
+                <MonthGrid
+                  year={shown.year}
+                  month={shown.month}
+                  today={today}
+                  selected={selected}
+                  entries={stripEntries}
+                  onSelect={select}
+                />
+                <CalendarKey />
+                {entries.length === 0 ? (
+                  <p className="text-muted-foreground">{t('empty')}</p>
+                ) : null}
+              </div>
+              <CalendarDayPanel
+                day={selected}
+                entries={entries.filter(({ date }) => date === selectedIso)}
+              />
+            </div>
+          )}
+        </>
       ) : (
-        <Days entries={calendar.data.entries} />
+        <>
+          <CalendarWeekStrip
+            year={shown.year}
+            month={shown.month}
+            selected={selected}
+            entries={entries}
+            onSelect={select}
+          />
+          <CalendarAreaPills value={module} onChange={chooseModule} />
+          <div role="group" aria-label={t('filtersLabel')} className="flex flex-wrap gap-2">
+            {otherSelects}
+          </div>
+          {calendar.data === undefined ? (
+            <QueryStatus isError={calendar.isError} />
+          ) : (
+            <>
+              <CalendarPhoneList selected={selected} entries={entries} />
+              {entries.length === 0 ? <p className="text-muted-foreground">{t('empty')}</p> : null}
+            </>
+          )}
+        </>
       )}
-    </section>
-  );
-}
-
-function Days({ entries }: { readonly entries: readonly CalendarEntry[] }) {
-  const day = useDayWords();
-  const days = [...new Set(entries.map(({ date }) => date))];
-  return (
-    <div className="space-y-6">
-      {days.map((date) => (
-        <div key={date} className="space-y-2">
-          <h3 className="font-medium">{day.heading(date)}</h3>
-          <ul className="space-y-2">
-            {entries
-              .filter((entry) => entry.date === date)
-              .map((entry) => (
-                <Entry key={`${entry.recordId}-${entry.fieldKey}-${entry.date}`} entry={entry} />
-              ))}
-          </ul>
-        </div>
-      ))}
     </div>
-  );
-}
-
-/** An Event is solid with its time; a Key date is dashed: told apart by more than colour. */
-function Entry({ entry }: { readonly entry: CalendarEntry }) {
-  const t = useTranslations('calendar');
-  const format = useFormatter();
-  const wording = useTypeWording();
-  const isEvent = entry.kind === 'event';
-  return (
-    <li
-      data-kind={entry.kind}
-      className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border-s-4 px-3 py-2 ${
-        isEvent
-          ? 'border-s-primary bg-muted border-solid'
-          : 'border-s-muted-foreground border-dashed'
-      }`}
-    >
-      <StatusPill tone="neutral" icon={isEvent ? Circle : Diamond} iconFill={isEvent}>
-        {t(isEvent ? 'event' : 'keyDate')}
-      </StatusPill>
-      <Link href={recordPath(entry.recordId)} className="font-medium underline">
-        {entry.recordTitle}
-      </Link>
-      <span className="text-muted-foreground text-sm">
-        {isEvent ? null : wording.fieldLabel(entry.typeKey, entry.fieldKey)}
-        {entry.precision === 'month' ? ` ${t('monthOnly')}` : ''}
-        {entry.startsAt !== null && entry.timeZone !== null
-          ? format.dateTime(new Date(entry.startsAt), {
-              timeStyle: 'short',
-              timeZone: entry.timeZone,
-            })
-          : ''}
-      </span>
-    </li>
   );
 }
