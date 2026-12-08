@@ -16,6 +16,7 @@ const PUBLIC_OPERATIONS = [
   'getHealth',
   'signUp',
   'verifyEmail',
+  'resendEmailVerification',
   'signIn',
   'completeSignInWithSecondFactor',
   'getPasskeySignInOptions',

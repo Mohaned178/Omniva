@@ -83,6 +83,42 @@
         "x-omniva-public": true
       }
     },
+    "/v1/auth/email-verification/resend": {
+      "post": {
+        "operationId": "resendEmailVerification",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailVerificationResend"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "A link is on its way if the address is waiting to be verified"
+          },
+          "429": {
+            "description": "Too many requests from this internet address lately",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Email a fresh verification link to an address that has not verified yet",
+        "tags": [
+          "auth"
+        ],
+        "x-omniva-public": true
+      }
+    },
     "/v1/auth/sign-in": {
       "post": {
         "operationId": "signIn",
@@ -8527,6 +8563,20 @@
         },
         "required": [
           "token"
+        ],
+        "additionalProperties": false
+      },
+      "EmailVerificationResend": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          }
+        },
+        "required": [
+          "email"
         ],
         "additionalProperties": false
       },
