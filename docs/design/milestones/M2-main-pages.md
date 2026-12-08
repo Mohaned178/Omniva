@@ -18,7 +18,7 @@ As run (started 8 Dec): D10 and D11 were built early during M1 (owner's fast-tra
 | Item | State |
 |---|---|
 | D10, D11 Overview | Merged and ticked; the owner saw it in M1, and looks again at Review C (the 14-day strip changed since) |
-| D12 Sign in | Built; Figma review fixes in progress |
+| D12 Sign in | Merged and ticked (new resend endpoint; one input drawn as six code boxes) |
 | D13 Calendar | Building |
 | D14 Area list | Building |
 | D15 Record page, D16 Record form | Waiting for D14 |
@@ -52,8 +52,8 @@ Effort high · plan §4 "Overview" · Figma: [Overview](https://www.figma.com/de
 ### D12 Sign in, sign up, verify email
 Effort medium · plan §4 "Sign in, sign up and verify email" · Figma: [Sign in](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=2-2), [Sign up](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=2-37), [Check your email](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=21-21), [Second step](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=21-150) · specs it touches: sign-up
 
-- [ ] Sign in, sign up, check your email, forgot password, new password and second step screens in the auth layout
-- [ ] Paste and password managers allowed; passkeys kept
+- [x] Sign in, sign up, check your email, forgot password, new password and second step screens in the auth layout
+- [x] Paste and password managers allowed; passkeys kept
 
 ### D13 Calendar
 Effort high · plan §4 "Calendar", as cut back by the owner on 6 Dec · Figma: [Calendar](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=9-297), [Phone calendar list](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=29-1580) · specs it touches: overview (calendar part)
