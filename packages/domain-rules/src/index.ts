@@ -29,6 +29,11 @@ export {
 export { EXPIRING_SOON_DAYS, isExpiringSoon } from './key-dates/is-expiring-soon.js';
 export { keyDateValueOf } from './key-dates/key-date-value-of.js';
 export {
+  nextKeyDateOf,
+  type KeyDateSources,
+  type NextKeyDate,
+} from './key-dates/next-key-date-of.js';
+export {
   outcomeOfPassing,
   type PassingCheck,
   type PassingOutcome,
