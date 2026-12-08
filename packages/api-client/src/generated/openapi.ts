@@ -2471,6 +2471,10 @@ export interface components {
             quietHours: components["schemas"]["QuietHours"] | null;
             mainCurrency?: components["schemas"]["CurrencyCode"];
         };
+        MoneyAmount: {
+            minorUnits: number;
+            currency: components["schemas"]["CurrencyCode"];
+        };
         CalendarEntry: {
             /** @enum {string} */
             kind: "event" | "keyDate";
@@ -2486,13 +2490,11 @@ export interface components {
             /** Format: date-time */
             startsAt: string | null;
             timeZone: string | null;
+            reminderDaysBefore?: number[];
+            amount?: components["schemas"]["MoneyAmount"] | null;
         };
         Calendar: {
             entries: components["schemas"]["CalendarEntry"][];
-        };
-        MoneyAmount: {
-            minorUnits: number;
-            currency: components["schemas"]["CurrencyCode"];
         };
         AppliedExchangeRate: {
             from: components["schemas"]["CurrencyCode"];

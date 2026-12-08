@@ -2,6 +2,7 @@ export { addCalendarDays } from './calendar/add-calendar-days.js';
 export { addCalendarMonths } from './calendar/add-calendar-months.js';
 export { calendarDateIn } from './calendar/calendar-date-in.js';
 export { calendarDateOf } from './calendar/calendar-date-of.js';
+export { defaultDayOfMonth } from './calendar/default-day-of-month.js';
 export { dayNumberOf } from './calendar/day-number.js';
 export { datedWeeksAhead } from './calendar/dated-weeks.js';
 export { howLongAgo, type HowLongAgo } from './calendar/how-long-ago.js';

@@ -3,6 +3,9 @@ import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
 import { addRecord, comingUp, dayFromToday, expectOnOverview } from './support/overview';
 
+/** Under this width the calendar is the phone's strip and list, not the month grid. */
+const PHONE_WIDTH = 768;
+
 test.describe('Overview and calendar', () => {
   test('a user lands on what needs them first, then an area card they can hide, and the latest changes', async ({
     page,
@@ -98,31 +101,102 @@ test.describe('Overview and calendar', () => {
     );
 
     await page.getByRole('link', { name: 'Calendar' }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Calendar');
-    if (new Date(soon).getUTCMonth() !== new Date().getMonth()) {
+    const isPhone = (page.viewportSize()?.width ?? 0) < PHONE_WIDTH;
+    const monthOf = (isoDay: string) =>
+      new Date(`${isoDay}T00:00:00Z`).toLocaleDateString('en-US', {
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC',
+      });
+    // The page's title is the month, in the workspace's time zone (UTC until one is chosen).
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(monthOf(dayFromToday(0)));
+    if (monthOf(soon) !== monthOf(dayFromToday(0))) {
       await page.getByRole('button', { name: 'Next month' }).click();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(monthOf(soon));
     }
 
+    // Open the day the two entries fall on: a day of the grid, or of the phone's strip.
+    await page.locator(`button[data-day="${soon}"], li[data-day="${soon}"] > button`).click();
     const event = page.locator('[data-kind="event"]', { hasText: 'Flight to Berlin' });
     const keyDate = page.locator('[data-kind="keyDate"]', { hasText: 'Family car' });
     await expect(event).toBeVisible();
     await expect(event.getByText('Event', { exact: true })).toBeVisible();
-    await expect(event.locator('[data-slot="status-pill"] svg[aria-hidden="true"]')).toHaveCount(1);
     await expect(keyDate).toBeVisible();
     await expect(keyDate.getByText('Key date', { exact: true })).toBeVisible();
-    await expect(keyDate.locator('[data-slot="status-pill"] svg[aria-hidden="true"]')).toHaveCount(
-      1,
-    );
+    // The two kinds differ by more than colour: the kind in words, and a solid or a dashed outline.
+    if (isPhone) {
+      await expect(event.getByRole('link')).toHaveCSS('border-top-style', 'solid');
+      await expect(keyDate.getByRole('link')).toHaveCSS('border-top-style', 'dashed');
+    } else {
+      // In the grid a Key date's tag is dashed and carries a diamond; an Event's is a solid bar.
+      const keyDateTag = page.locator('[data-entry="keyDate"]', { hasText: 'Family car' });
+      await expect(keyDateTag).toHaveCSS('border-top-style', 'dashed');
+      await expect(keyDateTag.locator('svg')).toHaveCount(1);
+      const eventTag = page.locator('[data-entry="event"]', { hasText: 'Flight to Berlin' });
+      await expect(eventTag).toBeVisible();
+      await expect(eventTag.locator('svg')).toHaveCount(0);
+    }
     await expectNoAccessibilityViolations(page);
 
-    await page.getByLabel('Area').selectOption({ label: 'Travel & Experiences' });
+    const chooseArea = async (label: string, short: string) => {
+      if (isPhone) {
+        await page.getByRole('button', { name: short, exact: true }).click();
+      } else {
+        await page.getByLabel('Area').selectOption({ label });
+      }
+    };
+    await chooseArea('Travel & Experiences', 'Travel');
     await expect(event).toBeVisible();
     await expect(keyDate).toBeHidden();
 
-    await page.getByLabel('Area').selectOption({ label: 'All' });
+    await chooseArea('All areas', 'All areas');
     await page.getByLabel('Kind of record').selectOption({ label: 'Vehicle' });
     await expect(keyDate).toBeVisible();
     await expect(event).toBeHidden();
+    await page.getByLabel('Kind of record').selectOption({ label: 'All kinds of record' });
+
+    // Events and Key dates can be shown apart (story 126).
+    await page.getByLabel('Show').selectOption({ label: 'Events' });
+    await expect(event).toBeVisible();
+    await expect(keyDate).toBeHidden();
+    await page.getByLabel('Show').selectOption({ label: 'Key dates' });
+    await expect(keyDate).toBeVisible();
+    await expect(event).toBeHidden();
     await expectNoAccessibilityViolations(page);
+  });
+  test('the calendar opens on today, words an empty day kindly and says when a record is reminded', async ({
+    page,
+  }) => {
+    await signUpAndEnterApp(page);
+    const soon = dayFromToday(3);
+    const isPhone = (page.viewportSize()?.width ?? 0) < PHONE_WIDTH;
+    await addRecord(
+      page,
+      'Assets & Possessions',
+      'Add a vehicle',
+      'Family car',
+      'Registration expires',
+      soon,
+    );
+
+    await page.getByRole('link', { name: 'Calendar' }).click();
+    await expect(page.getByText('Nothing on this day. Enjoy it.')).toBeVisible();
+    if (!isPhone) {
+      await expect(page.getByText('No items')).toBeVisible();
+      const panel = page.getByRole('region', { name: /^\w{3} \d{1,2} \w+$/ });
+      await expect(panel).toContainText(String(new Date().getUTCDate()));
+    }
+
+    // The Overview's strip leads here on the day it names.
+    await page.goto(`/app/calendar?day=${soon}`);
+    await expect(page.locator('[data-kind="keyDate"]', { hasText: 'Family car' })).toBeVisible();
+    if (isPhone) {
+      await expect(page.getByText('Reminder sent by email')).toBeVisible();
+    } else {
+      await expect(page.getByText('1 item')).toBeVisible();
+      await expect(page.getByText(/Assets · Reminders? .+ before, sent by email/)).toBeVisible();
+      await page.getByRole('link', { name: 'Open record: Family car' }).click();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Family car');
+    }
   });
 });
