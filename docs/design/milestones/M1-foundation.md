@@ -16,9 +16,9 @@ The shared pieces every page is built from (plan §3, groups 0 and A–I), the a
 ## Progress (8 Dec 2026)
 
 - **Merged and ticked:** every item, D01 to D09 (D04 checked on the design kit page on 8 Dec; the file tile got Figma's 12px corner).
-- **Overview fast-track (M2's D10–D11, on its own branch, not part of the M1 PR):** D10 built and within 1px of Figma 6:6; fixes in progress (row actions in a "…" menu, short area names on the Overview, two-part greeting, money without ".00"). D11 next.
+- **Overview fast-track (M2's D10–D11, on their own branches, not part of the M1 PR):** D10 merged with M1 and its phone fixes made; D11 building.
 - **Review B:** approved by the owner on 8 Dec.
-- **Still to do for M1:** full verification, `/code-review`, the PR.
+- **Verification (8 Dec):** lint on every changed file, type checks, Seam 2 (380 tests) and `pnpm generate` clean; Seam 1 not needed (no API change); Seam 3 green on desktop (73), tablet (73) and phone (75). `/code-review`: no hard violations; the 12 fixes it raised are made.
 
 ## Items
 
@@ -95,6 +95,6 @@ Show the owner the design kit page and the sidebar and phone bar in the running 
 
 ## Milestone done
 
-- [ ] Every item above is ticked, with the shared boxes from the README
-- [ ] `/code-review` shows no hard violations; `graphify update .` run
+- [x] Every item above is ticked, with the shared boxes from the README
+- [x] `/code-review` shows no hard violations; `graphify update .` run
 - [ ] PR open with screenshots and the owner's review answers
