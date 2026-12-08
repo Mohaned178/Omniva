@@ -582,7 +582,7 @@
         "lead": "{days, plural, =0 {On the day} =7 {1 week before} one {# day before} other {# days before}}",
         "leadInSentence": "{days, plural, =0 {on the day} =7 {1 week before} one {# day before} other {# days before}}",
         "none": "No reminder",
-        "other": "Other…",
+        "anotherTime": "Another time…",
         "otherLabel": "Another reminder time",
         "reason": "Suggested for {types}: {lead}. You can change it any time.",
         "reasonCancel": "Suggested for {types}: {lead}, so there is time to cancel. You can change it any time.",
@@ -666,6 +666,7 @@
   "keyDates": {
     "field": {
       "precision": "How well do you know this date?",
+      "notSure": "Not sure of the exact day?",
       "exact": "Exact day",
       "month": "Month only",
       "missing": "Date missing"

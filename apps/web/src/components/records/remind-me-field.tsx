@@ -12,7 +12,8 @@ const ALL_LEADS = [0, 1, 3, 7, 14, 30, 60, 90, 180] as const;
 const WEEK = 7;
 const ON_THE_DAY = 0;
 const NO_REMINDER = 'none';
-const OTHER = 'other';
+/** Matches no segment: a lead the segments do not name is set in the list under them. */
+const NO_SEGMENT = '';
 
 interface RemindMeFieldProps {
   /** The visible label's id, which describes the choice (the Key date it is for). */
@@ -47,7 +48,7 @@ export function RemindMeField({
   const current = daysBefore === '' ? undefined : Number(daysBefore);
   const isShown = current === undefined || leads.includes(current);
   const showsOther = isOtherChosen || !isShown;
-  const value = showsOther ? OTHER : current === undefined ? NO_REMINDER : String(current);
+  const value = showsOther ? NO_SEGMENT : current === undefined ? NO_REMINDER : String(current);
   const offered = [...new Set([...ALL_LEADS, ...(current === undefined ? [] : [current])])].sort(
     (a, b) => a - b,
   );
@@ -59,11 +60,11 @@ export function RemindMeField({
       </span>
       <SegmentedControl
         label={t('label')}
+        gridBelow="wide"
         aria-describedby={describedBy}
         value={value}
         onValueChange={(next) => {
-          setIsOtherChosen(next === OTHER);
-          if (next === OTHER) return;
+          setIsOtherChosen(false);
           onChange(next === NO_REMINDER ? '' : next);
         }}
         options={[
@@ -75,9 +76,19 @@ export function RemindMeField({
                 : t('lead', { days }),
           })),
           { value: NO_REMINDER, label: t('none') },
-          { value: OTHER, label: t('other') },
         ]}
       />
+      {showsOther ? null : (
+        <button
+          type="button"
+          onClick={() => {
+            setIsOtherChosen(true);
+          }}
+          className="text-primary-text text-label -my-2.5 inline-flex min-h-11 items-center self-start font-bold underline underline-offset-2"
+        >
+          {t('anotherTime')}
+        </button>
+      )}
       {showsOther ? (
         <div className="grid gap-1.5">
           <Label htmlFor={selectId}>{t('otherLabel')}</Label>

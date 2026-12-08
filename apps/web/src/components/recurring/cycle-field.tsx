@@ -63,6 +63,7 @@ export function CycleField({
       </span>
       <SegmentedControl
         label={t('label')}
+        gridBelow="narrow"
         aria-describedby={[noteId, error && errorId].filter(Boolean).join(' ')}
         value={showsOther ? OTHER : segment === undefined ? '' : SEGMENT_RULES[segment]}
         onValueChange={(next) => {

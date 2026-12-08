@@ -19,6 +19,11 @@ test.describe('Key dates', () => {
     await signUpAndEnterApp(page);
     await startNewVehicle(page, 'Family car');
 
+    // How well a date is known is asked for, one date at a time.
+    const notSure = page.getByRole('button', { name: 'Not sure of the exact day?' });
+    await expect(page.getByLabel(PRECISION)).toHaveCount(0);
+    await notSure.first().click();
+    await notSure.first().click();
     await page.getByLabel(PRECISION).nth(0).selectOption('month');
     await page.getByLabel('Registration expires').fill('2027-06');
     await expect(page.getByText(/sometime in June 2027/)).toBeVisible();

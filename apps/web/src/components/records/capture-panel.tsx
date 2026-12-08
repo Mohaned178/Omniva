@@ -4,7 +4,8 @@ import type { Capture } from '@omniva/schemas';
 import { Inbox } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useFileSizeText } from '@/components/files/use-file-size-text';
-import { useKeyDateText } from '@/components/key-dates/use-key-date-words';
+import { calendarDateOf, isoDayOf, parseDateValue } from '@omniva/domain-rules';
+import { useDayWording } from '@/components/ui/use-day-wording';
 import { FileTile } from '@/components/ui/file-tile';
 import { SectionCard } from '@/components/ui/section-card';
 
@@ -18,7 +19,15 @@ export function CapturePanel({ capture }: { readonly capture: Capture }) {
   const inbox = useTranslations('inbox');
   const files = useTranslations('files');
   const sizeText = useFileSizeText();
-  const dateText = useKeyDateText();
+  const days = useDayWording(calendarDateOf(new Date()));
+
+  /** The day or month the Capture likely concerns, in the app's day wording ("28 Dec 2027"). */
+  function dateHintText(hint: string): string {
+    const value = parseDateValue(hint);
+    if (value?.precision === 'exact') return days.short(isoDayOf(value.date));
+    if (value?.precision === 'month') return days.monthAndYear(value.year, value.month);
+    return hint;
+  }
 
   return (
     <SectionCard title={t('title')} icon={Inbox} className="gap-3">
@@ -65,7 +74,7 @@ export function CapturePanel({ capture }: { readonly capture: Capture }) {
           )}
           {capture.dateHint === null ? null : (
             <span className="block">
-              {inbox('likelyDate', { date: dateText(capture.dateHint) })}
+              {inbox('likelyDate', { date: dateHintText(capture.dateHint) })}
             </span>
           )}
         </p>

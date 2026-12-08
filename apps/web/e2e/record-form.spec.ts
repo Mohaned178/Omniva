@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { openAppLink, openQuickAdd } from './support/app-nav';
 import { addInArea } from './support/area';
@@ -14,8 +14,20 @@ const PNG_BYTES = Buffer.from(
 /** Set SCREENSHOT_DIR to keep a picture of the screen, named for the device it ran on. */
 async function keepScreenshot(page: Page, name: string, device: string): Promise<void> {
   const dir = process.env['SCREENSHOT_DIR'];
-  if (dir !== undefined)
-    await page.screenshot({ path: `${dir}/${name}-${device}.png`, fullPage: true });
+  if (dir === undefined) return;
+  // As in Figma: a workspace with its time zone chosen (so no notice), Figma's desktop width,
+  // and nothing focused or selected.
+  const useTimeZone = page.getByRole('button', { name: /^Use / });
+  if (await useTimeZone.isVisible()) {
+    await useTimeZone.click();
+    await expect(useTimeZone).toBeHidden();
+  }
+  if (device === 'desktop') await page.setViewportSize({ width: 1440, height: 900 });
+  await page.evaluate(() => {
+    (document.activeElement as HTMLElement | null)?.blur();
+    window.getSelection()?.removeAllRanges();
+  });
+  await page.screenshot({ path: `${dir}/${name}-${device}.png`, fullPage: true });
 }
 
 async function startNewSubscription(page: Page): Promise<void> {
@@ -34,6 +46,52 @@ function allSubscriptions(page: Page) {
 }
 
 test.describe('the record form', () => {
+  test('the Remind me and Every choices keep to one row, or to two even rows when they cannot', async ({
+    page,
+  }) => {
+    await signUpAndEnterApp(page);
+    await startNewSubscription(page);
+    await page.getByLabel('Next renewal').fill(dayFromToday(10));
+    const rows = async (group: Locator): Promise<number[]> => {
+      const tops = await group
+        .getByRole('radio')
+        .evaluateAll((radios) =>
+          radios.map((radio) => Math.round(radio.getBoundingClientRect().top)),
+        );
+      const counts = new Map<number, number>();
+      for (const top of tops) counts.set(top, (counts.get(top) ?? 0) + 1);
+      return [...counts.values()];
+    };
+    const remindMe = page.getByRole('radiogroup', { name: 'Remind me' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect.poll(() => rows(remindMe)).toEqual([4]);
+    await expect.poll(() => rows(cycleChoices(page))).toEqual([4]);
+    await page.setViewportSize({ width: 360, height: 800 });
+    await expect.poll(() => rows(remindMe)).toEqual([2, 2]);
+    await expect.poll(() => rows(cycleChoices(page))).toEqual([2, 2]);
+    await expectNoAccessibilityViolations(page);
+  });
+
+  test('a user who only knows the month asks for that choice, and finds it open when it is already set', async ({
+    page,
+  }) => {
+    await signUpAndEnterApp(page);
+    await startNewSubscription(page);
+    await page.getByLabel('Name').fill('Domain name');
+    await expect(page.getByLabel('How well do you know this date?')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Not sure of the exact day?' }).click();
+    await page.getByLabel('How well do you know this date?').selectOption('month');
+    await page.getByLabel('Next renewal').fill('2027-06');
+    await expect(page.getByText(/sometime in June 2027/)).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Domain name');
+
+    await page.getByRole('link', { name: 'Edit' }).click();
+    await expect(page.getByLabel('How well do you know this date?')).toHaveValue('month');
+    await expect(page.getByRole('button', { name: 'Not sure of the exact day?' })).toHaveCount(0);
+  });
+
   test('a user adds a subscription with a live preview, then edits it', async ({
     page,
   }, testInfo) => {
@@ -79,6 +137,12 @@ test.describe('the record form', () => {
 
     await remindMe.getByRole('radio', { name: 'No reminder' }).click();
     await expect(preview).toContainText('No reminder is set.');
+    // A time the segments do not name is chosen from a list, which Another time… opens.
+    await expect(page.getByLabel('Another reminder time')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Another time…' }).click();
+    await page.getByLabel('Another reminder time').selectOption({ label: '14 days before' });
+    await expect(preview).toContainText('Reminder 14 days before');
+    await expect(remindMe.getByRole('radio', { checked: true })).toHaveCount(0);
     await remindMe.getByRole('radio', { name: '1 week before' }).click();
     await expect(preview).toContainText('Reminder 7 days before');
 
@@ -219,6 +283,8 @@ test.describe('the record form', () => {
     const fromInbox = page.getByRole('region', { name: 'From your Inbox' });
     await expect(fromInbox).toContainText('Spotify family plan');
     await expect(fromInbox).toContainText('receipt.png');
+    // The likely date is in the app's day wording ("28 Dec"), not the US order.
+    await expect(fromInbox).toContainText(/Likely date: d{1,2} [A-Z][a-z]{2}/);
     await expect(page.getByLabel('Name')).toHaveValue('Spotify family plan');
     await expect(page.getByLabel('Next renewal')).toHaveValue(renewsOn);
     await page.getByLabel('Cost').fill('16.99');

@@ -47,6 +47,9 @@ export function FormKeyDate({
   const days = useDayWording();
   const id = useId();
   const [precision, setPrecision] = useState<Precision>(precisionOfText(value));
+  // Giving the day is the usual case, so the choice of precision is asked for; a date that is
+  // not an exact day shows it open.
+  const [isPrecisionShown, setIsPrecisionShown] = useState(precision !== 'exact');
   const labelId = `${id}-label`;
   const wordsId = `${id}-words`;
   const errorId = `${id}-error`;
@@ -91,21 +94,33 @@ export function FormKeyDate({
             {error}
           </p>
         ) : null}
-        <select
-          aria-label={t('precision')}
-          aria-describedby={labelId}
-          value={precision}
-          onChange={(event) => {
-            const next = precisionOf(event.target.value);
-            setPrecision(next);
-            onChange(valueAfterChangingTo(next, value));
-          }}
-          className="bg-card border-border text-secondary w-fit rounded-md border-2 px-2.5 py-1.5"
-        >
-          <option value="exact">{t('exact')}</option>
-          <option value="month">{t('month')}</option>
-          <option value="missing">{t('missing')}</option>
-        </select>
+        {isPrecisionShown ? (
+          <select
+            aria-label={t('precision')}
+            aria-describedby={labelId}
+            value={precision}
+            onChange={(event) => {
+              const next = precisionOf(event.target.value);
+              setPrecision(next);
+              onChange(valueAfterChangingTo(next, value));
+            }}
+            className="bg-card border-border text-secondary w-fit rounded-md border-2 px-2.5 py-1.5"
+          >
+            <option value="exact">{t('exact')}</option>
+            <option value="month">{t('month')}</option>
+            <option value="missing">{t('missing')}</option>
+          </select>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              setIsPrecisionShown(true);
+            }}
+            className="text-primary-text text-label -my-2.5 inline-flex min-h-11 items-center self-start font-bold underline underline-offset-2"
+          >
+            {t('notSure')}
+          </button>
+        )}
       </div>
       {children(labelId)}
     </div>
