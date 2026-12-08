@@ -76,7 +76,7 @@ function RecordPageContent({
         that is hidden while the card has nothing to show, so no gap is left behind.
       */}
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
-        <div className="contents lg:flex lg:flex-col lg:gap-6">
+        <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
           <Slot order="first">
             <RecordImportantDates record={record} type={type} />
           </Slot>
@@ -97,7 +97,7 @@ function RecordPageContent({
             <RecordHistory record={record} />
           </Slot>
         </div>
-        <div className="contents lg:flex lg:flex-col lg:gap-6">
+        <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
           <Slot order="second">
             <RecordLinksSection recordId={record.id} hasUnmadeLinks={hasUnmadeLinks} />
           </Slot>

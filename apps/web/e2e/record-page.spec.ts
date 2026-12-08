@@ -83,6 +83,8 @@ test.describe('a record’s page', () => {
     ]);
     await expect(jump.getByRole('link', { name: 'Costs' })).toHaveCount(0);
 
+    // The cards above load as their data arrives; once they have, the page stops moving.
+    await page.waitForLoadState('networkidle');
     await jump.getByRole('link', { name: 'History' }).click();
     await expect(page).toHaveURL(/#record-history$/);
     await expect(page.getByRole('region', { name: 'History' })).toBeInViewport();
