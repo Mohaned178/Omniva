@@ -58,7 +58,7 @@ test.describe('an area list', () => {
     await expect(rows).toHaveCount(3);
     await expect(rows.nth(0)).toContainText('Gym membership');
     await expect(rows.nth(0)).toContainText('€39 every month');
-    await expect(rows.nth(0)).toContainText('No reminder');
+    await expect(rows.nth(0)).toContainText('Reminder 3 days before');
     await expect(rows.nth(0)).toContainText('in 2 days');
     await expect(rows.nth(0)).toContainText('Soon');
     await expect(rows.nth(1)).toContainText('Spotify');

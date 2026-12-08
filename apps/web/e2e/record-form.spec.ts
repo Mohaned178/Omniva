@@ -24,6 +24,11 @@ async function startNewSubscription(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Add a subscription');
 }
 
+/** The Week, Month, Year and Other… choice, apart from the reminder choice that also has Other…. */
+function cycleChoices(page: Page) {
+  return page.getByRole('radiogroup', { name: 'How often it renews' });
+}
+
 function allSubscriptions(page: Page) {
   return page.getByRole('region', { name: 'All subscriptions' });
 }
@@ -110,7 +115,7 @@ test.describe('the record form', () => {
     await page.getByLabel('Currency').fill('EUR');
     await page.getByLabel('Next renewal').fill(dayFromToday(20));
 
-    await page.getByRole('radio', { name: 'Other…' }).click();
+    await cycleChoices(page).getByRole('radio', { name: 'Other…' }).click();
     await page.getByLabel('Another cycle').selectOption({ label: 'every 3 months' });
     await expectNoAccessibilityViolations(page);
     await page.getByRole('button', { name: 'Save', exact: true }).click();
@@ -121,7 +126,7 @@ test.describe('the record form', () => {
     // Back in the form it is still under Other…, and can be given as any rule.
     await page.getByRole('link', { name: 'Gym membership' }).click();
     await page.getByRole('link', { name: 'Edit' }).click();
-    await expect(page.getByRole('radio', { name: 'Other…' })).toBeChecked();
+    await expect(cycleChoices(page).getByRole('radio', { name: 'Other…' })).toBeChecked();
     await expect(page.getByLabel('Another cycle')).toHaveValue('FREQ=MONTHLY;INTERVAL=3');
     await page.getByLabel('Another cycle').selectOption({ label: 'Custom…' });
     await page.getByLabel('Every', { exact: true }).fill('2');

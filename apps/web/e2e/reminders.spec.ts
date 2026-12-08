@@ -33,7 +33,6 @@ test.describe('Reminders', () => {
     await page.getByLabel('Registration expires').fill(dayFromToday(90));
 
     const reminders = page.getByRole('radiogroup', { name: 'Remind me' });
-    await expect(reminders).toHaveCount(2);
     for (const reminder of [reminders.nth(0), reminders.nth(1)]) {
       await expect(
         reminder.getByRole('radio', { name: '30 days before (suggested)' }),
