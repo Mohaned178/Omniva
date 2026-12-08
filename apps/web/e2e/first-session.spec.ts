@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndVerify } from './support/session';
 import { openAppLink } from './support/app-nav';
-import { expectOnOverview } from './support/overview';
+import { expectOnOverview, shortDayWording } from './support/overview';
 
 const MILLISECONDS_PER_DAY = 86_400_000;
 
@@ -107,7 +107,7 @@ test.describe('first session', () => {
     const areas = page.getByRole('region', { name: 'Your areas' });
     await expect(areas.getByRole('heading', { name: 'Assets & Possessions' })).toBeVisible();
     await expect(areas.getByRole('heading', { name: 'Subscriptions & Services' })).toBeVisible();
-    await expect(areas).toContainText('Next: Family car, Next inspection due');
+    await expect(areas).toContainText(`Next: Family car, ${shortDayWording(dayFromNow(60))}`);
     await expect(areas.getByRole('heading', { name: 'Travel & Experiences' })).toHaveCount(0);
     await expect(areas.getByRole('heading', { name: 'Home Management' })).toHaveCount(0);
     await expectNoAccessibilityViolations(page);

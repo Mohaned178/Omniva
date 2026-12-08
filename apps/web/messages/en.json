@@ -1052,6 +1052,11 @@
     }
   },
   "overview": {
+    "inboxNudge": {
+      "text": "{count, plural, one {thing is waiting in your Inbox. It sets no reminders until you sort it.} other {things are waiting in your Inbox. They set no reminders until you sort them.}}",
+      "sort": "{count, plural, one {Sort it} other {Sort them}}",
+      "sortLabel": "{count, plural, one {Sort it in your Inbox} other {Sort them in your Inbox}}"
+    },
     "heading": "Overview",
     "greeting": {
       "morning": "Good morning.",
@@ -1171,39 +1176,29 @@
       "none": "Add your first record and its area will appear here.",
       "records": "{count, plural, one {1 record} other {# records}}",
       "nothingComing": "Nothing dated coming up.",
-      "next": "Next: {title}, {field}, {date}",
+      "next": "Next: {title}, {date}",
       "earlier": "Move earlier: {area}",
       "later": "Move later: {area}",
       "hide": "Hide {area}",
-      "show": "Show {area}",
+      "show": "Show again: {area}",
       "earlierShort": "Move earlier",
       "laterShort": "Move later",
       "hideShort": "Hide",
-      "showShort": "Show",
+      "showShort": "Show again",
       "hiddenHeading": "Hidden areas",
       "failed": "That didn’t work. Try again in a moment.",
       "startFirstSession": "Start the first session",
-      "heading": "Your areas"
+      "heading": "Your areas",
+      "rearrange": "Rearrange",
+      "done": "Done",
+      "allHidden": "All your areas are hidden. Choose Rearrange to bring one back.",
+      "weeks": "{count, plural, =0 {Nothing dated in the next 12 weeks} one {# dated week in the next 12} other {# dated weeks in the next 12}}"
     },
     "recent": {
       "heading": "What changed",
       "empty": "Nothing has changed yet.",
-      "byOmniva": "by Omniva",
-      "action": {
-        "created": "added",
-        "updated": "changed",
-        "archived": "put away",
-        "unarchived": "brought back",
-        "rolled_forward": "renewal moved on",
-        "expired": "marked expired",
-        "undone": "change undone",
-        "linked": "linked",
-        "unlinked": "link removed",
-        "file_attached": "file attached",
-        "imported": "imported from a spreadsheet",
-        "import_undone": "import undone",
-        "deleted": "deleted"
-      },
+      "undone": "Undone: {change}",
+      "undoError": "That didn’t work. Try again in a moment.",
       "seeAll": "See all changes"
     }
   },
@@ -1923,6 +1918,9 @@
     "monthOnly": "{month} {year}",
     "weekdayAndDay": "{weekday} {day}"
   },
+  "whenWords": {
+    "justNow": "Just now"
+  },
   "monthGrid": {
     "dayName": "{count, plural, =0 {{date}} one {{date}, # entry} other {{date}, # entries}}",
     "entryWords": "{kind}: {label}",
@@ -1936,14 +1934,16 @@
   "historyTimeline": {
     "byYou": "by you",
     "byOmniva": "by Omniva",
+    "byMember": "by another member",
     "byOmnivaAutomatic": "by Omniva, automatic",
     "initial": {
       "you": "Y",
-      "omniva": "O"
+      "omniva": "O",
+      "member": "M"
     },
     "undo": "Undo",
     "undoLabel": "Undo: {change}",
-    "titleWithDetail": "{title}, {detail}"
+    "titleWithDetail": "<title></title>, {detail}"
   },
   "designKit": {
     "eyebrow": "Development only",

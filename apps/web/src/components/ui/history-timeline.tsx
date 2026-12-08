@@ -1,12 +1,16 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { buttonClassName } from './button-styles';
 import { cn } from '@/lib/utils';
 
-/** Who made a change: the user, or Omniva on its own (which is always automatic and undoable). */
-export type HistoryActor = 'you' | 'omniva';
+/**
+ * Who made a change: the user, another member of the workspace, or Omniva on its own (which is
+ * always automatic and undoable).
+ */
+export type HistoryActor = 'you' | 'member' | 'omniva';
 
 export interface HistoryEntry {
   readonly id: string;
@@ -15,6 +19,8 @@ export interface HistoryEntry {
   readonly action: string;
   /** What it was done to, named in bold: "Spotify". */
   readonly subject?: string;
+  /** Where the subject leads, when it is a record that can be opened. */
+  readonly subjectHref?: string;
   /** A second fact about the change: "to 4 January". */
   readonly detail?: string;
   /** When, already worded for where it shows: "09:12", "Yesterday". */
@@ -67,6 +73,7 @@ export function HistoryTimeline({
 function useByWords(actor: HistoryActor, automatic: boolean): string {
   const t = useTranslations('historyTimeline');
   if (actor === 'you') return t('byYou');
+  if (actor === 'member') return t('byMember');
   return automatic ? t('byOmnivaAutomatic') : t('byOmniva');
 }
 
@@ -109,7 +116,13 @@ function Title({
       {entry.subject === undefined ? null : (
         <>
           {' '}
-          <span className={bold ? 'font-bold' : undefined}>{entry.subject}</span>
+          {entry.subjectHref === undefined ? (
+            <span className={bold ? 'font-bold' : undefined}>{entry.subject}</span>
+          ) : (
+            <Link href={entry.subjectHref} className={cn('underline', bold && 'font-bold')}>
+              {entry.subject}
+            </Link>
+          )}
         </>
       )}
     </>
@@ -119,7 +132,7 @@ function Title({
 function PageRow({ entry }: { readonly entry: HistoryEntry }) {
   const t = useTranslations('historyTimeline');
   const by = useByWords(entry.actor, false);
-  const mine = entry.actor === 'you';
+  const mine = entry.actor !== 'omniva';
   const second = [entry.detail, by, entry.time].filter((part) => part !== undefined).join(' · ');
   return (
     <div className="flex items-center gap-3.5 py-2.5">
@@ -155,14 +168,19 @@ function CompactRow({ entry }: { readonly entry: HistoryEntry }) {
         data-actor={entry.actor}
         className={cn(
           'border-outline mt-[7px] size-2.5 shrink-0 rounded-full border-[1.5px]',
-          entry.actor === 'you' ? 'bg-area-assets' : 'bg-primary',
+          entry.actor === 'omniva' ? 'bg-primary' : 'bg-area-assets',
         )}
       />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="text-body">
-          {entry.detail === undefined
-            ? changeOf(entry)
-            : t('titleWithDetail', { title: changeOf(entry), detail: entry.detail })}
+          {entry.detail === undefined ? (
+            <Title entry={entry} bold={false} />
+          ) : (
+            t.rich('titleWithDetail', {
+              title: () => <Title entry={entry} bold={false} />,
+              detail: entry.detail,
+            })
+          )}
         </p>
         <p className="text-secondary text-muted-foreground">
           {entry.time} · {by}

@@ -156,7 +156,7 @@ Every page also meets the "Definition of done" in section 8. Each page lists its
    - Moving works by buttons, never by dragging alone (WCAG 2.5.7).
    - The 12-week strip uses one calendar request for all cards.
 6. **What changed:** the last three changes; "by Omniva" with Undo; "See all changes" to Activity.
-7. **Inbox nudge (L8, story 146)**: one quiet line, "3 things waiting in your Inbox", only when captures have waited a while.
+7. **Inbox nudge (L8, story 146)**: one quiet line, "3 things waiting in your Inbox", only when captures have waited a while (three days). It sits directly under the decision card (Figma "Inbox reminder").
 8. **Search:** a box in the header once T25 lands ("Search your records", Ctrl K; story 127). There is **no "This month" card**: the owner declined it on 7 December 2026 (money is shown on Recurring only).
 
 **Stories:** B27, D44, D46, D52, D55, D57, H3 105, H6 116, I124, I125, I127, K132, K133, F146, I149.
@@ -738,7 +738,7 @@ Status: **Kept** (built now, carried into the redesign), **Gap** (in spec, no sc
 | F71–F74 | Forwarding address, captures from email, verified senders | Settings Email forwarding; Inbox tag | **Gap**, D18 |
 | F75–F76 | Capture suggestions, duplicates and merge | Inbox cards, merge dialog | Ticket T24 (#25) |
 | F77 | Inbox reminders in the digest | Digest | Ticket T27 |
-| F146 | Inbox nudge: one quiet line on the Overview (L8) | Overview, after What changed | Gap, D11 |
+| F146 | Inbox nudge: one quiet line on the Overview (L8) | Overview, under the decision card | Gap, D11 |
 | F147 | Date spotting in Quick add, offered as the date hint (L9) | Quick add, "Add a hint" | Gap, D28 |
 | G78–G79 | Named links, both directions | Record Connected | Kept, D15 |
 | G80 | Connection suggestions on create | Form "Connect it?" | Kept, D16 |

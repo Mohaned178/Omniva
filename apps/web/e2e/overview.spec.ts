@@ -1,31 +1,7 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
-import { openAppLink } from './support/app-nav';
-import { comingUp, expectOnOverview } from './support/overview';
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** A day this many days from today, as a date input takes it. */
-function dayFromToday(days: number): string {
-  return new Date(Date.now() + days * DAY_MS).toISOString().slice(0, 10);
-}
-
-async function addRecord(
-  page: Page,
-  module: string,
-  add: string,
-  name: string,
-  dateLabel: string,
-  date: string,
-): Promise<void> {
-  await openAppLink(page, module);
-  await page.getByRole('link', { name: add }).click();
-  await page.getByLabel('Name').fill(name);
-  await page.getByLabel(dateLabel).fill(date);
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
-}
+import { addRecord, comingUp, dayFromToday, expectOnOverview } from './support/overview';
 
 test.describe('Overview and calendar', () => {
   test('a user lands on what needs them first, then an area card they can hide, and the latest changes', async ({
@@ -66,22 +42,35 @@ test.describe('Overview and calendar', () => {
     ).toBeVisible();
     await expect(page.getByRole('heading', { level: 3, name: 'Productivity' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'What changed' })).toBeVisible();
-    await expect(page.getByText('added').first()).toBeVisible();
+    const changes = page.getByRole('region', { name: 'What changed' });
+    await expect(changes).toContainText('Added File the return');
+    await expect(changes).toContainText('Added Family car');
+    await expect(changes).toContainText('by you');
     await expectNoAccessibilityViolations(page);
 
-    await page.getByRole('button', { name: 'Hide Productivity' }).click();
+    // At rest the cards carry no buttons; Rearrange opens them, and Done closes them again.
+    const areas = page.getByRole('region', { name: 'Your areas' });
+    await expect(areas.getByRole('button', { name: 'Hide Productivity' })).toHaveCount(0);
+    await areas.getByRole('button', { name: 'Rearrange' }).click();
+    await expect(areas.getByRole('button', { name: 'Done' })).toBeVisible();
+    await areas.getByRole('button', { name: 'Hide Productivity' }).click();
     await expect(page.getByRole('heading', { level: 3, name: 'Productivity' })).toBeHidden();
     await expect(page.getByRole('heading', { name: 'Hidden areas' })).toBeVisible();
 
+    // The choice is kept, and the hidden areas are listed only while rearranging.
     await page.reload();
+    await expect(
+      page.getByRole('heading', { level: 3, name: 'Assets & Possessions' }),
+    ).toBeVisible();
+    await expect(page.getByRole('heading', { level: 3, name: 'Productivity' })).toBeHidden();
+    await expect(page.getByRole('heading', { name: 'Hidden areas' })).toBeHidden();
+    await areas.getByRole('button', { name: 'Rearrange' }).click();
     await expect(page.getByRole('heading', { name: 'Hidden areas' })).toBeVisible();
-    await page.getByRole('button', { name: 'Show Productivity' }).click();
+    await areas.getByRole('button', { name: 'Show again: Productivity' }).click();
     await expect(page.getByRole('heading', { level: 3, name: 'Productivity' })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Move later: Productivity' }).click();
-    const cards = page
-      .getByRole('region', { name: 'Your areas' })
-      .getByRole('heading', { level: 3 });
+    await areas.getByRole('button', { name: 'Move later: Productivity' }).click();
+    const cards = areas.getByRole('heading', { level: 3 });
     await expect(cards.first()).toHaveText('Assets & Possessions');
     await expectNoAccessibilityViolations(page);
   });
