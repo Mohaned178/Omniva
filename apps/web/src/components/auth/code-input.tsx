@@ -33,7 +33,7 @@ export function CodeInput({ label, value, error, onChange, ...inputProps }: Code
       <Label htmlFor={id} className="text-label">
         {label}
       </Label>
-      <div className="group relative h-14 w-full max-w-[364px]">
+      <div className="group relative h-14 w-[328px] max-w-full">
         <div aria-hidden="true" className="flex gap-2">
           {Array.from({ length: DIGITS }, (_, index) => (
             <span
@@ -61,7 +61,7 @@ export function CodeInput({ label, value, error, onChange, ...inputProps }: Code
             event.target.value = digitsOnly(event.target.value);
             onChange?.(event);
           }}
-          className="absolute inset-0 size-full rounded-md bg-transparent text-transparent caret-transparent selection:bg-transparent"
+          className="absolute inset-0 size-full rounded-md bg-transparent outline-none focus-visible:outline-none text-transparent caret-transparent selection:bg-transparent"
           {...inputProps}
         />
       </div>

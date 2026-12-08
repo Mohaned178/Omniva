@@ -1,4 +1,5 @@
 import { useTranslations } from 'next-intl';
+import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { LogoMark } from '@/components/app/app-logo';
@@ -53,7 +54,7 @@ export function AuthShell({
         </div>
         {children}
         <Link href="/" className="text-secondary text-muted-foreground rounded-sm hover:underline">
-          <span aria-hidden="true">← </span>
+          <ArrowLeft aria-hidden="true" size={13} strokeWidth={1.5} className="me-1 inline" />
           {t('backHome')}
         </Link>
       </main>
