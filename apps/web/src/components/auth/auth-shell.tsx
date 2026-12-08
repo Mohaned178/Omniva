@@ -41,7 +41,7 @@ export function AuthShell({
       <aside className="bg-paper-raised border-outline relative hidden min-h-[780px] flex-1 flex-col gap-[59px] overflow-hidden rounded-[22px] border-2 p-[46px] xl:flex">
         <Logo />
         <div className="flex max-w-[520px] flex-col gap-6">
-          <p className="text-hero font-display tracking-[-0.06em]">
+          <p className="text-hero font-display">
             {t(`promise.${promise}.title`)}
           </p>
           <p className="text-body max-w-[440px]">{t(`promise.${promise}.body`)}</p>
@@ -110,13 +110,9 @@ export function AuthHeading({
   );
 }
 
-/**
- * The card's title, 36px. Figma sets Bricolage at its large optical size, which is narrower
- * than the cut the app loads, so the tracking is a little tighter here (and on the poster's
- * promise) to make lines measure and break as drawn.
- */
+/** The card's title, 36px. */
 export const AUTH_TITLE_CLASS_NAME =
-  'text-[36px] leading-[1.05] font-extrabold tracking-[-0.046em] sm:text-[36px]';
+  'text-[36px] leading-[1.05] font-extrabold sm:text-[36px]';
 
 export function AuthTitle({ children }: { readonly children: ReactNode }) {
   return <h1 className={AUTH_TITLE_CLASS_NAME}>{children}</h1>;
