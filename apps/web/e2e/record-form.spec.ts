@@ -117,10 +117,13 @@ test.describe('the record form', () => {
 
     // The segments are one choice for the keyboard: arrow keys move it, as in any radio group.
     await cycleChoices(page).getByRole('radio', { name: 'Month' }).focus();
-    await page.keyboard.press('ArrowRight');
+    // The key is held until the choice moves: the group selects on a key that is still down.
+    await page.keyboard.down('ArrowRight');
     await expect(cycleChoices(page).getByRole('radio', { name: 'Year' })).toBeChecked();
-    await page.keyboard.press('ArrowRight');
+    await page.keyboard.up('ArrowRight');
+    await page.keyboard.down('ArrowRight');
     await expect(cycleChoices(page).getByRole('radio', { name: 'Other…' })).toBeChecked();
+    await page.keyboard.up('ArrowRight');
     await page.getByLabel('Another cycle').selectOption({ label: 'every 3 months' });
     await expectNoAccessibilityViolations(page);
     await page.getByRole('button', { name: 'Save', exact: true }).click();
