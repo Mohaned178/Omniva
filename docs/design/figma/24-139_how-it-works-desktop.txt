@@ -1,0 +1,59 @@
+Frame "How it works — desktop" 1440x1112 fill=paper/background layout=VERTICAL gap0 pad0,0,0,0
+  Rectangle "Paper grain" 1440x1112 fill=paper/background noise
+  Instance "Site header" 1440x82 layout=HORIZONTAL gap28 pad18,64,18,64 instance
+    Frame "Frame" 120x30 layout=HORIZONTAL gap10 pad0,0,0,0
+      Ellipse "Ellipse" 30x30 fill=primary/default stroke=ink/outline/2
+      Text "Omniva" 80x25 fill=ink/foreground text="Omniva" Display/Card title Bricolage ExtraBold 22px
+    Frame "Nav" 934x18 layout=HORIZONTAL gap26 pad0,0,0,0
+      Text "Features" 60x18 fill=ink/foreground text="Features" Body/Label Plus Bold 14px
+      Text "How it works" 88x18 fill=ink/foreground text="How it works" Body/Label Plus Bold 14px
+      Text "Pricing" 48x18 fill=ink/foreground text="Pricing" Body/Label Plus Bold 14px
+      Text "FAQ" 30x18 fill=ink/foreground text="FAQ" Body/Label Plus Bold 14px
+      Text "Privacy" 51x18 fill=ink/foreground text="Privacy" Body/Label Plus Bold 14px
+    Text "Sign in" 45x18 fill=primary/text text="Sign in" Body/Label Plus Bold 14px
+    Instance "Button" 129x46 fill=primary/default stroke=ink/outline/2 r=12 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,20,12,20 instance
+      Text "Label" 85x18 fill=primary/foreground text="Get started" Body/Button Plus ExtraBold 15px
+  Frame "Body" 1440x907 layout=VERTICAL gap32 pad56,160,88,160
+    Frame "Page intro" 1120x93 layout=VERTICAL gap14 pad0,0,0,0
+      Text "How it works" 1120x56 fill=ink/foreground text="How it works"  Bricolage ExtraBold 56px
+      Text "From sign-up to knowing what is coming, in your first session." 1120x23 fill=ink/muted text="From sign-up to knowing what is coming, in your first session." Body/Default Plus Regular 15px
+    Frame "Frame" 1120x116 fill=paper/card stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=HORIZONTAL gap22 pad24,24,24,24
+      Frame "Frame" 64x64 fill=area/documents stroke=ink/outline/2 r=18 shadow(3,3,r0) layout=HORIZONTAL gap0 pad0,0,0,0
+        Text "1" 16x46 fill=ink/foreground text="1" Display/Page title Bricolage ExtraBold 44px
+      Frame "Frame" 982x54 layout=VERTICAL gap6 pad0,0,0,0
+        Text "Sign up" 982x25 fill=ink/foreground text="Sign up" Display/Card title Bricolage ExtraBold 22px
+        Text "Create an account with your email address and a password, then verify your email." 982x23 fill=ink/muted text="Create an account with your email address and a password, then verify your email." Body/Default Plus Regular 15px
+    Frame "Frame" 1120x116 fill=paper/card stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=HORIZONTAL gap22 pad24,24,24,24
+      Frame "Frame" 64x64 fill=area/assets stroke=ink/outline/2 r=18 shadow(3,3,r0) layout=HORIZONTAL gap0 pad0,0,0,0
+        Text "2" 26x46 fill=ink/foreground text="2" Display/Page title Bricolage ExtraBold 44px
+      Frame "Frame" 982x54 layout=VERTICAL gap6 pad0,0,0,0
+        Text "Add what matters" 982x25 fill=ink/foreground text="Add what matters" Display/Card title Bricolage ExtraBold 22px
+        Text "Add a handful of real records: a car, a passport, subscriptions, insurance. Give each the one date that matters." 982x23 fill=ink/muted text="Add a handful of real records: a car, a passport, subscriptions, insurance. Give each the one date that matters." Body/Default Plus Regular 15px
+    Frame "Frame" 1120x116 fill=paper/card stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=HORIZONTAL gap22 pad24,24,24,24
+      Frame "Frame" 64x64 fill=area/finance stroke=ink/outline/2 r=18 shadow(3,3,r0) layout=HORIZONTAL gap0 pad0,0,0,0
+        Text "3" 27x46 fill=ink/foreground text="3" Display/Page title Bricolage ExtraBold 44px
+      Frame "Frame" 982x54 layout=VERTICAL gap6 pad0,0,0,0
+        Text "See what is coming" 982x25 fill=ink/foreground text="See what is coming" Display/Card title Bricolage ExtraBold 22px
+        Text "Your upcoming dates appear straight away, with reminders set for you." 982x23 fill=ink/muted text="Your upcoming dates appear straight away, with reminders set for you." Body/Default Plus Regular 15px
+    Frame "Frame" 1120x116 fill=paper/card stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=HORIZONTAL gap22 pad24,24,24,24
+      Frame "Frame" 64x64 fill=area/travel stroke=ink/outline/2 r=18 shadow(3,3,r0) layout=HORIZONTAL gap0 pad0,0,0,0
+        Text "4" 28x46 fill=ink/foreground text="4" Display/Page title Bricolage ExtraBold 44px
+      Frame "Frame" 982x54 layout=VERTICAL gap6 pad0,0,0,0
+        Text "Connect and grow" 982x25 fill=ink/foreground text="Connect and grow" Display/Card title Bricolage ExtraBold 22px
+        Text "Link related records, capture new ones from email or photos, and let Omniva point out what needs attention." 982x23 fill=ink/muted text="Link related records, capture new ones from email or photos, and let Omniva point out what needs attention." Body/Default Plus Regular 15px
+    Frame "Frame" 129x46 layout=HORIZONTAL gap0 pad0,0,0,0
+      Instance "Button" 129x46 fill=primary/default stroke=ink/outline/2 r=12 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,20,12,20 instance
+        Text "Label" 85x18 fill=primary/foreground text="Get started" Body/Button Plus ExtraBold 15px
+  Instance "Site footer" 1440x123 fill=paper/raised stroke=ink/outline/mix layout=HORIZONTAL gap28 pad36,64,36,64 instance
+    Frame "Frame" 859x49 layout=VERTICAL gap6 pad0,0,0,0
+      Frame "Frame" 87x24 layout=HORIZONTAL gap10 pad0,0,0,0
+        Ellipse "Ellipse" 24x24 fill=primary/default stroke=ink/outline/2
+        Text "Omniva" 53x18 fill=ink/foreground text="Omniva" Body/Label Plus Bold 14px
+      Text "A calm, private home for the important parts of your life." 337x19 fill=ink/muted text="A calm, private home for the important parts of your life." Body/Secondary Plus Regular 13px
+    Frame "Frame" 335x19 layout=HORIZONTAL gap22 pad0,0,0,0
+      Text "Features" 54x19 fill=ink/foreground text="Features" Body/Secondary Plus Regular 13px
+      Text "How it works" 78x19 fill=ink/foreground text="How it works" Body/Secondary Plus Regular 13px
+      Text "Pricing" 43x19 fill=ink/foreground text="Pricing" Body/Secondary Plus Regular 13px
+      Text "FAQ" 27x19 fill=ink/foreground text="FAQ" Body/Secondary Plus Regular 13px
+      Text "Privacy" 45x19 fill=ink/foreground text="Privacy" Body/Secondary Plus Regular 13px
+    Text "© Omniva" 62x19 fill=ink/faint text="© Omniva" Body/Secondary Plus Regular 13px

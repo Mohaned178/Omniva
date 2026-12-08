@@ -1,0 +1,13 @@
+Component "Site footer" 1440x123 fill=paper/raised stroke=ink/outline/mix layout=HORIZONTAL gap28 pad36,64,36,64
+  Frame "Frame" 859x49 layout=VERTICAL gap6 pad0,0,0,0
+    Frame "Frame" 87x24 layout=HORIZONTAL gap10 pad0,0,0,0
+      Ellipse "Ellipse" 24x24 fill=primary/default stroke=ink/outline/2
+      Text "Omniva" 53x18 fill=ink/foreground text="Omniva" Body/Label Plus Bold 14px
+    Text "A calm, private home for the important parts of your life." 337x19 fill=ink/muted text="A calm, private home for the important parts of your life." Body/Secondary Plus Regular 13px
+  Frame "Frame" 335x19 layout=HORIZONTAL gap22 pad0,0,0,0
+    Text "Features" 54x19 fill=ink/foreground text="Features" Body/Secondary Plus Regular 13px
+    Text "How it works" 78x19 fill=ink/foreground text="How it works" Body/Secondary Plus Regular 13px
+    Text "Pricing" 43x19 fill=ink/foreground text="Pricing" Body/Secondary Plus Regular 13px
+    Text "FAQ" 27x19 fill=ink/foreground text="FAQ" Body/Secondary Plus Regular 13px
+    Text "Privacy" 45x19 fill=ink/foreground text="Privacy" Body/Secondary Plus Regular 13px
+  Text "© Omniva" 62x19 fill=ink/faint text="© Omniva" Body/Secondary Plus Regular 13px

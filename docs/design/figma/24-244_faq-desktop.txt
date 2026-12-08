@@ -1,0 +1,53 @@
+Frame "FAQ — desktop" 1440x1000 fill=paper/background layout=VERTICAL gap0 pad0,0,0,0
+  Rectangle "Paper grain" 1440x1000 fill=paper/background noise
+  Instance "Site header" 1440x82 layout=HORIZONTAL gap28 pad18,64,18,64 instance
+    Frame "Frame" 120x30 layout=HORIZONTAL gap10 pad0,0,0,0
+      Ellipse "Ellipse" 30x30 fill=primary/default stroke=ink/outline/2
+      Text "Omniva" 80x25 fill=ink/foreground text="Omniva" Display/Card title Bricolage ExtraBold 22px
+    Frame "Nav" 934x18 layout=HORIZONTAL gap26 pad0,0,0,0
+      Text "Features" 60x18 fill=ink/foreground text="Features" Body/Label Plus Bold 14px
+      Text "How it works" 88x18 fill=ink/foreground text="How it works" Body/Label Plus Bold 14px
+      Text "Pricing" 48x18 fill=ink/foreground text="Pricing" Body/Label Plus Bold 14px
+      Text "FAQ" 30x18 fill=ink/foreground text="FAQ" Body/Label Plus Bold 14px
+      Text "Privacy" 51x18 fill=ink/foreground text="Privacy" Body/Label Plus Bold 14px
+    Text "Sign in" 45x18 fill=primary/text text="Sign in" Body/Label Plus Bold 14px
+    Instance "Button" 129x46 fill=primary/default stroke=ink/outline/2 r=12 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,20,12,20 instance
+      Text "Label" 85x18 fill=primary/foreground text="Get started" Body/Button Plus ExtraBold 15px
+  Frame "Body" 1440x795 layout=VERTICAL gap32 pad56,160,88,160
+    Frame "Page intro" 1120x93 layout=VERTICAL gap14 pad0,0,0,0
+      Text "Frequently asked questions" 1120x56 fill=ink/foreground text="Frequently asked questions"  Bricolage ExtraBold 56px
+      Text "Short answers to what people ask first." 1120x23 fill=ink/muted text="Short answers to what people ask first." Body/Default Plus Regular 15px
+    Frame "Question" 1120x106 fill=paper/card stroke=ink/outline/2 r=18 shadow(3,3,r0) layout=VERTICAL gap10 pad22,22,22,22
+      Frame "Frame" 1072x25 layout=HORIZONTAL gap0 pad0,0,0,0
+        Text "What is Omniva?" 1060x25 fill=ink/foreground text="What is Omniva?" Display/Card title Bricolage ExtraBold 22px
+        Text "−" 12x25 fill=primary/text text="−" Display/Card title Bricolage ExtraBold 22px
+      Text "A personal life management platform that keeps your records connected and reminds you before important dates." 1072x23 fill=ink/muted text="A personal life management platform that keeps your records connected and reminds you before important dates." Body/Default Plus Regular 15px
+    Frame "Question" 1120x73 fill=paper/raised stroke=ink/outline/2 r=18 shadow(3,3,r0) layout=VERTICAL gap10 pad22,22,22,22
+      Frame "Frame" 1072x25 layout=HORIZONTAL gap0 pad0,0,0,0
+        Text "Do I need an account?" 1060x25 fill=ink/foreground text="Do I need an account?" Display/Card title Bricolage ExtraBold 22px
+        Text "+" 12x25 fill=primary/text text="+" Display/Card title Bricolage ExtraBold 22px
+    Frame "Question" 1120x73 fill=paper/raised stroke=ink/outline/2 r=18 shadow(3,3,r0) layout=VERTICAL gap10 pad22,22,22,22
+      Frame "Frame" 1072x25 layout=HORIZONTAL gap0 pad0,0,0,0
+        Text "How much does it cost?" 1060x25 fill=ink/foreground text="How much does it cost?" Display/Card title Bricolage ExtraBold 22px
+        Text "+" 12x25 fill=primary/text text="+" Display/Card title Bricolage ExtraBold 22px
+    Frame "Question" 1120x73 fill=paper/raised stroke=ink/outline/2 r=18 shadow(3,3,r0) layout=VERTICAL gap10 pad22,22,22,22
+      Frame "Frame" 1072x25 layout=HORIZONTAL gap0 pad0,0,0,0
+        Text "Who can see my data?" 1060x25 fill=ink/foreground text="Who can see my data?" Display/Card title Bricolage ExtraBold 22px
+        Text "+" 12x25 fill=primary/text text="+" Display/Card title Bricolage ExtraBold 22px
+    Frame "Question" 1120x73 fill=paper/raised stroke=ink/outline/2 r=18 shadow(3,3,r0) layout=VERTICAL gap10 pad22,22,22,22
+      Frame "Frame" 1072x25 layout=HORIZONTAL gap0 pad0,0,0,0
+        Text "Can I take my data with me?" 1060x25 fill=ink/foreground text="Can I take my data with me?" Display/Card title Bricolage ExtraBold 22px
+        Text "+" 12x25 fill=primary/text text="+" Display/Card title Bricolage ExtraBold 22px
+  Instance "Site footer" 1440x123 fill=paper/raised stroke=ink/outline/mix layout=HORIZONTAL gap28 pad36,64,36,64 instance
+    Frame "Frame" 859x49 layout=VERTICAL gap6 pad0,0,0,0
+      Frame "Frame" 87x24 layout=HORIZONTAL gap10 pad0,0,0,0
+        Ellipse "Ellipse" 24x24 fill=primary/default stroke=ink/outline/2
+        Text "Omniva" 53x18 fill=ink/foreground text="Omniva" Body/Label Plus Bold 14px
+      Text "A calm, private home for the important parts of your life." 337x19 fill=ink/muted text="A calm, private home for the important parts of your life." Body/Secondary Plus Regular 13px
+    Frame "Frame" 335x19 layout=HORIZONTAL gap22 pad0,0,0,0
+      Text "Features" 54x19 fill=ink/foreground text="Features" Body/Secondary Plus Regular 13px
+      Text "How it works" 78x19 fill=ink/foreground text="How it works" Body/Secondary Plus Regular 13px
+      Text "Pricing" 43x19 fill=ink/foreground text="Pricing" Body/Secondary Plus Regular 13px
+      Text "FAQ" 27x19 fill=ink/foreground text="FAQ" Body/Secondary Plus Regular 13px
+      Text "Privacy" 45x19 fill=ink/foreground text="Privacy" Body/Secondary Plus Regular 13px
+    Text "© Omniva" 62x19 fill=ink/faint text="© Omniva" Body/Secondary Plus Regular 13px

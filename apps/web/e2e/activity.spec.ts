@@ -1,13 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
+import { openAppLink } from './support/app-nav';
 
 test.describe('Activity Timeline', () => {
   test('a user sees what changed in their workspace and, in a record’s history, what it was and became', async ({
     page,
   }) => {
     await signUpAndEnterApp(page);
-    await page.getByRole('link', { name: 'Assets & Possessions' }).click();
+    await openAppLink(page, 'Assets & Possessions');
     await page.getByRole('link', { name: 'Add a vehicle' }).click();
     await page.getByLabel('Name').fill('Family car');
     await page.getByLabel('Model').fill('Corolla');
@@ -23,7 +24,7 @@ test.describe('Activity Timeline', () => {
     await expect(history).toContainText('Name: Family car → Weekend car');
     await expect(history).toContainText('Model: Corolla → Yaris');
 
-    await page.getByRole('navigation').getByRole('link', { name: 'Activity' }).click();
+    await openAppLink(page, 'Activity');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Activity');
     const entries = page.getByRole('list', { name: 'Activity' }).getByRole('listitem');
     await expect(entries).toHaveText([/Changed Weekend car by you/, /Added Weekend car by you/]);

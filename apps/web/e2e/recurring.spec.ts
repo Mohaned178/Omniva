@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
+import { openAppLink } from './support/app-nav';
 
 const MILLISECONDS_PER_DAY = 86_400_000;
 
@@ -10,7 +11,7 @@ function dayFromNow(days: number): string {
 }
 
 async function chooseMainCurrency(page: Page, currency: string): Promise<void> {
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await openAppLink(page, 'Settings');
   await page.getByLabel('Main currency').selectOption(currency);
   await page.getByRole('button', { name: 'Save settings' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Settings saved' })).toBeVisible();
@@ -29,7 +30,7 @@ test.describe('Recurring', () => {
     await signUpAndEnterApp(page);
     await chooseMainCurrency(page, 'EUR');
 
-    await page.getByRole('link', { name: 'Recurring', exact: true }).click();
+    await openAppLink(page, 'Recurring', { exact: true });
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Recurring');
     await expect(page.getByText('Nothing recurring yet.')).toBeVisible();
 
@@ -55,7 +56,7 @@ test.describe('Recurring', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Netflix');
 
     // A yearly insurance policy, through its own Type form.
-    await page.getByRole('link', { name: 'Subscriptions & Services' }).click();
+    await openAppLink(page, 'Subscriptions & Services');
     await page.getByRole('link', { name: 'Add an insurance policy' }).click();
     await page.getByLabel('Name').fill('Car insurance');
     await page.getByLabel('Cost').fill('240');
@@ -69,7 +70,7 @@ test.describe('Recurring', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Car insurance');
 
     // Both are counted: 12.99 a month and 240 a year come to 32.99 a month and 395.88 a year.
-    await page.getByRole('link', { name: 'Recurring', exact: true }).click();
+    await openAppLink(page, 'Recurring', { exact: true });
     await expect(totals).toContainText('Every month');
     await expect(totals).toContainText('€32.99');
     await expect(totals).toContainText('€395.88');
@@ -103,17 +104,22 @@ test.describe('Recurring', () => {
     await expect(cancel).toContainText('Omniva marks it ended only when you say it has.');
     await expect(page.getByText('Subscription · Ending')).toBeVisible();
 
-    await page.getByRole('link', { name: 'Recurring', exact: true }).click();
+    await openAppLink(page, 'Recurring', { exact: true });
     await expect(timeline.getByRole('listitem').filter({ hasText: 'Netflix' })).toContainText(
       'Ending',
     );
+    await expect(
+      timeline
+        .locator('[data-slot="status-pill"]', { hasText: 'Ending' })
+        .locator('svg[aria-hidden="true"]'),
+    ).toHaveCount(1);
 
     await timeline.getByRole('link', { name: 'Netflix' }).click();
     await cancel.getByRole('button', { name: 'Yes, it has ended' }).click();
     await expect(cancel).toContainText('This has ended.');
 
     // Ended, it leaves All recurring and its total drops.
-    await page.getByRole('link', { name: 'Recurring', exact: true }).click();
+    await openAppLink(page, 'Recurring', { exact: true });
     await expect(timeline.getByRole('link', { name: 'Netflix' })).toHaveCount(0);
     await expect(totals).toContainText('€20.00');
     await expect(totals).toContainText('€240.00');
@@ -123,7 +129,7 @@ test.describe('Recurring', () => {
 
   test('a user can keep a commitment they started cancelling', async ({ page }) => {
     await signUpAndEnterApp(page);
-    await page.getByRole('link', { name: 'Recurring', exact: true }).click();
+    await openAppLink(page, 'Recurring', { exact: true });
     await addFromChecklist(page, ['Spotify']);
     await page
       .getByRole('region', { name: 'Renewals' })

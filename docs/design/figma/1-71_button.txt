@@ -1,0 +1,5 @@
+Component_set "Button" 262x48 r=5 layout=HORIZONTAL gap24 pad24,24,24,24
+  Component "Variant=Primary" 95x46 fill=primary/default stroke=ink/outline/2 r=12 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,20,12,20
+    Text "Label" 51x18 fill=primary/foreground text="Button" Body/Button Plus ExtraBold 15px
+  Component "Variant=Outline" 95x46 fill=paper/card stroke=ink/outline/2 r=12 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,20,12,20
+    Text "Label" 51x18 fill=ink/foreground text="Button" Body/Button Plus ExtraBold 15px

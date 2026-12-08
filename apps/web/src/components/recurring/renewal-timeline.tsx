@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useId } from 'react';
 import { useDayText } from '@/components/costs/use-day-text';
 import { useMoneyFormat } from '@/components/costs/use-money-format';
-import { Badge } from '@/components/ui/badge';
+import { LifecyclePill } from '@/components/ui/lifecycle-pill';
 import { recordPath } from '@/lib/routes';
 import { useCycleWords } from './use-cycle-words';
 
@@ -86,7 +86,9 @@ function RenewalRow({ item }: { readonly item: RecurringItem }) {
         <Link href={recordPath(item.recordId)} className="underline">
           {item.title}
         </Link>
-        {item.lifecycleState === 'ending' ? <Badge>{t('ending')}</Badge> : null}
+        {item.lifecycleState === 'ending' ? (
+          <LifecyclePill state="ending">{t('ending')}</LifecyclePill>
+        ) : null}
         <PriceAndCycle item={item} />
         {item.nextRenewalOn === null ? null : (
           <span className="text-muted-foreground">

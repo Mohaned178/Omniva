@@ -1,0 +1,13 @@
+Frame "Page not found (404) — desktop" 1440x900 fill=paper/background layout=VERTICAL gap20 pad0,0,0,0
+  Rectangle "Paper grain" 1440x900 fill=paper/background noise
+  Frame "Overprint art" 260x180
+    Ellipse "Ellipse" 140x140 fill=#ffb511 opacity=0.85 blend=MULTIPLY
+    Ellipse "Ellipse" 120x120 fill=#ff48b0 opacity=0.85 blend=MULTIPLY
+    Ellipse "Ellipse" 110x110 fill=#00838a opacity=0.85 blend=MULTIPLY
+  Text "We can’t find that page" 452x46 fill=ink/foreground text="We can’t find that page" Display/Page title Bricolage ExtraBold 44px
+  Text "The link may be old, or the page has moved. Your records are safe." 460x23 fill=ink/muted text="The link may be old, or the page has moved. Your records are safe." Body/Default Plus Regular 15px
+  Frame "Frame" 301x46 layout=HORIZONTAL gap12 pad0,0,0,0
+    Instance "Button" 160x46 fill=primary/default stroke=ink/outline/2 r=12 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,20,12,20 instance
+      Text "Label" 116x18 fill=primary/foreground text="Go to Overview" Body/Button Plus ExtraBold 15px
+    Instance "Button" 129x46 fill=paper/card stroke=ink/outline/2 r=12 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,20,12,20 instance
+      Text "Label" 85x18 fill=ink/foreground text="Home page" Body/Button Plus ExtraBold 15px

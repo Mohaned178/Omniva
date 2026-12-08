@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New subscription</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+.nav a:hover{background:#EDE4D2}
+.lift{transition:transform .15s,box-shadow .15s}
+.lift:hover{transform:translateY(-2px);box-shadow:0 3px 0 #2B2620}
+input,select,textarea{font:inherit;color:#2B2620}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #FFB511;outline-offset:2px}
+.disp{font-family:'Bricolage Grotesque','Plus Jakarta Sans',system-ui,sans-serif}
+.lbl{display:block;font-size:14px;font-weight:800;margin-bottom:6px}
+.inp{width:100%;box-sizing:border-box;min-height:48px;padding:0 14px;background:#FFFDF8;border:2px solid #2B2620;border-radius:14px}
+.hint{display:block;font-size:13px;color:#4E463C;margin-top:6px}
+</style>
+</helmet>
+<div style="min-height:1250px;background-color:#F5EFE3;background-image:radial-gradient(rgba(43,38,32,.045) 1px,transparent 1.2px);background-size:6px 6px;color:#2B2620;font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:15px;line-height:1.5;display:flex;flex-wrap:wrap">
+
+  <aside style="flex:0 0 248px;box-sizing:border-box;background:#FBF7EE;border-right:2px solid #2B2620;padding:24px 14px;display:flex;flex-direction:column;gap:22px">
+    <span class="disp" style="display:flex;align-items:center;gap:10px;padding:0 8px;font-size:24px;font-weight:800;letter-spacing:-0.02em">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="14" cy="17" r="11" fill="#00838A" style="mix-blend-mode:multiply"/><circle cx="21" cy="17" r="11" fill="#FFB511" style="mix-blend-mode:multiply"/></svg>Omniva</span>
+    <nav class="nav" aria-label="Main" style="display:flex;flex-direction:column;gap:2px;font-size:14px;font-weight:700;color:#4E463C">
+      <sc-for list="{{mainNav}}" as="n" hint-placeholder-count="3">
+        <a href="#" aria-current="{{n.current}}" style="{{n.style}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"/></svg><span style="flex:1">{{n.label}}</span><span style="{{n.badgeStyle}}">{{n.badge}}</span></a>
+      </sc-for>
+    </nav>
+    <nav class="nav" aria-label="Areas" style="display:flex;flex-direction:column;gap:2px;font-size:14px;font-weight:600;color:#4E463C">
+      <span style="padding:0 10px 6px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6B6155">Your areas</span>
+      <sc-for list="{{areaNav}}" as="a" hint-placeholder-count="7">
+        <a href="#" aria-current="{{a.current}}" style="{{a.style}}"><span style="{{a.dot}}" aria-hidden="true"></span><span style="flex:1">{{a.name}}</span><span style="font-size:12px;color:#6B6155">{{a.count}}</span></a>
+      </sc-for>
+    </nav>
+    <nav class="nav" aria-label="Account" style="margin-top:auto;font-size:14px;font-weight:700;color:#4E463C">
+      <a href="#" style="display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px"><span style="width:30px;height:30px;border-radius:50%;background:#CDE9E8;color:#00585D;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center" aria-hidden="true">M</span>Settings</a>
+    </nav>
+  </aside>
+
+  <main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 40px 64px;display:flex;flex-direction:column;gap:22px">
+    <nav aria-label="Breadcrumb" style="font-size:14px;font-weight:700;color:#4E463C"><a href="#" style="text-decoration:underline;text-underline-offset:3px">Subscriptions</a> <span aria-hidden="true">/</span> New</nav>
+    <div>
+      <h1 class="disp" style="margin:0;font-size:44px;font-weight:800;line-height:1;letter-spacing:-0.03em">Add a <span style="color:#A3135F">subscription</span></h1>
+      <p style="margin:8px 0 0;color:#4E463C">Only the name is required. Everything else can wait.</p>
+    </div>
+
+    <div role="radiogroup" aria-label="What kind of record" style="display:flex;flex-wrap:wrap;gap:10px">
+      <button type="button" role="radio" aria-checked="true" style="display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #2B2620;background:#2B2620;color:#FFFDF8;font-weight:800"><span style="width:10px;height:10px;border-radius:3px;background:#FF48B0;border:1.5px solid #FFFDF8"></span>Subscription</button>
+      <button type="button" role="radio" aria-checked="false" style="min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #2B2620;background:#FFFDF8;font-weight:800">Membership</button>
+      <button type="button" role="radio" aria-checked="false" style="min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #2B2620;background:#FFFDF8;font-weight:800">Insurance policy</button>
+      <button type="button" role="radio" aria-checked="false" style="min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #2B2620;background:#FFFDF8;font-weight:800">Utility contract</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;align-items:start">
+      <form style="grid-column:span 3;display:flex;flex-direction:column;gap:20px">
+        <fieldset style="margin:0;border:2px solid #2B2620;border-radius:24px;background:#FFFDF8;padding:22px 24px;display:flex;flex-direction:column;gap:18px">
+          <legend class="disp" style="padding:0 8px;font-size:20px;font-weight:800">The basics</legend>
+          <div><label class="lbl" for="f-name">Name <span style="color:#A3122A">*</span></label><input id="f-name" class="inp" value="Disney+"></div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
+            <div><label class="lbl" for="f-cost">Cost</label><input id="f-cost" class="inp" value="8.99" inputmode="decimal"></div>
+            <div><label class="lbl" for="f-cur">Currency</label><select id="f-cur" class="inp"><option>EUR €</option><option>GBP £</option><option>USD $</option></select></div>
+            <div><label class="lbl" for="f-cyc">Every</label><select id="f-cyc" class="inp"><option>Month</option><option>Year</option><option>Week</option></select></div>
+          </div>
+          <span class="hint" style="margin-top:-8px">Used to show what is expected. Omniva never marks anything as paid.</span>
+        </fieldset>
+
+        <fieldset style="margin:0;border:2px solid #2B2620;border-radius:24px;background:#FFFDF8;padding:22px 24px;display:flex;flex-direction:column;gap:18px">
+          <legend class="disp" style="padding:0 8px;font-size:20px;font-weight:800">Dates and reminders</legend>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+            <div><label class="lbl" for="f-ren">Next renewal</label><input id="f-ren" class="inp" value="2026-12-14" type="date"></div>
+            <div><label class="lbl" for="f-rem">Remind me</label><select id="f-rem" class="inp"><option>3 days before (suggested)</option><option>1 week before</option><option>On the day</option><option>No reminder</option></select></div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:12px;background:#FFE9B0;border:2px solid #2B2620;border-radius:16px;padding:12px 14px;color:#6B4A00;font-size:14px">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
+            <span><strong>Suggested for subscriptions:</strong> 3 days before, sent in your daily email. You can change it any time.</span>
+          </div>
+          <div><label class="lbl" for="f-trial">Free trial ends <span style="font-weight:600;color:#4E463C">(optional)</span></label><input id="f-trial" class="inp" value="07/12/2025" aria-invalid="true" aria-describedby="f-trial-err" style="border-color:#A3122A;box-shadow:0 0 0 3px #FCD9DC"><span id="f-trial-err" class="hint" style="color:#A3122A;font-weight:700">This is a year ago. Did you mean 07/12/2026?</span></div>
+        </fieldset>
+
+        <fieldset style="margin:0;border:2px solid #2B2620;border-radius:24px;background:#FFFDF8;padding:22px 24px;display:flex;flex-direction:column;gap:18px">
+          <legend class="disp" style="padding:0 8px;font-size:20px;font-weight:800">Extras</legend>
+          <div><label class="lbl" for="f-notes">Notes</label><textarea id="f-notes" class="inp" rows="3" style="padding:12px 14px;min-height:96px">Shared with my sister. Cancel after the series ends?</textarea></div>
+          <div style="border:2px dashed #2B2620;border-radius:16px;padding:18px;display:flex;align-items:center;gap:14px;background:#F5EFE3">
+            <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="8" width="22" height="28" rx="4" fill="#00838A" style="mix-blend-mode:multiply"/><rect x="12" y="4" width="22" height="28" rx="4" fill="#FFB511" style="mix-blend-mode:multiply"/></svg>
+            <span style="flex:1"><strong>Drop a receipt or contract here</strong><br><span style="font-size:13px;color:#4E463C">PDF or image, up to 20 MB. Scanned for safety first.</span></span>
+            <button type="button" style="min-height:44px;padding:0 16px;background:#FFFDF8;border:2px solid #2B2620;border-radius:12px;font-weight:800">Choose file</button>
+          </div>
+        </fieldset>
+
+        <div style="display:flex;flex-wrap:wrap;gap:12px">
+          <button type="button" class="lift" style="min-height:50px;padding:0 26px;background:#00838A;color:#fff;border:2px solid #2B2620;border-radius:14px;font-weight:800;font-size:16px">Save subscription</button>
+          <a href="#" style="display:flex;align-items:center;min-height:50px;padding:0 18px;font-weight:800;text-decoration:underline;text-underline-offset:4px">Cancel</a>
+        </div>
+      </form>
+
+      <aside aria-labelledby="pv" style="grid-column:span 2;display:flex;flex-direction:column;gap:16px">
+        <section style="background:#FFFDF8;border:2px solid #2B2620;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:12px">
+          <p id="pv" style="margin:0;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6B6155">Preview</p>
+          <div style="display:flex;align-items:center;gap:14px;background-color:#FFD3EA;background-image:radial-gradient(rgba(255,255,255,.55) 1.2px,transparent 1.4px);background-size:8px 8px;border:2px solid #2B2620;border-radius:18px;padding:16px;color:#A3135F">
+            <span class="disp" style="width:48px;height:48px;border-radius:14px;background:#FF48B0;color:#fff;border:2px solid #2B2620;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;flex:none">D</span>
+            <span style="flex:1"><strong class="disp" style="font-size:20px;color:#2B2620">Disney+</strong><br><span style="font-size:13px;font-weight:700">€8.99 a month · renews Mon 14 Dec</span></span>
+          </div>
+          <p style="margin:0;font-size:14px;color:#4E463C">It will show in <strong>Subscriptions</strong>, on your <strong>Calendar</strong> on 14 Dec, and in your Overview 3 days before.</p>
+        </section>
+        <section style="background:#2B2620;color:#FFFDF8;border:2px solid #2B2620;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:8px">
+          <strong class="disp" style="font-size:18px">In a hurry?</strong>
+          <p style="margin:0;font-size:14px;opacity:.9">Type "Disney+ €8.99 monthly, renews 14 Dec" into Add. It goes to your Inbox to sort later.</p>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1250}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const INK = {
+      teal: { ink: '#00838A', tint: '#CDE9E8', deep: '#00585D' },
+      sun: { ink: '#FFB511', tint: '#FFE9B0', deep: '#6B4A00' },
+      pink: { ink: '#FF48B0', tint: '#FFD3EA', deep: '#A3135F' },
+      green: { ink: '#00A95C', tint: '#C9EEDA', deep: '#0B6B3A' },
+      orange: { ink: '#FF6C2F', tint: '#FFDCCB', deep: '#9A3B0C' },
+      blue: { ink: '#0078BF', tint: '#CFE3F3', deep: '#005A8F' },
+      purple: { ink: '#765BA7', tint: '#E3DAF2', deep: '#4F3A7A' },
+    };
+    const AREAS = [['documents', 'Documents', 12, 'teal'], ['assets', 'Assets', 4, 'sun'], ['subscriptions', 'Subscriptions', 7, 'pink'], ['finance', 'Finance', 3, 'green'], ['home', 'Home', 2, 'orange'], ['travel', 'Travel', 1, 'blue'], ['social', 'Social', 9, 'purple']];
+    const shell = (activeMain, activeArea) => ({
+      mainNav: [['overview', 'Overview', 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', ''], ['inbox', 'Inbox', 'M4 13h4l2 3h4l2-3h4M5 5h14l1 8v6H4v-6z', '3'], ['calendar', 'Calendar', 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 10h18M8 3v4M16 3v4', '']].map(([k, label, d, badge]) => ({
+        label, d, badge, current: k === activeMain ? 'page' : 'false',
+        style: `display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;${k === activeMain ? 'background:#2B2620;color:#FBF7EE' : ''}`,
+        badgeStyle: badge ? 'background:#FFB511;color:#2B2620;font-size:12px;font-weight:800;padding:1px 8px;border-radius:999px' : 'display:none',
+      })),
+      areaNav: AREAS.map(([k, name, count, ink]) => ({
+        name, count, current: k === activeArea ? 'page' : 'false',
+        style: `display:flex;align-items:center;gap:12px;padding:7px 10px;border-radius:12px;${k === activeArea ? `background:${INK[ink].tint};color:${INK[ink].deep};font-weight:800;border:2px solid #2B2620` : ''}`,
+        dot: `width:12px;height:12px;border-radius:4px;background:${INK[ink].ink};border:1.5px solid #2B2620`,
+      })),
+    });
+    return { ...shell(null, 'subscriptions') };
+  }
+}
+</script>
+</body>
+</html>

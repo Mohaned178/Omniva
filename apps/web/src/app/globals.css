@@ -1,46 +1,265 @@
 @import 'tailwindcss';
 
-/* shadcn/ui theme tokens (neutral). Contrast pairs meet WCAG 2.2 AA. */
+/*
+ * The riso theme (ADR 0022, docs/design/visual-direction.md). Bright inks are fills only; text
+ * uses an ink's deep shade. Every text pair meets WCAG 2.2 AA. Components use these variables,
+ * never raw hex values, so a later dark theme replaces this block alone.
+ */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.45 0 0);
-  --border: oklch(0.922 0 0);
-  --success: oklch(0.45 0.13 150);
-  --success-foreground: oklch(1 0 0);
-  --warning: oklch(0.5 0.12 70);
-  --warning-foreground: oklch(1 0 0);
-  --destructive: oklch(0.5 0.2 27);
-  --destructive-foreground: oklch(1 0 0);
-  --radius: 0.625rem;
+  /* Paper and ink */
+  --background: #f5efe3;
+  --foreground: #2b2620;
+  --paper-raised: #fbf7ee;
+  --card: #fffdf8;
+  --card-foreground: #2b2620;
+  --muted: #ede4d2;
+  --muted-foreground: #4e463c;
+  --faint-foreground: #6b6155;
+  --border: #cdbfa6;
+  --outline: #2b2620;
+
+  /* Riso teal: the one colour that means "you can press this" */
+  --primary: #00838a;
+  --primary-foreground: #ffffff;
+  --primary-text: #006a70;
+  --primary-deep: #00585d;
+  --primary-tint: #cde9e8;
+
+  /* Status: a tint fill with deep text, always alongside words and an icon */
+  --success: #0b6b3a;
+  --success-tint: #c9eeda;
+  --warning: #6b4a00;
+  --warning-tint: #ffe9b0;
+  --destructive: #a3122a;
+  --destructive-tint: #fcd9dc;
+  --destructive-ink: #f15060;
+
+  /* Area inks: ink for icon fills, tint for cards, deep for text */
+  --area-documents: #00838a;
+  --area-documents-tint: #cde9e8;
+  --area-documents-deep: #00585d;
+  --area-assets: #ffb511;
+  --area-assets-tint: #ffe9b0;
+  --area-assets-deep: #6b4a00;
+  --area-subscriptions: #ff48b0;
+  --area-subscriptions-tint: #ffd3ea;
+  --area-subscriptions-deep: #a3135f;
+  --area-finance: #00a95c;
+  --area-finance-tint: #c9eeda;
+  --area-finance-deep: #0b6b3a;
+  --area-home: #ff6c2f;
+  --area-home-tint: #ffdccb;
+  --area-home-deep: #9a3b0c;
+  --area-productivity: #914e72;
+  --area-productivity-tint: #f0dbe6;
+  --area-productivity-deep: #6e3554;
+  --area-travel: #0078bf;
+  --area-travel-tint: #cfe3f3;
+  --area-travel-deep: #005a8f;
+  --area-social: #765ba7;
+  --area-social-tint: #e3daf2;
+  --area-social-deep: #4f3a7a;
+
+  /* Soft dividers, calendar and row surfaces (plan section 3, group 0) */
+  --divider-soft: #e4d9c4;
+  --weekend: #f1e8d6;
+  --weekend-faint: #f7f0e2;
+  --selected-day: #eaf5f4;
+  --row-hover: #f8f2e6;
+
+  /* Paper grain: a faint fractal noise, kept light enough that text contrast is unchanged */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.17 0 0 0 0 0.15 0 0 0 0 0.125 0 0 0 0.9 -0.35'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.13'/%3E%3C/svg%3E");
+
+  --radius: 0.875rem;
 }
 
 @theme inline {
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  /* Only 400, 700 and 800 are loaded (layout.tsx), so the in-between weights use the nearest real one and no browser synthesises one. */
+  --font-weight-medium: 400;
+  --font-weight-semibold: 700;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-paper-raised: var(--paper-raised);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-faint-foreground: var(--faint-foreground);
   --color-border: var(--border);
+  --color-outline: var(--outline);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-text: var(--primary-text);
+  --color-primary-deep: var(--primary-deep);
+  --color-primary-tint: var(--primary-tint);
   --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
+  --color-success-tint: var(--success-tint);
   --color-warning: var(--warning);
-  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-tint: var(--warning-tint);
   --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-tint: var(--destructive-tint);
+  --color-destructive-ink: var(--destructive-ink);
+  /* The sunflower pair, for the notice strip and the Inbox count (the other areas use style=). */
+  --color-area-assets: var(--area-assets);
+  --color-area-assets-tint: var(--area-assets-tint);
+  --color-divider-soft: var(--divider-soft);
+  --color-weekend: var(--weekend);
+  --color-weekend-faint: var(--weekend-faint);
+  --color-selected-day: var(--selected-day);
+  --color-row-hover: var(--row-hover);
+
   --radius-md: calc(var(--radius) - 2px);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 6px);
+  --radius-2xl: calc(var(--radius) + 10px);
+
+  /* Solid ink offsets, down and to the right as in Figma: 5px on cards, 3px on rows and buttons.
+     Hovering moves the element 2px up and left and grows the shadow by 2px, so the shadow's far
+     edge stays put (the lift utility). The offset is a print effect with its light source at the
+     top left, so it does not flip in right-to-left layouts. */
+  --shadow-card: 5px 5px 0 var(--outline);
+  --shadow-row: 3px 3px 0 var(--outline);
+  --shadow-lift: 5px 5px 0 var(--outline);
+
+  /* Type scale (Figma Display/* and Body/*). Use as text-page-title, text-body, and so on. */
+  --text-hero: 64px;
+  --text-hero--line-height: 1;
+  --text-hero--letter-spacing: -0.03em;
+  --text-hero--font-weight: 800;
+  --text-page-title: 44px;
+  --text-page-title--line-height: 1.05;
+  --text-page-title--letter-spacing: -0.03em;
+  --text-page-title--font-weight: 800;
+  --text-card-title: 22px;
+  --text-card-title--line-height: 1.15;
+  --text-card-title--letter-spacing: -0.02em;
+  --text-card-title--font-weight: 800;
+  --text-body: 15px;
+  --text-body--line-height: 1.5;
+  --text-body--font-weight: 400;
+  --text-secondary: 13px;
+  --text-secondary--line-height: 1.45;
+  --text-secondary--font-weight: 400;
+  --text-label: 14px;
+  --text-label--line-height: 1.3;
+  --text-label--font-weight: 700;
+  --text-button: 15px;
+  --text-button--line-height: 1.2;
+  --text-button--font-weight: 800;
+  --text-eyebrow: 11px;
+  --text-eyebrow--line-height: 1.2;
+  --text-eyebrow--letter-spacing: 0.1em;
+  --text-eyebrow--font-weight: 800;
 }
 
 @layer base {
+  /* Keep a focused field clear of the phone's bottom bar (WCAG 2.4.11): the bar is 90px tall. */
+  @media (width < 48rem) {
+    html {
+      scroll-padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+    }
+  }
   * {
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-background text-foreground font-sans antialiased;
+    background-image: var(--paper-grain);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+    letter-spacing: -0.02em;
+  }
+  h1 {
+    font-size: 44px;
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  [tabindex] {
+    &:focus-visible {
+      /* Ink, not the mockups' sunflower: sunflower on cream falls short of 3:1. */
+      outline: 3px solid var(--outline);
+      outline-offset: 2px;
+    }
+  }
+}
+
+@utility halftone {
+  background-image: radial-gradient(rgb(255 255 255 / 0.15) 1.3px, transparent 1.5px);
+  background-size: 9px 9px;
+}
+
+/* The same dots at half strength and 7px apart, for tinted cards. Never behind small text. */
+@utility halftone-tint {
+  background-image: radial-gradient(rgb(255 255 255 / 0.5) 1.2px, transparent 1.4px);
+  background-size: 7px 7px;
+}
+
+@utility lift {
+  transition:
+    transform 150ms,
+    box-shadow 150ms;
+  &:hover:not(:disabled) {
+    transform: translate(-2px, -2px);
+    box-shadow: var(--shadow-lift);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    &:hover:not(:disabled) {
+      transform: none;
+    }
+  }
+}
+
+/*
+ * Entrances for dialogs, sheets, menus and toasts. Only opening is animated, so a closing layer is
+ * removed at once. Components also add motion-reduce:animate-none, so "reduce motion" shows them
+ * without movement.
+ */
+@theme {
+  --animate-riso-fade: riso-fade 150ms ease-out;
+  --animate-riso-pop: riso-pop 150ms ease-out;
+  --animate-riso-sheet-up: riso-sheet-up 250ms ease-out;
+  --animate-riso-sheet-end: riso-sheet-end 250ms ease-out;
+  --animate-riso-sheet-end-rtl: riso-sheet-end-rtl 250ms ease-out;
+
+  @keyframes riso-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes riso-pop {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes riso-sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes riso-sheet-end {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes riso-sheet-end-rtl {
+    from {
+      transform: translateX(-100%);
+    }
   }
 }

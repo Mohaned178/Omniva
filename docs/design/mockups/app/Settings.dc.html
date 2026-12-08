@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+.nav a:hover{background:#EDE4D2}
+.lift{transition:transform .15s,box-shadow .15s}
+.lift:hover{transform:translateY(-2px);box-shadow:0 3px 0 #2B2620}
+input,select{font:inherit;color:#2B2620}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #FFB511;outline-offset:2px}
+.disp{font-family:'Bricolage Grotesque','Plus Jakarta Sans',system-ui,sans-serif}
+.inp{min-height:46px;padding:0 12px;background:#FFFDF8;border:2px solid #2B2620;border-radius:12px;font-weight:700}
+.set{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:16px 0;border-bottom:1px dashed #CDBFA6}
+</style>
+</helmet>
+<div style="min-height:1150px;background-color:#F5EFE3;background-image:radial-gradient(rgba(43,38,32,.045) 1px,transparent 1.2px);background-size:6px 6px;color:#2B2620;font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:15px;line-height:1.5;display:flex;flex-wrap:wrap">
+
+  <aside style="flex:0 0 248px;box-sizing:border-box;background:#FBF7EE;border-right:2px solid #2B2620;padding:24px 14px;display:flex;flex-direction:column;gap:22px">
+    <span class="disp" style="display:flex;align-items:center;gap:10px;padding:0 8px;font-size:24px;font-weight:800;letter-spacing:-0.02em">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="14" cy="17" r="11" fill="#00838A" style="mix-blend-mode:multiply"/><circle cx="21" cy="17" r="11" fill="#FFB511" style="mix-blend-mode:multiply"/></svg>Omniva</span>
+    <nav class="nav" aria-label="Main" style="display:flex;flex-direction:column;gap:2px;font-size:14px;font-weight:700;color:#4E463C">
+      <sc-for list="{{mainNav}}" as="n" hint-placeholder-count="3">
+        <a href="#" aria-current="{{n.current}}" style="{{n.style}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"/></svg><span style="flex:1">{{n.label}}</span><span style="{{n.badgeStyle}}">{{n.badge}}</span></a>
+      </sc-for>
+    </nav>
+    <nav class="nav" aria-label="Areas" style="display:flex;flex-direction:column;gap:2px;font-size:14px;font-weight:600;color:#4E463C">
+      <span style="padding:0 10px 6px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6B6155">Your areas</span>
+      <sc-for list="{{areaNav}}" as="a" hint-placeholder-count="7">
+        <a href="#" style="{{a.style}}"><span style="{{a.dot}}" aria-hidden="true"></span><span style="flex:1">{{a.name}}</span><span style="font-size:12px;color:#6B6155">{{a.count}}</span></a>
+      </sc-for>
+    </nav>
+    <nav class="nav" aria-label="Account" style="margin-top:auto;font-size:14px;font-weight:700">
+      <a href="#" aria-current="page" style="display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;background:#2B2620;color:#FBF7EE"><span style="width:30px;height:30px;border-radius:50%;background:#CDE9E8;color:#00585D;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center" aria-hidden="true">M</span>Settings</a>
+    </nav>
+  </aside>
+
+  <main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:32px 40px 64px;display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start">
+    <div style="flex:1 1 100%">
+      <h1 class="disp" style="margin:0;font-size:44px;font-weight:800;line-height:1;letter-spacing:-0.03em">Settings</h1>
+      <p style="margin:8px 0 0;color:#4E463C">How and when Omniva gets in touch, and your account.</p>
+    </div>
+
+    <nav aria-label="Settings sections" style="flex:0 0 200px;display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:14px">
+      <a href="#n" style="padding:10px 14px;border-radius:12px;background:#CDE9E8;color:#00585D;border:2px solid #2B2620">Notifications</a>
+      <a href="#e" style="padding:10px 14px;border-radius:12px">Email delivery</a>
+      <a href="#t" style="padding:10px 14px;border-radius:12px">Time zone</a>
+      <a href="#a" style="padding:10px 14px;border-radius:12px">Account</a>
+      <a href="#d" style="padding:10px 14px;border-radius:12px">Your data</a>
+    </nav>
+
+    <div style="flex:1 1 520px;min-width:0;display:flex;flex-direction:column;gap:20px">
+      <section id="n" aria-labelledby="nh" style="background:#FFFDF8;border:2px solid #2B2620;border-radius:24px;padding:22px 26px 8px">
+        <div style="display:flex;align-items:center;gap:14px">
+          <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="24" r="16" fill="#FFB511" style="mix-blend-mode:multiply"/><path d="M26 10a14 14 0 1 0 12 22A16 16 0 0 1 26 10z" fill="#00838A" style="mix-blend-mode:multiply"/></svg>
+          <div><h2 id="nh" class="disp" style="margin:0;font-size:24px;font-weight:800">Notifications</h2><p style="margin:0;font-size:14px;color:#4E463C">Calm by default: urgent things arrive on time, everything else waits for your digest.</p></div>
+        </div>
+        <div class="set"><span style="flex:1 1 260px"><strong>Daily reminder email</strong><br><span style="font-size:13px;color:#4E463C">Reminders due today, in one email.</span></span><select class="inp" aria-label="Daily email time"><option>08:00</option><option>07:00</option><option>09:00</option></select></div>
+        <div class="set"><span style="flex:1 1 260px"><strong>Weekly digest</strong><br><span style="font-size:13px;color:#4E463C">What is coming up, decisions to make and Inbox items to sort.</span></span><select class="inp" aria-label="Digest day"><option>Monday</option><option>Sunday</option></select><select class="inp" aria-label="Digest time"><option>07:00</option><option>08:00</option></select></div>
+        <div class="set"><span style="flex:1 1 260px"><strong>Quiet hours</strong><br><span style="font-size:13px;color:#4E463C">Nothing is sent in this window. Reminders wait until it ends.</span></span><select class="inp" aria-label="Quiet hours start"><option>22:00</option></select><span style="font-weight:700">to</span><select class="inp" aria-label="Quiet hours end"><option>07:00</option></select></div>
+        <div class="set" style="border-bottom:0"><span style="flex:1 1 260px"><strong>Suggestions in the digest</strong><br><span style="font-size:13px;color:#4E463C">At most two, like "add the insurance to your car". Never more.</span></span>
+          <button type="button" role="switch" aria-checked="{{sugOn}}" aria-label="Suggestions in the digest" onClick="{{toggle}}" style="{{switchStyle}}"><span style="{{knobStyle}}"></span></button></div>
+      </section>
+
+      <section id="e" aria-labelledby="eh" style="background:#C9EEDA;color:#0B6B3A;border:2px solid #2B2620;border-radius:24px;padding:20px 26px;display:flex;flex-wrap:wrap;align-items:center;gap:14px">
+        <span style="width:44px;height:44px;border-radius:50%;background:#00A95C;border:2px solid #2B2620;display:flex;align-items:center;justify-content:center;flex:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></span>
+        <span style="flex:1 1 300px"><strong id="eh" class="disp" style="font-size:20px;color:#2B2620">Emails are arriving</strong><br><span style="font-size:14px;font-weight:600">Sent to mohaned@example.com. Last delivered today at 08:00.</span></span>
+        <button type="button" class="lift" style="min-height:44px;padding:0 16px;background:#FFFDF8;border:2px solid #2B2620;border-radius:12px;font-weight:800;color:#2B2620">Send a test email</button>
+      </section>
+
+      <section id="t" aria-labelledby="th" style="background:#FFFDF8;border:2px solid #2B2620;border-radius:24px;padding:20px 26px;display:flex;flex-wrap:wrap;align-items:center;gap:14px">
+        <span style="flex:1 1 300px"><strong id="th" class="disp" style="font-size:20px">Time zone</strong><br><span style="font-size:14px;color:#4E463C">Reminders and "today" follow this. Your browser says Europe/Lisbon too.</span></span>
+        <select class="inp" aria-label="Time zone"><option>Europe/Lisbon (GMT+0)</option><option>Europe/London</option></select>
+      </section>
+
+      <section id="a" aria-labelledby="ah" style="background:#FFFDF8;border:2px solid #2B2620;border-radius:24px;padding:20px 26px 8px">
+        <h2 id="ah" class="disp" style="margin:0 0 4px;font-size:20px;font-weight:800">Account</h2>
+        <div class="set"><span style="flex:1 1 260px"><strong>Email</strong><br><span style="font-size:13px;color:#4E463C">mohaned@example.com · verified</span></span><button type="button" style="background:transparent;border:0;font-weight:800;color:#00585D;text-decoration:underline;text-underline-offset:3px;padding:8px">Change</button></div>
+        <div class="set"><span style="flex:1 1 260px"><strong>Password</strong><br><span style="font-size:13px;color:#4E463C">Last changed in March</span></span><button type="button" style="background:transparent;border:0;font-weight:800;color:#00585D;text-decoration:underline;text-underline-offset:3px;padding:8px">Change</button></div>
+        <div class="set" style="border-bottom:0"><span style="flex:1 1 260px"><strong>Sign out</strong><br><span style="font-size:13px;color:#4E463C">On this device</span></span><button type="button" class="lift" style="min-height:44px;padding:0 16px;background:#FFFDF8;border:2px solid #2B2620;border-radius:12px;font-weight:800">Sign out</button></div>
+      </section>
+
+      <section id="d" aria-labelledby="dh" style="background:#FFFDF8;border:2px dashed #A3122A;border-radius:24px;padding:20px 26px;display:flex;flex-wrap:wrap;align-items:center;gap:14px">
+        <span style="flex:1 1 300px"><strong id="dh" class="disp" style="font-size:20px">Your data</strong><br><span style="font-size:14px;color:#4E463C">Download everything, or delete your account and all of its records for good.</span></span>
+        <button type="button" class="lift" style="min-height:44px;padding:0 16px;background:#FFFDF8;border:2px solid #2B2620;border-radius:12px;font-weight:800">Download my data</button>
+        <button type="button" style="min-height:44px;padding:0 16px;background:#FCD9DC;color:#A3122A;border:2px solid #A3122A;border-radius:12px;font-weight:800">Delete account</button>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1150}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { sug: true }; }
+  renderVals() {
+    const INK = {
+      teal: { ink: '#00838A' }, sun: { ink: '#FFB511' }, pink: { ink: '#FF48B0' }, green: { ink: '#00A95C' },
+      orange: { ink: '#FF6C2F' }, blue: { ink: '#0078BF' }, purple: { ink: '#765BA7' },
+    };
+    const AREAS = [['Documents', 12, 'teal'], ['Assets', 4, 'sun'], ['Subscriptions', 7, 'pink'], ['Finance', 3, 'green'], ['Home', 2, 'orange'], ['Travel', 1, 'blue'], ['Social', 9, 'purple']];
+    const mainNav = [['Overview', 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', ''], ['Inbox', 'M4 13h4l2 3h4l2-3h4M5 5h14l1 8v6H4v-6z', '3'], ['Calendar', 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 10h18M8 3v4M16 3v4', '']].map(([label, d, badge]) => ({
+      label, d, badge, current: 'false',
+      style: 'display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px',
+      badgeStyle: badge ? 'background:#FFB511;color:#2B2620;font-size:12px;font-weight:800;padding:1px 8px;border-radius:999px' : 'display:none',
+    }));
+    const areaNav = AREAS.map(([name, count, ink]) => ({
+      name, count, style: 'display:flex;align-items:center;gap:12px;padding:7px 10px;border-radius:12px',
+      dot: `width:12px;height:12px;border-radius:4px;background:${INK[ink].ink};border:1.5px solid #2B2620`,
+    }));
+    const on = this.state.sug;
+    return {
+      mainNav, areaNav,
+      sugOn: on ? 'true' : 'false',
+      toggle: () => this.setState({ sug: !on }),
+      switchStyle: `position:relative;width:64px;height:36px;border-radius:999px;border:2px solid #2B2620;padding:0;background:${on ? '#00838A' : '#EDE4D2'}`,
+      knobStyle: `position:absolute;top:3px;${on ? 'left:31px' : 'left:3px'};width:26px;height:26px;border-radius:50%;background:#FFFDF8;border:2px solid #2B2620;box-sizing:border-box;transition:left .15s`,
+    };
+  }
+}
+</script>
+</body>
+</html>

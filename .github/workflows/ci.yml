@@ -41,13 +41,16 @@ jobs:
               backend=false
             fi
           fi
-          seam3='{"name":"Seam 3, browser journeys","kind":"seam3"}'
-          matrix="$seam3"
+          matrix=""
+          for shard in 1 2; do
+            matrix="$matrix{\"name\":\"Seam 3, shard $shard of 2\",\"kind\":\"seam3\",\"shard\":\"$shard/2\"},"
+          done
           if [ "$backend" = "true" ]; then
-            for shard in 1 2 3 4; do
-              matrix="$matrix,{\"name\":\"Seam 1, shard $shard of 4\",\"kind\":\"seam1\",\"shard\":\"$shard/4\"}"
+            for shard in 1 2 3 4 5; do
+              matrix="$matrix{\"name\":\"Seam 1, shard $shard of 5\",\"kind\":\"seam1\",\"shard\":\"$shard/5\"},"
             done
           fi
+          matrix="${matrix%,}"
           echo "backend=$backend"
           echo "matrix={\"include\":[$matrix]}" >> "$GITHUB_OUTPUT"
 
@@ -81,13 +84,14 @@ jobs:
       - name: Seam 2, domain rules
         run: pnpm test:seam2
 
-  # Seam 1 runs as four shards and Seam 3 as one leg, each on its own runner with its own
+  # Seam 1 runs as five shards and Seam 3 as two, each on its own runner with its own
   # services, so the shards never share a database.
   tests:
     name: ${{ matrix.name }}
     needs: changes
     runs-on: ubuntu-latest
-    # Seam 1 took 21 minutes in one piece; a shard takes about a quarter of that.
+    # Seam 1 took 22 minutes in one piece and Seam 3 8 minutes plus the web build; a shard
+    # takes a fraction of that.
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -125,21 +129,9 @@ jobs:
 
     steps:
       # A service container cannot be given MinIO's `server` command, so it is started here.
+      # MinIO and ClamAV start while the dependencies install; the step after waits for both.
       - name: Start MinIO, the stand-in for R2
-        run: |
-          docker run -d --name minio -p 59000:9000 -e MINIO_ROOT_USER=omniva -e MINIO_ROOT_PASSWORD=omniva-dev-secret pgsty/minio:RELEASE.2026-08-04T00-00-00Z server /data
-          for attempt in $(seq 1 60); do
-            curl -fsS http://localhost:59000/minio/health/live && exit 0
-            sleep 2
-          done
-          echo "MinIO did not start" && exit 1
-      - name: Wait for ClamAV to load its signatures
-        run: |
-          for attempt in $(seq 1 120); do
-            [ "$(printf 'PING\n' | nc -w 2 localhost 53310)" = "PONG" ] && exit 0
-            sleep 5
-          done
-          echo "ClamAV did not become ready" && exit 1
+        run: docker run -d --name minio -p 59000:9000 -e MINIO_ROOT_USER=omniva -e MINIO_ROOT_PASSWORD=omniva-dev-secret pgsty/minio:RELEASE.2026-08-04T00-00-00Z server /data
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
@@ -148,6 +140,21 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:packages
+      - name: Install the browser for Seam 3
+        if: matrix.kind == 'seam3'
+        run: pnpm --filter @omniva/web exec playwright install --with-deps chromium
+      - name: Wait for MinIO, and for ClamAV to load its signatures
+        run: |
+          for attempt in $(seq 1 60); do
+            curl -fsS http://localhost:59000/minio/health/live && break
+            [ "$attempt" = 60 ] && echo "MinIO did not start" && exit 1
+            sleep 2
+          done
+          for attempt in $(seq 1 120); do
+            [ "$(printf 'PING\n' | nc -w 2 localhost 53310)" = "PONG" ] && exit 0
+            sleep 5
+          done
+          echo "ClamAV did not become ready" && exit 1
 
       - name: Seam 1, API and worker on real infrastructure
         if: matrix.kind == 'seam1'
@@ -156,9 +163,7 @@ jobs:
       # worker against the services above.
       - name: Seam 3, browser journeys with accessibility checks
         if: matrix.kind == 'seam3'
-        run: |
-          pnpm --filter @omniva/web exec playwright install --with-deps chromium
-          pnpm --filter @omniva/web test:seam3
+        run: pnpm --filter @omniva/web exec playwright test --shard=${{ matrix.shard }}
 
   # Branch protection on main requires this check by name. It passes only when every job that
   # was needed passed; Seam 1 shards left out of the matrix simply do not exist.

@@ -1,0 +1,12 @@
+Component "Record row" 640x60 fill=paper/card stroke=ink/outline/2 r=14 shadow(3,3,r0) layout=HORIZONTAL gap14 pad12,16,12,16
+  Frame "Area tile" 40x40 fill=area/documents-tint stroke=ink/outline/2 r=10 layout=HORIZONTAL gap0 pad0,0,0,0
+    Text "Initial" 12x21 fill=area/documents-deep text="P"  Bricolage ExtraBold 18px
+  Frame "Text" 397x40 layout=VERTICAL gap2 pad0,0,0,0
+    Text "Title" 66x19 fill=ink/foreground text="Passport"  Plus Bold 15px
+    Text "Meta" 197x19 fill=ink/muted text="Documents · expires 14 Jan 2027" Body/Secondary Plus Regular 13px
+  Text "When" 53x19 fill=ink/muted text="in 9 days" Body/Secondary Plus Regular 13px
+  Instance "Status" 72x27 fill=status/warning-tint stroke=ink/outline/1.5 r=999 layout=HORIZONTAL gap5 pad4,11,4,9 instance
+    Frame "icon/clock" 13x13
+      Vector "Vector" 10x10 stroke=#6b4a00/1.3000000715255737
+      Vector "Vector" 2x4 stroke=#6b4a00/1.3000000715255737
+    Text "Label" 31x16 fill=status/warning text="Soon"  Plus Bold 12px

@@ -1,0 +1,35 @@
+Frame "Second step (two-factor) — desktop" 1440x900 fill=paper/background layout=HORIZONTAL gap32 pad32,32,32,32
+  Rectangle "Paper grain" 1440x900 fill=paper/background noise
+  Frame "Promise panel" 784x836 fill=paper/raised stroke=ink/outline/2 r=22
+    Ellipse "Overprint" 300x300 fill=#ffb511 opacity=0.85 blend=MULTIPLY
+    Ellipse "Overprint" 240x240 fill=#ff48b0 opacity=0.85 blend=MULTIPLY
+    Ellipse "Overprint" 200x200 fill=#0078bf opacity=0.85 blend=MULTIPLY
+    Ellipse "Overprint" 230x230 fill=#00a95c opacity=0.85 blend=MULTIPLY
+    Frame "Logo" 122x32 layout=HORIZONTAL gap10 pad0,0,0,0
+      Ellipse "Mark" 32x32 fill=primary/default stroke=ink/outline/2
+      Text "Omniva" 80x25 fill=ink/foreground text="Omniva" Display/Card title Bricolage ExtraBold 22px
+    Text "Your whole life, kept in one calm place." 520x192 fill=ink/foreground text="Your whole life, kept in one calm place." Display/Hero Bricolage ExtraBold 64px
+    Text "Documents, renewals, trips and people, with reminders before anything slips." 440x46 fill=ink/foreground text="Documents, renewals, trips and people, with reminders before anything slips." Body/Default Plus Regular 15px
+  Frame "Form column" 560x836 layout=VERTICAL gap20 pad0,0,0,0
+    Frame "Card" 440x463 fill=paper/card stroke=ink/outline/2 r=22 shadow(0,4,r0) layout=VERTICAL gap18 pad36,36,36,36
+      Text "One more step" 364x13 fill=primary/text text="One more step" Body/Eyebrow Plus ExtraBold 11px
+      Text "Confirm it’s you" 364x38 fill=ink/foreground text="Confirm it’s you"  Bricolage ExtraBold 36px
+      Text "Enter the 6-digit code from your authenticator app." 364x23 fill=ink/muted text="Enter the 6-digit code from your authenticator app." Body/Default Plus Regular 15px
+      Text "Code from your app" 364x18 fill=ink/foreground text="Code from your app" Body/Label Plus Bold 14px
+      Frame "Code" 364x56 layout=HORIZONTAL gap8 pad0,0,0,0
+        Frame "Frame" 48x56 fill=paper/card stroke=ink/outline/2 r=12 layout=HORIZONTAL gap0 pad0,0,0,0
+          Text "4" 14x25 fill=ink/foreground text="4" Display/Card title Bricolage ExtraBold 22px
+        Frame "Frame" 48x56 fill=paper/card stroke=ink/outline/2 r=12 layout=HORIZONTAL gap0 pad0,0,0,0
+          Text "8" 15x25 fill=ink/foreground text="8" Display/Card title Bricolage ExtraBold 22px
+        Frame "Frame" 48x56 fill=paper/card stroke=ink/outline/2 r=12 layout=HORIZONTAL gap0 pad0,0,0,0
+          Text "2" 14x25 fill=ink/foreground text="2" Display/Card title Bricolage ExtraBold 22px
+        Frame "Frame" 48x56 fill=paper/card stroke=primary/default/3 r=12 layout=HORIZONTAL gap0 pad0,0,0,0
+        Frame "Frame" 48x56 fill=paper/card stroke=ink/outline/2 r=12 layout=HORIZONTAL gap0 pad0,0,0,0
+        Frame "Frame" 48x56 fill=paper/card stroke=ink/outline/2 r=12 layout=HORIZONTAL gap0 pad0,0,0,0
+      Instance "Button" 364x46 fill=primary/default stroke=ink/outline/2 r=12 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,20,12,20 instance
+        Text "Label" 68x18 fill=primary/foreground text="Continue" Body/Button Plus ExtraBold 15px
+      Text "Use a recovery code instead" 192x18 fill=primary/text text="Use a recovery code instead" Body/Label Plus Bold 14px
+      Frame "Frame" 364x49 layout=VERTICAL gap4 pad8,0,0,0
+        Text "Lost your app and your recovery codes?" 364x19 fill=ink/muted text="Lost your app and your recovery codes?" Body/Secondary Plus Regular 13px
+        Text "Reset two-factor sign-in by email" 230x18 fill=primary/text text="Reset two-factor sign-in by email" Body/Label Plus Bold 14px
+    Text "← Back to the home page" 154x19 fill=ink/muted text="← Back to the home page" Body/Secondary Plus Regular 13px

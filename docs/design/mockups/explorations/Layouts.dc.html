@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Six layout shapes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.f{height:300px;box-sizing:border-box;border-radius:16px;background:#FFF7F2;border:1px solid #F3E4DA;overflow:hidden;display:flex;font-size:11px;font-weight:700;color:#5C4338}
+.b{background:#FFFFFF;border:1px solid #F3E4DA;border-radius:10px;box-sizing:border-box;padding:8px;display:flex;flex-direction:column;gap:5px}
+.c{background:#E8553E;color:#fff;border-radius:8px}
+.l{height:6px;border-radius:3px;background:#F1DDD1}
+.hot{background:#FDE2DC;border-color:#F6C4B8;color:#9B2C1A}
+.dot{width:16px;height:16px;border-radius:5px;flex:none}
+</style>
+</helmet>
+<div style="width:1400px;height:1000px;box-sizing:border-box;padding:40px;background:#FFFFFF;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#2B1A14;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 28px">
+
+  <figure style="margin:0;display:flex;flex-direction:column;gap:10px">
+    <div class="f" style="flex-direction:column;align-items:center;padding:18px;gap:10px">
+      <div style="width:70%;font-size:15px;font-weight:800;color:#2B1A14">Today</div>
+      <div class="b hot" style="width:70%">Overdue: gym, keep or cancel?</div>
+      <div class="b" style="width:70%">Wed · Netflix renews</div>
+      <div class="b" style="width:70%">Sat · Car insurance renews</div>
+      <div style="width:70%;color:#7A5A4C">Later this month</div>
+      <div class="b" style="width:70%">20 Dec · Flight to Lisbon</div>
+    </div>
+    <figcaption><strong style="font-size:18px;font-weight:800">1. One simple feed</strong><br><span style="font-size:14px;color:#5C4338">One column, like a to-do list, ordered by date. Nothing else on the screen.</span></figcaption>
+  </figure>
+
+  <figure style="margin:0;display:flex;flex-direction:column;gap:10px">
+    <div class="f" style="flex-direction:column;padding:14px;gap:10px">
+      <div style="display:flex;gap:6px">
+        <div class="b" style="flex:1;align-items:center">Mon</div><div class="b" style="flex:1;align-items:center;background:#E8553E;color:#fff;border-color:#E8553E">Sun 29</div><div class="b" style="flex:1;align-items:center">Tue</div><div class="b hot" style="flex:1;align-items:center">Wed</div><div class="b" style="flex:1;align-items:center">Thu</div><div class="b" style="flex:1;align-items:center">Fri</div><div class="b hot" style="flex:1;align-items:center">Sat</div>
+      </div>
+      <div style="display:flex;gap:10px;flex:1">
+        <div class="b" style="flex:2">This week<div class="l"></div><div class="l" style="width:70%"></div><div class="l" style="width:85%"></div></div>
+        <div class="b" style="flex:1">Areas<div class="l"></div><div class="l"></div><div class="l"></div></div>
+      </div>
+    </div>
+    <figcaption><strong style="font-size:18px;font-weight:800">2. Week first</strong><br><span style="font-size:14px;color:#5C4338">Your week across the top, like a planner. Tap a day to see what's on it.</span></figcaption>
+  </figure>
+
+  <figure style="margin:0;display:flex;flex-direction:column;gap:10px">
+    <div class="f" style="flex-direction:column;padding:14px;gap:10px">
+      <div style="font-size:15px;font-weight:800;color:#2B1A14">Your life</div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1">
+        <div class="b" style="align-items:center;justify-content:center"><span class="dot" style="background:#E8553E;width:30px;height:30px;border-radius:10px"></span>Documents<span style="color:#9B2C1A">1 due</span></div>
+        <div class="b" style="align-items:center;justify-content:center"><span class="dot" style="background:#F2A900;width:30px;height:30px;border-radius:10px"></span>Assets<span style="color:#9B2C1A">1 due</span></div>
+        <div class="b" style="align-items:center;justify-content:center"><span class="dot" style="background:#C2417F;width:30px;height:30px;border-radius:10px"></span>Subscriptions</div>
+        <div class="b" style="align-items:center;justify-content:center"><span class="dot" style="background:#2E8B6E;width:30px;height:30px;border-radius:10px"></span>Finance</div>
+        <div class="b" style="align-items:center;justify-content:center"><span class="dot" style="background:#8C5A3C;width:30px;height:30px;border-radius:10px"></span>Home</div>
+        <div class="b" style="align-items:center;justify-content:center"><span class="dot" style="background:#3C7CC4;width:30px;height:30px;border-radius:10px"></span>Travel</div>
+      </div>
+    </div>
+    <figcaption><strong style="font-size:18px;font-weight:800">3. App-style tiles</strong><br><span style="font-size:14px;color:#5C4338">Big tiles for each part of your life, like a phone home screen. A badge shows what's due.</span></figcaption>
+  </figure>
+
+  <figure style="margin:0;display:flex;flex-direction:column;gap:10px">
+    <div class="f" style="padding:14px;gap:10px">
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;flex:1">
+        <div class="b hot" style="grid-column:span 2">Needs you now<div class="l" style="background:#F6C4B8"></div><div class="l" style="background:#F6C4B8;width:60%"></div></div>
+        <div class="b">Coming up<div class="l"></div><div class="l"></div></div>
+        <div class="b">Money this month<div class="l"></div></div>
+        <div class="b">Areas<div class="l"></div><div class="l"></div></div>
+        <div class="b">Recent<div class="l"></div><div class="l"></div></div>
+      </div>
+    </div>
+    <figcaption><strong style="font-size:18px;font-weight:800">4. Bento boxes</strong><br><span style="font-size:14px;color:#5C4338">Mixed-size boxes in a grid. The most important box is the biggest.</span></figcaption>
+  </figure>
+
+  <figure style="margin:0;display:flex;flex-direction:column;gap:10px">
+    <div class="f" style="padding:0">
+      <div style="flex:0 0 38%;border-right:1px solid #F3E4DA;padding:12px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box">
+        <div class="b hot" style="flex-direction:row;align-items:center;gap:6px"><span class="dot" style="background:#C2417F"></span>Gym</div>
+        <div class="b" style="flex-direction:row;align-items:center;gap:6px;border-color:#E8553E;border-width:2px"><span class="dot" style="background:#F2A900"></span>Car insurance</div>
+        <div class="b" style="flex-direction:row;align-items:center;gap:6px"><span class="dot" style="background:#C2417F"></span>Netflix</div>
+        <div class="b" style="flex-direction:row;align-items:center;gap:6px"><span class="dot" style="background:#E8553E"></span>Passport</div>
+      </div>
+      <div style="flex:1;padding:14px;display:flex;flex-direction:column;gap:8px">
+        <div style="font-size:15px;font-weight:800;color:#2B1A14">Car insurance</div>
+        <div class="l"></div><div class="l" style="width:80%"></div><div class="l" style="width:60%"></div>
+        <div style="display:flex;gap:6px;margin-top:auto"><span class="c" style="padding:6px 10px">Renew</span><span class="b" style="padding:6px 10px">Remind me later</span></div>
+      </div>
+    </div>
+    <figcaption><strong style="font-size:18px;font-weight:800">5. List and details</strong><br><span style="font-size:14px;color:#5C4338">Like email: the list on the left, and the item you picked opens on the right.</span></figcaption>
+  </figure>
+
+  <figure style="margin:0;display:flex;flex-direction:column;gap:10px">
+    <div class="f" style="flex-direction:column;padding:0">
+      <div style="flex:1;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px">
+        <div style="font-size:15px;font-weight:800;color:#2B1A14">3 things this week</div>
+        <div style="display:flex;gap:10px;width:100%;flex:1">
+          <div class="b hot" style="flex:1;justify-content:center;align-items:center;text-align:center;font-size:12px">Gym<br>keep or cancel?<span class="c" style="padding:4px 8px">Decide</span></div>
+          <div class="b" style="flex:1;justify-content:center;align-items:center;text-align:center;font-size:12px">Netflix<br>renews Wed</div>
+          <div class="b" style="flex:1;justify-content:center;align-items:center;text-align:center;font-size:12px">Car insurance<br>renews Sat</div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-around;align-items:center;background:#FFFFFF;border-top:1px solid #F3E4DA;padding:10px 0">
+        <span style="color:#B23A26">Home</span><span>Calendar</span><span class="c" style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:18px">+</span><span>Areas</span><span>Search</span>
+      </div>
+    </div>
+    <figcaption><strong style="font-size:18px;font-weight:800">6. Focus cards and bottom bar</strong><br><span style="font-size:14px;color:#5C4338">A few big cards, one at a time, with a menu bar at the bottom like a phone app.</span></figcaption>
+  </figure>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1400,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

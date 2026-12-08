@@ -1,0 +1,29 @@
+Component_set "Status pill" 532x40 r=5 layout=HORIZONTAL gap12 pad20,20,20,20
+  Component "Kind=Soon" 72x27 fill=status/warning-tint stroke=ink/outline/1.5 r=999 layout=HORIZONTAL gap5 pad4,11,4,9
+    Frame "icon/clock" 13x13
+      Vector "Vector" 10x10 stroke=#6b4a00/1.3000000715255737
+      Vector "Vector" 2x4 stroke=#6b4a00/1.3000000715255737
+    Text "Label" 31x16 fill=status/warning text="Soon"  Plus Bold 12px
+  Component "Kind=Passed" 72x27 fill=status/destructive-tint stroke=ink/outline/1.5 r=999 layout=HORIZONTAL gap5 pad4,11,4,9
+    Frame "icon/alert" 13x13
+      Vector "Vector" 11x10 stroke=#a3122a/1.3000000715255737
+      Vector "Vector" 0x4 stroke=#a3122a/1.3000000715255737
+    Text "Label" 31x16 fill=status/destructive text="Soon"  Plus Bold 12px
+  Component "Kind=Overdue" 72x27 fill=status/destructive-tint stroke=ink/outline/1.5 r=999 layout=HORIZONTAL gap5 pad4,11,4,9
+    Frame "icon/alert" 13x13
+      Vector "Vector" 11x10 stroke=#a3122a/1.3000000715255737
+      Vector "Vector" 0x4 stroke=#a3122a/1.3000000715255737
+    Text "Label" 31x16 fill=status/destructive text="Soon"  Plus Bold 12px
+  Component "Kind=Done" 72x27 fill=status/success-tint stroke=ink/outline/1.5 r=999 layout=HORIZONTAL gap5 pad4,11,4,9
+    Frame "icon/tick" 13x13
+      Vector "Vector" 9x6 stroke=#0b6b3a/1.3000000715255737
+    Text "Label" 31x16 fill=status/success text="Soon"  Plus Bold 12px
+  Component "Kind=Later" 72x27 fill=paper/muted stroke=ink/outline/1.5 r=999 layout=HORIZONTAL gap5 pad4,11,4,9
+    Frame "icon/cal" 13x13
+      Vector "Vector" 10x9 stroke=#4e463c/1.3000000715255737
+      Vector "Vector" 10x4 stroke=#4e463c/1.3000000715255737
+    Text "Label" 31x16 fill=ink/muted text="Soon"  Plus Bold 12px
+  Component "Kind=Ending" 72x27 fill=primary/tint stroke=ink/outline/1.5 r=999 layout=HORIZONTAL gap5 pad4,11,4,9
+    Frame "icon/end" 13x13
+      Vector "Vector" 8x0 stroke=#00585d/1.3000000715255737
+    Text "Label" 31x16 fill=primary/deep text="Soon"  Plus Bold 12px

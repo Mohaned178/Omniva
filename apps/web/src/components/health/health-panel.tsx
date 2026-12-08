@@ -1,7 +1,8 @@
 'use client';
 
 import { useFormatter, useTranslations } from 'next-intl';
-import { Badge, type BadgeVariant } from '@/components/ui/badge';
+import { CircleHelp, Check, Hourglass, TriangleAlert } from 'lucide-react';
+import { StatusPill, type PillTone } from '@/components/ui/status-pill';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { type HealthReport, useHealthReport } from './use-health-report';
 
@@ -11,11 +12,11 @@ type OverallMessage = HealthReport['status'] | 'unreachable' | 'checking';
 
 const COMPONENT_ORDER: readonly ComponentName[] = ['web', 'api', 'database', 'redis', 'worker'];
 
-const BADGE_FOR_STATUS: Readonly<Record<DisplayedStatus, BadgeVariant>> = {
-  up: 'success',
-  down: 'destructive',
-  unknown: 'warning',
-  checking: 'outline',
+const PILL_FOR_STATUS: Readonly<Record<DisplayedStatus, { tone: PillTone; icon: typeof Check }>> = {
+  up: { tone: 'success', icon: Check },
+  down: { tone: 'destructive', icon: TriangleAlert },
+  unknown: { tone: 'warning', icon: CircleHelp },
+  checking: { tone: 'quiet', icon: Hourglass },
 };
 
 export function HealthPanel() {
@@ -48,7 +49,7 @@ export function HealthPanel() {
             return (
               <li key={name} className="flex items-center justify-between gap-4 px-4 py-3">
                 <span>{t(`components.${name}`)}</span>
-                <Badge variant={BADGE_FOR_STATUS[status]}>{t(`status.${status}`)}</Badge>
+                <StatusPill {...PILL_FOR_STATUS[status]}>{t(`status.${status}`)}</StatusPill>
               </li>
             );
           })}

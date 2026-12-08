@@ -1,0 +1,10 @@
+Component_set "Text field" 792x48 r=5 layout=HORIZONTAL gap24 pad24,24,24,24
+  Component "State=Default" 360x73 layout=VERTICAL gap6 pad0,0,0,0
+    Text "Label" 38x18 fill=ink/foreground text="Label" Body/Label Plus Bold 14px
+    Frame "Input" 360x49 fill=paper/card stroke=ink/outline/2 r=12 layout=HORIZONTAL gap0 pad11,14,11,14
+      Text "Value" 152x23 fill=ink/faint text="name@example.com" Body/Default Plus Regular 15px
+  Component "State=Error" 360x98 layout=VERTICAL gap6 pad0,0,0,0
+    Text "Label" 38x18 fill=ink/foreground text="Label" Body/Label Plus Bold 14px
+    Frame "Input" 360x49 fill=status/destructive-tint stroke=status/destructive/2 r=12 layout=HORIZONTAL gap0 pad11,14,11,14
+      Text "Value" 152x23 fill=ink/faint text="name@example.com" Body/Default Plus Regular 15px
+    Text "Message" 89x19 fill=status/destructive text="Error message" Body/Secondary Plus Regular 13px

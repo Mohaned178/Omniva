@@ -1,7 +1,9 @@
 'use client';
 
+import { MailWarning } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
+import { NoticeStrip } from '@/components/ui/notice-strip';
 import { SETTINGS_PATH } from '@/lib/routes';
 import { useEmailDelivery } from './settings-queries';
 
@@ -15,14 +17,16 @@ export function DeliveryProblemNotice() {
   if (data?.problem == null) return null;
 
   return (
-    <div
+    <NoticeStrip
       role="alert"
-      className="border-destructive text-destructive flex flex-wrap items-center gap-3 rounded-md border p-3 text-sm"
+      icon={MailWarning}
+      action={
+        <Link href={SETTINGS_PATH} className="underline underline-offset-4">
+          {t('link')}
+        </Link>
+      }
     >
-      <p className="flex-1">{t(data.problem.kind, { address: data.address })}</p>
-      <Link href={SETTINGS_PATH} className="font-medium underline underline-offset-4">
-        {t('link')}
-      </Link>
-    </div>
+      {t(data.problem.kind, { address: data.address })}
+    </NoticeStrip>
   );
 }

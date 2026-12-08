@@ -53,4 +53,4 @@ them, or the API settings in `.env.example`, by copying values into a `.env` fil
 | `pnpm check:generated`  | Fails if the committed OpenAPI document or client is out of date    |
 | `pnpm check:migrations` | Fails if an existing migration was edited (forward-only)            |
 
-CI runs all of these on every pull request. Seam 1 runs as four parallel shards, and a pull request that only changes `apps/web/`, `docs/`, `graphify-out/`, `handbook/` or Markdown files skips it.
+CI runs all of these on every pull request. Seam 1 runs as five parallel shards and Seam 3 as two, and a pull request that only changes `apps/web/`, `docs/`, `graphify-out/`, `handbook/` or Markdown files skips Seam 1.

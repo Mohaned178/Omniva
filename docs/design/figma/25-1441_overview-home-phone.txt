@@ -1,0 +1,85 @@
+Frame "Overview (Home) — phone" 390x844 fill=paper/background layout=VERTICAL gap0 pad0,0,0,0
+  Rectangle "Paper grain" 390x844 fill=paper/background noise
+  Frame "Top bar" 390x54 layout=HORIZONTAL gap10 pad18,20,10,20
+    Ellipse "Ellipse" 26x26 fill=primary/default stroke=ink/outline/2
+    Text "Omniva" 282x25 fill=ink/foreground text="Omniva" Display/Card title Bricolage ExtraBold 22px
+    Frame "Frame" 22x22
+      Vector "Vector" 13x13 stroke=#2b2620/1.8333333730697632
+      Vector "Vector" 4x4 stroke=#2b2620/1.8333333730697632
+  Frame "Content" 390x700 layout=VERTICAL gap16 pad8,16,16,16
+    Text "Sunday 6 December" 358x13 fill=primary/text text="Sunday 6 December" Body/Eyebrow Plus ExtraBold 11px
+    Text "Good morning. One decision, two renewals." 358x62 text="Good morning. One decision, two renewals."  Bricolage ExtraBold 30px
+    Frame "Decision card" 358x230 fill=primary/default stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=VERTICAL gap10 pad20,20,20,20
+      Text "Needs your decision" 314x13 fill=primary/foreground text="Needs your decision" Body/Eyebrow Plus ExtraBold 11px
+      Text "Netflix renews in 3 days. Keep it?" 314x50 fill=primary/foreground text="Netflix renews in 3 days. Keep it?" Display/Card title Bricolage ExtraBold 22px
+      Text "€15.99 a month, expected on 9 Dec." 314x19 fill=primary/foreground text="€15.99 a month, expected on 9 Dec." Body/Secondary Plus Regular 13px
+      Frame "Frame" 314x46 layout=HORIZONTAL gap8 pad0,0,0,0
+        Instance "Button" 153x46 fill=paper/card stroke=ink/outline/2 r=12 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,20,12,20 instance
+          Text "Label" 52x18 fill=ink/foreground text="Keep it" Body/Button Plus ExtraBold 15px
+        Instance "Button" 153x46 fill=paper/card stroke=ink/outline/2 r=12 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,20,12,20 instance
+          Text "Label" 65x18 fill=ink/foreground text="Cancel it" Body/Button Plus ExtraBold 15px
+      Text "Ask me on…" 81x18 fill=primary/foreground text="Ask me on…" Body/Label Plus Bold 14px
+    Frame "Card title" 358x25 layout=HORIZONTAL gap10 pad0,0,0,0
+      Frame "Icon/clock" 22x22
+        Vector "Vector" 17x17 stroke=#2b2620/1.8333333730697632
+        Vector "Vector" 3x6 stroke=#2b2620/1.8333333730697632
+      Text "Coming up" 326x25 fill=ink/foreground text="Coming up" Display/Card title Bricolage ExtraBold 22px
+    Instance "Record row" 358x60 fill=paper/card stroke=ink/outline/2 r=14 shadow(3,3,r0) layout=HORIZONTAL gap14 pad12,16,12,16 instance
+      Frame "Area tile" 40x40 fill=area/documents-tint stroke=ink/outline/2 r=10 layout=HORIZONTAL gap0 pad0,0,0,0
+        Text "Initial" 12x21 fill=area/documents-deep text="P"  Bricolage ExtraBold 18px
+      Frame "Text" 168x40 layout=VERTICAL gap2 pad0,0,0,0
+        Text "Title" 66x19 fill=ink/foreground text="Passport"  Plus Bold 15px
+        Text "Meta" 169x19 fill=ink/muted text="Documents · expires 14 Dec" Body/Secondary Plus Regular 13px
+      Text "When" 0x19 fill=ink/muted text="" Body/Secondary Plus Regular 13px
+      Instance "Status" 72x27 fill=status/warning-tint stroke=ink/outline/1.5 r=999 layout=HORIZONTAL gap5 pad4,11,4,9 instance
+        Frame "icon/clock" 13x13
+          Vector "Vector" 10x10 stroke=#6b4a00/1.3000000715255737
+          Vector "Vector" 2x4 stroke=#6b4a00/1.3000000715255737
+        Text "Label" 31x16 fill=status/warning text="Soon"  Plus Bold 12px
+    Instance "Record row" 358x60 fill=paper/card stroke=ink/outline/2 r=14 shadow(3,3,r0) layout=HORIZONTAL gap14 pad12,16,12,16 instance
+      Frame "Area tile" 40x40 fill=area/finance-tint stroke=ink/outline/2 r=10 layout=HORIZONTAL gap0 pad0,0,0,0
+        Text "Initial" 13x21 fill=area/finance-deep text="C"  Bricolage ExtraBold 18px
+      Frame "Text" 168x40 layout=VERTICAL gap2 pad0,0,0,0
+        Text "Title" 100x19 fill=ink/foreground text="Car insurance"  Plus Bold 15px
+        Text "Meta" 145x19 fill=ink/muted text="Finance · renews 18 Dec" Body/Secondary Plus Regular 13px
+      Text "When" 0x19 fill=ink/muted text="" Body/Secondary Plus Regular 13px
+      Instance "Status" 72x27 fill=status/warning-tint stroke=ink/outline/1.5 r=999 layout=HORIZONTAL gap5 pad4,11,4,9 instance
+        Frame "icon/clock" 13x13
+          Vector "Vector" 10x10 stroke=#6b4a00/1.3000000715255737
+          Vector "Vector" 2x4 stroke=#6b4a00/1.3000000715255737
+        Text "Label" 31x16 fill=status/warning text="Soon"  Plus Bold 12px
+    Instance "Record row" 358x60 fill=paper/card stroke=ink/outline/2 r=14 shadow(3,3,r0) layout=HORIZONTAL gap14 pad12,16,12,16 instance
+      Frame "Area tile" 40x40 fill=area/home-tint stroke=ink/outline/2 r=10 layout=HORIZONTAL gap0 pad0,0,0,0
+        Text "Initial" 13x21 fill=area/home-deep text="B"  Bricolage ExtraBold 18px
+      Frame "Text" 147x40 layout=VERTICAL gap2 pad0,0,0,0
+        Text "Title" 99x19 fill=ink/foreground text="Boiler service"  Plus Bold 15px
+        Text "Meta" 143x19 fill=ink/muted text="Home · task · due 2 Dec" Body/Secondary Plus Regular 13px
+      Text "When" 0x19 fill=ink/muted text="" Body/Secondary Plus Regular 13px
+      Instance "Status" 93x27 fill=status/destructive-tint stroke=ink/outline/1.5 r=999 layout=HORIZONTAL gap5 pad4,11,4,9 instance
+        Frame "icon/alert" 13x13
+          Vector "Vector" 11x10 stroke=#a3122a/1.3000000715255737
+          Vector "Vector" 0x4 stroke=#a3122a/1.3000000715255737
+        Text "Label" 52x16 fill=status/destructive text="Overdue"  Plus Bold 12px
+  Instance "Phone bottom bar" 390x90 fill=paper/raised stroke=ink/outline/mix layout=HORIZONTAL gap0 pad8,8,20,8 instance
+    Frame "Slot/overview" 75x49 fill=primary/tint r=12 layout=VERTICAL gap3 pad4,0,4,0
+      Frame "Frame" 22x22
+        Vector "Vector" 17x16 stroke=#2b2620/1.8333333730697632
+      Text "Overview" 50x16 fill=ink/foreground text="Overview"  Plus Regular 11px
+    Frame "Slot/calendar" 75x49 layout=VERTICAL gap3 pad4,0,4,0
+      Frame "Frame" 22x22
+        Vector "Vector" 17x15 stroke=#2b2620/1.8333333730697632
+        Vector "Vector" 17x6 stroke=#2b2620/1.8333333730697632
+      Text "Calendar" 48x16 fill=ink/foreground text="Calendar"  Plus Regular 11px
+    Frame "Slot/add" 75x60 layout=VERTICAL gap3 pad4,0,4,0
+      Frame "Frame" 52x52 fill=primary/default stroke=ink/outline/2 r=999 shadow(5,5,r0) layout=HORIZONTAL gap0 pad0,0,0,0
+        Frame "Frame" 26x26
+          Vector "Vector" 15x15 stroke=#ffffff/2.816666603088379
+    Frame "Slot/inbox" 75x49 layout=VERTICAL gap3 pad4,0,4,0
+      Frame "Frame" 22x22
+        Vector "Vector" 15x3 stroke=#2b2620/1.8333333730697632
+        Vector "Vector" 15x13 stroke=#2b2620/1.8333333730697632
+      Text "Inbox" 29x16 fill=ink/foreground text="Inbox"  Plus Regular 11px
+    Frame "Slot/more" 75x49 layout=VERTICAL gap3 pad4,0,4,0
+      Frame "Frame" 22x22
+        Vector "Vector" 15x9 stroke=#2b2620/1.8333333730697632
+      Text "More" 27x16 fill=ink/foreground text="More"  Plus Regular 11px

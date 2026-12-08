@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndVerify } from './support/session';
+import { openAppLink } from './support/app-nav';
 
 const MILLISECONDS_PER_DAY = 86_400_000;
 
@@ -180,7 +181,7 @@ test.describe('first session', () => {
       await page.getByRole('link', { name: 'Go to my Overview' }).click();
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Overview');
       await expectNoAccessibilityViolations(page);
-      await page.getByRole('link', { name: 'Recurring', exact: true }).click();
+      await openAppLink(page, 'Recurring', { exact: true });
       await page
         .getByRole('link', { name: connected ?? '' })
         .first()
