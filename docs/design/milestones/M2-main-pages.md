@@ -11,6 +11,26 @@ The pages people use every day, rebuilt from the M1 pieces: Overview, sign in, C
 | 1 | D10, D12, D13, D14, D15, D16 | each needs only M1 |
 | 2 | D11, D17 | D11 needs D10; D17 needs D16 |
 
+As run (started 8 Dec): D10 and D11 were built early during M1 (owner's fast-track) and merged first. Then D12, D13 and D14 in parallel; D15 and D16 after D14, because D14's New… menu changes how every spec adds a record; D17 last, since it edits both D15's record page and D16's form.
+
+## Status
+
+| Item | State |
+|---|---|
+| D10, D11 Overview | Merged and ticked; the owner saw it in M1, and looks again at Review C (the 14-day strip changed since) |
+| D12 Sign in | Built; Figma review fixes in progress |
+| D13 Calendar | Building |
+| D14 Area list | Building |
+| D15 Record page, D16 Record form | Waiting for D14 |
+| D17 Tags and custom fields | Waiting for D15 and D16 |
+
+## Owner decisions (8 Dec)
+
+- **The bar is a 100% match with Figma.** Where `frontend-plan.md` and a Figma frame disagree on look or copy, Figma wins; the plan still decides behaviour Figma does not show, and nothing a page did is lost.
+- **D12:** Figma's "Send it again" on Check your email is built, with a new rate-limited `POST /v1/auth/email-verification/resend` (same answer for every address). The poster is cream as in Figma; no privacy line Figma does not show.
+- **D13:** the Type filter ("Kind of record") stays, as a third dropdown after Figma's two. Reminder and expected amount are added to calendar entries (additive) so the day panel and phone list can show them as Figma does.
+- **D16:** the cycle control is Figma's Week | Month | Year plus an "Other…" choice for every 3 or 6 months and a custom rule. Figma's "Notes" box is left out (records have no notes field; a note can be a custom field).
+
 ## Items
 
 ### D10 Overview, top half
