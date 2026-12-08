@@ -26,7 +26,8 @@ const EYEBROW_CLASS = 'text-eyebrow font-extrabold uppercase';
 /** White buttons on the teal card; on a phone the third answer is a plain link below the two. */
 const ANSWER_CLASS = 'max-md:flex-1';
 const PHONE_LINK_CLASS =
-  'max-md:min-h-11 max-md:basis-full max-md:justify-start max-md:border-0 max-md:bg-transparent max-md:p-0 max-md:text-[length:var(--text-label)] max-md:font-bold max-md:text-primary-foreground max-md:underline max-md:shadow-none max-md:hover:translate-0 max-md:hover:bg-transparent max-md:hover:shadow-none';
+  "max-md:relative max-md:h-[18px] max-md:leading-[18px] max-md:after:absolute max-md:after:-inset-y-3.5 max-md:after:inset-x-0 max-md:after:content-[''] " +
+  'max-md:basis-full max-md:justify-start max-md:border-0 max-md:bg-transparent max-md:p-0 max-md:text-[length:var(--text-label)] max-md:font-bold max-md:text-primary-foreground max-md:underline max-md:shadow-none max-md:hover:translate-0 max-md:hover:bg-transparent max-md:hover:shadow-none';
 
 /**
  * The one decision that needs the user (frontend plan, Q4), asked in the teal card with its
@@ -65,7 +66,7 @@ export function DecisionCard({
           {t('failed')}
         </p>
       ) : null}
-      <div className="flex flex-wrap items-center gap-2 md:gap-2.5 md:pt-2">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-2.5 md:gap-2.5 md:pt-2">
         <DecisionAnswers decision={decision} answers={answers} />
       </div>
     </section>
