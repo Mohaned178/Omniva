@@ -12,6 +12,8 @@ const REGISTRATION_EXPIRES_ON = '2027-03-10';
 const TITLE = 'Daily driver';
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DELIVERY_TIMEOUT_MS = 15_000;
+/** So rarely that the worker's own timer never fires in a test: only the test's checks run. */
+const RARELY_MS = String(60 * 60 * 1000);
 const RECONCILIATION_ALERT = 'reminders.schedule-repaired';
 
 interface Reminded {
@@ -105,8 +107,14 @@ describe('Reminder reconciliation', () => {
   let omniva: OmnivaHarness;
   const email = new ScriptedEmailSender(testConfig());
 
+  // The tests step a fake clock a day at a time and run each check themselves. With the
+  // worker's own timer firing too, its look for Late reminders could run just after the clock
+  // jumped and before the test's check delivered what that day made due, and raise a false alert.
   beforeAll(async () => {
-    omniva = await OmnivaHarness.start({ workerEmailSender: email });
+    omniva = await OmnivaHarness.start({
+      workerEmailSender: email,
+      environment: { REMINDER_CHECK_INTERVAL_MS: RARELY_MS },
+    });
   });
   afterAll(async () => {
     await omniva.stop();
@@ -149,25 +157,6 @@ describe('Reminder reconciliation', () => {
     expect(await daysAheadRemindedOf(omniva, user)).toEqual(['7', '3']);
   });
 
-  it('keeps an email still owed, and raises no alert for it', async () => {
-    const user = await userWithACar(omniva);
-    const held = email.holdNextSendTo(user.email);
-
-    omniva.clock.setTo(new Date('2027-03-03T09:00:00Z'));
-    await held.reached;
-    await omniva.scheduleReconciled();
-    held.fail();
-
-    await expect
-      .poll(() => remindersTo(omniva, user), { timeout: DELIVERY_TIMEOUT_MS })
-      .toHaveLength(1);
-    // The email is late by now, which the Late reminder check rightly says; reconciliation
-    // itself has nothing to repair.
-    expect(
-      omniva.alertsAbout(user.workspaceId).filter(({ name }) => name !== 'reminders.late'),
-    ).toEqual([]);
-  });
-
   it('alerts with identifiers and counts only, never what the records say', async () => {
     const user = await userWithACar(omniva);
     await corruptTheScheduleOf(user);
@@ -188,5 +177,37 @@ describe('Reminder reconciliation', () => {
 
     expect(schedules).toHaveLength(1);
     expect(schedules[0]).toMatch(/^\d+ \d+ \* \* \*$/);
+  });
+});
+
+/** The one case that needs the worker's own timer, as it delivers while the email is held. */
+describe('Reminder reconciliation with an email still owed', () => {
+  let omniva: OmnivaHarness;
+  const email = new ScriptedEmailSender(testConfig());
+
+  beforeAll(async () => {
+    omniva = await OmnivaHarness.start({ workerEmailSender: email });
+  });
+  afterAll(async () => {
+    await omniva.stop();
+  });
+
+  it('keeps an email still owed, and raises no alert for it', async () => {
+    const user = await userWithACar(omniva);
+    const held = email.holdNextSendTo(user.email);
+
+    omniva.clock.setTo(new Date('2027-03-03T09:00:00Z'));
+    await held.reached;
+    await omniva.scheduleReconciled();
+    held.fail();
+
+    await expect
+      .poll(() => remindersTo(omniva, user), { timeout: DELIVERY_TIMEOUT_MS })
+      .toHaveLength(1);
+    // The email is late by now, which the Late reminder check rightly says; reconciliation
+    // itself has nothing to repair.
+    expect(
+      omniva.alertsAbout(user.workspaceId).filter(({ name }) => name !== 'reminders.late'),
+    ).toEqual([]);
   });
 });
