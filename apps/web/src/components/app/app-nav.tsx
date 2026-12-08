@@ -24,7 +24,7 @@ import { NavIcon, type NavIconName } from './nav-icons';
 import { NAV_ICON_SIZE, navItemClassName } from './nav-item-styles';
 import { useAreaRecordCounts, useInboxCount } from './nav-counts';
 
-const BOTTOM_ITEMS: readonly { key: 'activity' | 'digest' | 'settings'; href: string }[] = [
+const BOTTOM_ITEMS: readonly { key: 'activity' | 'settings'; href: string }[] = [
   { key: 'activity', href: ACTIVITY_PATH },
   { key: 'settings', href: SETTINGS_PATH },
 ];
@@ -34,8 +34,8 @@ const PHONE_ADD_MENU_OFFSET = 22;
 
 /**
  * The app's one navigation, laid out by CSS for each size. From the medium width up it is the
- * sidebar's list: Overview, Inbox, Calendar, Recurring, then the areas, which scroll, and Activity,
- * Digest and Settings pinned at the bottom. Below it, it is the phone's bottom bar of five slots:
+ * sidebar's list: Overview, Inbox, Calendar, Recurring, then the areas, which scroll, and Activity
+ * and Settings pinned at the bottom. Below it, it is the phone's bottom bar of five slots:
  * Overview, Calendar, Add, Inbox and More. The items that belong to one size only are not
  * displayed at the other, so a screen reader meets each destination once. The order in the page
  * follows the order on screen at both sizes.
