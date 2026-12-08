@@ -61,7 +61,15 @@ export function RecordRow({
     >
       <AreaTile module={module} letter={letter} className="size-10 text-lg" />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-body truncate font-bold leading-[1.27]">{title}</span>
+        <span
+          className={cn(
+            'text-body truncate font-bold leading-[1.27]',
+            // A compact row's title may take two lines on a phone rather than be cut off.
+            isCompact && 'max-md:line-clamp-2 max-md:whitespace-normal max-md:break-words',
+          )}
+        >
+          {title}
+        </span>
         {secondLine === undefined ? null : (
           <span className="text-secondary text-muted-foreground truncate">{secondLine}</span>
         )}

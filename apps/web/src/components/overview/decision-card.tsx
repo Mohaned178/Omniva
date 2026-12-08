@@ -100,8 +100,16 @@ function DecisionBody({ decision }: { readonly decision: OverviewDecision }) {
 
   switch (decision.kind) {
     case 'renewal': {
-      const date = dates.long(decision.date);
-      if (decision.amount === null) return <>{t('renewal.bodyNoAmount', { date })}</>;
+      // A phone has the short month ("9 Dec"), wider screens the long one; CSS picks, not JS.
+      const twin = (say: (date: string) => string): ReactNode => (
+        <>
+          <span className="md:hidden">{say(dates.short(decision.date))}</span>
+          <span className="max-md:hidden">{say(dates.long(decision.date))}</span>
+        </>
+      );
+      if (decision.amount === null) {
+        return twin((date) => t('renewal.bodyNoAmount', { date }));
+      }
       const amount = money(decision.amount.minorUnits, decision.amount.currency);
       const { cycle: repeat } = decision;
       const cost =
@@ -116,7 +124,7 @@ function DecisionBody({ decision }: { readonly decision: OverviewDecision }) {
             });
       return (
         <>
-          {t('renewal.bodyExpected', { cost, date })}
+          {twin((date) => t('renewal.bodyExpected', { cost, date }))}
           <PriceChange recordId={decision.recordId} />
         </>
       );

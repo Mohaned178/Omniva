@@ -28,7 +28,7 @@ export const TEXT_ACTION_CLASS =
   'text-primary-text text-label inline-flex min-h-11 items-center px-1 font-bold underline underline-offset-2 disabled:opacity-60';
 
 /** Room at a row's end for its "…" button (44px and 4px beside it), so the pill never sits under it. */
-const MENU_ROOM_CLASS = 'pe-[54px]';
+const MENU_ROOM_CLASS = 'pe-[54px] max-md:pe-12';
 
 interface Status {
   readonly tone: PillTone;
@@ -151,9 +151,11 @@ function MenuShell({
           type="button"
           aria-label={t('rowActions', { title })}
           disabled={isBusy}
-          className="text-foreground hover:bg-muted data-[state=open]:bg-muted absolute end-1 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-md disabled:opacity-60"
+          className="text-foreground group absolute end-0 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center disabled:opacity-60 md:end-1"
         >
-          <Ellipsis aria-hidden="true" focusable="false" size={20} strokeWidth={2} />
+          <span className="group-hover:bg-muted group-data-[state=open]:bg-muted inline-flex size-8 items-center justify-center rounded-md md:size-11">
+            <Ellipsis aria-hidden="true" focusable="false" size={20} strokeWidth={2} />
+          </span>
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-52">
