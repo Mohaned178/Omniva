@@ -62,6 +62,14 @@ export function useDayWording(today?: CalendarDate) {
         t('short', { day: part(day, { day: 'numeric' }), month: part(day, { month: 'short' }) }),
       );
     },
+    /** "3 Jan 2027": always with its year, for a date a page is about. */
+    dated: (iso: string): string => {
+      const day = asDay(iso);
+      return t('withYear', {
+        date: t('short', { day: part(day, { day: 'numeric' }), month: part(day, { month: 'short' }) }),
+        year: yearOf(iso),
+      });
+    },
     /** "9 December", for a sentence. */
     long: (iso: string): string => {
       const day = asDay(iso);
