@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
 import { openAppLink } from './support/app-nav';
+import { addInArea } from './support/area';
 
 test.describe('Activity Timeline', () => {
   test('a user sees what changed in their workspace and, in a record’s history, what it was and became', async ({
@@ -9,7 +10,7 @@ test.describe('Activity Timeline', () => {
   }) => {
     await signUpAndEnterApp(page);
     await openAppLink(page, 'Assets & Possessions');
-    await page.getByRole('link', { name: 'Add a vehicle' }).click();
+    await addInArea(page, 'Add a vehicle');
     await page.getByLabel('Name').fill('Family car');
     await page.getByLabel('Model').fill('Corolla');
     await page.getByRole('button', { name: 'Save' }).click();

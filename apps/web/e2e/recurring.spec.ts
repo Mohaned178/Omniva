@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
 import { openAppLink } from './support/app-nav';
+import { addInArea } from './support/area';
 
 const MILLISECONDS_PER_DAY = 86_400_000;
 
@@ -57,7 +58,7 @@ test.describe('Recurring', () => {
 
     // A yearly insurance policy, through its own Type form.
     await openAppLink(page, 'Subscriptions & Services');
-    await page.getByRole('link', { name: 'Add an insurance policy' }).click();
+    await addInArea(page, 'Add an insurance policy');
     await page.getByLabel('Name').fill('Car insurance');
     await page.getByLabel('Cost').fill('240');
     await page.getByLabel('Currency').fill('EUR');

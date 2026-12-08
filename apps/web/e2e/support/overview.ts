@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { openAppLink } from './app-nav';
+import { addInArea } from './area';
 
 /** The Overview's greeting, which is the page's title: "Good morning." and what needs the user. */
 export const GREETING = /^Good (morning|afternoon|evening)\./;
@@ -50,7 +51,7 @@ export async function addRecord(
   date: string,
 ): Promise<void> {
   await openAppLink(page, module);
-  await page.getByRole('link', { name: add }).click();
+  await addInArea(page, add);
   await page.getByLabel('Name').fill(name);
   await page.getByLabel(dateLabel).fill(date);
   await page.getByRole('button', { name: 'Save', exact: true }).click();

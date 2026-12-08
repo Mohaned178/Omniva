@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
 import { openAppLink } from './support/app-nav';
+import { addInArea } from './support/area';
 
 const DAYS_FROM_NOW_EXPIRING_SOON = 30;
 const DAYS_FROM_NOW_FAR_OFF = 1500;
@@ -17,7 +18,7 @@ async function addDocument(
   { link, name, expiresOn }: { link: string; name: string; expiresOn: string },
 ): Promise<void> {
   await openAppLink(page, 'Documents & Files');
-  await page.getByRole('link', { name: link }).click();
+  await addInArea(page, link);
   await page.getByLabel('Name').fill(name);
   await page.getByLabel('Expires on').fill(expiresOn);
   await page.getByRole('button', { name: 'Save' }).click();

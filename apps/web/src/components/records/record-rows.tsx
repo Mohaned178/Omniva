@@ -1,25 +1,64 @@
 'use client';
 
-import type { RecordView } from '@omniva/schemas';
+import { foldedText } from '@omniva/domain-rules';
+import type { LifeModule, RecordView, TypeDefinition } from '@omniva/schemas';
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
-import { recordPath } from '@/lib/routes';
-import { useTypeWording } from './use-type-wording';
+import { useCurrentSession } from '@/components/app/use-current-session';
+import { useWorkspaceToday } from '@/components/overview/use-workspace-today';
+import { AreaRecordRow } from './area-record-row';
+import { areaRowFactsOf, sortedByNextDate, type AreaRowFacts } from './area-row-facts';
 
-/** Records as a list of links to their pages, each with its Type; a note when there are none. */
-export function RecordRows({ records }: { readonly records: readonly RecordView[] }) {
-  const t = useTranslations('records');
-  const wording = useTypeWording();
+/** The facts of each record's row, in the order a list shows them: by next date, Me first. */
+export function useAreaRows(
+  records: readonly RecordView[] | undefined,
+  types: readonly TypeDefinition[] | undefined,
+): {
+  readonly rows: readonly AreaRowFacts[];
+  readonly today: ReturnType<typeof useWorkspaceToday>['today'];
+} {
+  const { today } = useWorkspaceToday();
+  const mePersonId = useCurrentSession().data?.personalWorkspace.mePersonId;
+  const rows = sortedByNextDate(
+    (records ?? []).map((record) =>
+      areaRowFactsOf(
+        record,
+        types?.find(({ key }) => key === record.typeKey),
+        today,
+      ),
+    ),
+    mePersonId,
+  );
+  return { rows, today };
+}
 
-  if (records.length === 0) return <p className="text-muted-foreground">{t('list.empty')}</p>;
+/** Rows whose title holds what was typed, ignoring case and accents. */
+export function matchingFilter(
+  rows: readonly AreaRowFacts[],
+  query: string,
+): readonly AreaRowFacts[] {
+  const wanted = foldedText(query.trim());
+  if (wanted === '') return rows;
+  return rows.filter(({ record }) => foldedText(record.title).includes(wanted));
+}
+
+/** Records as a list of record rows, each a link to its page. */
+export function RecordRows({
+  rows,
+  module,
+  today,
+}: {
+  readonly rows: readonly AreaRowFacts[];
+  readonly module: LifeModule;
+  readonly today: ReturnType<typeof useWorkspaceToday>['today'];
+}) {
+  const t = useTranslations('areaList');
+  const showsType = new Set(rows.map(({ record }) => record.typeKey)).size > 1;
+  if (rows.length === 0) return <p className="text-muted-foreground">{t('empty')}</p>;
   return (
-    <ul className="divide-y rounded-md border">
-      {records.map((record) => (
-        <li key={record.id} className="flex flex-wrap items-baseline gap-x-3 px-4 py-3">
-          <Link href={recordPath(record.id)} className="font-medium underline">
-            {record.title}
-          </Link>
-          <span className="text-muted-foreground text-sm">{wording.typeName(record.typeKey)}</span>
+    <ul className="grid gap-3">
+      {rows.map((facts) => (
+        <li key={facts.record.id}>
+          <AreaRecordRow facts={facts} module={module} today={today} showsType={showsType} />
         </li>
       ))}
     </ul>

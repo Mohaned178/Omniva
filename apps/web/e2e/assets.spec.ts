@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
 import { openAppLink } from './support/app-nav';
+import { addInArea } from './support/area';
 
 const MILLISECONDS_PER_DAY = 86_400_000;
 
@@ -12,7 +13,7 @@ function dayFromNow(days: number): string {
 
 async function addCar(page: Page, name: string, warrantyEnds?: string): Promise<void> {
   await openAppLink(page, 'Assets & Possessions');
-  await page.getByRole('link', { name: 'Add a vehicle' }).click();
+  await addInArea(page, 'Add a vehicle');
   await page.getByLabel('Name').fill(name);
   if (warrantyEnds !== undefined) await page.getByLabel('Warranty ends on').fill(warrantyEnds);
   await page.getByRole('button', { name: 'Save' }).click();
@@ -34,7 +35,7 @@ test.describe('the car lifecycle', () => {
 
     // A policy that covers it, confirmed by the user.
     await openAppLink(page, 'Subscriptions & Services');
-    await page.getByRole('link', { name: 'Add an insurance policy' }).click();
+    await addInArea(page, 'Add an insurance policy');
     await page.getByLabel('Name').fill('Car insurance');
     await page.getByLabel('Renews on').fill(dayFromNow(90));
     await page.getByRole('checkbox', { name: /Family car/ }).check();

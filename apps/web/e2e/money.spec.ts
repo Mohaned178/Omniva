@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
 import { openAppLink } from './support/app-nav';
+import { addInArea } from './support/area';
 
 test.describe('money', () => {
   test('a user records a cost in their own currency and sees what their car has cost, and what it includes', async ({
@@ -10,13 +11,13 @@ test.describe('money', () => {
     await signUpAndEnterApp(page);
 
     await openAppLink(page, 'Assets & Possessions');
-    await page.getByRole('link', { name: 'Add a vehicle' }).click();
+    await addInArea(page, 'Add a vehicle');
     await page.getByLabel('Name').fill('Family car');
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Family car');
 
     await openAppLink(page, 'Finance & Wealth');
-    await page.getByRole('link', { name: 'Add a cost' }).click();
+    await addInArea(page, 'Add a cost');
     await page.getByLabel('Name').fill('New brakes');
     // An amount is written as a person writes it, in the currency's major units.
     await page.getByLabel('Amount').fill('489.50');
@@ -51,7 +52,7 @@ test.describe('money', () => {
   test('a user cannot enter a fraction of a minor unit', async ({ page }) => {
     await signUpAndEnterApp(page);
     await openAppLink(page, 'Finance & Wealth');
-    await page.getByRole('link', { name: 'Add a cost' }).click();
+    await addInArea(page, 'Add a cost');
     await page.getByLabel('Name').fill('Half a cent');
     await page.getByLabel('Amount').fill('1.005');
     await page.getByLabel('Currency').fill('EUR');
