@@ -3,6 +3,8 @@ export { addCalendarMonths } from './calendar/add-calendar-months.js';
 export { calendarDateIn } from './calendar/calendar-date-in.js';
 export { calendarDateOf } from './calendar/calendar-date-of.js';
 export { dayNumberOf } from './calendar/day-number.js';
+export { datedWeeksAhead } from './calendar/dated-weeks.js';
+export { shouldNudgeAboutInbox } from './capture/inbox-nudge.js';
 export { dayOfIso } from './calendar/day-of-iso.js';
 export { daysTodayCanBe, type DaysOnEarth } from './calendar/days-today-can-be.js';
 export { isoDayOf } from './calendar/iso-day-of.js';
