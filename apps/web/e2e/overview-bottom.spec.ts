@@ -38,6 +38,29 @@ async function ageOldestCapture(page: Page, days: number): Promise<void> {
   });
 }
 
+/** Every day link of the 14-day strip is at least 24px each way and clear of the others (WCAG 2.5.8). */
+async function expectDayLinksToBeTargets(page: Page): Promise<void> {
+  const links = page.locator('[data-slot="day-strip"] a');
+  const boxes = await links.evaluateAll((all) =>
+    all.map((link) => {
+      const { x, y, width, height } = link.getBoundingClientRect();
+      return { x, y, width, height };
+    }),
+  );
+  expect(boxes.length).toBeGreaterThanOrEqual(2);
+  for (const box of boxes) {
+    expect(box.width).toBeGreaterThanOrEqual(24 - 0.01);
+    expect(box.height).toBeGreaterThanOrEqual(24);
+  }
+  for (const [index, box] of boxes.entries()) {
+    for (const other of boxes.slice(index + 1)) {
+      const apart = box.x + box.width <= other.x + 0.01 || other.x + other.width <= box.x + 0.01;
+      const above = box.y + box.height <= other.y || other.y + other.height <= box.y;
+      expect(apart || above).toBe(true);
+    }
+  }
+}
+
 const nudgeWords = (page: Page) => page.getByText(/waiting in your Inbox/);
 
 test.describe('Overview, the Inbox nudge', () => {
@@ -190,7 +213,7 @@ test.describe('Overview, Your areas', () => {
       'Add a vehicle',
       'Work van',
       'Registration expires',
-      dayFromToday(10),
+      dayFromToday(11),
     );
     await addRecord(
       page,
@@ -205,14 +228,15 @@ test.describe('Overview, Your areas', () => {
 
     const areas = page.getByRole('region', { name: 'Your areas' });
     const assets = areas.getByRole('listitem').filter({ hasText: 'Assets' });
-    await expect(assets).toContainText(/Next: (Family car|Work van), /);
-    // Both dates fall in the second week (days 7 to 13), so that cell is the deep ink of two.
-    // (On one day: the 14-day strip needs a day between two links to meet the 24px target size.)
+    await expect(assets).toContainText('Next: Family car, ');
+    // Both dates (days 10 and 11) fall in the second week, so that cell is the deep ink of two; axe
+    // also checks the strip's two neighbouring day links for the 24px target size.
     const cells = assets.locator('[data-slot="area-strip"] [data-dated]');
     await expect(cells).toHaveCount(12);
     await expect(cells.nth(0)).toHaveAttribute('data-dated', '0');
     await expect(cells.nth(1)).toHaveAttribute('data-dated', '2');
     await expect(assets.getByText('1 dated week in the next 12')).toBeAttached();
+    await expectDayLinksToBeTargets(page);
     await expect(assets.locator('[data-slot="area-strip"]')).toHaveAttribute('aria-hidden', 'true');
 
     const tasks = areas.getByRole('listitem').filter({ hasText: 'Productivity' });
@@ -269,5 +293,58 @@ test.describe('Overview, Your areas', () => {
     await areas.getByRole('button', { name: 'Done' }).click();
     await expect(areas.getByRole('button', { name: 'Rearrange' })).toBeFocused();
     await expect(areas.getByRole('button', { name: /^Move / })).toHaveCount(0);
+  });
+});
+
+test.describe('Overview, Next 14 days', () => {
+  test('is one row where 14 cells keep 24px apart, and two rows of seven where they would not', async ({
+    page,
+  }) => {
+    await signUpAndEnterApp(page);
+    await addRecord(
+      page,
+      'Assets & Possessions',
+      'Add a vehicle',
+      'Family car',
+      'Registration expires',
+      dayFromToday(3),
+    );
+    await addRecord(
+      page,
+      'Assets & Possessions',
+      'Add a vehicle',
+      'Work van',
+      'Registration expires',
+      dayFromToday(4),
+    );
+    await page.goto('/app');
+    await expectOnOverview(page);
+
+    const days = page.locator('[data-slot="day-strip"] > li');
+    await expect(days).toHaveCount(14);
+    const rowsOf = async (): Promise<number> =>
+      new Set(await days.evaluateAll((all) => all.map((day) => day.getBoundingClientRect().y)))
+        .size;
+
+    // Wide enough for a row of 14 at a 24px pitch, as on a computer or the Overview's tablet column.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect.poll(rowsOf).toBe(1);
+    await expectDayLinksToBeTargets(page);
+    await expectNoAccessibilityViolations(page);
+
+    // On a narrow phone the strip lays out as two rows of seven, starting with today's cell.
+    await page.setViewportSize({ width: 320, height: 800 });
+    await expect.poll(rowsOf).toBe(2);
+    const ys = await days.evaluateAll((all) => all.map((day) => day.getBoundingClientRect().y));
+    expect(new Set(ys.slice(0, 7)).size).toBe(1);
+    expect(new Set(ys.slice(7)).size).toBe(1);
+    await expect(days.first()).toHaveAttribute('aria-current', 'date');
+    await expect(page.locator('[data-slot="day-strip"] [aria-current]')).toHaveCount(1);
+    await expectDayLinksToBeTargets(page);
+    await expectNoAccessibilityViolations(page);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(0);
   });
 });
