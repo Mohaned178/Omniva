@@ -97,4 +97,4 @@ Show the owner the design kit page and the sidebar and phone bar in the running 
 
 - [x] Every item above is ticked, with the shared boxes from the README
 - [x] `/code-review` shows no hard violations; `graphify update .` run
-- [ ] PR open with screenshots and the owner's review answers
+- [x] PR open with screenshots and the owner's review answers (#109)
