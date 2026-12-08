@@ -140,9 +140,12 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:packages
+      # The runner image already carries Chrome's system libraries; `--with-deps` fetched them
+      # again from Ubuntu's mirror, which took 8-12 minutes or hung. The browser alone takes seconds.
       - name: Install the browser for Seam 3
         if: matrix.kind == 'seam3'
-        run: pnpm --filter @omniva/web exec playwright install --with-deps chromium
+        timeout-minutes: 5
+        run: pnpm --filter @omniva/web exec playwright install chromium
       - name: Wait for MinIO, and for ClamAV to load its signatures
         run: |
           for attempt in $(seq 1 60); do
