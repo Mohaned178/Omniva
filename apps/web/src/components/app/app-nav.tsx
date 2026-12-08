@@ -217,7 +217,9 @@ function AreaLink({
   // full name after it, so the visible text stays inside the accessible name (WCAG 2.5.3).
   const full = modules(module);
   const visible = short(module);
-  const rest = full.startsWith(visible) ? full.slice(visible.length) : `, ${full}`;
+  const rest = full.startsWith(visible)
+    ? full.slice(visible.length)
+    : t('fullNameAfterShort', { full });
   return (
     <Link
       href={modulePath(module)}
@@ -237,7 +239,7 @@ function AreaLink({
           <span aria-hidden="true" className="text-secondary text-faint-foreground">
             {count}
           </span>
-          <span className="sr-only">{`, ${t('areaRecords', { count })}`}</span>
+          <span className="sr-only">{t('areaRecordsAfterName', { count })}</span>
         </>
       )}
     </Link>

@@ -320,6 +320,8 @@
       "searchHint": "Ctrl K",
       "waiting": "{count} waiting",
       "areaRecords": "{count, plural, one {# record} other {# records}}",
+      "areaRecordsAfterName": ", {count, plural, one {# record} other {# records}}",
+      "fullNameAfterShort": ", {full}",
       "areas": "Your areas",
       "settings": "Settings",
       "overview": "Overview",
@@ -1837,7 +1839,12 @@
     },
     "undo": "Undo",
     "undoLabel": "Undo: {change}",
-    "titleWithDetail": "{title}, {detail}"
+    "titleWithDetail": "{title}, {detail}",
+    "pageLine": "{detail} · {by} · {time}",
+    "pageLineNoDetail": "{by} · {time}",
+    "compactLine": "{time} · {by}",
+    "lineWho": "{by}, {time}",
+    "lineDetail": "· {detail}"
   },
   "designKit": {
     "eyebrow": "Development only",
