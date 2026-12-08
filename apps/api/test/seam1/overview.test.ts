@@ -377,6 +377,45 @@ describe('Overview and calendar', () => {
     });
   });
 
+  it('says when a calendar entry is reminded and what a renewal is expected to cost', async () => {
+    const member = await newMember();
+    const { data: passport } = await member.visitor.api.POST(
+      '/v1/workspaces/{workspaceId}/records',
+      {
+        params: { path: { workspaceId: member.workspaceId } },
+        body: {
+          typeKey: 'document',
+          title: 'Passport',
+          fields: { expiresOn: '2027-03-14' },
+          reminderRules: [{ keyDateField: 'expiresOn', daysBefore: 30 }],
+        },
+      },
+    );
+    const { data: netflix } = await member.visitor.api.POST(
+      '/v1/workspaces/{workspaceId}/records',
+      {
+        params: { path: { workspaceId: member.workspaceId } },
+        body: {
+          typeKey: 'subscription',
+          title: 'Netflix',
+          fields: { renewsOn: '2027-03-09', cost: 15_99, currency: 'EUR' },
+          recurrence: { rule: 'FREQ=MONTHLY', isAutoRenewing: true },
+        },
+      },
+    );
+    const car = await create(member, 'vehicle', 'Family car', {
+      registrationExpiresOn: '2027-03-10',
+    });
+    await omniva.recordChangesPassedOn();
+
+    const entries = await calendarOf(member, { from: '2027-03-01', to: '2027-03-20' });
+
+    const of = (id: string | undefined) => entries.find(({ recordId }) => recordId === id);
+    expect(of(passport?.id)).toMatchObject({ reminderDaysBefore: [30], amount: null });
+    expect(of(netflix?.id)?.amount).toEqual({ minorUnits: 15_99, currency: 'EUR' });
+    expect(of(car)?.amount).toBeNull();
+  });
+
   it('shows every occurrence of a recurring task in the range', async () => {
     const member = await newMember();
     const task = await create(

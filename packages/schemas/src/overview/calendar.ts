@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MoneyAmountSchema } from '../money/money-amount.js';
 import { LifeModuleSchema } from '../records/life-module.js';
 import { RecordIdSchema } from '../records/record-id.js';
 import { FieldKeySchema } from '../records/type-definition.js';
@@ -41,6 +42,10 @@ export const CalendarEntrySchema = z
     /** A Timed Event's start and the zone it keeps; null for any other. */
     startsAt: z.iso.datetime().nullable(),
     timeZone: z.string().nullable(),
+    /** How many days before the date its reminders come; empty when it has none. */
+    reminderDaysBefore: z.array(z.int().min(0)).optional(),
+    /** What the record is expected to cost on this date: only a renewal with a price has one (money is expected, never paid; ADR 0003). */
+    amount: MoneyAmountSchema.nullable().optional(),
   })
   .meta({ id: 'CalendarEntry' });
 export type CalendarEntry = z.infer<typeof CalendarEntrySchema>;
