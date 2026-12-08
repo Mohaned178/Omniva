@@ -28,7 +28,7 @@ export function OverviewHeader() {
       data-slot="page-header"
       className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4"
     >
-      <div className="grid min-w-0 flex-1 gap-2">
+      <div className="grid min-w-0 flex-[1_1_26rem] gap-2">
         <p className="text-primary-text text-eyebrow font-extrabold uppercase">
           {dates.dateLine(now, timeZone)}
         </p>
@@ -43,7 +43,7 @@ export function OverviewHeader() {
           )}
         </FocusedHeading>
       </div>
-      <div className="hidden items-center gap-2.5 md:flex">
+      <div className="hidden flex-wrap items-center gap-2.5 md:flex">
         <SearchBox
           where="page"
           label={t('search.label')}
