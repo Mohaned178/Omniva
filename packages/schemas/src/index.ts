@@ -139,7 +139,9 @@ export {
 } from './identity/sign-in-security.js';
 export {
   EmailVerificationRequestSchema,
+  EmailVerificationResendSchema,
   type EmailVerificationRequest,
+  type EmailVerificationResend,
 } from './identity/email-verification-request.js';
 export { SignInRequestSchema, type SignInRequest } from './identity/sign-in-request.js';
 export {

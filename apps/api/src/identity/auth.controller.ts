@@ -3,6 +3,7 @@ import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import {
   ApiErrorSchema,
   EmailVerificationRequestSchema,
+  EmailVerificationResendSchema,
   PasskeySignInRequestSchema,
   SecondFactorProofSchema,
   SignInChallengeSchema,
@@ -10,6 +11,7 @@ import {
   SignUpRequestSchema,
   WebAuthnDataSchema,
   type EmailVerificationRequest,
+  type EmailVerificationResend,
   type PasskeySignInRequest,
   type SecondFactorProof,
   type SignInChallenge,
@@ -79,6 +81,30 @@ export class AuthController {
     @Res({ passthrough: true }) response: Response,
   ): Promise<void> {
     passOnCookies(await this.authentication.verifyEmail(token, client), response);
+  }
+
+  @Public()
+  @Post('email-verification/resend')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @ApiOperation({
+    operationId: 'resendEmailVerification',
+    summary: 'Email a fresh verification link to an address that has not verified yet',
+  })
+  @ApiZodBody(EmailVerificationResendSchema)
+  @ApiResponse({
+    status: HttpStatus.ACCEPTED,
+    description: 'A link is on its way if the address is waiting to be verified',
+  })
+  @ApiZodResponse({
+    status: HttpStatus.TOO_MANY_REQUESTS,
+    description: 'Too many requests from this internet address lately',
+    schema: ApiErrorSchema,
+  })
+  async resendEmailVerification(
+    @ZodBody(EmailVerificationResendSchema) body: EmailVerificationResend,
+    @CurrentClient() client: ClientContext,
+  ): Promise<void> {
+    await this.authentication.resendVerification(body, client);
   }
 
   @Public()

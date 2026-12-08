@@ -8,8 +8,16 @@ import { useForm, useWatch } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { FocusedHeading } from '@/components/ui/focused-heading';
 import { FormAlert } from '@/components/ui/form-alert';
-import { FormField } from '@/components/ui/form-field';
 import { api } from '@/lib/api';
+import { AuthField } from './auth-field';
+import {
+  AUTH_LINK_CLASS_NAME,
+  AUTH_TITLE_CLASS_NAME,
+  AuthCard,
+  AuthHeading,
+  AuthShell,
+} from './auth-shell';
+import { CodeInput } from './code-input';
 import { useAuthErrorMessage } from './use-auth-error-message';
 import { useEnterApp } from './use-enter-app';
 
@@ -34,6 +42,7 @@ export function SecondFactorStep() {
     defaultValues: { method: 'authenticator', code: '' },
   });
   const isRecoveryCode = useWatch({ control, name: 'method' }) === 'recovery-code';
+  const code = useWatch({ control, name: 'code' });
 
   async function submit(proof: SecondFactorProof): Promise<void> {
     setFailure(undefined);
@@ -59,53 +68,76 @@ export function SecondFactorStep() {
 
   if (isResetRequested) {
     return (
-      <section>
-        <FocusedHeading>{t('resetRequested.heading')}</FocusedHeading>
-        <p className="text-muted-foreground mt-3">{t('resetRequested.body')}</p>
-      </section>
+      <AuthShell>
+        <AuthCard>
+          <AuthHeading
+            eyebrow={t('eyebrow')}
+            title={
+              <FocusedHeading className={AUTH_TITLE_CLASS_NAME}>
+                {t('resetRequested.heading')}
+              </FocusedHeading>
+            }
+            intro={t('resetRequested.body')}
+          />
+        </AuthCard>
+      </AuthShell>
     );
   }
 
+  const codeError = errors.code ? t('codeRequired') : undefined;
   return (
-    <section>
-      <FocusedHeading>{t('heading')}</FocusedHeading>
-      <p className="text-muted-foreground mt-3">
-        {isRecoveryCode ? t('recoveryCodeIntro') : t('authenticatorIntro')}
-      </p>
-      <form
-        noValidate
-        onSubmit={(event) => void handleSubmit(submit)(event)}
-        className="mt-8 space-y-5"
-      >
-        {failure ? <FormAlert>{failure}</FormAlert> : null}
-        <FormField
-          label={isRecoveryCode ? t('recoveryCode') : t('authenticatorCode')}
-          autoComplete="one-time-code"
-          inputMode={isRecoveryCode ? 'text' : 'numeric'}
-          error={errors.code ? t('codeRequired') : undefined}
-          {...register('code')}
+    <AuthShell>
+      <AuthCard>
+        <AuthHeading
+          eyebrow={t('eyebrow')}
+          title={<FocusedHeading className={AUTH_TITLE_CLASS_NAME}>{t('heading')}</FocusedHeading>}
+          intro={isRecoveryCode ? t('recoveryCodeIntro') : t('authenticatorIntro')}
         />
-        <Button type="submit" disabled={isSubmitting} className="w-full">
-          {isSubmitting ? t('submitting') : t('submit')}
-        </Button>
-      </form>
-      <div className="mt-6 space-y-3 text-sm">
+        <form
+          noValidate
+          onSubmit={(event) => void handleSubmit(submit)(event)}
+          className="flex flex-col gap-[18px]"
+        >
+          {failure ? <FormAlert>{failure}</FormAlert> : null}
+          {isRecoveryCode ? (
+            <AuthField
+              label={t('recoveryCode')}
+              autoComplete="one-time-code"
+              error={codeError}
+              {...register('code')}
+            />
+          ) : (
+            <CodeInput
+              label={t('authenticatorCode')}
+              value={code}
+              error={codeError}
+              {...register('code')}
+            />
+          )}
+          <Button type="submit" disabled={isSubmitting} className="w-full">
+            {isSubmitting ? t('submitting') : t('submit')}
+          </Button>
+        </form>
         <button
           type="button"
-          className="underline"
+          className={`${AUTH_LINK_CLASS_NAME} w-fit`}
           onClick={() => {
             reset({ method: isRecoveryCode ? 'authenticator' : 'recovery-code', code: '' });
           }}
         >
           {isRecoveryCode ? t('useAuthenticator') : t('useRecoveryCode')}
         </button>
-        <p>
-          {t('lostBoth')}{' '}
-          <button type="button" className="underline" onClick={() => void requestReset()}>
+        <div className="flex flex-col items-start gap-1 pt-2">
+          <p className="text-secondary text-muted-foreground">{t('lostBoth')}</p>
+          <button
+            type="button"
+            className={AUTH_LINK_CLASS_NAME}
+            onClick={() => void requestReset()}
+          >
             {t('requestReset')}
           </button>
-        </p>
-      </div>
-    </section>
+        </div>
+      </AuthCard>
+    </AuthShell>
   );
 }

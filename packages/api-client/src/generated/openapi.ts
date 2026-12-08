@@ -38,6 +38,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/auth/email-verification/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Email a fresh verification link to an address that has not verified yet */
+        post: operations["resendEmailVerification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/auth/sign-in": {
         parameters: {
             query?: never;
@@ -2164,6 +2181,10 @@ export interface components {
         EmailVerificationRequest: {
             token: string;
         };
+        EmailVerificationResend: {
+            /** Format: email */
+            email: string;
+        };
         SignInRequest: {
             /** Format: email */
             email: string;
@@ -3044,6 +3065,37 @@ export interface operations {
             };
             /** @description The token is invalid or expired */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    resendEmailVerification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailVerificationResend"];
+            };
+        };
+        responses: {
+            /** @description A link is on its way if the address is waiting to be verified */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Too many requests from this internet address lately */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

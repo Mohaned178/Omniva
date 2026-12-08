@@ -12,11 +12,12 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
-import { FocusedHeading } from '@/components/ui/focused-heading';
 import { FormAlert } from '@/components/ui/form-alert';
-import { FormField } from '@/components/ui/form-field';
 import { api } from '@/lib/api';
 import { SIGN_IN_PATH } from '@/lib/routes';
+import { AuthField } from './auth-field';
+import { AUTH_LINK_CLASS_NAME, AuthCard, AuthHeading, AuthShell, AuthTitle } from './auth-shell';
+import { CheckYourEmail } from './check-your-email';
 import { useAuthErrorMessage } from './use-auth-error-message';
 
 export function SignUpForm() {
@@ -37,16 +38,7 @@ export function SignUpForm() {
     else setFailure(errorMessage(error?.code));
   }
 
-  if (sentTo !== undefined) {
-    return (
-      <section>
-        <FocusedHeading>{t('signUp.checkEmail.heading')}</FocusedHeading>
-        <p className="text-muted-foreground mt-3">
-          {t('signUp.checkEmail.body', { email: sentTo })}
-        </p>
-      </section>
-    );
-  }
+  if (sentTo !== undefined) return <CheckYourEmail email={sentTo} />;
 
   function passwordError(): string | undefined {
     const type = errors.password?.type;
@@ -57,40 +49,48 @@ export function SignUpForm() {
   }
 
   return (
-    <section>
-      <h1 className="text-3xl font-semibold">{t('signUp.heading')}</h1>
-      <p className="text-muted-foreground mt-3">{t('signUp.intro')}</p>
-      <form
-        noValidate
-        onSubmit={(event) => void handleSubmit(signUp)(event)}
-        className="mt-8 space-y-5"
-      >
-        {failure ? <FormAlert>{failure}</FormAlert> : null}
-        <FormField
-          label={t('email')}
-          type="email"
-          autoComplete="email"
-          error={errors.email ? t('errors.emailInvalid') : undefined}
-          {...register('email')}
+    <AuthShell promise="slips">
+      <AuthCard isForm>
+        <AuthHeading
+          isTight
+          eyebrow={t('signUp.eyebrow')}
+          title={<AuthTitle>{t('signUp.heading')}</AuthTitle>}
+          intro={t('signUp.intro')}
         />
-        <FormField
-          label={t('password')}
-          type="password"
-          autoComplete="new-password"
-          hint={t('signUp.passwordHint', { min: MIN_PASSWORD_LENGTH })}
-          error={passwordError()}
-          {...register('password')}
-        />
-        <Button type="submit" disabled={isSubmitting} className="w-full">
-          {isSubmitting ? t('signUp.submitting') : t('signUp.submit')}
-        </Button>
-      </form>
-      <p className="mt-6 text-sm">
-        {t('signUp.alreadySignedUp')}{' '}
-        <Link href={SIGN_IN_PATH} className="underline">
-          {t('signUp.signInLink')}
-        </Link>
-      </p>
-    </section>
+        <form
+          noValidate
+          onSubmit={(event) => void handleSubmit(signUp)(event)}
+          className="flex flex-col gap-5"
+        >
+          {failure ? <FormAlert>{failure}</FormAlert> : null}
+          <AuthField
+            label={t('email')}
+            type="email"
+            autoComplete="email"
+            placeholder={t('emailPlaceholder')}
+            error={errors.email ? t('errors.emailInvalid') : undefined}
+            {...register('email')}
+          />
+          <AuthField
+            label={t('password')}
+            type="password"
+            autoComplete="new-password"
+            placeholder={t('signUp.passwordPlaceholder', { min: MIN_PASSWORD_LENGTH })}
+            hint={t('signUp.passwordHint', { min: MIN_PASSWORD_LENGTH })}
+            error={passwordError()}
+            {...register('password')}
+          />
+          <Button type="submit" disabled={isSubmitting} className="w-full">
+            {isSubmitting ? t('signUp.submitting') : t('signUp.submit')}
+          </Button>
+        </form>
+        <p className="text-body text-muted-foreground flex items-baseline gap-1.5">
+          {t('signUp.alreadySignedUp')}
+          <Link href={SIGN_IN_PATH} className={AUTH_LINK_CLASS_NAME}>
+            {t('signUp.signInLink')}
+          </Link>
+        </p>
+      </AuthCard>
+    </AuthShell>
   );
 }

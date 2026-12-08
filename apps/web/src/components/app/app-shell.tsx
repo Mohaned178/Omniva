@@ -10,6 +10,7 @@ import { TimeZonePrompt } from '@/components/settings/time-zone-prompt';
 import { ErrorState } from '@/components/ui/error-state';
 import { LoadingState } from '@/components/ui/loading-state';
 import { api } from '@/lib/api';
+import { rememberSignInRequired } from '@/components/auth/sign-in-notice';
 import { SIGN_IN_PATH } from '@/lib/routes';
 import { AccountBlock } from './account-block';
 import { AppLogo, LogoMark } from './app-logo';
@@ -31,8 +32,11 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
   const hasNoSession = session === null && !isFetching;
 
   useEffect(() => {
-    if (hasNoSession) router.replace(SIGN_IN_PATH);
-  }, [hasNoSession, router]);
+    if (!hasNoSession) return;
+    // Opening a page that needs a session, not signing out: the sign-in card says so (A4).
+    if (!isSigningOut) rememberSignInRequired();
+    router.replace(SIGN_IN_PATH);
+  }, [hasNoSession, isSigningOut, router]);
 
   async function signOut(): Promise<void> {
     setIsSigningOut(true);
