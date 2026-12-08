@@ -22,7 +22,10 @@ describe('nextKeyDateOf', () => {
   });
 
   it('counts today as ahead', () => {
-    const next = nextKeyDateOf({ keyDateFields: ['dueOn'], fields: { dueOn: '2026-12-07' } }, TODAY);
+    const next = nextKeyDateOf(
+      { keyDateFields: ['dueOn'], fields: { dueOn: '2026-12-07' } },
+      TODAY,
+    );
     expect(next?.daysUntil).toBe(0);
   });
 

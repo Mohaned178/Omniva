@@ -118,7 +118,7 @@ test.describe('a light trip', () => {
     ).toBeVisible();
 
     await openAppLink(page, 'Travel & Experiences');
-    await page.getByRole('link', { name: 'Lisbon', exact: true }).click();
+    await page.getByRole('link', { name: /^Lisbon/ }).click();
     await page.getByLabel('This record').selectOption({ label: 'involves' });
     await page.getByLabel('Record', { exact: true }).selectOption({ label: 'Ana (Person)' });
     await page.getByRole('button', { name: 'Add link' }).click();

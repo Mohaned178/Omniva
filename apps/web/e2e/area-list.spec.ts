@@ -88,9 +88,10 @@ test.describe('an area list', () => {
     await rows.nth(2).getByRole('link').click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('The Guardian');
     await page.getByRole('button', { name: 'Archive' }).click();
+    await expect(page.getByText('Archived', { exact: true })).toBeVisible();
     await openAppLink(page, AREA);
     await expect(page.getByText('2 subscriptions')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Archived (1)' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Archived (1)', exact: true })).toBeVisible();
     await page.getByRole('link', { name: 'Show archived (1)' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Archived');
     await expect(page.getByRole('link', { name: 'The Guardian' })).toBeVisible();
@@ -127,6 +128,7 @@ test.describe('the area lists of other areas', () => {
     await addInArea(page, 'Add a person');
     await page.getByLabel('Name').fill('Ana');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ana');
     await openAppLink(page, 'Social & Relationships');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Social & Relationships');
     const people = page.getByRole('region', { name: 'All people' }).getByRole('listitem');
@@ -140,9 +142,13 @@ test.describe('the area lists of other areas', () => {
     await page.getByLabel('Name').fill('My passport');
     await page.getByLabel('Expires on').fill(dayFromToday(30));
     await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('My passport');
     await openAppLink(page, 'Documents & Files');
     const views = page.getByRole('group', { name: 'Smart views' });
-    await expect(views.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(views.getByRole('button', { name: 'All' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     await views.getByRole('button', { name: 'Expiring soon' }).click();
     await expect(views.getByRole('button', { name: 'Expiring soon' })).toHaveAttribute(
       'aria-pressed',

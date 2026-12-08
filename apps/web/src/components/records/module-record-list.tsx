@@ -257,7 +257,7 @@ function RowsCard({
           onChange={(event) => {
             setQuery(event.target.value);
           }}
-          className="h-[47px] ps-9"
+          className="text-body h-[47px] ps-9"
         />
       </div>
       {matching.length === 0 && query.trim() !== '' ? (
@@ -296,7 +296,7 @@ function OtherListLink({
       ? list('showArchived')
       : t('showArchived', { count: archivedCount });
   return (
-    <p className="ps-1.5">
+    <p>
       <Link
         href={href}
         className="text-primary-text text-label font-bold underline underline-offset-2"

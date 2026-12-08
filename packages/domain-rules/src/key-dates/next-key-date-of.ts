@@ -47,13 +47,10 @@ export function nextKeyDateOf(
   });
   const ahead = dates.filter(({ daysUntil }) => daysUntil >= 0);
   const pool = ahead.length > 0 ? ahead : dates;
-  return pool.reduce<NextKeyDate | undefined>(
-    (best, date) => {
-      if (best === undefined) return date;
-      const isCloser =
-        ahead.length > 0 ? date.daysUntil < best.daysUntil : date.daysUntil > best.daysUntil;
-      return isCloser ? date : best;
-    },
-    undefined,
-  );
+  return pool.reduce<NextKeyDate | undefined>((best, date) => {
+    if (best === undefined) return date;
+    const isCloser =
+      ahead.length > 0 ? date.daysUntil < best.daysUntil : date.daysUntil > best.daysUntil;
+    return isCloser ? date : best;
+  }, undefined);
 }

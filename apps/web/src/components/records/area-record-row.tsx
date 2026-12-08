@@ -18,6 +18,9 @@ import { useTypeWording } from './use-type-wording';
 /** A date within this many days is "Soon" (frontend plan section 2). */
 const SOON_WITHIN_DAYS = 7;
 
+/** Dates further off than this say their year. */
+const WITHIN_THE_YEAR_DAYS = 330;
+
 /** A lifecycle state worth a pill of its own: the record has ended, lapsed or been closed. */
 const PILLED_STATES = ['ending', 'expired', 'ended', 'disposed', 'done', 'past'] as const;
 
@@ -65,19 +68,24 @@ export function AreaRecordRow({
   const lifecycle = useTranslations('records.lifecycle');
   const reminders = useTranslations('keyDates.reminder');
   const wording = useTypeWording();
-  const dates = useDayWording(today);
+  // The year is left off a date within the year, as Figma shows it ("4 Jan"), and said beyond.
+  const nearDates = useDayWording();
+  const farDates = useDayWording(today);
   const upcomingWords = useUpcomingWords();
   const money = useTidyMoneyFormat();
   const cycleWords = useCycleWords();
   const { record, next } = facts;
   const state = record.lifecycleState;
   const isEnding = state === 'ending';
-  const dayText = (day: CalendarDate, precision: 'exact' | 'month', long = false): string =>
-    precision === 'month'
+  const dayText = (day: CalendarDate, precision: 'exact' | 'month', long = false): string => {
+    const dates =
+      next !== undefined && Math.abs(next.daysUntil) > WITHIN_THE_YEAR_DAYS ? farDates : nearDates;
+    return precision === 'month'
       ? dates.month(isoDayOf(day))
       : long
         ? dates.long(isoDayOf(day))
         : dates.short(isoDayOf(day));
+  };
 
   const reminderLine = (): readonly string[] => {
     if (next === undefined) return [];
