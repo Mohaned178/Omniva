@@ -34,7 +34,7 @@ export function NoticeStrip({
       data-slot="notice-strip"
       role={role}
       className={cn(
-        'bg-area-assets-tint border-border flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border-2 px-[18px] py-3.5',
+        'bg-area-assets-tint border-border flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[16px] border-2 px-[18px] py-3.5',
         className,
       )}
     >

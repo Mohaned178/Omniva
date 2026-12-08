@@ -182,14 +182,14 @@ function AreaCardView({ area, isRearranging, isFirst, isLast, onChange }: AreaCa
         color: areaInk(area.module, 'deep'),
       }}
     >
-      <div className="flex items-start gap-3">
+      <div className="flex flex-wrap items-start gap-x-3 gap-y-1">
         <AreaTile
           module={area.module}
           letter={shortName(area.module)}
           tone="fill"
           className="size-9 text-base"
         />
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div className="flex min-w-[177px] flex-1 flex-col gap-0.5">
           <h3 className="text-label">
             <Link
               href={modulePath(area.module)}
@@ -205,7 +205,9 @@ function AreaCardView({ area, isRearranging, isFirst, isLast, onChange }: AreaCa
           </p>
           {weeks === undefined ? null : <AreaStrip module={area.module} weeks={weeks} />}
         </div>
-        <p className="text-secondary shrink-0">{t('records', { count: area.recordCount })}</p>
+        <p className="text-secondary ms-auto shrink-0 self-center">
+          {t('records', { count: area.recordCount })}
+        </p>
       </div>
       {isRearranging ? (
         <div className="flex flex-wrap gap-2">

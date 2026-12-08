@@ -37,9 +37,7 @@ export function AreaStrip({
               count === 0 ? 'border-[0.5px] opacity-60' : 'border',
             )}
             style={
-              count === 0
-                ? undefined
-                : { background: areaInk(module, count > 1 ? 'deep' : 'fill') }
+              count === 0 ? undefined : { background: areaInk(module, count > 1 ? 'deep' : 'fill') }
             }
           />
         ))}

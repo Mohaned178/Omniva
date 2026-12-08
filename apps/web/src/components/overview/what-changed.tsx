@@ -52,7 +52,7 @@ export function WhatChanged() {
       ) : entries.length === 0 ? (
         <p className="text-muted-foreground">{t('empty')}</p>
       ) : (
-        <HistoryTimeline entries={entries} look="compact" />
+        <HistoryTimeline entries={entries} look="compact" className="-my-1.5" />
       )}
     </SectionCard>
   );
