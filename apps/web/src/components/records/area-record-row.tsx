@@ -9,14 +9,12 @@ import { useUpcomingWords } from '@/components/key-dates/upcoming-words';
 import { useCycleWords } from '@/components/recurring/use-cycle-words';
 import { LifecyclePill } from '@/components/ui/lifecycle-pill';
 import { RecordRow } from '@/components/ui/record-row';
+import { SOON_WITHIN_DAYS } from '@/components/ui/soon-within-days';
 import { StatusPill, type PillTone } from '@/components/ui/status-pill';
 import { useDayWording } from '@/components/ui/use-day-wording';
 import { recordPath } from '@/lib/routes';
 import type { AreaRowFacts } from './area-row-facts';
 import { useTypeWording } from './use-type-wording';
-
-/** A date within this many days is "Soon" (frontend plan section 2). */
-const SOON_WITHIN_DAYS = 7;
 
 /** Dates further off than this say their year. */
 const WITHIN_THE_YEAR_DAYS = 330;

@@ -5,9 +5,6 @@ import type {
   OverviewKeyDateItem,
 } from '@omniva/schemas';
 
-/** A day within this many days is "Soon" (frontend plan §2). */
-export const SOON_WITHIN_DAYS = 7;
-
 /** One line of Coming up: a Key date, an overdue Task or a document about to expire. */
 export interface ComingUpRow {
   readonly key: string;

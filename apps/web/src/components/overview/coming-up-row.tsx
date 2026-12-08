@@ -19,7 +19,8 @@ import { RecordRow } from '@/components/ui/record-row';
 import { StatusPill, type PillTone } from '@/components/ui/status-pill';
 import { toast } from '@/lib/toast';
 import { recordPath } from '@/lib/routes';
-import { SOON_WITHIN_DAYS, type ComingUpRow } from './coming-up-rows';
+import { SOON_WITHIN_DAYS } from '@/components/ui/soon-within-days';
+import type { ComingUpRow } from './coming-up-rows';
 import { useDayWording } from '@/components/ui/use-day-wording';
 import type { WorkspaceToday } from './use-workspace-today';
 

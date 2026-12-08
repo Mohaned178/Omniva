@@ -24,6 +24,14 @@ test.describe('Overview and calendar', () => {
     );
     await addRecord(
       page,
+      'Assets & Possessions',
+      'Add a vehicle',
+      'Old van',
+      'Registration expires',
+      dayFromToday(20),
+    );
+    await addRecord(
+      page,
       'Productivity',
       'Add a task',
       'File the return',
@@ -38,7 +46,9 @@ test.describe('Overview and calendar', () => {
     await expect(task.getByText('Overdue', { exact: true })).toBeVisible();
     await expect(task).toContainText('5 days ago');
     const car = comingUp(page).getByRole('listitem').filter({ hasText: 'Family car' });
-    await expect(car.getByText('Later', { exact: true })).toBeVisible();
+    await expect(car.getByText('Soon', { exact: true })).toBeVisible();
+    const van = comingUp(page).getByRole('listitem').filter({ hasText: 'Old van' });
+    await expect(van.getByText('Later', { exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Your areas' })).toBeVisible();
     await expect(
       page.getByRole('heading', { level: 3, name: 'Assets & Possessions' }),
