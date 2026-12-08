@@ -225,8 +225,15 @@
       "signInLink": "Sign in",
       "checkEmail": {
         "heading": "Check your email",
-        "body": "We’ve sent a link to {email}. Open it to verify your address and sign in. The link works for 24 hours."
-      }
+        "body": "We’ve sent a link to {email}. Open it to verify your address and sign in. The link works for 24 hours.",
+        "eyebrow": "Almost there",
+        "resend": "Send it again",
+        "resending": "Sending…",
+        "resent": "Another link is on its way.",
+        "backToSignIn": "Back to sign in"
+      },
+      "eyebrow": "Start in two minutes",
+      "passwordPlaceholder": "At least {min} characters"
     },
     "signIn": {
       "title": "Sign in",
@@ -235,7 +242,11 @@
       "submitting": "Signing in…",
       "newHere": "New to Omniva?",
       "signUpLink": "Sign up",
-      "forgotPassword": "Forgot your password?"
+      "forgotPassword": "Forgot your password?",
+      "eyebrow": "Welcome back",
+      "intro": "Sign in to see what needs you.",
+      "continueIntro": "Sign in to continue",
+      "passwordPlaceholder": "••••••••••••"
     },
     "verifyEmail": {
       "title": "Verify your email",
@@ -246,7 +257,8 @@
     },
     "passkey": {
       "signIn": "Sign in with a passkey",
-      "cancelled": "The passkey sign-in was cancelled or didn’t finish. Try again, or use your password."
+      "cancelled": "The passkey sign-in was cancelled or didn’t finish. Try again, or use your password.",
+      "or": "or"
     },
     "secondFactor": {
       "heading": "Confirm it’s you",
@@ -264,7 +276,8 @@
         "heading": "Check your email",
         "body": "If two-factor sign-in is on for this account, we’ve emailed a link to confirm the reset. Once confirmed, it completes after 72 hours, and every signed-in device is told so it can be cancelled."
       },
-      "codeRequired": "Enter the code."
+      "codeRequired": "Enter the code.",
+      "eyebrow": "One more step"
     },
     "forgotPassword": {
       "title": "Forgot your password",
@@ -273,7 +286,8 @@
       "submit": "Send the link",
       "sentHeading": "Check your email",
       "sentBody": "If {email} has an Omniva account, a link to reset its password is on its way. The link works for one hour.",
-      "backToSignIn": "Back to sign in"
+      "backToSignIn": "Back to sign in",
+      "eyebrow": "Forgot your password"
     },
     "resetPassword": {
       "title": "Choose a new password",
@@ -283,7 +297,9 @@
       "doneHeading": "Your password is changed",
       "doneBody": "Sign in with your new password.",
       "signInLink": "Sign in",
-      "newLink": "Need a new link?"
+      "newLink": "Need a new link?",
+      "eyebrow": "Reset your password",
+      "passwordPlaceholder": "••••••••••"
     },
     "secondFactorReset": {
       "confirm": {
@@ -301,6 +317,17 @@
         "submit": "Cancel the reset",
         "done": "The reset is cancelled. Two-factor sign-in stays on.",
         "signInLink": "Go to sign in"
+      }
+    },
+    "emailPlaceholder": "name@example.com",
+    "promise": {
+      "calm": {
+        "title": "Your whole life, kept in one calm place.",
+        "body": "Documents, renewals, trips and people, with reminders before anything slips."
+      },
+      "slips": {
+        "title": "Nothing important slips.",
+        "body": "Add a passport, a car or a subscription, and Omniva reminds you before it renews, expires or needs you."
       }
     }
   },

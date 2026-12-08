@@ -20,6 +20,7 @@ async function givePassword(page: Page, email: string, password: string): Promis
 
 test.describe('Sign-in security', () => {
   test('a user turns on two-factor sign-in from Settings, then signs in with their authenticator app', async ({
+    context,
     page,
   }) => {
     const email = await signUpAndEnterApp(page);
@@ -51,7 +52,16 @@ test.describe('Sign-in security', () => {
     await givePassword(page, email, PASSWORD);
     await expect(page.getByRole('heading', { name: 'Confirm it’s you' })).toBeVisible();
     await expectNoAccessibilityViolations(page);
-    await page.getByLabel('Code from your app').fill(app.code());
+    // The code is pasted as an authenticator app shows it, in two groups of three.
+    const code = app.code();
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.evaluate(
+      (text) => navigator.clipboard.writeText(text),
+      `${code.slice(0, 3)} ${code.slice(3)}`,
+    );
+    await page.getByLabel('Code from your app').focus();
+    await page.keyboard.press('ControlOrMeta+V');
+    await expect(page.getByLabel('Code from your app')).toHaveValue(code);
     await page.getByRole('button', { name: 'Continue' }).click();
     await expect(page).toHaveURL(/\/app$/);
   });
