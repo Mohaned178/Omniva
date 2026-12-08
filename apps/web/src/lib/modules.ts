@@ -20,3 +20,11 @@ export function appModuleOf(segment: string): LifeModule | undefined {
   const parsed = LifeModuleSchema.safeParse(segment);
   return parsed.success && APP_MODULES.includes(parsed.data) ? parsed.data : undefined;
 }
+
+/** The three inks an area has in the stylesheet: its own, a light wash of it, and a deep one for text on the wash. */
+export type AreaInkShade = 'fill' | 'tint' | 'deep';
+
+/** The CSS colour of an area's ink, for the places that set it inline. */
+export function areaInk(module: LifeModule, shade: AreaInkShade): string {
+  return `var(--area-${module}${shade === 'fill' ? '' : `-${shade}`})`;
+}

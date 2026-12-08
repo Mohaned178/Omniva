@@ -3,7 +3,7 @@
 import type { Device } from '@omniva/schemas';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useId } from 'react';
-import { QueryStatus } from '@/components/records/query-status';
+import { QueryStatus } from '@/components/ui/query-status';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { useDevices, useRefreshSecurity } from './security-queries';

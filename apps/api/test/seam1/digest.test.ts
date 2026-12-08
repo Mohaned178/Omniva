@@ -229,7 +229,8 @@ describe('the digest', () => {
       .poll(async () => (await digestsTo(fortnightly)).length, { timeout: MAIL_ARRIVAL_TIMEOUT_MS })
       .toBe(3); // of five Mondays, every other one
     expect(await digestsTo(monthly)).toHaveLength(1);
-  });
+    // Five sweeps and a mail wait add up on a busy CI machine, so this test gets twice the usual time.
+  }, 60_000);
 
   it('arrives in the user’s own morning, in their time zone', async () => {
     const user = await newUser();

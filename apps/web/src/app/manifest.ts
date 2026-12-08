@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { PAPER } from '@/lib/paper';
 import { CAPTURE_PATH } from '@/lib/routes';
 
 /**
@@ -12,12 +13,19 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: CAPTURE_PATH,
     scope: '/',
     display: 'standalone',
-    background_color: '#f5efe0',
-    theme_color: '#1f7a7a',
+    // Literal colours, as a manifest cannot read CSS: both mirror the paper token (--background)
+    // in globals.css.
+    background_color: PAPER,
+    theme_color: PAPER,
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-      { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      {
+        src: '/icons/icon-maskable-512.png',
+        sizes: '512x512',
+        type: 'image/png',
+        purpose: 'maskable',
+      },
     ],
   };
 }

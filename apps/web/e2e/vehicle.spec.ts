@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
+import { openAppLink } from './support/app-nav';
 
 /** The record page's history, as the user reads it. */
 function historyOf(page: Page) {
@@ -11,7 +12,7 @@ test.describe('a vehicle in Assets & Possessions', () => {
   test('a user adds their car, finds it in Assets, edits it and archives it', async ({ page }) => {
     await signUpAndEnterApp(page);
 
-    await page.getByRole('link', { name: 'Assets & Possessions' }).click();
+    await openAppLink(page, 'Assets & Possessions');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Assets & Possessions');
     await expect(page.getByText('Nothing here yet.')).toBeVisible();
     await expectNoAccessibilityViolations(page);
@@ -40,16 +41,19 @@ test.describe('a vehicle in Assets & Possessions', () => {
     await expect(page.getByText('Yaris', { exact: true })).toBeVisible();
     await expect(historyOf(page)).toHaveText([/Created by you/, /Edited by you/]);
 
-    await page.getByRole('link', { name: 'Assets & Possessions' }).click();
+    await openAppLink(page, 'Assets & Possessions');
     await expect(page.getByRole('link', { name: 'Family car' })).toBeVisible();
     await page.getByRole('link', { name: 'Family car' }).click();
 
     await page.getByRole('button', { name: 'Archive' }).click();
     await expect(page.getByText('Archived', { exact: true })).toBeVisible();
+    // The pill's icon backs up its word and stays out of the accessibility tree.
+    const archivedPill = page.locator('[data-slot="status-pill"]', { hasText: 'Archived' });
+    await expect(archivedPill.locator('svg[aria-hidden="true"]')).toHaveCount(1);
     await expect(historyOf(page)).toHaveText([/Created/, /Edited/, /Archived by you/]);
     await expectNoAccessibilityViolations(page);
 
-    await page.getByRole('link', { name: 'Assets & Possessions' }).click();
+    await openAppLink(page, 'Assets & Possessions');
     await expect(page.getByText('Nothing here yet.')).toBeVisible();
     await page.getByRole('link', { name: 'Show archived' }).click();
     await expect(page.getByRole('link', { name: 'Family car' })).toBeVisible();
@@ -58,7 +62,7 @@ test.describe('a vehicle in Assets & Possessions', () => {
 
   test('a user is told plainly when a field holds something it cannot', async ({ page }) => {
     await signUpAndEnterApp(page);
-    await page.getByRole('link', { name: 'Assets & Possessions' }).click();
+    await openAppLink(page, 'Assets & Possessions');
     await page.getByRole('link', { name: 'Add a vehicle' }).click();
 
     await page.getByRole('button', { name: 'Save' }).click();

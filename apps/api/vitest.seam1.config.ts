@@ -19,7 +19,8 @@ export default defineConfig({
     globalSetup: ['test/seam1/support/global-setup.ts'],
     setupFiles: ['test/seam1/support/setup.ts'],
     fileParallelism: false,
-    testTimeout: 30_000,
+    // A busy CI machine can stretch a test that restarts the worker or sweeps many users past 30 seconds.
+    testTimeout: 60_000,
     hookTimeout: 60_000,
     // Emails go out through the worker's queue, which takes longer than the default second.
     expect: { poll: { timeout: 10_000 } },

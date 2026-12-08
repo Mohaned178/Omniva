@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
+import { openAppLink } from './support/app-nav';
 
 const DAYS_FROM_NOW_EXPIRING_SOON = 30;
 const DAYS_FROM_NOW_FAR_OFF = 1500;
@@ -15,7 +16,7 @@ async function addDocument(
   page: Page,
   { link, name, expiresOn }: { link: string; name: string; expiresOn: string },
 ): Promise<void> {
-  await page.getByRole('link', { name: 'Documents & Files' }).click();
+  await openAppLink(page, 'Documents & Files');
   await page.getByRole('link', { name: link }).click();
   await page.getByLabel('Name').fill(name);
   await page.getByLabel('Expires on').fill(expiresOn);
@@ -53,7 +54,7 @@ test.describe('documents', () => {
       expiresOn: dayFromNow(DAYS_FROM_NOW_FAR_OFF),
     });
 
-    await page.getByRole('link', { name: 'Documents & Files' }).click();
+    await openAppLink(page, 'Documents & Files');
     const views = page.getByRole('group', { name: 'Smart views' });
     await expect(page.getByRole('link', { name: 'My passport' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Old licence' })).toBeVisible();

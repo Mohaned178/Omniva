@@ -12,7 +12,7 @@ All names, dates and amounts in this plan are invented examples.
 
 ## Where we are
 
-**6 December 2026: Figma is the design.** The owner chose the Figma file "Omniva — App pages" (https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym) over the `.dc.html` mockups. Where this plan says "mockup", read the Figma frame named in the PR's sub-issue (parent issue #73). ADR 0022's update lists the visual changes. Figma also adds things the spec may not cover, which D09 checks before any code: the Overview search box, the "This month" card, the Calendar's Week and List views, trips shown as one bar across days, and the Calendar's two dropdown filters ("All areas" and "Events and key dates", which D09 reconciles with the area chips and Type filter (I126) drawn in the mockups).
+**6 December 2026: Figma is the design.** The owner chose the Figma file "Omniva — App pages" (https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym) over the `.dc.html` mockups. Where this plan says "mockup", read the Figma frame named in the PR's sub-issue (parent issue #73). ADR 0022's update lists the visual changes. Figma also added things the spec did not cover. **D09 settled them on 7 December 2026:** the Overview search box is the existing search (story 127, T25); the Calendar gets a filter by kind of entry (Events, Key dates or both), added to story 126 beside the area chips and Type filter; the 12-week strip on area cards is kept and now has story 149. **The owner declined** the "This month" card, the Calendar's Week and List views and trips shown as one bar across days. They are not built. The Calendar has only the Month view for now.
 
 
 Done on branch `design/00-riso-theme` (D00, #74):
@@ -82,7 +82,7 @@ The spec names shadcn/ui on Radix, but no Radix package is installed yet. Dialog
 | **0. Tokens and type** | Missing colour tokens:<br>• soft divider `#E4D9C4`<br>• weekend shades `#F1E8D6` and `#F7F0E2`<br>• selected-day tint `#EAF5F4`<br>• row hover `#F8F2E6`<br>• a second halftone for tinted cards (white dots at 50%, 7px apart)<br>A type scale with the sizes in section 2. Font weights trimmed to those used. | Tokens, fonts and the main palette are already done. |
 | **A. Marks and labels** | Status pill (tone + icon + words), replacing `badge.tsx` uses. Lifecycle pill (Owned, Disposed, Active, Ending, Ended, Expired, Valid, Open, Done, Upcoming, In progress, Past, Archived). Area mark: ink square, plus a 44px tile with the area's letter or icon. Page header: small label, title with an optional accent word, a line of text, an actions slot and breadcrumbs. It keeps `focused-heading.tsx`, which moves focus to the title so a screen reader announces the new page. Notice strip: icon + words + one action, for the delivery problem, the time zone prompt and later T29's reset warning. | Icons: **lucide-react** (the shadcn default, same stroke style as the mockups). The hand-drawn paths in `app/nav-icons.tsx` move to it. |
 | **B. Lists and dates** | Record row: area tile, title, second line, date, status pill, amount, reminder. A table row on desktop, a stacked card on phone. Date tile (MAR / 18 in the area tint). Section card (heading row + action link). File tile (PDF/JPG tag, with "Checking for malware…" and "Rejected" states). | One row is used for area lists, Recurring, search results (T25), the Inbox and the Overview's Coming up. |
-| **C. Actions and feedback** | Undo toast (polite announcement; stays at least 10 seconds; pauses on hover or focus; never takes focus). Dialog. Sheet (the phone "More" panel). Switch. Chip group (buttons that stay pressed). Segmented control (Month / Year / Week). Add menu. | Undo appears only where an undo action exists: automatic changes, archive, withdrawing a cancellation, reopening a task. Elsewhere the toast is a plain confirmation. The same change also appears in "What changed" and Activity, so the toast's time limit is never the only way to undo. |
+| **C. Actions and feedback** | Undo toast (polite announcement; stays at least 10 seconds; pauses on hover or focus; never takes focus). Dialog. Sheet (the phone "More" panel). Switch. Chip group (buttons that stay pressed). Segmented control (the cycle: Month / Year / Week; the Calendar has no view switcher, only Month, for now). Add menu. | Undo appears only where an undo action exists: automatic changes, archive, withdrawing a cancellation, reopening a task. Elsewhere the toast is a plain confirmation. The same change also appears in "What changed" and Activity, so the toast's time limit is never the only way to undo. |
 | **D. Time** | History timeline (dot for "you" or "Omniva", text, time, Undo). 14-day strip (circle = event, diamond = key date, today ink-filled, weekends shaded). Month grid. | Shape **and** colour show the kind of entry. |
 | **E. States** | Empty state (small illustration, one plain line on what goes here, one direct action), following NN/g's three guidelines. Loading placeholder in the page's own shape (no shimmer when motion is reduced), replacing `records/query-status.tsx`. Error state (calm words + "Try again"). A riso **404 page** (`not-found.tsx`) and **error pages** (`error.tsx`, `global-error.tsx`). A **"Skip to content"** link in the app frame. Branded loading and "unavailable" states for the shell. | The public site already has a skip link; the app has none. Today there is no 404 or error page. |
 | **F. Illustration kit** | Overprint SVG shapes: two or three inks with multiply blending, plus a slightly offset outline. Covers: logo, decision card, one shape per area (passport, car, card, coin, house, checklist, plane, people), envelope (verify email), sign-in poster, empty Inbox, 404. | Decorative and hidden from screen readers. A custom riso icon set and one illustration per Type come later (Phase 6). |
@@ -156,10 +156,10 @@ Every page also meets the "Definition of done" in section 8. Each page lists its
    - Moving works by buttons, never by dragging alone (WCAG 2.5.7).
    - The 12-week strip uses one calendar request for all cards.
 6. **What changed:** the last three changes; "by Omniva" with Undo; "See all changes" to Activity.
-7. **Inbox nudge (L8)**, after the spec update D09: one quiet line, "3 things waiting in your Inbox", only when captures have waited a while.
-8. **Search:** a box in the header once T25 lands.
+7. **Inbox nudge (L8, story 146)**: one quiet line, "3 things are waiting in your Inbox. They set no reminders until you sort them.", with the action "Sort them", only when captures have waited a while (Figma 6:6).
+8. **Search:** a box in the header once T25 lands ("Search your records", Ctrl K; story 127). There is **no "This month" card**: the owner declined it on 7 December 2026 (money is shown on Recurring only).
 
-**Stories:** B27, D44, D46, D52, D55, D57, H3 105, H6 116, I124, I125, K132, K133.
+**Stories:** B27, D44, D46, D52, D55, D57, H3 105, H6 116, I124, I125, I127, K132, K133, F146, I149.
 **Files:** split `components/overview/overview-page.tsx` into `decision-card.tsx`, `next-days-strip.tsx`, `coming-up.tsx`, `area-cards.tsx`, `recent-changes.tsx`. Reuse the logic in `key-dates/attention-list.tsx`, `overview/rearranged-areas.ts`, `overview/use-day-words.ts` and `overview-queries.ts`.
 
 ### Calendar (`/app/calendar`), mockup `app/Calendar.dc.html`
@@ -172,10 +172,11 @@ Every page also meets the "Definition of done" in section 8. Each page lists its
   - a **selected-day panel** with "Nothing on this day. Enjoy it.", or cards showing kind ("Event" / "Key date"), title, detail, reminder and "Open record";
   - a **"How to read it"** key: "Event: something you attend", "Key date: a renewal, expiry or deadline", "Colours follow the area. Weekends are shaded."
 - **Now:** month buttons, two dropdowns and a day-by-day list.
-- **Change:** as drawn. Area chips replace the module dropdown and are 44px high. The Type filter stays (I126).
+- **Change:** as drawn. Area chips replace the module dropdown and are 44px high. The Type filter stays (I126). A third filter, **kind of entry** (Events, Key dates or both), is added to story 126 (D09, owner approved 7 December 2026); Figma draws it as the "Events and key dates" dropdown.
+- **Not built (owner declined, 7 December 2026):** the Week and List views (the Calendar has only Month, so no view switcher) and trips drawn as one bar across their days. A Trip shows on its dates like any other entry.
 - **Phone:** the default is an **agenda list** under a compact week strip (a 7-column grid with 118px cells does not fit). The chips scroll sideways.
 - **Later:** T31 adds trip dates. T33 adds "Show these dates in your own calendar", which leads to Settings, Calendar feed (idea R4).
-- **Stories:** I126, D42 (month-only dates shown as "sometime in March").
+- **Stories:** I126 (with the kind filter), D42 (month-only dates shown as "sometime in March").
 - **Files:** `components/overview/calendar-page.tsx`, split into `month-grid.tsx`, `day-panel.tsx`, `calendar-key.tsx`.
 
 ### Area list (`/app/[module]`) and Archived (`/app/[module]/archived`), mockup `app/Area.dc.html`
@@ -298,7 +299,7 @@ Every page also meets the "Definition of done" in section 8. Each page lists its
   - The two optional hints fold under "Add a hint" (F68).
   - After saving, a toast says "Added to your Inbox", with "Open the Inbox".
   - It is the home-screen start page (F67).
-- **Later:** L9 date spotting (PR D28, after the spec update D09).
+- **Later:** L9 date spotting (story 147, PR D28).
 - **Stories:** F65, F66, F67, F68, F69.
 - **Files:** `components/capture/capture-page.tsx`.
 
@@ -464,15 +465,15 @@ These come from research on comparable apps, ranked by the principle order.
 | L5 | **Quick capture box** at the top of the Overview | visual-direction §9 | In spec (placement) | Overview (optional; the Add button already covers it) |
 | L6 | **Live plain-language echo** under every date field | Spec D46; Todoist | In spec | Form |
 | L7 | **At most two digest suggestions**, switchable off | Spec E60, E64 | In spec (T27) | Digest, Settings |
-| L8 | **Inbox nudge on the Overview** ("3 things waiting in your Inbox") | visual-direction §9 | **Owner approved, spec first** | Overview (PR D11, after D09) |
-| L9 | **Date spotting in Quick add**: "renews 14 Dec" is highlighted and offered as the optional date hint. Rule-based, no AI. | Todoist, Fantastical | **Owner approved, spec first** | Quick add (PR D28) |
+| L8 | **Inbox nudge on the Overview** ("3 things are waiting in your Inbox. They set no reminders until you sort them.") | visual-direction §9 | In spec (story 146, D09) | Overview (PR D11) |
+| L9 | **Date spotting in Quick add**: "renews 14 Dec" is highlighted and offered as the optional date hint. Rule-based, no AI. | Todoist, Fantastical | In spec (story 147, D09) | Quick add (PR D28) |
 
 ### Connection
 | # | Idea | Seen in | Tag | Where |
 |---|---|---|---|---|
 | C1 | **Price change on the decision card** ("Up 12% on a year ago") | Spec H3 104, J130 | In spec | Overview |
 | C2 | **"Download all" (claim pack, trip pack)** in the record header | Spec H1 90; TripIt | In spec | Record, Trip |
-| C3 | **The user's own photo as the record header** instead of the drawing | Sortly, Centriq | **Owner approved, spec first.** Needs a small API addition (which file is the cover). | Record (PR D29) |
+| C3 | **The user's own photo as the record header** instead of the drawing | Sortly, Centriq | In spec (story 148, D09). Needs a small API addition (which file is the cover). | Record (PR D29) |
 
 ### Breadth
 | # | Idea | Verdict |
@@ -716,6 +717,7 @@ Status: **Kept** (built now, carried into the redesign), **Gap** (in spec, no sc
 | C36–C37 | Delete a record after seeing links; content gone everywhere | Record dialog, Activity | Ticket T30 (#31) |
 | C38–C40 | Me; add People; Holder | Social area, record note, Holder section | Kept, D14 and D15 |
 | C41 | Main currency and time zone | Settings, Time zone and money | Kept, D18 |
+| C148 | Own photo as the record header (C3) | Record header, cover photo | Gap, D29 |
 | D42–D43 | Exact, month-only or missing date; confirm the exact day later | Form key-date field; "sometime in…" wording | Kept, D16 |
 | D44 | Missing dates surfaced gently, with an optional task | Overview "Dates to find" | Kept; the task is a **Gap**, D10 |
 | D45 | Implausible dates flagged | Form message, "Save as given" | Kept, D16 |
@@ -735,7 +737,9 @@ Status: **Kept** (built now, carried into the redesign), **Gap** (in spec, no sc
 | F70 | Captures make no reminders until sorted | Inbox intro | Kept, D22 |
 | F71–F74 | Forwarding address, captures from email, verified senders | Settings Email forwarding; Inbox tag | **Gap**, D18 |
 | F75–F76 | Capture suggestions, duplicates and merge | Inbox cards, merge dialog | Ticket T24 (#25) |
-| F77 | Inbox reminders in the digest | Digest | Ticket T27; L8 adds an Overview line (D11) |
+| F77 | Inbox reminders in the digest | Digest | Ticket T27 |
+| F146 | Inbox nudge: one quiet line on the Overview (L8) | Overview, after What changed | Gap, D11 |
+| F147 | Date spotting in Quick add, offered as the date hint (L9) | Quick add, "Add a hint" | Gap, D28 |
 | G78–G79 | Named links, both directions | Record Connected | Kept, D15 |
 | G80 | Connection suggestions on create | Form "Connect it?" | Kept, D16 |
 | G81 | Links stay in the workspace | – | System |
@@ -754,8 +758,9 @@ Status: **Kept** (built now, carried into the redesign), **Gap** (in spec, no sc
 | H6 116 | Mark tasks done | Task rows | **Gap**, D10 |
 | H7 117–123 | Create a trip, Trip page, checks, cost, states | Inbox, Trip page, Travel area | Ticket T31 (#32) |
 | I124–I125 | Attention-first Overview; hide or reorder areas | Overview | Kept, D10 and D11 |
-| I126 | Calendar with filters | Calendar | Kept, D13 |
-| I127–I129 | Search, results with attachments, saved views | Search page, sidebar, "More" | Ticket T25 (#26) |
+| I126 | Calendar with filters: area, Type and kind of entry (Events, Key dates, both) | Calendar | Kept, D13 (kind filter is new) |
+| I149 | 12-week strip on each Overview area card | Overview, Your areas | Gap, D11 |
+| I127–I129 | Search, results with attachments, saved views (the Overview header search box is I127) | Search page, sidebar, "More", Overview header | Ticket T25 (#26) |
 | J130–J131 | Insights in context, saying what they include | Costs, Recurring, coverage | Kept, D15 and D20 |
 | K132–K135 | Activity, undo, record history, no views | Activity, record History | Kept, D15 and D21 |
 | L136 | Spreadsheet import | Import page | Ticket T32 (#33) |
@@ -780,17 +785,21 @@ Status: **Kept** (built now, carried into the redesign), **Gap** (in spec, no sc
 |---|---|---|
 | All app mockups | Logo with overprint circles; Overview, Inbox (count 3), Calendar; "Your areas" with ink squares and counts; Settings with the user's initial | App frame (D07). Quick add, Recurring and Activity are added as decided (Q2). |
 | Overview | Date line; greeting with accent word | D10 |
-| | Search with "Ctrl K" | T25 |
+| | Search with "Ctrl K" (Figma: "Search your records") | Matched to story 127, T25; no new story |
+| | "This month" card (Figma: expected total, "Open Recurring") | **Left out** (owner declined, 7 December 2026) |
 | | Add | Add menu (D05, D07) |
 | | Decision card: label, title, explanation, Keep it / I cancelled it / Ask me Friday, confirmation text, Undo | D10, reworded: no "overdue", "Cancel it" starts Ending, "Ask me on…" |
 | | "Your weekly digest is ready", "Preview the digest" | **Left out** (owner; the digest is an email) |
 | | Next 14 days: Event and Key date legend, Open calendar, strip, entries listed underneath | D10 |
 | | Coming up: "sorted by date", thumbnails, sub-lines with "€412 expected", status pills | D10 |
 | | Money ahead chart and month totals | **Left out** (owner; beyond spec) |
-| | Your areas: Rearrange, tinted cards, letter tile, count, next date, 12-week strip | D11 |
+| | Your areas: Rearrange, tinted cards, letter tile, count, next date, 12-week strip | D11 (strip is story 149) |
 | | What changed: actor dots, text, time, "automatic", Undo | D11 |
 | Calendar | Line "Events and key dates, all areas"; month title; previous / Today / next; Add | D13 |
 | | Area chips; Type filter | D13 |
+| | Filter by kind: "Events and key dates" dropdown (Figma) | D13, story 126 amended (owner approved, 7 December 2026) |
+| | Month / Week / List switch (Figma) | **Left out** (owner declined, 7 December 2026); Month only |
+| | Trip bar across days (Figma) | **Left out** (owner declined, 7 December 2026) |
 | | Grid: weekdays, shaded weekends, other-month days, today circled, selected day, event and key-date tags, day button names | D13 |
 | | Selected-day panel: kind tag, title, detail, reminder, Open record, "Nothing on this day. Enjoy it." | D13 |
 | | "How to read it" key | D13 |
@@ -888,7 +897,7 @@ The **explorations** (`mockups/explorations/*`) are rejected rounds. They are no
 
 | Check | How | Result |
 |---|---|---|
-| Spec user stories | All 145 numbered stories in `docs/specs/0001-omniva-mvp.md`, one by one | Every visible story has a page and PR or ticket (Appendix B). Four gaps found and added: C31 to C33 (custom types, General area, tags and custom fields), D44 (task to find a date), F71 to F74 (forwarding screen), H6 116 (Mark done). One story has no ticket: M139 (Q13). |
+| Spec user stories | All 149 numbered stories in `docs/specs/0001-omniva-mvp.md`, one by one | Every visible story has a page and PR or ticket (Appendix B). Four gaps found and added: C31 to C33 (custom types, General area, tags and custom fields), D44 (task to find a date), F71 to F74 (forwarding screen), H6 116 (Mark done). One story has no ticket: M139 (Q13). |
 | Mockups | Every element of `overview-chosen.dc.html` and the seven `app/*.dc.html` files | Every element is either planned or left out with its reason (Appendix C). Explorations are rejected rounds. |
 | Current app | Every route under `apps/web/src/app` and every file under `apps/web/src/components` | Each has a PR (Appendix D). Added: manifest and icons (D08), health page (D24), 404 and error pages (D03), notices in the new strip (D07), the capture-sorting view (D16), the unmade-links notice (D15). |
 | Open tickets | `gh issue view` for #16, #25, #26, #28, #30, #31, #32, #33, #34, #35, #36 | Every screen, section and message is named with its page and shared pieces (section 4 ticket table). New: T27's digest action landing page, T29's 72-hour notice and lockout message, T30's "account deleted" page, T35's staging ribbon (suggested). |

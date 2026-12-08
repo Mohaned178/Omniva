@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
+import { openAppLink } from './support/app-nav';
 
 test.describe('home and coverage', () => {
   test('a user whose washing machine breaks sees which policy may cover it, and where two policies overlap', async ({
@@ -8,20 +9,20 @@ test.describe('home and coverage', () => {
   }) => {
     await signUpAndEnterApp(page);
 
-    await page.getByRole('link', { name: 'Home Management' }).click();
+    await openAppLink(page, 'Home Management');
     await page.getByRole('link', { name: 'Add a property' }).click();
     await page.getByLabel('Name').fill('Flat');
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Flat');
 
-    await page.getByRole('link', { name: 'Subscriptions & Services' }).click();
+    await openAppLink(page, 'Subscriptions & Services');
     await page.getByRole('link', { name: 'Add an insurance policy' }).click();
     await page.getByLabel('Name').fill('Home contents policy');
     await page.getByRole('checkbox', { name: /Flat/ }).check();
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Home contents policy');
 
-    await page.getByRole('link', { name: 'Assets & Possessions' }).click();
+    await openAppLink(page, 'Assets & Possessions');
     await page.getByRole('link', { name: 'Add an appliance' }).click();
     await page.getByLabel('Name').fill('Washing machine');
     await page.getByRole('checkbox', { name: /Flat/ }).check();
@@ -43,14 +44,14 @@ test.describe('home and coverage', () => {
 
     // Two policies that each cover the machine itself are pointed out.
     for (const policy of ['Appliance plan', 'Extended warranty plan']) {
-      await page.getByRole('link', { name: 'Subscriptions & Services' }).click();
+      await openAppLink(page, 'Subscriptions & Services');
       await page.getByRole('link', { name: 'Add an insurance policy' }).click();
       await page.getByLabel('Name').fill(policy);
       await page.getByRole('checkbox', { name: /Washing machine/ }).check();
       await page.getByRole('button', { name: 'Save' }).click();
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(policy);
     }
-    await page.getByRole('link', { name: 'Assets & Possessions' }).click();
+    await openAppLink(page, 'Assets & Possessions');
     await page.getByRole('link', { name: 'Washing machine' }).click();
 
     const overlapping = page.getByRole('region', { name: 'Overlapping cover' });
@@ -66,13 +67,13 @@ test.describe('home and coverage', () => {
     page,
   }) => {
     await signUpAndEnterApp(page);
-    await page.getByRole('link', { name: 'Home Management' }).click();
+    await openAppLink(page, 'Home Management');
     await page.getByRole('link', { name: 'Add a property' }).click();
     await page.getByLabel('Name').fill('Flat');
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Flat');
 
-    await page.getByRole('link', { name: 'Home Management' }).click();
+    await openAppLink(page, 'Home Management');
     await page.getByRole('link', { name: 'Add rent or a mortgage' }).click();
     await page.getByLabel('Name').fill('Flat rent');
     await expect(
@@ -82,7 +83,7 @@ test.describe('home and coverage', () => {
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Flat rent');
 
-    await page.getByRole('link', { name: 'Recurring' }).click();
+    await openAppLink(page, 'Recurring');
     await expect(page.getByRole('link', { name: 'Flat rent' })).toBeVisible();
     await expectNoAccessibilityViolations(page);
   });

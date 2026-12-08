@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { DocumentList } from '@/components/documents/document-list';
 import { ButtonLink } from '@/components/ui/button-link';
 import { newRecordPath } from '@/lib/routes';
-import { QueryStatus } from './query-status';
+import { QueryStatus } from '@/components/ui/query-status';
 import { useModuleRecords, useTypes } from './record-queries';
 import { RecordRows } from './record-rows';
 import { useTypeWording } from './use-type-wording';

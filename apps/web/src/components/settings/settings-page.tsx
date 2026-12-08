@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { DigestSettingsSection } from '@/components/digest/digest-settings-section';
-import { QueryStatus } from '@/components/records/query-status';
+import { QueryStatus } from '@/components/ui/query-status';
 import { SecuritySection } from '@/components/security/security-section';
 import { FocusedHeading } from '@/components/ui/focused-heading';
 import { EmailDeliverySection } from './email-delivery-section';

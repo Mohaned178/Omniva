@@ -1,0 +1,13 @@
+Component "Site header" 1440x82 layout=HORIZONTAL gap28 pad18,64,18,64
+  Frame "Frame" 120x30 layout=HORIZONTAL gap10 pad0,0,0,0
+    Ellipse "Ellipse" 30x30 fill=primary/default stroke=ink/outline/2
+    Text "Omniva" 80x25 fill=ink/foreground text="Omniva" Display/Card title Bricolage ExtraBold 22px
+  Frame "Nav" 934x18 layout=HORIZONTAL gap26 pad0,0,0,0
+    Text "Features" 60x18 fill=ink/foreground text="Features" Body/Label Plus Bold 14px
+    Text "How it works" 88x18 fill=ink/foreground text="How it works" Body/Label Plus Bold 14px
+    Text "Pricing" 48x18 fill=ink/foreground text="Pricing" Body/Label Plus Bold 14px
+    Text "FAQ" 30x18 fill=ink/foreground text="FAQ" Body/Label Plus Bold 14px
+    Text "Privacy" 51x18 fill=ink/foreground text="Privacy" Body/Label Plus Bold 14px
+  Text "Sign in" 45x18 fill=primary/text text="Sign in" Body/Label Plus Bold 14px
+  Instance "Button" 129x46 fill=primary/default stroke=ink/outline/2 r=12 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,20,12,20 instance
+    Text "Label" 85x18 fill=primary/foreground text="Get started" Body/Button Plus ExtraBold 15px

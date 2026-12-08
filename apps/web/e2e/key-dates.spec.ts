@@ -1,11 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
+import { openAppLink } from './support/app-nav';
 
 const PRECISION = 'How well do you know this date?';
 
 async function startNewVehicle(page: Page, name: string): Promise<void> {
-  await page.getByRole('link', { name: 'Assets & Possessions' }).click();
+  await openAppLink(page, 'Assets & Possessions');
   await page.getByRole('link', { name: 'Add a vehicle' }).click();
   await page.getByLabel('Name').fill(name);
 }

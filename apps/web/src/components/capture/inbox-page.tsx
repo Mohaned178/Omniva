@@ -4,10 +4,11 @@ import type { Capture, TypeDefinition } from '@omniva/schemas';
 import { useFormatter, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useId, useState } from 'react';
-import { QueryStatus } from '@/components/records/query-status';
+import { QueryStatus } from '@/components/ui/query-status';
 import { useTypes } from '@/components/records/record-queries';
 import { useTypeWording } from '@/components/records/use-type-wording';
 import { ButtonLink } from '@/components/ui/button-link';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Label } from '@/components/ui/label';
 import { CAPTURE_PATH, newRecordFromCapturePath, recordPath } from '@/lib/routes';
 import { CaptureSuggestions } from './capture-suggestions';
@@ -23,11 +24,15 @@ export function InboxPage() {
     <section className="space-y-6">
       <h1 className="text-3xl font-semibold">{t('heading')}</h1>
       <p className="text-muted-foreground">{t('intro')}</p>
-      <ButtonLink href={CAPTURE_PATH}>{t('add')}</ButtonLink>
+      {inbox.data?.length === 0 ? null : <ButtonLink href={CAPTURE_PATH}>{t('add')}</ButtonLink>}
       {inbox.data === undefined || types.data === undefined ? (
         <QueryStatus isError={inbox.isError || types.isError} />
       ) : inbox.data.length === 0 ? (
-        <p className="text-muted-foreground">{t('empty')}</p>
+        <EmptyState
+          title={t('empty')}
+          description={t('emptyBody')}
+          action={<ButtonLink href={CAPTURE_PATH}>{t('add')}</ButtonLink>}
+        />
       ) : (
         <ul aria-label={t('listLabel')} className="space-y-4">
           {inbox.data.map((capture) => (

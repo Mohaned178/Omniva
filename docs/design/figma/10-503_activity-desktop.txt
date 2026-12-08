@@ -1,0 +1,141 @@
+Frame "Activity — desktop" 1440x1055 fill=paper/background layout=HORIZONTAL gap0 pad0,0,0,0
+  Rectangle "Paper grain" 1440x1055 fill=paper/background noise
+  Instance "Sidebar" 248x1055 fill=paper/raised stroke=ink/outline/mix layout=VERTICAL gap6 pad24,18,20,18 instance
+    Frame "Logo" 118x42 layout=HORIZONTAL gap10 pad0,0,14,0
+      Ellipse "Ellipse" 28x28 fill=primary/default stroke=ink/outline/2
+      Text "Omniva" 80x25 fill=ink/foreground text="Omniva" Display/Card title Bricolage ExtraBold 22px
+    Frame "Add" 210x44 fill=primary/default stroke=ink/outline/2 r=12 layout=HORIZONTAL gap8 pad11,0,11,0
+      Text "+ Add" 47x18 fill=primary/foreground text="+  Add" Body/Button Plus ExtraBold 15px
+    Frame "Search" 210x45 fill=paper/card stroke=paper/border/2 r=12 layout=HORIZONTAL gap0 pad9,12,9,12
+      Text "Search" 148x23 fill=ink/faint text="Search" Body/Default Plus Regular 15px
+      Text "Ctrl K" 34x19 fill=ink/faint text="Ctrl K" Body/Secondary Plus Regular 13px
+    Frame "gap" 10x10 layout=VERTICAL gap0 pad0,0,0,0
+    Frame "Nav/overview" 210x36 r=10 layout=HORIZONTAL gap10 pad8,10,8,10
+      Frame "icon" 20x20
+        Vector "Vector" 15x14 stroke=#2b2620/1.6666666269302368
+      Text "Overview" 160x18 fill=ink/foreground text="Overview" Body/Label Plus Bold 14px
+    Frame "Nav/inbox" 210x39 r=10 layout=HORIZONTAL gap10 pad8,10,8,10
+      Frame "icon" 20x20
+        Vector "Vector" 13x3 stroke=#2b2620/1.6666666269302368
+        Vector "Vector" 13x12 stroke=#2b2620/1.6666666269302368
+      Text "Inbox" 123x18 fill=ink/foreground text="Inbox" Body/Label Plus Bold 14px
+      Frame "Count" 27x23 fill=area/assets stroke=ink/outline/1.5 r=999 layout=HORIZONTAL gap0 pad2,8,2,8
+        Text "3" 8x16 fill=ink/foreground text="3"  Plus Bold 12px
+    Frame "Nav/calendar" 210x36 r=10 layout=HORIZONTAL gap10 pad8,10,8,10
+      Frame "icon" 20x20
+        Vector "Vector" 15x13 stroke=#2b2620/1.6666666269302368
+        Vector "Vector" 15x6 stroke=#2b2620/1.6666666269302368
+      Text "Calendar" 160x18 fill=ink/foreground text="Calendar" Body/Label Plus Bold 14px
+    Frame "Nav/recurring" 210x36 r=10 layout=HORIZONTAL gap10 pad8,10,8,10
+      Frame "icon" 20x20
+        Vector "Vector" 13x7 stroke=#2b2620/1.6666666269302368
+        Vector "Vector" 4x4 stroke=#2b2620/1.6666666269302368
+        Vector "Vector" 13x7 stroke=#2b2620/1.6666666269302368
+        Vector "Vector" 4x4 stroke=#2b2620/1.6666666269302368
+      Text "Recurring" 160x18 fill=ink/foreground text="Recurring" Body/Label Plus Bold 14px
+    Frame "Areas heading" 91x27 layout=VERTICAL gap0 pad14,0,0,10
+      Text "Your areas" 81x13 fill=ink/faint text="Your areas" Body/Eyebrow Plus ExtraBold 11px
+    Frame "Areas" 210x271 layout=VERTICAL gap2 pad0,0,0,0
+      Frame "Area/documents" 210x37 r=10 layout=HORIZONTAL gap10 pad7,10,7,10
+        Rectangle "Rectangle" 14x14 fill=area/documents stroke=ink/outline/1.5 r=4
+        Text "Documents" 143x23 fill=ink/foreground text="Documents" Body/Default Plus Regular 15px
+        Text "12" 13x19 fill=ink/faint text="12" Body/Secondary Plus Regular 13px
+      Frame "Area/assets" 210x37 r=10 layout=HORIZONTAL gap10 pad7,10,7,10
+        Rectangle "Rectangle" 14x14 fill=area/assets stroke=ink/outline/1.5 r=4
+        Text "Assets" 147x23 fill=ink/foreground text="Assets" Body/Default Plus Regular 15px
+        Text "5" 9x19 fill=ink/faint text="5" Body/Secondary Plus Regular 13px
+      Frame "Area/subscriptions" 210x37 r=10 layout=HORIZONTAL gap10 pad7,10,7,10
+        Rectangle "Rectangle" 14x14 fill=area/subscriptions stroke=ink/outline/1.5 r=4
+        Text "Subscriptions" 148x23 fill=ink/foreground text="Subscriptions" Body/Default Plus Regular 15px
+        Text "7" 8x19 fill=ink/faint text="7" Body/Secondary Plus Regular 13px
+      Frame "Area/finance" 210x37 r=10 layout=HORIZONTAL gap10 pad7,10,7,10
+        Rectangle "Rectangle" 14x14 fill=area/finance stroke=ink/outline/1.5 r=4
+        Text "Finance" 147x23 fill=ink/foreground text="Finance" Body/Default Plus Regular 15px
+        Text "4" 9x19 fill=ink/faint text="4" Body/Secondary Plus Regular 13px
+      Frame "Area/home" 210x37 r=10 layout=HORIZONTAL gap10 pad7,10,7,10
+        Rectangle "Rectangle" 14x14 fill=area/home stroke=ink/outline/1.5 r=4
+        Text "Home" 148x23 fill=ink/foreground text="Home" Body/Default Plus Regular 15px
+        Text "3" 8x19 fill=ink/faint text="3" Body/Secondary Plus Regular 13px
+      Frame "Area/travel" 210x37 r=10 layout=HORIZONTAL gap10 pad7,10,7,10
+        Rectangle "Rectangle" 14x14 fill=area/travel stroke=ink/outline/1.5 r=4
+        Text "Travel" 148x23 fill=ink/foreground text="Travel" Body/Default Plus Regular 15px
+        Text "2" 8x19 fill=ink/faint text="2" Body/Secondary Plus Regular 13px
+      Frame "Area/social" 210x37 r=10 layout=HORIZONTAL gap10 pad7,10,7,10
+        Rectangle "Rectangle" 14x14 fill=area/social stroke=ink/outline/1.5 r=4
+        Text "People" 148x23 fill=ink/foreground text="People" Body/Default Plus Regular 15px
+        Text "6" 8x19 fill=ink/faint text="6" Body/Secondary Plus Regular 13px
+    Frame "spacer" 210x224 layout=VERTICAL gap0 pad0,0,0,0
+    Frame "Nav/activity" 210x36 fill=primary/tint r=10 layout=HORIZONTAL gap10 pad8,10,8,10
+      Frame "icon" 20x20
+        Vector "Vector" 15x13 stroke=#2b2620/1.6666666269302368
+      Text "Activity" 160x18 fill=ink/foreground text="Activity" Body/Label Plus Bold 14px
+    Frame "Nav/settings" 210x36 r=10 layout=HORIZONTAL gap10 pad8,10,8,10
+      Frame "icon" 20x20
+        Vector "Vector" 5x5 stroke=#2b2620/1.6666666269302368
+        Vector "Vector" 17x17 stroke=#2b2620/1.6666666269302368
+      Text "Settings" 160x18 fill=ink/foreground text="Settings" Body/Label Plus Bold 14px
+    Frame "Account" 133x51 layout=VERTICAL gap4 pad10,0,0,10
+      Text "sam@example.com" 123x19 fill=ink/muted text="sam@example.com" Body/Secondary Plus Regular 13px
+      Text "Sign out" 56x18 fill=primary/text text="Sign out" Body/Label Plus Bold 14px
+  Frame "Main" 1192x1055 layout=VERTICAL gap28 pad40,48,56,48
+    Frame "Page header" 1096x77 layout=HORIZONTAL gap24 pad0,0,0,0
+      Frame "Titles" 1096x77 layout=VERTICAL gap8 pad0,0,0,0
+        Text "Activity" 1096x46 fill=ink/foreground text="Activity" Display/Page title Bricolage ExtraBold 44px
+        Text "What changed in your workspace, including what Omniva did on its own." 1096x23 fill=ink/muted text="What changed in your workspace, including what Omniva did on its own." Body/Default Plus Regular 15px
+    Frame "Card: Today" 1096x215 fill=paper/card stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=VERTICAL gap4 pad24,24,24,24
+      Frame "Card head" 1044x25 layout=HORIZONTAL gap12 pad0,0,0,0
+        Text "Today" 1044x25 fill=ink/foreground text="Today" Display/Card title Bricolage ExtraBold 22px
+      Frame "Change" 1044x66 layout=HORIZONTAL gap14 pad10,0,10,0
+        Frame "Frame" 32x32 fill=primary/default stroke=ink/outline/2 r=999 shadow(5,5,r0) layout=HORIZONTAL gap0 pad0,0,0,0
+          Text "O" 13x18 fill=primary/foreground text="O" Body/Label Plus Bold 14px
+        Frame "Frame" 900x44 layout=VERTICAL gap2 pad0,0,0,0
+          Text "Renewal moved on for Spotify" 900x23 fill=ink/foreground text="Renewal moved on for Spotify"  mixed 15px
+          Text "to 4 January · by Omniva · 09:12" 900x19 fill=ink/muted text="to 4 January · by Omniva · 09:12" Body/Secondary Plus Regular 13px
+        Instance "Button" 84x46 fill=paper/card stroke=ink/outline/2 r=12 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,20,12,20 instance
+          Text "Label" 40x18 fill=ink/foreground text="Undo" Body/Button Plus ExtraBold 15px
+      Frame "Change" 1044x64 layout=HORIZONTAL gap14 pad10,0,10,0
+        Frame "Frame" 32x32 fill=paper/card stroke=ink/outline/2 r=999 shadow(5,5,r0) layout=HORIZONTAL gap0 pad0,0,0,0
+          Text "Y" 10x18 fill=area/assets-deep text="Y" Body/Label Plus Bold 14px
+        Frame "Frame" 998x44 layout=VERTICAL gap2 pad0,0,0,0
+          Text "Changed Car insurance" 998x23 fill=ink/foreground text="Changed Car insurance"  mixed 15px
+          Text "Price: €389 → €412 · by you · 08:40" 998x19 fill=ink/muted text="Price: €389 → €412 · by you · 08:40" Body/Secondary Plus Regular 13px
+    Frame "Card: Yesterday" 1096x281 fill=paper/card stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=VERTICAL gap4 pad24,24,24,24
+      Frame "Card head" 1044x25 layout=HORIZONTAL gap12 pad0,0,0,0
+        Text "Yesterday" 1044x25 fill=ink/foreground text="Yesterday" Display/Card title Bricolage ExtraBold 22px
+      Frame "Change" 1044x64 layout=HORIZONTAL gap14 pad10,0,10,0
+        Frame "Frame" 32x32 fill=paper/card stroke=ink/outline/2 r=999 shadow(5,5,r0) layout=HORIZONTAL gap0 pad0,0,0,0
+          Text "Y" 10x18 fill=area/assets-deep text="Y" Body/Label Plus Bold 14px
+        Frame "Frame" 998x44 layout=VERTICAL gap2 pad0,0,0,0
+          Text "Added Toyota Corolla" 998x23 fill=ink/foreground text="Added Toyota Corolla"  mixed 15px
+          Text "Assets · by you · 18:03" 998x19 fill=ink/muted text="Assets · by you · 18:03" Body/Secondary Plus Regular 13px
+      Frame "Change" 1044x64 layout=HORIZONTAL gap14 pad10,0,10,0
+        Frame "Frame" 32x32 fill=paper/card stroke=ink/outline/2 r=999 shadow(5,5,r0) layout=HORIZONTAL gap0 pad0,0,0,0
+          Text "Y" 10x18 fill=area/assets-deep text="Y" Body/Label Plus Bold 14px
+        Frame "Frame" 998x44 layout=VERTICAL gap2 pad0,0,0,0
+          Text "File attached to Passport" 998x23 fill=ink/foreground text="File attached to Passport"  mixed 15px
+          Text "passport-scan.pdf · by you · 17:55" 998x19 fill=ink/muted text="passport-scan.pdf · by you · 17:55" Body/Secondary Plus Regular 13px
+      Frame "Change" 1044x64 layout=HORIZONTAL gap14 pad10,0,10,0
+        Frame "Frame" 32x32 fill=paper/card stroke=ink/outline/2 r=999 shadow(5,5,r0) layout=HORIZONTAL gap0 pad0,0,0,0
+          Text "Y" 10x18 fill=area/assets-deep text="Y" Body/Label Plus Bold 14px
+        Frame "Frame" 998x44 layout=VERTICAL gap2 pad0,0,0,0
+          Text "Linked Toyota Corolla" 998x23 fill=ink/foreground text="Linked Toyota Corolla"  mixed 15px
+          Text "to Car insurance, “insured by” · by you · 17:58" 998x19 fill=ink/muted text="to Car insurance, “insured by” · by you · 17:58" Body/Secondary Plus Regular 13px
+    Frame "Card: Thursday 3 December" 1096x215 fill=paper/card stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=VERTICAL gap4 pad24,24,24,24
+      Frame "Card head" 1044x25 layout=HORIZONTAL gap12 pad0,0,0,0
+        Text "Thursday 3 December" 1044x25 fill=ink/foreground text="Thursday 3 December" Display/Card title Bricolage ExtraBold 22px
+      Frame "Change" 1044x66 layout=HORIZONTAL gap14 pad10,0,10,0
+        Frame "Frame" 32x32 fill=primary/default stroke=ink/outline/2 r=999 shadow(5,5,r0) layout=HORIZONTAL gap0 pad0,0,0,0
+          Text "O" 13x18 fill=primary/foreground text="O" Body/Label Plus Bold 14px
+        Frame "Frame" 900x44 layout=VERTICAL gap2 pad0,0,0,0
+          Text "Marked expired: Old driving licence" 900x23 fill=ink/foreground text="Marked expired: Old driving licence"  mixed 15px
+          Text "The expiry date passed · by Omniva · 00:05" 900x19 fill=ink/muted text="The expiry date passed · by Omniva · 00:05" Body/Secondary Plus Regular 13px
+        Instance "Button" 84x46 fill=paper/card stroke=ink/outline/2 r=12 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,20,12,20 instance
+          Text "Label" 40x18 fill=ink/foreground text="Undo" Body/Button Plus ExtraBold 15px
+      Frame "Change" 1044x64 layout=HORIZONTAL gap14 pad10,0,10,0
+        Frame "Frame" 32x32 fill=paper/card stroke=ink/outline/2 r=999 shadow(5,5,r0) layout=HORIZONTAL gap0 pad0,0,0,0
+          Text "Y" 10x18 fill=area/assets-deep text="Y" Body/Label Plus Bold 14px
+        Frame "Frame" 998x44 layout=VERTICAL gap2 pad0,0,0,0
+          Text "Imported from a spreadsheet: 12 records" 998x23 fill=ink/foreground text="Imported from a spreadsheet: 12 records"  mixed 15px
+          Text "subscriptions.xlsx · by you · 14:20" 998x19 fill=ink/muted text="subscriptions.xlsx · by you · 14:20" Body/Secondary Plus Regular 13px
+    Frame "Card: " 1096x59 fill=paper/raised stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=VERTICAL gap6 pad18,18,18,18
+      Text "Activity records changes, never who looked at what." 1056x19 fill=ink/muted text="Activity records changes, never who looked at what." Body/Secondary Plus Regular 13px

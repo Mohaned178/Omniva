@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { QueryStatus } from '@/components/records/query-status';
+import { QueryStatus } from '@/components/ui/query-status';
 import { RecurringByArea } from './recurring-by-area';
 import { useRecurring } from './recurring-queries';
 import { RecurringTotals } from './recurring-totals';

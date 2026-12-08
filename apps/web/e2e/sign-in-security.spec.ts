@@ -3,11 +3,12 @@ import { expectNoAccessibilityViolations } from './support/accessibility';
 import { AuthenticatorApp } from './support/authenticator-app';
 import { linkIn, subjectsTo } from './support/mail';
 import { PASSWORD, signUpAndEnterApp } from './support/session';
+import { openAppLink, signOutOfApp } from './support/app-nav';
 
 const NEW_PASSWORD = 'a brand new and longer passphrase';
 
 async function signOut(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await signOutOfApp(page);
   await expect(page).toHaveURL(/\/sign-in$/);
 }
 
@@ -22,7 +23,7 @@ test.describe('Sign-in security', () => {
     page,
   }) => {
     const email = await signUpAndEnterApp(page);
-    await page.getByRole('link', { name: 'Settings' }).click();
+    await openAppLink(page, 'Settings');
     const security = page.getByRole('region', { name: 'Sign-in and security' });
     await expect(security.getByText('Off. Turn it on')).toBeVisible();
 

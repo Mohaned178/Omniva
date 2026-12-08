@@ -3,10 +3,11 @@
 import { distanceInWords } from '@omniva/domain-rules';
 import type { KeyDateAttentionItem } from '@omniva/schemas';
 import { useTranslations } from 'next-intl';
+import { Bell, Mail } from 'lucide-react';
 import { useId } from 'react';
-import { QueryStatus } from '@/components/records/query-status';
+import { QueryStatus } from '@/components/ui/query-status';
 import { useTypeWording } from '@/components/records/use-type-wording';
-import { Badge } from '@/components/ui/badge';
+import { StatusPill } from '@/components/ui/status-pill';
 import { Button } from '@/components/ui/button';
 import { FormAlert } from '@/components/ui/form-alert';
 import { editRecordPath, recordPath } from '@/lib/routes';
@@ -88,9 +89,9 @@ function UpcomingItem({ item }: { readonly item: KeyDateAttentionItem }) {
           <UpcomingWords daysUntil={item.daysUntil} precision={item.precision} />
         </span>
         {item.remindedVia === null ? null : (
-          <Badge variant="warning">
+          <StatusPill tone="neutral" icon={item.remindedVia === 'email' ? Mail : Bell}>
             {item.remindedVia === 'email' ? t('remindedByEmail') : t('reminded')}
-          </Badge>
+          </StatusPill>
         )}
       </p>
       <div className="flex flex-wrap gap-2">

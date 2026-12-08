@@ -4,6 +4,7 @@ import { expectNoAccessibilityViolations } from './support/accessibility';
 import { API_URL, EMAIL_EVENTS_SIGNING_KEY } from './support/api';
 import { subjectsTo } from './support/mail';
 import { signUpAndEnterApp } from './support/session';
+import { openAppLink } from './support/app-nav';
 
 /** The mail provider reports a bounce for the address, signed as it signs (Mailgun). */
 async function providerReportsBounce(address: string): Promise<void> {
@@ -37,7 +38,7 @@ test.describe('Settings', () => {
     await prompt.getByRole('button', { name: 'Use Europe/Berlin' }).click();
     await expect(prompt).toBeHidden();
 
-    await page.getByRole('link', { name: 'Settings' }).click();
+    await openAppLink(page, 'Settings');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings');
     await expect(page.getByLabel('Time zone')).toHaveValue('Europe/Berlin');
     await expect(page.getByLabel('Keep quiet hours')).toBeChecked();

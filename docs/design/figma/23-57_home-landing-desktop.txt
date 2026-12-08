@@ -1,0 +1,124 @@
+Frame "Home (landing) — desktop" 1440x1762 fill=paper/background layout=VERTICAL gap0 pad0,0,0,0
+  Rectangle "Paper grain" 1440x1762 fill=paper/background noise
+  Instance "Site header" 1440x82 layout=HORIZONTAL gap28 pad18,64,18,64 instance
+    Frame "Frame" 120x30 layout=HORIZONTAL gap10 pad0,0,0,0
+      Ellipse "Ellipse" 30x30 fill=primary/default stroke=ink/outline/2
+      Text "Omniva" 80x25 fill=ink/foreground text="Omniva" Display/Card title Bricolage ExtraBold 22px
+    Frame "Nav" 934x18 layout=HORIZONTAL gap26 pad0,0,0,0
+      Text "Features" 60x18 fill=ink/foreground text="Features" Body/Label Plus Bold 14px
+      Text "How it works" 88x18 fill=ink/foreground text="How it works" Body/Label Plus Bold 14px
+      Text "Pricing" 48x18 fill=ink/foreground text="Pricing" Body/Label Plus Bold 14px
+      Text "FAQ" 30x18 fill=ink/foreground text="FAQ" Body/Label Plus Bold 14px
+      Text "Privacy" 51x18 fill=ink/foreground text="Privacy" Body/Label Plus Bold 14px
+    Text "Sign in" 45x18 fill=primary/text text="Sign in" Body/Label Plus Bold 14px
+    Instance "Button" 129x46 fill=primary/default stroke=ink/outline/2 r=12 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,20,12,20 instance
+      Text "Label" 85x18 fill=primary/foreground text="Get started" Body/Button Plus ExtraBold 15px
+  Frame "Hero" 1440x596 layout=HORIZONTAL gap56 pad56,64,80,64
+    Frame "Frame" 716x345 layout=VERTICAL gap20 pad0,0,0,0
+      Text "Personal life management" 716x13 fill=primary/text text="Personal life management" Body/Eyebrow Plus ExtraBold 11px
+      Text "Keep track of what matters, and know what is coming" 716x180 text="Keep track of what matters, and know what is coming"  Bricolage ExtraBold 60px
+      Text "Omniva keeps your documents, subscriptions, insurance, vehicles and more in one place, connects them, and reminds you before a date slips. You stay in control of your data." 716x46 fill=ink/muted text="Omniva keeps your documents, subscriptions, insurance, vehicles and more in one place, connects them, and reminds you before a date slips. You stay in control of your data." Body/Default Plus Regular 15px
+      Frame "Frame" 310x46 layout=HORIZONTAL gap12 pad0,0,0,0
+        Instance "Button" 129x46 fill=primary/default stroke=ink/outline/2 r=12 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,20,12,20 instance
+          Text "Label" 85x18 fill=primary/foreground text="Get started" Body/Button Plus ExtraBold 15px
+        Instance "Button" 169x46 fill=paper/card stroke=ink/outline/2 r=12 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,20,12,20 instance
+          Text "Label" 125x18 fill=ink/foreground text="See how it works" Body/Button Plus ExtraBold 15px
+    Frame "Hero picture (not interactive)" 540x460
+      Ellipse "Ellipse" 260x260 fill=#ffb511 opacity=0.80 blend=MULTIPLY
+      Ellipse "Ellipse" 200x200 fill=#ff48b0 opacity=0.80 blend=MULTIPLY
+      Ellipse "Ellipse" 160x160 fill=#00a95c opacity=0.80 blend=MULTIPLY
+      Frame "Example: Coming up" 420x209 fill=paper/card stroke=ink/outline/2 r=22 shadow(0,4,r0) layout=VERTICAL gap10 pad20,20,20,20
+        Text "Coming up" 376x25 fill=ink/foreground text="Coming up" Display/Card title Bricolage ExtraBold 22px
+        Instance "Record row" 376x60 fill=paper/card stroke=ink/outline/2 r=14 shadow(3,3,r0) layout=HORIZONTAL gap14 pad12,16,12,16 instance
+          Frame "Area tile" 40x40 fill=area/documents-tint stroke=ink/outline/2 r=10 layout=HORIZONTAL gap0 pad0,0,0,0
+            Text "Initial" 12x21 fill=area/documents-deep text="P"  Bricolage ExtraBold 18px
+          Frame "Text" 133x40 layout=VERTICAL gap2 pad0,0,0,0
+            Text "Title" 66x19 fill=ink/foreground text="Passport"  Plus Bold 15px
+            Text "Meta" 169x19 fill=ink/muted text="Documents · expires 14 Dec" Body/Secondary Plus Regular 13px
+          Text "When" 53x19 fill=ink/muted text="in 8 days" Body/Secondary Plus Regular 13px
+          Instance "Status" 72x27 fill=status/warning-tint stroke=ink/outline/1.5 r=999 layout=HORIZONTAL gap5 pad4,11,4,9 instance
+            Frame "icon/clock" 13x13
+              Vector "Vector" 10x10 stroke=#6b4a00/1.3000000715255737
+              Vector "Vector" 2x4 stroke=#6b4a00/1.3000000715255737
+            Text "Label" 31x16 fill=status/warning text="Soon"  Plus Bold 12px
+        Instance "Record row" 376x60 fill=paper/card stroke=ink/outline/2 r=14 shadow(3,3,r0) layout=HORIZONTAL gap14 pad12,16,12,16 instance
+          Frame "Area tile" 40x40 fill=area/finance-tint stroke=ink/outline/2 r=10 layout=HORIZONTAL gap0 pad0,0,0,0
+            Text "Initial" 13x21 fill=area/finance-deep text="C"  Bricolage ExtraBold 18px
+          Frame "Text" 128x40 layout=VERTICAL gap2 pad0,0,0,0
+            Text "Title" 100x19 fill=ink/foreground text="Car insurance"  Plus Bold 15px
+            Text "Meta" 145x19 fill=ink/muted text="Finance · renews 18 Dec" Body/Secondary Plus Regular 13px
+          Text "When" 58x19 fill=ink/muted text="in 12 days" Body/Secondary Plus Regular 13px
+          Instance "Status" 72x27 fill=paper/muted stroke=ink/outline/1.5 r=999 layout=HORIZONTAL gap5 pad4,11,4,9 instance
+            Frame "icon/cal" 13x13
+              Vector "Vector" 10x9 stroke=#4e463c/1.3000000715255737
+              Vector "Vector" 10x4 stroke=#4e463c/1.3000000715255737
+            Text "Label" 31x16 fill=ink/muted text="Later"  Plus Bold 12px
+      Frame "Example: decision" 330x173 fill=primary/default stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=VERTICAL gap10 pad20,20,20,20
+        Text "Needs your decision" 286x13 fill=primary/foreground text="Needs your decision" Body/Eyebrow Plus ExtraBold 11px
+        Text "Netflix renews in 3 days. Keep it?" 286x50 fill=primary/foreground text="Netflix renews in 3 days. Keep it?" Display/Card title Bricolage ExtraBold 22px
+        Frame "Frame" 213x46 layout=HORIZONTAL gap8 pad0,0,0,0
+          Instance "Button" 96x46 fill=paper/card stroke=ink/outline/2 r=12 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,20,12,20 instance
+            Text "Label" 52x18 fill=ink/foreground text="Keep it" Body/Button Plus ExtraBold 15px
+          Instance "Button" 109x46 fill=paper/card stroke=ink/outline/2 r=12 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,20,12,20 instance
+            Text "Label" 65x18 fill=ink/foreground text="Cancel it" Body/Button Plus ExtraBold 15px
+  Frame "Pillars" 1440x368 layout=VERTICAL gap28 pad0,64,72,64
+    Text "Made for people who organize life by hand" 1312x46 fill=ink/foreground text="Made for people who organize life by hand" Display/Page title Bricolage ExtraBold 44px
+    Frame "Frame" 1312x222 layout=HORIZONTAL gap20 pad0,0,0,0
+      Frame "Frame" 424x222 fill=area/documents-tint stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=VERTICAL gap12 pad28,28,28,28
+        Frame "Frame" 44x44 fill=area/documents stroke=ink/outline/2 r=12 layout=HORIZONTAL gap0 pad0,0,0,0
+        Text "Everything connected" 364x25 fill=area/documents-deep text="Everything connected" Display/Card title Bricolage ExtraBold 22px
+        Text "The car knows its insurance. The washing machine knows its warranty. Ask what you are paying for, or what needs attention this month." 364x69 fill=ink/foreground text="The car knows its insurance. The washing machine knows its warranty. Ask what you are paying for, or what needs attention this month." Body/Default Plus Regular 15px
+      Frame "Frame" 424x222 fill=area/assets-tint stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=VERTICAL gap12 pad28,28,28,28
+        Frame "Frame" 44x44 fill=area/assets stroke=ink/outline/2 r=12 layout=HORIZONTAL gap0 pad0,0,0,0
+        Text "Told before it slips" 364x25 fill=area/assets-deep text="Told before it slips" Display/Card title Bricolage ExtraBold 22px
+        Text "Passports, renewals, free trials and warranties get a reminder ahead of the date, so nothing surprises you." 364x69 fill=ink/foreground text="Passports, renewals, free trials and warranties get a reminder ahead of the date, so nothing surprises you." Body/Default Plus Regular 15px
+      Frame "Frame" 424x222 fill=area/social-tint stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=VERTICAL gap12 pad28,28,28,28
+        Frame "Frame" 44x44 fill=area/social stroke=ink/outline/2 r=12 layout=HORIZONTAL gap0 pad0,0,0,0
+        Text "You stay in control" 364x25 fill=area/social-deep text="You stay in control" Display/Card title Bricolage ExtraBold 22px
+        Text "Nothing is shared unless you share it. Export everything, anytime. Deleting your data really deletes it." 364x69 fill=ink/foreground text="Nothing is shared unless you share it. Export everything, anytime. Deleting your data really deletes it." Body/Default Plus Regular 15px
+  Frame "Areas" 1440x250 layout=VERTICAL gap20 pad0,64,72,64
+    Text "One home for every part of life" 1312x46 fill=ink/foreground text="One home for every part of life" Display/Page title Bricolage ExtraBold 44px
+    Frame "Frame" 1312x112 layout=HORIZONTAL gap12 pad0,0,0,0
+      Frame "Frame" 193x50 fill=area/documents-tint stroke=ink/outline/2 r=16 shadow(3,3,r0) layout=HORIZONTAL gap10 pad14,18,14,18
+        Rectangle "Rectangle" 16x16 fill=area/documents stroke=ink/outline/1.5 r=4
+        Text "Documents & Files" 127x18 fill=area/documents-deep text="Documents & Files" Body/Label Plus Bold 14px
+      Frame "Frame" 212x50 fill=area/assets-tint stroke=ink/outline/2 r=16 shadow(3,3,r0) layout=HORIZONTAL gap10 pad14,18,14,18
+        Rectangle "Rectangle" 16x16 fill=area/assets stroke=ink/outline/1.5 r=4
+        Text "Assets & Possessions" 146x18 fill=area/assets-deep text="Assets & Possessions" Body/Label Plus Bold 14px
+      Frame "Frame" 236x50 fill=area/subscriptions-tint stroke=ink/outline/2 r=16 shadow(3,3,r0) layout=HORIZONTAL gap10 pad14,18,14,18
+        Rectangle "Rectangle" 16x16 fill=area/subscriptions stroke=ink/outline/1.5 r=4
+        Text "Subscriptions & Services" 170x18 fill=area/subscriptions-deep text="Subscriptions & Services" Body/Label Plus Bold 14px
+      Frame "Frame" 184x50 fill=area/finance-tint stroke=ink/outline/2 r=16 shadow(3,3,r0) layout=HORIZONTAL gap10 pad14,18,14,18
+        Rectangle "Rectangle" 16x16 fill=area/finance stroke=ink/outline/1.5 r=4
+        Text "Finance & Wealth" 118x18 fill=area/finance-deep text="Finance & Wealth" Body/Label Plus Bold 14px
+      Frame "Frame" 200x50 fill=area/home-tint stroke=ink/outline/2 r=16 shadow(3,3,r0) layout=HORIZONTAL gap10 pad14,18,14,18
+        Rectangle "Rectangle" 16x16 fill=area/home stroke=ink/outline/1.5 r=4
+        Text "Home Management" 134x18 fill=area/home-deep text="Home Management" Body/Label Plus Bold 14px
+      Frame "Frame" 151x50 fill=area/productivity-tint stroke=ink/outline/2 r=16 shadow(3,3,r0) layout=HORIZONTAL gap10 pad14,18,14,18
+        Rectangle "Rectangle" 16x16 fill=area/productivity stroke=ink/outline/1.5 r=4
+        Text "Productivity" 85x18 fill=area/productivity-deep text="Productivity" Body/Label Plus Bold 14px
+      Frame "Frame" 206x50 fill=area/travel-tint stroke=ink/outline/2 r=16 shadow(3,3,r0) layout=HORIZONTAL gap10 pad14,18,14,18
+        Rectangle "Rectangle" 16x16 fill=area/travel stroke=ink/outline/1.5 r=4
+        Text "Travel & Experiences" 140x18 fill=area/travel-deep text="Travel & Experiences" Body/Label Plus Bold 14px
+      Frame "Frame" 216x50 fill=area/social-tint stroke=ink/outline/2 r=16 shadow(3,3,r0) layout=HORIZONTAL gap10 pad14,18,14,18
+        Rectangle "Rectangle" 16x16 fill=area/social stroke=ink/outline/1.5 r=4
+        Text "Social & Relationships" 150x18 fill=area/social-deep text="Social & Relationships" Body/Label Plus Bold 14px
+  Frame "CTA wrap" 1440x343 layout=VERTICAL gap0 pad0,64,80,64
+    Frame "Call to action" 1312x263 fill=primary/tint stroke=ink/outline/2 r=28 shadow(5,5,r0) layout=VERTICAL gap16 pad56,40,56,40
+      Text "Start with the one date that matters" 708x46 fill=ink/foreground text="Start with the one date that matters" Display/Page title Bricolage ExtraBold 44px
+      Text "Add a car, a passport or a subscription and see what is coming in your first session." 573x23 fill=ink/muted text="Add a car, a passport or a subscription and see what is coming in your first session." Body/Default Plus Regular 15px
+      Instance "Button" 195x46 fill=primary/default stroke=ink/outline/2 r=12 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,20,12,20 instance
+        Text "Label" 151x18 fill=primary/foreground text="Create your account" Body/Button Plus ExtraBold 15px
+  Instance "Site footer" 1440x123 fill=paper/raised stroke=ink/outline/mix layout=HORIZONTAL gap28 pad36,64,36,64 instance
+    Frame "Frame" 859x49 layout=VERTICAL gap6 pad0,0,0,0
+      Frame "Frame" 87x24 layout=HORIZONTAL gap10 pad0,0,0,0
+        Ellipse "Ellipse" 24x24 fill=primary/default stroke=ink/outline/2
+        Text "Omniva" 53x18 fill=ink/foreground text="Omniva" Body/Label Plus Bold 14px
+      Text "A calm, private home for the important parts of your life." 337x19 fill=ink/muted text="A calm, private home for the important parts of your life." Body/Secondary Plus Regular 13px
+    Frame "Frame" 335x19 layout=HORIZONTAL gap22 pad0,0,0,0
+      Text "Features" 54x19 fill=ink/foreground text="Features" Body/Secondary Plus Regular 13px
+      Text "How it works" 78x19 fill=ink/foreground text="How it works" Body/Secondary Plus Regular 13px
+      Text "Pricing" 43x19 fill=ink/foreground text="Pricing" Body/Secondary Plus Regular 13px
+      Text "FAQ" 27x19 fill=ink/foreground text="FAQ" Body/Secondary Plus Regular 13px
+      Text "Privacy" 45x19 fill=ink/foreground text="Privacy" Body/Secondary Plus Regular 13px
+    Text "© Omniva" 62x19 fill=ink/faint text="© Omniva" Body/Secondary Plus Regular 13px

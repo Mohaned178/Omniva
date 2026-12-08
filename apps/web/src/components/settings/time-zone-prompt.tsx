@@ -1,9 +1,11 @@
 'use client';
 
+import { Globe } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useId } from 'react';
 import { Button } from '@/components/ui/button';
+import { NoticeStrip } from '@/components/ui/notice-strip';
 import { SETTINGS_PATH } from '@/lib/routes';
 import { useSaveWorkspaceSettings, useWorkspaceSettings } from './settings-queries';
 import { deviceTimeZone } from './time-zones';
@@ -23,26 +25,31 @@ export function TimeZonePrompt() {
   const timeZone = deviceTimeZone();
 
   return (
-    <section
-      aria-labelledby={headingId}
-      className="bg-muted flex flex-wrap items-center gap-3 rounded-md border p-3 text-sm"
-    >
+    <section aria-labelledby={headingId}>
       <h2 id={headingId} className="sr-only">
         {t('label')}
       </h2>
-      <p className="flex-1">{t('body')}</p>
-      <Button
-        onClick={() => {
-          save.mutate({ timeZone, quietHours });
-        }}
-        disabled={save.isPending}
-        className="py-1.5"
+      <NoticeStrip
+        icon={Globe}
+        action={
+          <span className="flex flex-wrap items-center gap-3">
+            <Button
+              onClick={() => {
+                save.mutate({ timeZone, quietHours });
+              }}
+              disabled={save.isPending}
+              className="py-1.5"
+            >
+              {t('use', { timeZone })}
+            </Button>
+            <Link href={SETTINGS_PATH} className="underline underline-offset-4">
+              {t('choose')}
+            </Link>
+          </span>
+        }
       >
-        {t('use', { timeZone })}
-      </Button>
-      <Link href={SETTINGS_PATH} className="underline underline-offset-4">
-        {t('choose')}
-      </Link>
+        {t('body')}
+      </NoticeStrip>
     </section>
   );
 }

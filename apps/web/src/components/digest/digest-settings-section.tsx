@@ -2,10 +2,12 @@
 
 import { DigestCadenceSchema, type DigestSettings } from '@omniva/schemas';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { useId, useState } from 'react';
-import { QueryStatus } from '@/components/records/query-status';
+import { QueryStatus } from '@/components/ui/query-status';
 import { FormAlert } from '@/components/ui/form-alert';
 import { Label } from '@/components/ui/label';
+import { DIGEST_PATH } from '@/lib/routes';
 import { useDigestSettings, useSaveDigestSettings } from './digest-queries';
 
 /** How the digest comes: how often, and whether it suggests connections or says a week is quiet. */
@@ -24,6 +26,12 @@ export function DigestSettingsSection() {
       ) : (
         <DigestSettingsForm settings={settings.data} />
       )}
+      {/* The sidebar has no Digest row: this is the way to it on a computer. */}
+      <p>
+        <Link href={DIGEST_PATH} className="underline">
+          {t('latestLink')}
+        </Link>
+      </p>
     </section>
   );
 }

@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
+import { openAppLink, openQuickAdd } from './support/app-nav';
 
 /** A real one-pixel PNG. */
 const PNG_BYTES = Buffer.from(
@@ -20,13 +21,13 @@ test.describe('capture and the Inbox on a phone', () => {
     page,
   }) => {
     await signUpAndEnterApp(page);
-    await page.getByRole('link', { name: 'Assets & Possessions' }).click();
+    await openAppLink(page, 'Assets & Possessions');
     await page.getByRole('link', { name: 'Add a vehicle' }).click();
     await page.getByLabel('Name').fill('Family car');
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Family car');
 
-    await page.getByRole('link', { name: 'Quick add' }).click();
+    await openQuickAdd(page);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Quick add');
     // The photo input opens the phone's camera.
     await expect(page.getByLabel('Take a photo')).toHaveAttribute('capture', 'environment');
@@ -65,7 +66,7 @@ test.describe('capture and the Inbox on a phone', () => {
     await expectNoAccessibilityViolations(page);
 
     // A capture is not a record, so no module lists it.
-    await page.getByRole('link', { name: 'Subscriptions & Services' }).click();
+    await openAppLink(page, 'Subscriptions & Services');
     await expect(page.getByText('Garage quote for new brakes')).toHaveCount(0);
     await page.getByRole('link', { name: 'Inbox' }).click();
 
@@ -82,7 +83,7 @@ test.describe('capture and the Inbox on a phone', () => {
     await expectNoAccessibilityViolations(page);
 
     await page.getByRole('link', { name: 'Inbox' }).click();
-    await expect(page.getByText('Your Inbox is empty.')).toBeVisible();
+    await expect(page.getByText('Your Inbox is clear.')).toBeVisible();
   });
 
   test('the app can be added to the home screen and opens on Quick add', async ({
@@ -94,14 +95,21 @@ test.describe('capture and the Inbox on a phone', () => {
       name: string;
       display: string;
       start_url: string;
-      icons: { src: string; sizes: string }[];
+      background_color: string;
+      theme_color: string;
+      icons: { src: string; sizes: string; purpose: string }[];
     };
 
     expect(manifest).toMatchObject({
       name: 'Omniva',
       display: 'standalone',
       start_url: '/app/capture',
+      background_color: '#F5EFE3',
+      theme_color: '#F5EFE3',
     });
+    expect(manifest.icons).toContainEqual(
+      expect.objectContaining({ sizes: '512x512', purpose: 'maskable' }),
+    );
     expect(manifest.icons.map(({ sizes }) => sizes)).toEqual(
       expect.arrayContaining(['192x192', '512x512']),
     );
@@ -110,5 +118,7 @@ test.describe('capture and the Inbox on a phone', () => {
     }
     await page.goto('/');
     await expect(page.locator('link[rel="manifest"]')).toHaveCount(1);
+    await expect(page.locator('link[rel="icon"]')).not.toHaveCount(0);
+    await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
   });
 });

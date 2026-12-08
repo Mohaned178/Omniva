@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useId } from 'react';
 import { useRecordLinks } from '@/components/links/link-queries';
-import { QueryStatus } from '@/components/records/query-status';
+import { QueryStatus } from '@/components/ui/query-status';
 import { useTypes } from '@/components/records/record-queries';
 import { recordPath } from '@/lib/routes';
 

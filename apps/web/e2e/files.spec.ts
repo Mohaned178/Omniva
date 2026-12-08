@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
+import { openAppLink } from './support/app-nav';
 
 /** A real one-pixel PNG. */
 const PNG_BYTES = Buffer.from(
@@ -19,7 +20,7 @@ function eicarTestFile(): Buffer {
 }
 
 async function addFamilyCar(page: Page): Promise<void> {
-  await page.getByRole('link', { name: 'Assets & Possessions' }).click();
+  await openAppLink(page, 'Assets & Possessions');
   await page.getByRole('link', { name: 'Add a vehicle' }).click();
   await page.getByLabel('Name').fill('Family car');
   await page.getByRole('button', { name: 'Save' }).click();

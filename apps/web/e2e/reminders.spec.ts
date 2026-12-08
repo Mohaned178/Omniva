@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
+import { openAppLink } from './support/app-nav';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** The worker checks every second here, and email goes out in real time. */
@@ -12,7 +13,7 @@ function dayFromToday(days: number): string {
 }
 
 async function addVehicle(page: Page, name: string, registrationExpiresOn: string): Promise<void> {
-  await page.getByRole('link', { name: 'Assets & Possessions' }).click();
+  await openAppLink(page, 'Assets & Possessions');
   await page.getByRole('link', { name: 'Add a vehicle' }).click();
   await page.getByLabel('Name').fill(name);
   await page.getByLabel('Registration expires').fill(registrationExpiresOn);
@@ -25,7 +26,7 @@ test.describe('Reminders', () => {
     page,
   }) => {
     await signUpAndEnterApp(page);
-    await page.getByRole('link', { name: 'Assets & Possessions' }).click();
+    await openAppLink(page, 'Assets & Possessions');
     await page.getByRole('link', { name: 'Add a vehicle' }).click();
     await page.getByLabel('Name').fill('Family car');
     await page.getByLabel('Registration expires').fill(dayFromToday(90));
@@ -48,7 +49,7 @@ test.describe('Reminders', () => {
   }) => {
     await signUpAndEnterApp(page);
     // Journeys run on the real clock, so the email must not wait out the night's quiet hours.
-    await page.getByRole('link', { name: 'Settings' }).click();
+    await openAppLink(page, 'Settings');
     await page.getByLabel('Keep quiet hours').uncheck();
     await page.getByRole('button', { name: 'Save settings' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Settings saved' })).toBeVisible();
@@ -64,6 +65,9 @@ test.describe('Reminders', () => {
       await page.reload();
       await expect(runabout.getByText('Reminder sent by email')).toBeVisible({ timeout: 1000 });
       await expect(tourer.getByText('Reminder', { exact: true })).toBeVisible({ timeout: 1000 });
+      await expect(
+        runabout.locator('[data-slot="status-pill"] svg[aria-hidden="true"]'),
+      ).toHaveCount(1, { timeout: 1000 });
     }).toPass({ timeout: REMINDER_TIMEOUT_MS });
     await expectNoAccessibilityViolations(page);
 
