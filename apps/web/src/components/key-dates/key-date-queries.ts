@@ -1,7 +1,8 @@
-import { addCalendarDays, calendarDateOf, isoDayOf } from '@omniva/domain-rules';
-import type { KeyDateAttentionItem } from '@omniva/schemas';
+import { addCalendarDays, isoDayOf } from '@omniva/domain-rules';
+import type { CalendarDate, KeyDateAttentionItem } from '@omniva/schemas';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useWorkspaceId } from '@/components/app/use-workspace-id';
+import { useWorkspaceToday } from '@/components/overview/use-workspace-today';
 import { recordKeys } from '@/components/records/record-queries';
 import { api } from '@/lib/api';
 
@@ -21,6 +22,7 @@ type ReminderAction = 'handled' | 'snoozed' | 'open' | { readonly snoozedUntil: 
 export function useReminderAction(item: ReminderTarget) {
   const workspaceId = useWorkspaceId();
   const queryClient = useQueryClient();
+  const { today } = useWorkspaceToday();
   return useMutation({
     mutationFn: async (action: ReminderAction) => {
       const { recordId, fieldKey, date } = item;
@@ -28,7 +30,7 @@ export function useReminderAction(item: ReminderTarget) {
         '/v1/workspaces/{workspaceId}/records/{recordId}/key-dates/{fieldKey}/reminder',
         {
           params: { path: { workspaceId, recordId, fieldKey } },
-          body: bodyFor(action, date),
+          body: bodyFor(action, date, today),
         },
       );
       if (!response.ok) {
@@ -39,16 +41,13 @@ export function useReminderAction(item: ReminderTarget) {
   });
 }
 
-function bodyFor(action: ReminderAction, date: string) {
+function bodyFor(action: ReminderAction, date: string, today: CalendarDate) {
   if (action === 'handled' || action === 'open') return { date, status: action } as const;
-  const until = action === 'snoozed' ? aWeekFromToday() : action.snoozedUntil;
+  const until = action === 'snoozed' ? aWeekFrom(today) : action.snoozedUntil;
   return { date, status: 'snoozed', until } as const;
 }
 
-/**
- * A week from today's UTC day. The API counts today in the user's time zone, at most a day
- * either side of UTC, so a week on is always ahead of it.
- */
-function aWeekFromToday(): string {
-  return isoDayOf(addCalendarDays(calendarDateOf(new Date()), SNOOZE_DAYS));
+/** A week on from the workspace's today, the day the API counts a reminder against. */
+function aWeekFrom(today: CalendarDate): string {
+  return isoDayOf(addCalendarDays(today, SNOOZE_DAYS));
 }

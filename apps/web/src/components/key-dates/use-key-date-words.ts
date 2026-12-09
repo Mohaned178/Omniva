@@ -1,5 +1,4 @@
 import {
-  calendarDateOf,
   daysUntil,
   distanceInWords,
   keyDateValueOf,
@@ -8,14 +7,16 @@ import {
 } from '@omniva/domain-rules';
 import type { DateValue } from '@omniva/schemas';
 import { useFormatter, useTranslations } from 'next-intl';
+import { useWorkspaceToday } from '@/components/overview/use-workspace-today';
 
 /**
  * Says a Key date in plain words (spec D46): "in 3 days", "7 months ago", "sometime in March
- * 2027". Until a workspace's time zone applies, today is the UTC day, as on the server.
+ * 2027". Today is the day in the workspace's time zone, the UTC day until one is chosen.
  */
 export function useKeyDateWords() {
   const t = useTranslations('keyDates.words');
   const monthName = useMonthName();
+  const { today } = useWorkspaceToday();
 
   function wordsFor(value: DateValue): string {
     switch (value.precision) {
@@ -24,7 +25,7 @@ export function useKeyDateWords() {
       case 'month':
         return t('monthOnly', { month: monthName(value.year, value.month) });
       case 'exact': {
-        const distance = distanceInWords(daysUntil(calendarDateOf(new Date()), value) ?? 0);
+        const distance = distanceInWords(daysUntil(today, value) ?? 0);
         if (distance.unit === 'today') return t('today');
         return t(`${distance.direction}.${distance.unit}`, { count: distance.count });
       }

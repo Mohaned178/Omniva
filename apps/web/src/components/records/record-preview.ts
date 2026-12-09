@@ -1,6 +1,5 @@
 import {
   addCalendarDays,
-  calendarDateOf,
   keyDateValueOf,
   minorUnitsOfAmountText,
   parseRecurrenceRule,
@@ -73,9 +72,4 @@ function priceOf(type: TypeDefinition, values: PreviewValues): RecordPreviewFact
   if (text === '' || !isKnownCurrency(currency)) return undefined;
   const minorUnits = minorUnitsOfAmountText(text, currency);
   return minorUnits === undefined ? undefined : { minorUnits, currency };
-}
-
-/** Today as the form counts it: the UTC day, as the server does until a time zone applies. */
-export function todayForPreview(): CalendarDate {
-  return calendarDateOf(new Date());
 }

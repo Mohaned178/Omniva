@@ -1,18 +1,19 @@
 'use client';
 
 import { daysUntil, isoDayOf } from '@omniva/domain-rules';
-import type { TypeDefinition } from '@omniva/schemas';
+import type { CalendarDate, TypeDefinition } from '@omniva/schemas';
 import { Clock, Eye } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useFormContext, useWatch } from 'react-hook-form';
+import { useWorkspaceToday } from '@/components/overview/use-workspace-today';
 import { useTidyMoneyFormat } from '@/components/costs/use-money-format';
 import { useCycleWords } from '@/components/recurring/use-cycle-words';
 import { AreaTile } from '@/components/ui/area-mark';
 import { SectionCard } from '@/components/ui/section-card';
 import { useDayWording } from '@/components/ui/use-day-wording';
 import { CAPTURE_PATH } from '@/lib/routes';
-import { previewFactsOf, todayForPreview, type RecordPreviewFacts } from './record-preview';
+import { previewFactsOf, type RecordPreviewFacts } from './record-preview';
 import type { RecordFormValues } from './record-form-schema';
 import { useTypeWording } from './use-type-wording';
 
@@ -30,6 +31,7 @@ export function RecordPreviewCard({ type }: { readonly type: TypeDefinition }) {
   const money = useTidyMoneyFormat();
   const cycleWords = useCycleWords();
   const days = useDayWording();
+  const { today } = useWorkspaceToday();
   const facts = previewFactsOf(type, values);
   const title = facts.title === '' ? t('untitled') : facts.title;
 
@@ -64,7 +66,7 @@ export function RecordPreviewCard({ type }: { readonly type: TypeDefinition }) {
         </span>
       </div>
       <p className="text-secondary text-muted-foreground" aria-live="polite">
-        {noteOf(facts, {
+        {noteOf(facts, today, {
           noDates: t('noDates', { area }),
           noDate: t('noDate'),
           noReminder: t('noReminder'),
@@ -85,11 +87,11 @@ interface NoteWords {
 }
 
 /** The sentence under the row: where the record will show and when it will remind. */
-function noteOf(facts: RecordPreviewFacts, words: NoteWords): string {
+function noteOf(facts: RecordPreviewFacts, today: CalendarDate, words: NoteWords): string {
   if (!facts.hasKeyDates) return words.noDates;
   if (facts.day === undefined) return words.noDate;
   if (facts.reminderDay === undefined) return words.noReminder;
-  const untilReminder = daysUntil(todayForPreview(), {
+  const untilReminder = daysUntil(today, {
     precision: 'exact',
     date: facts.reminderDay,
   });

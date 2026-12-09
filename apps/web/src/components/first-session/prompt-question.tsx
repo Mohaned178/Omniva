@@ -1,11 +1,12 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { calendarDateOf, type ImplausibleDate } from '@omniva/domain-rules';
+import type { ImplausibleDate } from '@omniva/domain-rules';
 import { implausibleDatesIn, type TypeDefinition } from '@omniva/schemas';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useWorkspaceToday } from '@/components/overview/use-workspace-today';
 import { ImplausibleDatesWarning } from '@/components/key-dates/implausible-dates-warning';
 import {
   ConnectionSuggestionFields,
@@ -84,6 +85,7 @@ function PromptForm({
   const wordsOf = (part: 'question' | 'hint') => words(`${prompt.id}.${part}`);
   const wording = useTypeWording();
   const save = useSavePromptRecord(type);
+  const { today } = useWorkspaceToday();
   const [hasFailed, setHasFailed] = useState(false);
   const [hasUnmadeLinks, setHasUnmadeLinks] = useState(false);
   const [implausible, setImplausible] = useState<readonly ImplausibleDate[]>([]);
@@ -114,7 +116,7 @@ function PromptForm({
     const found = implausibleDatesIn({
       type,
       fields: values.fields,
-      today: calendarDateOf(new Date()),
+      today,
     });
     setImplausible(found);
     if (found.length === 0) await saveWith(values, false);

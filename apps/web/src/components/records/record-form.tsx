@@ -2,7 +2,6 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
-  calendarDateOf,
   longestReminderLead,
   parseRecurrenceRule,
   suggestedReminderLead,
@@ -18,6 +17,7 @@ import { List } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
+import { useWorkspaceToday } from '@/components/overview/use-workspace-today';
 import { ImplausibleDatesWarning } from '@/components/key-dates/implausible-dates-warning';
 import {
   ConnectionSuggestionFields,
@@ -75,6 +75,7 @@ export function RecordForm({
 }: RecordFormProps) {
   const t = useTranslations('records.form');
   const save = useSaveRecord(type, record, capture?.id);
+  const { today } = useWorkspaceToday();
   const groups = formGroupsOf(type);
   const [hasFailed, setHasFailed] = useState(false);
   const [implausible, setImplausible] = useState<readonly ImplausibleDate[]>([]);
@@ -93,7 +94,7 @@ export function RecordForm({
     const found = implausibleDatesIn({
       type,
       fields: values.fields,
-      today: calendarDateOf(new Date()),
+      today,
       ...(record && { previousFields: record.fields }),
     });
     setImplausible(found);
