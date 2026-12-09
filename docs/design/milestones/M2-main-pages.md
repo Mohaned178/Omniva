@@ -31,6 +31,7 @@ As run (started 8 Dec): D10 and D11 were built early during M1 (owner's fast-tra
 - **D12:** Figma's "Send it again" on Check your email is built, with a new rate-limited `POST /v1/auth/email-verification/resend` (same answer for every address). The poster is cream as in Figma; no privacy line Figma does not show.
 - **D13:** the Type filter ("Kind of record") stays, as a third dropdown after Figma's two. Reminder and expected amount are added to calendar entries (additive) so the day panel and phone list can show them as Figma does.
 - **Review C (9 Dec):** the owner approved the Overview (after a tablet header fix). A date pill says "Soon" within 14 days, not 7, to match Figma and the Next 14 days strip; one rule for every date pill.
+- **Review D (9 Dec):** the owner approved the record page and the form at three sizes (after the breadcrumb was underlined and given Figma's 28px gap). When the cycle changes and the chosen reminder no longer fits it, Remind me switches to the suggested reminder for the new cycle (as D16 built it); a reminder that still fits is left alone.
 - **D16:** the cycle control is Figma's Week | Month | Year plus an "Other…" choice for every 3 or 6 months and a custom rule. Figma's "Notes" box is left out (records have no notes field; a note can be a custom field).
 
 ## Items
@@ -97,7 +98,7 @@ The Overview in the running app, desktop and phone.
 
 The record page and the form at three sizes.
 
-- [ ] The owner approves, or their changes are made
+- [x] The owner approves, or their changes are made
 
 ## Milestone done
 
