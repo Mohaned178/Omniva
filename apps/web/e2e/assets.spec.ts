@@ -3,6 +3,7 @@ import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
 import { openAppLink } from './support/app-nav';
 import { addInArea } from './support/area';
+import { keepScreenshot } from './support/screenshot';
 
 const MILLISECONDS_PER_DAY = 86_400_000;
 
@@ -23,7 +24,7 @@ async function addCar(page: Page, name: string, warrantyEnds?: string): Promise<
 test.describe('the car lifecycle', () => {
   test('a user follows their car from the warranty to the sale, and a new car replaces it', async ({
     page,
-  }) => {
+  }, testInfo) => {
     // A car's whole life in one journey.
     test.slow();
     await signUpAndEnterApp(page);
@@ -33,6 +34,10 @@ test.describe('the car lifecycle', () => {
     await expect(page.getByText('Vehicle · Owned')).toBeVisible();
     const warranty = page.getByRole('region', { name: 'Warranty' });
     await expect(warranty).toContainText('Under warranty until');
+    // The day is in the app's own wording ("19 Mar 2027"), never the US order ("Mar 19, 2027").
+    await expect(warranty).toContainText(/Under warranty until \d{1,2} [A-Z][a-z]{2} \d{4}/);
+    await expect(warranty).not.toContainText(/[A-Z][a-z]{2} \d{1,2}, \d{4}/);
+    await keepScreenshot(page, 'item-warranty', testInfo.project.name);
     await expectNoAccessibilityViolations(page);
 
     // A policy that covers it, confirmed by the user.
