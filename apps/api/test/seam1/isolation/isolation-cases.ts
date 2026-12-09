@@ -974,6 +974,13 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
   verifyEmail: (victim) =>
     Promise.resolve({ body: { token: randomUUID() }, expectUnharmed: stillSignedIn(victim) }),
 
+  // Asking for a fresh link to the victim's address must neither reveal the account nor touch it.
+  resendEmailVerification: (victim) =>
+    Promise.resolve({
+      body: { email: victim.session.user.email },
+      expectUnharmed: stillSignedIn(victim),
+    }),
+
   signIn: (victim) =>
     Promise.resolve({
       body: { email: victim.session.user.email, password: INTRUDERS_PASSWORD },
