@@ -58,7 +58,7 @@ function RecordPageContent({
   const jumpSections = useJumpSections(record, (type?.keyDateFields.length ?? 0) > 0);
 
   return (
-    <article className="grid gap-6">
+    <article className="grid gap-6 lg:gap-7">
       <RecordHeader
         record={record}
         type={type}

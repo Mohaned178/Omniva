@@ -14,7 +14,7 @@ export interface JumpSection {
 export function RecordJumpLinks({ sections }: { readonly sections: readonly JumpSection[] }) {
   const t = useTranslations('records.page');
   return (
-    <ul aria-label={t('jumpTo')} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+    <ul aria-label={t('jumpTo')} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:-mb-1">
       {sections.map(({ id, label }) => (
         <li key={id} className="shrink-0">
           <a

@@ -49,7 +49,7 @@ export function RecordHeader({
   const state = record.lifecycleState === null ? null : t(`lifecycle.${record.lifecycleState}`);
 
   return (
-    <div className="grid gap-3.5">
+    <div className="grid gap-3.5 lg:gap-7">
       <Breadcrumbs area={area} record={record} />
       <header
         data-slot="record-header"
@@ -105,7 +105,7 @@ function Breadcrumbs({ area, record }: { readonly area: string; readonly record:
       <li>
         <Link
           href={modulePath(record.homeModule)}
-          className="text-primary-text underline-offset-2 hover:underline"
+          className="text-primary-text hover:text-primary-deep underline underline-offset-2"
         >
           {area}
         </Link>

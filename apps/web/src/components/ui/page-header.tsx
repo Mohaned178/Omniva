@@ -40,7 +40,7 @@ export function PageHeader({
 }) {
   const t = useTranslations('pageHeader');
   return (
-    <header data-slot="page-header" className={cn('grid gap-3', className)}>
+    <header data-slot="page-header" className={cn('grid gap-3 lg:gap-7', className)}>
       {breadcrumbs === undefined || breadcrumbs.length === 0 ? null : (
         <nav aria-label={t('breadcrumbs')}>
           <ol className="flex flex-wrap items-center gap-x-2 text-label font-bold">
@@ -58,7 +58,7 @@ export function PageHeader({
                 ) : (
                   <Link
                     href={href}
-                    className="text-primary-text underline-offset-2 hover:underline"
+                    className="text-primary-text hover:text-primary-deep underline underline-offset-2"
                   >
                     {label}
                   </Link>
