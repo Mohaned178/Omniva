@@ -4,13 +4,7 @@ import { openAppLink } from './support/app-nav';
 import { comingUp } from './support/overview';
 import { signUpAndEnterApp } from './support/session';
 import { addInArea } from './support/area';
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** A day this many days from today, as a date input takes it. */
-function dayFromToday(days: number): string {
-  return new Date(Date.now() + days * DAY_MS).toISOString().slice(0, 10);
-}
+import { dayFromToday } from './support/days';
 
 async function addVehicle(page: Page, name: string, registrationExpires: string | null) {
   await openAppLink(page, 'Assets & Possessions');

@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { addInArea } from './support/area';
 import { openAppLink } from './support/app-nav';
-import { dayFromToday } from './support/overview';
+import { dayFromToday } from './support/days';
 import { signUpAndEnterApp } from './support/session';
 
 const AREA = 'Subscriptions & Services';

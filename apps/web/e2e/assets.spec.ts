@@ -4,13 +4,7 @@ import { signUpAndEnterApp } from './support/session';
 import { openAppLink } from './support/app-nav';
 import { addInArea } from './support/area';
 import { keepScreenshot } from './support/screenshot';
-
-const MILLISECONDS_PER_DAY = 86_400_000;
-
-/** A calendar date this many days from now, so a journey is right whenever it runs. */
-function dayFromNow(days: number): string {
-  return new Date(Date.now() + days * MILLISECONDS_PER_DAY).toISOString().slice(0, 10);
-}
+import { dayFromToday } from './support/days';
 
 async function addCar(page: Page, name: string, warrantyEnds?: string): Promise<void> {
   await openAppLink(page, 'Assets & Possessions');
@@ -30,7 +24,7 @@ test.describe('the car lifecycle', () => {
     await signUpAndEnterApp(page);
 
     // The car, with a warranty that has not ended.
-    await addCar(page, 'Family car', dayFromNow(200));
+    await addCar(page, 'Family car', dayFromToday(200));
     await expect(page.getByText('Vehicle · Owned')).toBeVisible();
     const warranty = page.getByRole('region', { name: 'Warranty' });
     await expect(warranty).toContainText('Under warranty until');
@@ -44,7 +38,7 @@ test.describe('the car lifecycle', () => {
     await openAppLink(page, 'Subscriptions & Services');
     await addInArea(page, 'Add an insurance policy');
     await page.getByLabel('Name').fill('Car insurance');
-    await page.getByLabel('Next renewal').fill(dayFromNow(90));
+    await page.getByLabel('Next renewal').fill(dayFromToday(90));
     await page.getByRole('checkbox', { name: /Family car/ }).check();
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Car insurance');
@@ -65,7 +59,7 @@ test.describe('the car lifecycle', () => {
     const logWork = upkeep.getByRole('form', { name: 'Log work done' });
     await logWork.getByLabel('What was done').fill('Annual service');
     await logWork.getByLabel('Kind of work').selectOption({ label: 'maintenance' });
-    await logWork.getByLabel('Done on').fill(dayFromNow(-14));
+    await logWork.getByLabel('Done on').fill(dayFromToday(-14));
     await logWork.getByLabel('Cost (optional)').fill('210.00');
     await logWork.getByLabel('Currency').fill('EUR');
     await logWork.getByRole('button', { name: 'Log work' }).click();
@@ -80,7 +74,7 @@ test.describe('the car lifecycle', () => {
     const trackClaim = claims.getByRole('form', { name: 'Track a claim' });
     await trackClaim.getByLabel('What the claim is for').fill('Insurance claim: dented door');
     await trackClaim.getByLabel('Reference number (optional)').fill('CLM-2027-0042');
-    await trackClaim.getByLabel('Follow up on (optional)').fill(dayFromNow(7));
+    await trackClaim.getByLabel('Follow up on (optional)').fill(dayFromToday(7));
     await trackClaim.getByRole('button', { name: 'Track claim' }).click();
     await expect(claims.getByRole('link', { name: 'Insurance claim: dented door' })).toBeVisible();
     await expect(claims).toContainText('Follow up on');

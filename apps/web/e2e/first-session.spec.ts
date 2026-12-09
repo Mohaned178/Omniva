@@ -3,13 +3,7 @@ import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndVerify } from './support/session';
 import { openAppLink } from './support/app-nav';
 import { expectOnOverview, shortDayWording } from './support/overview';
-
-const MILLISECONDS_PER_DAY = 86_400_000;
-
-/** A calendar date this many days from now, so a date is always ahead whenever this runs. */
-function dayFromNow(days: number): string {
-  return new Date(Date.now() + days * MILLISECONDS_PER_DAY).toISOString().slice(0, 10);
-}
+import { dayFromToday } from './support/days';
 
 /** A real one-pixel PNG. */
 const PNG_BYTES = Buffer.from(
@@ -64,7 +58,7 @@ test.describe('first session', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('What car do you drive?');
     await expect(page.getByText('Question 1 of 6')).toBeVisible();
     await page.getByLabel('Name').fill('Family car');
-    await page.getByLabel('Next inspection due').fill(dayFromNow(60));
+    await page.getByLabel('Next inspection due').fill(dayFromToday(60));
     await expect(page.getByLabel('Remind me')).toHaveValue('30');
     await expect(page.getByText('Omniva will remind you 30 days before')).toBeVisible();
     await page.getByLabel('Remind me').selectOption({ label: '14 days before' });
@@ -76,7 +70,7 @@ test.describe('first session', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Who insures it?');
     await expect(page.getByText('Question 2 of 6')).toBeVisible();
     await page.getByLabel('Name').fill('Car insurance');
-    await page.getByLabel('Renews on').fill(dayFromNow(120));
+    await page.getByLabel('Renews on').fill(dayFromToday(120));
     await expect(page.getByText('Is this insurance for your car?')).toBeVisible();
     // Omniva suggests; the user decides, so nothing is ticked beforehand.
     await expect(page.getByRole('checkbox', { name: /Family car/ })).not.toBeChecked();
@@ -107,7 +101,7 @@ test.describe('first session', () => {
     const areas = page.getByRole('region', { name: 'Your areas' });
     await expect(areas.getByRole('heading', { name: 'Assets & Possessions' })).toBeVisible();
     await expect(areas.getByRole('heading', { name: 'Subscriptions & Services' })).toBeVisible();
-    await expect(areas).toContainText(`Next: Family car, ${shortDayWording(dayFromNow(60))}`);
+    await expect(areas).toContainText(`Next: Family car, ${shortDayWording(dayFromToday(60))}`);
     await expect(areas.getByRole('heading', { name: 'Travel & Experiences' })).toHaveCount(0);
     await expect(areas.getByRole('heading', { name: 'Home Management' })).toHaveCount(0);
     await expectNoAccessibilityViolations(page);
@@ -170,7 +164,7 @@ test.describe('first session', () => {
       for (const [index, { name, dateLabel }] of answers.entries()) {
         await expect(page.getByText(`Question ${String(index + 1)} of 6`)).toBeVisible();
         await page.getByLabel('Name').fill(name);
-        await page.getByLabel(dateLabel).fill(dayFromNow(100 + index));
+        await page.getByLabel(dateLabel).fill(dayFromToday(100 + index));
         // Omniva asks and the user decides: the first suggestion offered is ticked.
         const offered = page.getByRole('checkbox');
         if ((await offered.count()) > 0) {
@@ -239,7 +233,7 @@ test.describe('first session', () => {
       name: 'subscriptions.csv',
       mimeType: 'text/csv',
       buffer: Buffer.from(
-        `Name,Renews on\nNetflix,${dayFromNow(40)}\nSpotify,${dayFromNow(70)}\nBroken,not a date\n`,
+        `Name,Renews on\nNetflix,${dayFromToday(40)}\nSpotify,${dayFromToday(70)}\nBroken,not a date\n`,
       ),
     });
     await page.getByRole('button', { name: 'Check the file' }).click();

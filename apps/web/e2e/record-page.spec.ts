@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
-import { dayFromToday } from './support/overview';
+import { dayFromToday } from './support/days';
 import { createRecordViaApi, linkViaApi } from './support/records-api';
 import { keepScreenshot } from './support/screenshot';
 import { signUpAndEnterApp } from './support/session';

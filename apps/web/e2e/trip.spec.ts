@@ -3,16 +3,12 @@ import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
 import { openAppLink } from './support/app-nav';
 import { addInArea } from './support/area';
+import { dayFromToday } from './support/days';
 
 const TRIP_STARTS_IN_DAYS = 60;
 const TRIP_LASTS_DAYS = 7;
 const PASSPORT_EXPIRES_IN_DAYS = 1500;
 const SUGGESTION_TIMEOUT_MS = 30_000;
-
-/** A day this many days from today, as a date field takes it. */
-function dayFromNow(days: number): string {
-  return new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-}
 
 /** A real one-pixel PNG. */
 const PNG_BYTES = Buffer.from(
@@ -91,8 +87,8 @@ test.describe('a light trip', () => {
     await page.getByRole('link', { name: 'Edit' }).click();
     await page.getByLabel('Name').fill('Lisbon');
     await page.getByLabel('Destination').fill('Portugal');
-    await page.getByLabel('Starts on').fill(dayFromNow(TRIP_STARTS_IN_DAYS));
-    await page.getByLabel('Ends on').fill(dayFromNow(TRIP_STARTS_IN_DAYS + TRIP_LASTS_DAYS));
+    await page.getByLabel('Starts on').fill(dayFromToday(TRIP_STARTS_IN_DAYS));
+    await page.getByLabel('Ends on').fill(dayFromToday(TRIP_STARTS_IN_DAYS + TRIP_LASTS_DAYS));
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lisbon');
 
@@ -109,7 +105,7 @@ test.describe('a light trip', () => {
     await openAppLink(page, 'Documents & Files');
     await addInArea(page, 'Add a passport');
     await page.getByLabel('Name').fill('Ana passport');
-    await page.getByLabel('Expires on').fill(dayFromNow(PASSPORT_EXPIRES_IN_DAYS));
+    await page.getByLabel('Expires on').fill(dayFromToday(PASSPORT_EXPIRES_IN_DAYS));
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ana passport');
     await page.getByLabel('Whose is it?').selectOption({ label: 'Ana' });

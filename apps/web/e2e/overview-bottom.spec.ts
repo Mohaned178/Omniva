@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { openQuickAdd } from './support/app-nav';
-import { addRecord, dayFromToday, expectOnOverview } from './support/overview';
+import { addRecord, expectOnOverview } from './support/overview';
+import { dayFromToday } from './support/days';
 import { signUpAndEnterApp } from './support/session';
 
 const DAY_MS = 24 * 60 * 60 * 1000;

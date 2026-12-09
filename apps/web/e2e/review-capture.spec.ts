@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { openAppLink } from './support/app-nav';
 import { addInArea } from './support/area';
-import { dayFromToday } from './support/overview';
+import { dayFromToday } from './support/days';
 import { createRecordViaApi, linkViaApi } from './support/records-api';
 import { keepScreenshot } from './support/screenshot';
 import { signUpAndEnterApp } from './support/session';

@@ -4,13 +4,7 @@ import { openAppLink } from './support/app-nav';
 import { comingUp, decisionCard } from './support/overview';
 import { signUpAndEnterApp } from './support/session';
 import { addInArea } from './support/area';
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** A day this many days from today, as a date input takes it. */
-function dayFromToday(days: number): string {
-  return new Date(Date.now() + days * DAY_MS).toISOString().slice(0, 10);
-}
+import { dayFromToday } from './support/days';
 
 /** A monthly subscription with a price, renewing in `days` days: what the decision card asks about. */
 async function addRenewal(page: Page, name: string, days: number): Promise<void> {

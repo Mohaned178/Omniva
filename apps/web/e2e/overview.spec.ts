@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
-import { addRecord, comingUp, dayFromToday, expectOnOverview } from './support/overview';
+import { addRecord, comingUp, expectOnOverview } from './support/overview';
+import { dayFromToday } from './support/days';
 
 /** Under this width the calendar is the phone's strip and list, not the month grid. */
 const PHONE_WIDTH = 768;

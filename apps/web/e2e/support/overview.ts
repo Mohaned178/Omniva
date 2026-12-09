@@ -34,13 +34,6 @@ export function shortDayWording(isoDay: string): string {
     : `${text} ${String(day.getUTCFullYear())}`;
 }
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** A day this many days from today, as a date input takes it. */
-export function dayFromToday(days: number): string {
-  return new Date(Date.now() + days * DAY_MS).toISOString().slice(0, 10);
-}
-
 /** Adds a record in an area through its form, with the one date the form is asked for. */
 export async function addRecord(
   page: Page,

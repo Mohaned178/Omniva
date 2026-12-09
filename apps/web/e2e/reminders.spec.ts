@@ -3,15 +3,10 @@ import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
 import { openAppLink } from './support/app-nav';
 import { addInArea } from './support/area';
+import { dayFromToday } from './support/days';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 /** The worker checks every second here, and email goes out in real time. */
 const REMINDER_TIMEOUT_MS = 30_000;
-
-/** A day this many days from today, as a date input takes it. */
-function dayFromToday(days: number): string {
-  return new Date(Date.now() + days * DAY_MS).toISOString().slice(0, 10);
-}
 
 async function addVehicle(page: Page, name: string, registrationExpiresOn: string): Promise<void> {
   await openAppLink(page, 'Assets & Possessions');

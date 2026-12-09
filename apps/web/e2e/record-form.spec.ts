@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { openAppLink, openQuickAdd } from './support/app-nav';
 import { addInArea } from './support/area';
-import { dayFromToday } from './support/overview';
+import { dayFromToday } from './support/days';
 import { signUpAndEnterApp } from './support/session';
 import { keepScreenshot } from './support/screenshot';
 

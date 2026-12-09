@@ -3,13 +3,7 @@ import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
 import { openAppLink } from './support/app-nav';
 import { addInArea } from './support/area';
-
-const MILLISECONDS_PER_DAY = 86_400_000;
-
-/** A calendar date this many days from now, so a renewal is always ahead whenever this runs. */
-function dayFromNow(days: number): string {
-  return new Date(Date.now() + days * MILLISECONDS_PER_DAY).toISOString().slice(0, 10);
-}
+import { dayFromToday } from './support/days';
 
 async function chooseMainCurrency(page: Page, currency: string): Promise<void> {
   await openAppLink(page, 'Settings');
@@ -51,7 +45,7 @@ test.describe('Recurring', () => {
     await page.getByLabel('Cost').fill('12.99');
     await page.getByLabel('Currency').fill('EUR');
     await page.getByLabel('How to cancel').fill('Account, then Membership, then Cancel');
-    await page.getByLabel('Next renewal').fill(dayFromNow(10));
+    await page.getByLabel('Next renewal').fill(dayFromToday(10));
     await page.getByRole('radio', { name: 'Month' }).click();
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Netflix');
@@ -62,7 +56,7 @@ test.describe('Recurring', () => {
     await page.getByLabel('Name').fill('Car insurance');
     await page.getByLabel('Cost').fill('240');
     await page.getByLabel('Currency').fill('EUR');
-    await page.getByLabel('Next renewal').fill(dayFromNow(100));
+    await page.getByLabel('Next renewal').fill(dayFromToday(100));
     await page.getByRole('radio', { name: 'Year' }).click();
     await expect(
       page.getByText('Does this insurance cover you or someone in your People?'),
