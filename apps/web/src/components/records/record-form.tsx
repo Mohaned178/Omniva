@@ -31,6 +31,7 @@ import { SectionCard } from '@/components/ui/section-card';
 import { capturePrefillOf } from './capture-prefill';
 import { CapturePanel } from './capture-panel';
 import { FileDrop } from './file-drop';
+import { CustomFieldsField, TagsField } from './form-extras';
 import { formGroupsOf } from './form-groups';
 import { BasicsSection, DatesSection } from './form-sections';
 import { HurryCard, RecordPreviewCard } from './record-preview-card';
@@ -146,6 +147,8 @@ export function RecordForm({
             <BasicsSection type={type} groups={groups} onCycleChange={fitReminderTo} />
             {groups.dates.length === 0 ? null : <DatesSection type={type} groups={groups} />}
             <SectionCard title={t('extras')} icon={List} className="gap-4">
+              <TagsField />
+              <CustomFieldsField />
               <FileDrop
                 files={files}
                 onAdd={(added) => {

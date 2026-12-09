@@ -4,31 +4,13 @@ import { openAppLink, openQuickAdd } from './support/app-nav';
 import { addInArea } from './support/area';
 import { dayFromToday } from './support/overview';
 import { signUpAndEnterApp } from './support/session';
+import { keepScreenshot } from './support/screenshot';
 
 /** A real one-pixel PNG. */
 const PNG_BYTES = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==',
   'base64',
 );
-
-/** Set SCREENSHOT_DIR to keep a picture of the screen, named for the device it ran on. */
-async function keepScreenshot(page: Page, name: string, device: string): Promise<void> {
-  const dir = process.env['SCREENSHOT_DIR'];
-  if (dir === undefined) return;
-  // As in Figma: a workspace with its time zone chosen (so no notice), Figma's desktop width,
-  // and nothing focused or selected.
-  const useTimeZone = page.getByRole('button', { name: /^Use / });
-  if (await useTimeZone.isVisible()) {
-    await useTimeZone.click();
-    await expect(useTimeZone).toBeHidden();
-  }
-  if (device === 'desktop') await page.setViewportSize({ width: 1440, height: 900 });
-  await page.evaluate(() => {
-    (document.activeElement as HTMLElement | null)?.blur();
-    window.getSelection()?.removeAllRanges();
-  });
-  await page.screenshot({ path: `${dir}/${name}-${device}.png`, fullPage: true });
-}
 
 async function startNewSubscription(page: Page): Promise<void> {
   await openAppLink(page, 'Subscriptions & Services');

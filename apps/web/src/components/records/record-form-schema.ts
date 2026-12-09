@@ -1,19 +1,24 @@
 import {
   amountTextOf,
+  foldedText,
   longestReminderLead,
+  normalizedTags,
   minorUnitsOfAmountText,
   parseDateValue,
   parseRecurrenceRule,
 } from '@omniva/domain-rules';
 import {
+  CustomFieldsSchema,
   isCurrencyField,
   isKnownCurrency,
   moneyFieldOf,
   recordFieldsSchemaFor,
   RecordRecurrenceSchema,
+  RecordTagsSchema,
   reminderRulesFor,
   reminderRulesSchemaFor,
   RecordTitleSchema,
+  type CustomFields,
   type FieldKind,
   type RecordFields,
   type RecordView,
@@ -33,6 +38,10 @@ const RecordFormInputSchema = z.object({
   /** How a renewing commitment repeats, as a rule such as FREQ=MONTHLY;INTERVAL=1, or empty. */
   cycle: z.string(),
   isAutoRenewing: z.boolean(),
+  /** The tags added so far, as typed (Omniva keeps them in lower case, once each). */
+  tags: z.array(z.string()),
+  /** The custom fields, one per row of the form; a row with nothing in it is left out. */
+  customFields: z.array(z.object({ label: z.string(), value: z.string() })),
 });
 
 type RecordFormInput = z.output<typeof RecordFormInputSchema>;
@@ -52,13 +61,18 @@ export type RecordFormOutput = z.output<ReturnType<typeof recordFormSchemaFor>>;
 export function recordFormSchemaFor(type: TypeDefinition, record?: RecordView) {
   const initial = recordFormValuesOf(type, record).reminders;
   return RecordFormInputSchema.superRefine((values, context) => {
-    for (const { path, message } of cycleIssuesIn(type, values)) {
+    for (const { path, message } of [
+      ...cycleIssuesIn(type, values),
+      ...extrasIssuesIn(values),
+    ]) {
       context.addIssue({ code: 'custom', path, message });
     }
   })
-    .transform(({ title, fields, reminders, cycle, isAutoRenewing }) => ({
+    .transform(({ title, fields, reminders, cycle, isAutoRenewing, tags, customFields }) => ({
       title,
       fields: toRecordFields(type, fields),
+      tags: [...normalizedTags(tags)],
+      customFields: customFieldsOf(customFields, record?.customFields),
       ...recurrenceOf(type, cycle, isAutoRenewing),
       reminderRules: type.keyDateFields.flatMap((field): ReminderRule[] => {
         const choice = reminders[field] ?? '';
@@ -71,6 +85,8 @@ export function recordFormSchemaFor(type: TypeDefinition, record?: RecordView) {
       z.object({
         title: RecordTitleSchema,
         fields: recordFieldsSchemaFor(type),
+        tags: RecordTagsSchema,
+        customFields: CustomFieldsSchema,
         reminderRules: reminderRulesSchemaFor(type),
         recurrence: CycleSchema.nullable().optional(),
       }),
@@ -95,6 +111,57 @@ function cycleIssuesIn(
   return lead !== '' && Number(lead) > longestReminderLead(rule)
     ? [{ path: ['reminders', field], message: 'reminderTooEarly' }]
     : [];
+}
+
+/** The rows of custom fields that say something, each with the number of its row in the form. */
+function filledRows(
+  rows: RecordFormInput['customFields'],
+): readonly { readonly index: number; readonly label: string; readonly value: string }[] {
+  return rows
+    .map(({ label, value }, index) => ({ index, label: label.trim(), value: value.trim() }))
+    .filter(({ label, value }) => label !== '' || value !== '');
+}
+
+/**
+ * What is wrong with the tags and custom fields, at the paths of the form's inputs: a field
+ * needs a label and a value, labels differ, and the shared limits hold (spec C33).
+ */
+function extrasIssuesIn({
+  tags,
+  customFields,
+}: RecordFormInput): readonly { readonly path: (string | number)[]; readonly message: string }[] {
+  const issues: { path: (string | number)[]; message: string }[] = [];
+  if (!RecordTagsSchema.safeParse(normalizedTags(tags)).success) {
+    issues.push({ path: ['tags'], message: 'tags' });
+  }
+  const rows = filledRows(customFields);
+  for (const { index, label, value } of rows) {
+    if (label === '') issues.push({ path: ['customFields', index, 'label'], message: 'needsLabel' });
+    if (value === '') issues.push({ path: ['customFields', index, 'value'], message: 'needsValue' });
+  }
+  const complete = rows.filter(({ label, value }) => label !== '' && value !== '');
+  const shared = CustomFieldsSchema.safeParse(complete.map(({ label, value }) => ({ label, value })));
+  if (shared.success) return issues;
+  for (const { path, code } of shared.error.issues) {
+    const [position, property] = path;
+    const row = typeof position === 'number' ? complete[position] : undefined;
+    issues.push({
+      path: row === undefined ? ['customFields'] : ['customFields', row.index, String(property)],
+      message: row === undefined ? 'tooManyFields' : code === 'custom' ? 'duplicateLabel' : 'tooLong',
+    });
+  }
+  return issues;
+}
+
+/** The custom fields the form holds, trimmed, without its empty rows; a number stays a number. */
+function customFieldsOf(
+  rows: RecordFormInput['customFields'],
+  before: CustomFields | undefined,
+): CustomFields {
+  return filledRows(rows).map(({ label, value }) => {
+    const was = before?.find((field) => foldedText(field.label) === foldedText(label))?.value;
+    return { label, value: typeof was === 'number' && String(was) === value ? was : value };
+  });
 }
 
 /**
@@ -156,7 +223,17 @@ export function recordFormValuesOf(
       return [field, first === undefined ? '' : String(first.daysBefore)];
     }),
   );
-  if (!record) return { title: '', fields: {}, reminders, cycle: '', isAutoRenewing: true };
+  if (!record) {
+    return {
+      title: '',
+      fields: {},
+      reminders,
+      cycle: '',
+      isAutoRenewing: true,
+      tags: [],
+      customFields: [],
+    };
+  }
   return {
     title: record.title,
     fields: Object.fromEntries(
@@ -168,6 +245,8 @@ export function recordFormValuesOf(
     reminders,
     cycle: record.recurrence?.rule ?? '',
     isAutoRenewing: record.recurrence?.isAutoRenewing ?? true,
+    tags: [...record.tags],
+    customFields: record.customFields.map(({ label, value }) => ({ label, value: String(value) })),
   };
 }
 
