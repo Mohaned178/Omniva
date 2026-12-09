@@ -21,8 +21,9 @@ As run (started 8 Dec): D10 and D11 were built early during M1 (owner's fast-tra
 | D12 Sign in | Merged and ticked (new resend endpoint; one input drawn as six code boxes) |
 | D13 Calendar | Merged and ticked (reminder and amount added to calendar entries; Type filter kept as a third dropdown) |
 | D14 Area list | Merged and ticked (New… menu; every spec adds records through it) |
-| D15 Record page, D16 Record form | Building |
-| D17 Tags and custom fields | Waiting for D15 and D16 |
+| D15 Record page | Merged and ticked (amounts drop ".00"; item forms open on a button; Mark done on open Tasks in Connected) |
+| D16 Record form | Merged and ticked (Remind me without "Other…" in the group; date precision behind "Not sure of the exact day?"; sorting a capture keeps the cycle) |
+| D17 Tags and custom fields | Building |
 
 ## Owner decisions (8 Dec)
 
@@ -71,15 +72,15 @@ Effort medium · plan §4 "Area list" · Figma: [Area: Subscriptions](https://ww
 ### D15 Record page
 Effort high · plan §4 "Record page" · Figma: [Record](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=11-719) · specs it touches: vehicle, assets, coverage, links, files, money, recurring, activity, documents
 
-- [ ] Header, Important dates, Details, Costs, History, Connected and Files as in Figma
-- [ ] Every current record action still works
+- [x] Header, Important dates, Details, Costs, History, Connected and Files as in Figma
+- [x] Every current record action still works
 
 ### D16 New and edit record form, file drop, sorting a capture
 Effort high · plan §4 "New and edit record form" · Figma: [New record form](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=11-967) · specs it touches: vehicle, key-dates, type-packs, links, capture, money
 
-- [ ] New and edit form with live preview
-- [ ] File drop
-- [ ] Sorting a capture into a record keeps its data
+- [x] New and edit form with live preview
+- [x] File drop
+- [x] Sorting a capture into a record keeps its data
 
 ### D17 Tags and custom fields
 Effort medium · plan §4 "Tags and custom fields" (gap C33) · Figma: [New record form](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=11-967) · specs it touches: type-packs
