@@ -61,10 +61,7 @@ export type RecordFormOutput = z.output<ReturnType<typeof recordFormSchemaFor>>;
 export function recordFormSchemaFor(type: TypeDefinition, record?: RecordView) {
   const initial = recordFormValuesOf(type, record).reminders;
   return RecordFormInputSchema.superRefine((values, context) => {
-    for (const { path, message } of [
-      ...cycleIssuesIn(type, values),
-      ...extrasIssuesIn(values),
-    ]) {
+    for (const { path, message } of [...cycleIssuesIn(type, values), ...extrasIssuesIn(values)]) {
       context.addIssue({ code: 'custom', path, message });
     }
   })
@@ -136,18 +133,23 @@ function extrasIssuesIn({
   }
   const rows = filledRows(customFields);
   for (const { index, label, value } of rows) {
-    if (label === '') issues.push({ path: ['customFields', index, 'label'], message: 'needsLabel' });
-    if (value === '') issues.push({ path: ['customFields', index, 'value'], message: 'needsValue' });
+    if (label === '')
+      issues.push({ path: ['customFields', index, 'label'], message: 'needsLabel' });
+    if (value === '')
+      issues.push({ path: ['customFields', index, 'value'], message: 'needsValue' });
   }
   const complete = rows.filter(({ label, value }) => label !== '' && value !== '');
-  const shared = CustomFieldsSchema.safeParse(complete.map(({ label, value }) => ({ label, value })));
+  const shared = CustomFieldsSchema.safeParse(
+    complete.map(({ label, value }) => ({ label, value })),
+  );
   if (shared.success) return issues;
   for (const { path, code } of shared.error.issues) {
     const [position, property] = path;
     const row = typeof position === 'number' ? complete[position] : undefined;
     issues.push({
       path: row === undefined ? ['customFields'] : ['customFields', row.index, String(property)],
-      message: row === undefined ? 'tooManyFields' : code === 'custom' ? 'duplicateLabel' : 'tooLong',
+      message:
+        row === undefined ? 'tooManyFields' : code === 'custom' ? 'duplicateLabel' : 'tooLong',
     });
   }
   return issues;

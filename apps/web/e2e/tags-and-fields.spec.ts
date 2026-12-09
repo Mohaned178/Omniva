@@ -99,9 +99,9 @@ test.describe('tags and custom fields', () => {
     await page.getByRole('button', { name: 'Remove tag car' }).click();
     await expect(tagChips(page)).toHaveText(['family']);
     await page.getByRole('button', { name: 'Remove field 1' }).click();
-    await expect(page.getByRole('group', { name: 'Custom field 1' }).getByLabel('Label')).toHaveValue(
-      'Spare key',
-    );
+    await expect(
+      page.getByRole('group', { name: 'Custom field 1' }).getByLabel('Label'),
+    ).toHaveValue('Spare key');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Family car');
 

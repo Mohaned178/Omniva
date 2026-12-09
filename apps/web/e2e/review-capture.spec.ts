@@ -21,7 +21,8 @@ async function logBlocks(page: Page, device: string, names: Record<string, strin
   const rows: string[] = [];
   for (const [name, selector] of Object.entries(names)) {
     const box = await page.locator(selector).first().boundingBox();
-    if (box !== null) rows.push(`${name} top=${String(box.y)} bottom=${String(box.y + box.height)}`);
+    if (box !== null)
+      rows.push(`${name} top=${String(box.y)} bottom=${String(box.y + box.height)}`);
   }
   console.log(`[blocks ${device}] ${rows.join(' | ')}`);
 }

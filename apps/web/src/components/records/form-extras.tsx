@@ -30,9 +30,15 @@ export function TagsField() {
   const [draft, setDraft] = useState('');
 
   function keep(text: string): void {
-    const added = text.split(TAG_SEPARATOR).map(normalizedTag).filter((tag) => tag !== '');
+    const added = text
+      .split(TAG_SEPARATOR)
+      .map(normalizedTag)
+      .filter((tag) => tag !== '');
     const current = getValues('tags');
-    const next = [...current, ...added.filter((tag, at) => !current.includes(tag) && added.indexOf(tag) === at)];
+    const next = [
+      ...current,
+      ...added.filter((tag, at) => !current.includes(tag) && added.indexOf(tag) === at),
+    ];
     if (next.length !== current.length) setValue('tags', next, { shouldDirty: true });
     setDraft('');
   }
@@ -169,7 +175,8 @@ export function CustomFieldsField() {
           </div>
         );
       })}
-      {errors.customFields?.root === undefined && errors.customFields?.message === undefined ? null : (
+      {errors.customFields?.root === undefined &&
+      errors.customFields?.message === undefined ? null : (
         <p role="alert" className="text-destructive text-sm">
           {t('errors.tooManyFields')}
         </p>

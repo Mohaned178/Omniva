@@ -229,14 +229,17 @@ test.describe('a record’s page', () => {
           getComputedStyle(element).webkitLineClamp !== 'none',
       );
     expect(await isCut(meta)).toBe(false);
-    const title = row.locator('[data-slot="record-row"] span').filter({ hasText: /^Book the MOT$/ });
+    const title = row
+      .locator('[data-slot="record-row"] span')
+      .filter({ hasText: /^Book the MOT$/ });
     expect(await isCut(title)).toBe(false);
     // Mark done is a row action: it sits inside the Task's row, under the text when the row is
     // narrow and at its right-hand end when there is room.
     const markDone = row.getByRole('button', { name: 'Mark done: Book the MOT' });
     const rowBox = await row.getByRole('link').boundingBox();
     const buttonBox = await markDone.boundingBox();
-    if (rowBox === null || buttonBox === null) throw new Error('The row or its button is not shown');
+    if (rowBox === null || buttonBox === null)
+      throw new Error('The row or its button is not shown');
     expect(buttonBox.x).toBeGreaterThanOrEqual(rowBox.x);
     expect(buttonBox.x + buttonBox.width).toBeLessThanOrEqual(rowBox.x + rowBox.width);
     expect(buttonBox.y).toBeGreaterThanOrEqual(rowBox.y);

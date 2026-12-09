@@ -12,7 +12,13 @@ interface FormFieldProps extends ComponentProps<'input'> {
 }
 
 /** A labelled input whose hint and error are announced with it (WCAG 2.2 AA). */
-export function FormField({ label, hint, error, isRequired = false, ...inputProps }: FormFieldProps) {
+export function FormField({
+  label,
+  hint,
+  error,
+  isRequired = false,
+  ...inputProps
+}: FormFieldProps) {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
