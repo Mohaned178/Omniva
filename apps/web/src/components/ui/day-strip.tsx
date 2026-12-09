@@ -130,7 +130,7 @@ function StripDay({
           aria-label={`${name}: ${entries.map(({ label }) => label).join(', ')}`}
           className={cn(
             inside,
-            'absolute inset-y-0 left-1/2 w-6 min-w-full -translate-x-1/2 rounded-lg',
+            'absolute inset-y-0 start-1/2 w-6 min-w-full -translate-x-1/2 rounded-lg rtl:translate-x-1/2',
           )}
         >
           {content}
