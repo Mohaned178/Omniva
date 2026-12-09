@@ -7,13 +7,8 @@ import { useEffect, useRef, useState } from 'react';
 import { FocusedHeading } from '@/components/ui/focused-heading';
 import { api } from '@/lib/api';
 import { FIRST_SESSION_PATH, SIGN_IN_PATH } from '@/lib/routes';
-import {
-  AUTH_LINK_CLASS_NAME,
-  AUTH_TITLE_CLASS_NAME,
-  AuthCard,
-  AuthHeading,
-  AuthShell,
-} from './auth-shell';
+import { AuthCard, AuthHeading, AuthShell } from './auth-shell';
+import { AUTH_LINK_CLASS_NAME, AUTH_TITLE_CLASS_NAME } from './auth-styles';
 import { useEnterApp } from './use-enter-app';
 
 /**

@@ -11,7 +11,8 @@ import { FormAlert } from '@/components/ui/form-alert';
 import { api } from '@/lib/api';
 import { SIGN_IN_PATH } from '@/lib/routes';
 import { AuthField } from './auth-field';
-import { AUTH_LINK_CLASS_NAME, AuthCard, AuthHeading, AuthShell, AuthTitle } from './auth-shell';
+import { AuthCard, AuthHeading, AuthShell, AuthTitle } from './auth-shell';
+import { AUTH_LINK_CLASS_NAME } from './auth-styles';
 import { useAuthErrorMessage } from './use-auth-error-message';
 
 /** Asks for a password-reset link; the answer is the same whether or not the address is known. */

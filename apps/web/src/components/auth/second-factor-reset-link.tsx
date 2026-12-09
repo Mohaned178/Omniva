@@ -9,13 +9,8 @@ import { FocusedHeading } from '@/components/ui/focused-heading';
 import { FormAlert } from '@/components/ui/form-alert';
 import { api } from '@/lib/api';
 import { SIGN_IN_PATH } from '@/lib/routes';
-import {
-  AUTH_LINK_CLASS_NAME,
-  AUTH_TITLE_CLASS_NAME,
-  AuthCard,
-  AuthHeading,
-  AuthShell,
-} from './auth-shell';
+import { AuthCard, AuthHeading, AuthShell } from './auth-shell';
+import { AUTH_LINK_CLASS_NAME, AUTH_TITLE_CLASS_NAME } from './auth-styles';
 import { useAuthErrorMessage } from './use-auth-error-message';
 
 /**

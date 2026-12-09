@@ -14,14 +14,8 @@ import { FormAlert } from '@/components/ui/form-alert';
 import { api } from '@/lib/api';
 import { FORGOT_PASSWORD_PATH, SIGN_IN_PATH } from '@/lib/routes';
 import { AuthField } from './auth-field';
-import {
-  AUTH_LINK_CLASS_NAME,
-  AUTH_TITLE_CLASS_NAME,
-  AuthCard,
-  AuthHeading,
-  AuthShell,
-  AuthTitle,
-} from './auth-shell';
+import { AuthCard, AuthHeading, AuthShell, AuthTitle } from './auth-shell';
+import { AUTH_LINK_CLASS_NAME, AUTH_TITLE_CLASS_NAME } from './auth-styles';
 import { useAuthErrorMessage } from './use-auth-error-message';
 
 /** The new password; the token comes from the link, not the form. */

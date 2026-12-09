@@ -10,13 +10,8 @@ import { FocusedHeading } from '@/components/ui/focused-heading';
 import { FormAlert } from '@/components/ui/form-alert';
 import { api } from '@/lib/api';
 import { AuthField } from './auth-field';
-import {
-  AUTH_LINK_CLASS_NAME,
-  AUTH_TITLE_CLASS_NAME,
-  AuthCard,
-  AuthHeading,
-  AuthShell,
-} from './auth-shell';
+import { AuthCard, AuthHeading, AuthShell } from './auth-shell';
+import { AUTH_LINK_CLASS_NAME, AUTH_TITLE_CLASS_NAME } from './auth-styles';
 import { CodeInput } from './code-input';
 import { useAuthErrorMessage } from './use-auth-error-message';
 import { useEnterApp } from './use-enter-app';

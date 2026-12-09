@@ -5,13 +5,10 @@ import type { ReactNode } from 'react';
 import { LogoMark } from '@/components/app/app-logo';
 import { OverprintCircles } from '@/components/art';
 import { cn } from '@/lib/utils';
+import { AUTH_TITLE_CLASS_NAME } from './auth-styles';
 
 /** Which line the poster carries: the calm promise, or the one for people just signing up. */
 export type AuthPromise = 'calm' | 'slips';
-
-/** The link look the auth cards share: bold, deep teal, underlined. */
-export const AUTH_LINK_CLASS_NAME =
-  'text-label text-primary-text hover:text-primary-deep rounded-sm underline underline-offset-2';
 
 function Logo() {
   const t = useTranslations('app');
@@ -108,9 +105,7 @@ export function AuthHeading({
   );
 }
 
-/** The card's title, 36px. */
-export const AUTH_TITLE_CLASS_NAME = 'text-[36px] leading-[1.05] font-extrabold sm:text-[36px]';
-
+/** The card's title. */
 export function AuthTitle({ children }: { readonly children: ReactNode }) {
   return <h1 className={AUTH_TITLE_CLASS_NAME}>{children}</h1>;
 }

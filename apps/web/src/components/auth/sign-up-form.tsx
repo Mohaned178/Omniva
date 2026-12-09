@@ -16,7 +16,8 @@ import { FormAlert } from '@/components/ui/form-alert';
 import { api } from '@/lib/api';
 import { SIGN_IN_PATH } from '@/lib/routes';
 import { AuthField } from './auth-field';
-import { AUTH_LINK_CLASS_NAME, AuthCard, AuthHeading, AuthShell, AuthTitle } from './auth-shell';
+import { AuthCard, AuthHeading, AuthShell, AuthTitle } from './auth-shell';
+import { AUTH_LINK_CLASS_NAME } from './auth-styles';
 import { CheckYourEmail } from './check-your-email';
 import { useAuthErrorMessage } from './use-auth-error-message';
 
