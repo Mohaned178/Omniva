@@ -11,6 +11,7 @@ async function addVehicle(page: Page, name: string, registrationExpires: string 
   await addInArea(page, 'Add a vehicle');
   await page.getByLabel('Name').fill(name);
   if (registrationExpires === null) {
+    await page.getByRole('button', { name: 'Not sure of the exact day?' }).first().click();
     await page.getByLabel('How well do you know this date?').nth(0).selectOption('missing');
   } else {
     await page.getByLabel('Registration expires').fill(registrationExpires);
