@@ -771,6 +771,8 @@ async function captureOf({ user, session }: Victim): Promise<VictimsCapture> {
     mediaType: 'image/png',
     bytes: PNG_BYTES,
   });
+  // The scan finishes in the background; settle it so it cannot land between the snapshots.
+  await scannedFile(user, workspaceId, fileId);
   const { data: capture } = await user.api.POST('/v1/workspaces/{workspaceId}/captures', {
     params: { path: { workspaceId } },
     body: { text, fileIds: [fileId], hintRecordId: vehicle.id, dateHint: '2027-05-23' },
