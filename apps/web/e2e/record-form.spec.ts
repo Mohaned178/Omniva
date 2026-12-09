@@ -130,7 +130,7 @@ test.describe('the record form', () => {
 
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Netflix');
-    await expect(page.getByText('Reminder: 7 days before')).toBeVisible();
+    await expect(page.getByText('Reminder 1 week before', { exact: true })).toBeVisible();
 
     // The edit form starts with what was saved.
     await page.getByRole('link', { name: 'Edit' }).click();
@@ -148,7 +148,7 @@ test.describe('the record form', () => {
     await page.getByLabel('Name').fill('Netflix Premium');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Netflix Premium');
-    await expect(page.getByText('Reminder: 7 days before')).toBeVisible();
+    await expect(page.getByText('Reminder 1 week before', { exact: true })).toBeVisible();
   });
 
   test('a user gives a cycle the segments do not name, from the list or a rule of their own', async ({
