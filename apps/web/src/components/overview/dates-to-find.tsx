@@ -7,6 +7,7 @@ import { useId } from 'react';
 import { useMakeFindTask } from '@/components/key-dates/use-make-find-task';
 import { useTypeWording } from '@/components/records/use-type-wording';
 import { FormAlert } from '@/components/ui/form-alert';
+import { LinkButton } from '@/components/ui/link-button';
 import { editRecordPath, recordPath } from '@/lib/routes';
 import { toast } from '@/lib/toast';
 import { TEXT_ACTION_CLASS } from './coming-up-row';
@@ -63,15 +64,14 @@ function DateToFind({ item }: { readonly item: MissingKeyDateItem }) {
         >
           {t('add')}
         </Link>
-        <button
-          type="button"
+        <LinkButton
           aria-describedby={textId}
           disabled={makeTask.isPending}
           onClick={makeFindTask}
-          className={TEXT_ACTION_CLASS}
+          className="px-1"
         >
           {t('makeTask')}
-        </button>
+        </LinkButton>
       </span>
       {makeTask.isError ? <FormAlert>{t('taskFailed')}</FormAlert> : null}
     </li>

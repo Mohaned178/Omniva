@@ -12,6 +12,7 @@ import { buttonClassName } from '@/components/ui/button-styles';
 import { QueryStatus } from '@/components/ui/query-status';
 import { SectionCard } from '@/components/ui/section-card';
 import { useDayWording } from '@/components/ui/use-day-wording';
+import { LinkButton } from '@/components/ui/link-button';
 import { areaInk } from '@/lib/modules';
 import { FIRST_SESSION_PATH, modulePath } from '@/lib/routes';
 import { AreaStrip, STRIP_WEEKS } from './area-strip';
@@ -45,15 +46,14 @@ export function AreaCards() {
       className="gap-2.5"
       action={
         hasAreas ? (
-          <button
-            type="button"
+          <LinkButton
             onClick={() => {
               setIsRearranging((was) => !was);
             }}
-            className="text-primary-text -my-2.5 inline-flex min-h-11 items-center underline underline-offset-2"
+            className="-my-2.5"
           >
             {isRearranging ? t('done') : t('rearrange')}
-          </button>
+          </LinkButton>
         ) : undefined
       }
     >

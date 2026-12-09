@@ -8,6 +8,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { FocusedHeading } from '@/components/ui/focused-heading';
 import { FormAlert } from '@/components/ui/form-alert';
+import { LinkButton } from '@/components/ui/link-button';
 import { api } from '@/lib/api';
 import { AuthField } from './auth-field';
 import { AuthCard, AuthHeading, AuthShell } from './auth-shell';
@@ -113,24 +114,24 @@ export function SecondFactorStep() {
             {isSubmitting ? t('submitting') : t('submit')}
           </Button>
         </form>
-        <button
-          type="button"
+        <LinkButton
+          size="inline"
           className={`${AUTH_LINK_CLASS_NAME} w-fit`}
           onClick={() => {
             reset({ method: isRecoveryCode ? 'authenticator' : 'recovery-code', code: '' });
           }}
         >
           {isRecoveryCode ? t('useAuthenticator') : t('useRecoveryCode')}
-        </button>
+        </LinkButton>
         <div className="flex flex-col items-start gap-1 pt-2">
           <p className="text-secondary text-muted-foreground">{t('lostBoth')}</p>
-          <button
-            type="button"
+          <LinkButton
+            size="inline"
             className={AUTH_LINK_CLASS_NAME}
             onClick={() => void requestReset()}
           >
             {t('requestReset')}
-          </button>
+          </LinkButton>
         </div>
       </AuthCard>
     </AuthShell>

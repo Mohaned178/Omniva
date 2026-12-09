@@ -5,6 +5,7 @@ import { useId, useState } from 'react';
 import { Label } from '@/components/ui/label';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Select } from '@/components/ui/select';
+import { LinkButton } from '@/components/ui/link-button';
 import { FORM_INPUT_CLASS } from './form-styles';
 
 /** Every lead time the "Other…" choice offers, in days: from the day itself to about six months. */
@@ -79,15 +80,14 @@ export function RemindMeField({
         ]}
       />
       {showsOther ? null : (
-        <button
-          type="button"
+        <LinkButton
           onClick={() => {
             setIsOtherChosen(true);
           }}
-          className="text-primary-text text-label -my-2.5 inline-flex min-h-11 items-center self-start font-bold underline underline-offset-2"
+          className="-my-2.5 self-start"
         >
           {t('anotherTime')}
-        </button>
+        </LinkButton>
       )}
       {showsOther ? (
         <div className="grid gap-1.5">

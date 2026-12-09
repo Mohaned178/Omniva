@@ -8,13 +8,14 @@ import {
 } from '@omniva/schemas';
 import { useTranslations } from 'next-intl';
 import { Link2 } from 'lucide-react';
-import { useId, useState, type ComponentProps, type SyntheticEvent } from 'react';
+import { useId, useState, type SyntheticEvent } from 'react';
 import { QueryStatus } from '@/components/ui/query-status';
 import { useRecord, useTypes } from '@/components/records/record-queries';
 import { useTypeWording } from '@/components/records/use-type-wording';
 import { Button } from '@/components/ui/button';
 import { FormAlert } from '@/components/ui/form-alert';
 import { Label } from '@/components/ui/label';
+import { LinkButton } from '@/components/ui/link-button';
 import { RecordRow } from '@/components/ui/record-row';
 import { SectionCard } from '@/components/ui/section-card';
 import { useTaskSteps } from '@/components/tasks/task-queries';
@@ -82,41 +83,27 @@ export function RecordLinksSection({ recordId, hasUnmadeLinks }: RecordLinksSect
         />
       )}
       <div className="flex flex-wrap items-center gap-x-4">
-        <TextButton
+        <LinkButton
           aria-expanded={isConnecting}
           onClick={() => {
             setIsConnecting(!isConnecting);
           }}
         >
           {t('connect')}
-        </TextButton>
+        </LinkButton>
         {hasLinks ? (
-          <TextButton
+          <LinkButton
             aria-pressed={isRemoving}
             onClick={() => {
               setIsRemoving(!isRemoving);
             }}
           >
             {isRemoving ? t('removeDone') : t('removeMode')}
-          </TextButton>
+          </LinkButton>
         ) : null}
       </div>
       {isConnecting ? <AddLinkForm recordId={recordId} /> : null}
     </SectionCard>
-  );
-}
-
-/** A teal, underlined action in the card's foot ("Connect something"). */
-function TextButton({ className, ...props }: ComponentProps<'button'>) {
-  return (
-    <button
-      type="button"
-      className={cn(
-        'text-primary-text text-label inline-flex min-h-11 items-center underline underline-offset-2',
-        className,
-      )}
-      {...props}
-    />
   );
 }
 

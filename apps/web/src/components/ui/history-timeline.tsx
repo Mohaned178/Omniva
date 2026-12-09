@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { buttonClassName } from './button-styles';
+import { LinkButton } from './link-button';
 import { cn } from '@/lib/utils';
 
 /**
@@ -53,21 +54,29 @@ function changeOf({ action, subject }: HistoryEntry): string {
   return subject === undefined ? action : `${action} ${subject}`;
 }
 
+/** Undo, as an outlined button on a full row and as a teal link on the compact ones. */
 function UndoAction({
   entry,
+  look,
   className,
 }: {
   readonly entry: HistoryEntry;
-  readonly className: string;
+  readonly look: 'button' | 'link';
+  readonly className?: string;
 }) {
   const t = useTranslations('historyTimeline');
   if (entry.onUndo === undefined) return null;
-  return (
+  const label = t('undoLabel', { change: changeOf(entry) });
+  return look === 'link' ? (
+    <LinkButton onClick={entry.onUndo} aria-label={label} className={className}>
+      {t('undo')}
+    </LinkButton>
+  ) : (
     <button
       type="button"
       onClick={entry.onUndo}
-      aria-label={t('undoLabel', { change: changeOf(entry) })}
-      className={className}
+      aria-label={label}
+      className={buttonClassName('outline', 'shrink-0')}
     >
       {t('undo')}
     </button>
@@ -127,7 +136,7 @@ function PageRow({ entry }: { readonly entry: HistoryEntry }) {
         </p>
         <p className="text-secondary text-muted-foreground">{second}</p>
       </div>
-      <UndoAction entry={entry} className={buttonClassName('outline', 'shrink-0')} />
+      <UndoAction entry={entry} look="button" />
     </div>
   );
 }
@@ -160,10 +169,7 @@ function CompactRow({ entry }: { readonly entry: HistoryEntry }) {
           {t('compactLine', { time: entry.time, by })}
         </p>
       </div>
-      <UndoAction
-        entry={entry}
-        className="text-primary-text text-label inline-flex min-h-11 shrink-0 items-center px-1 underline underline-offset-2"
-      />
+      <UndoAction entry={entry} look="link" className="shrink-0 px-1" />
     </div>
   );
 }
@@ -178,10 +184,7 @@ function LineRow({ entry }: { readonly entry: HistoryEntry }) {
         <Title entry={entry} bold={false} /> {t('lineWho', { by, time: entry.time })}
         {entry.detail === undefined ? null : <> {t('lineDetail', { detail: entry.detail })}</>}
       </span>
-      <UndoAction
-        entry={entry}
-        className="text-primary-text text-label ms-2 inline-flex min-h-11 items-center px-1 underline underline-offset-2"
-      />
+      <UndoAction entry={entry} look="link" className="ms-2 px-1" />
     </p>
   );
 }

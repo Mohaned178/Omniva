@@ -13,6 +13,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useDayWording } from '@/components/ui/use-day-wording';
+import { LinkButton } from '@/components/ui/link-button';
 import { FORM_INPUT_CLASS } from './form-styles';
 
 interface FormKeyDateProps {
@@ -111,15 +112,14 @@ export function FormKeyDate({
             <option value="missing">{t('missing')}</option>
           </select>
         ) : (
-          <button
-            type="button"
+          <LinkButton
             onClick={() => {
               setIsPrecisionShown(true);
             }}
-            className="text-primary-text text-label -my-2.5 inline-flex min-h-11 items-center self-start font-bold underline underline-offset-2"
+            className="-my-2.5 self-start"
           >
             {t('notSure')}
-          </button>
+          </LinkButton>
         )}
       </div>
       {children(labelId)}
