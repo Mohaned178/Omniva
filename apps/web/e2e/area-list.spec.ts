@@ -21,8 +21,8 @@ async function addSubscription(
     await page.getByLabel('Currency').fill('EUR');
   }
   if (renewsIn !== undefined) {
-    await page.getByLabel('Renews on').fill(dayFromToday(renewsIn));
-    await page.getByLabel('How often it renews').selectOption({ label: 'every month' });
+    await page.getByLabel('Next renewal').fill(dayFromToday(renewsIn));
+    await page.getByRole('radio', { name: 'Month' }).click();
   }
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
@@ -58,7 +58,7 @@ test.describe('an area list', () => {
     await expect(rows).toHaveCount(3);
     await expect(rows.nth(0)).toContainText('Gym membership');
     await expect(rows.nth(0)).toContainText('€39 every month');
-    await expect(rows.nth(0)).toContainText('No reminder');
+    await expect(rows.nth(0)).toContainText('Reminder 3 days before');
     await expect(rows.nth(0)).toContainText('in 2 days');
     await expect(rows.nth(0)).toContainText('Soon');
     await expect(rows.nth(1)).toContainText('Spotify');

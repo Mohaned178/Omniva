@@ -1,16 +1,17 @@
 'use client';
 
-import { MISSING_DATE_TEXT, parseDateValue } from '@omniva/domain-rules';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+  precisionOf,
+  precisionOfText,
+  valueAfterChangingTo,
+  type Precision,
+} from './date-precision';
 import { ReminderSelect, type ReminderChoice } from './reminder-select';
 import { useKeyDateWords } from './use-key-date-words';
-
-type Precision = 'exact' | 'month' | 'missing';
-
-const MONTH_TEXT_LENGTH = 7;
 
 interface KeyDateFieldProps {
   readonly label: string;
@@ -39,9 +40,7 @@ export function KeyDateField({
   const t = useTranslations('keyDates.field');
   const words = useKeyDateWords();
   const id = useId();
-  const [precision, setPrecision] = useState<Precision>(
-    parseDateValue(value)?.precision ?? 'exact',
-  );
+  const [precision, setPrecision] = useState<Precision>(precisionOfText(value));
   const wordsId = `${id}-words`;
   const errorId = `${id}-error`;
   const spoken = words(value);
@@ -99,28 +98,4 @@ export function KeyDateField({
       {reminder ? <ReminderSelect labelId={`${id}-label`} reminder={reminder} /> : null}
     </div>
   );
-}
-
-function precisionOf(optionValue: string): Precision {
-  if (optionValue === 'month' || optionValue === 'missing') return optionValue;
-  return 'exact';
-}
-
-/** What the field holds after the user changes how well they know the date. */
-function valueAfterChangingTo(precision: Precision, current: string): string {
-  switch (precision) {
-    case 'missing':
-      return MISSING_DATE_TEXT;
-    case 'month':
-      // Keep the month of a day already given; a month input can't hold a day.
-      return parseDateValue(current)?.precision === 'exact'
-        ? current.slice(0, MONTH_TEXT_LENGTH)
-        : '';
-    case 'exact':
-      return '';
-    default: {
-      const unknownPrecision: never = precision;
-      return String(unknownPrecision);
-    }
-  }
 }

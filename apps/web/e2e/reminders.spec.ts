@@ -32,11 +32,14 @@ test.describe('Reminders', () => {
     await page.getByLabel('Name').fill('Family car');
     await page.getByLabel('Registration expires').fill(dayFromToday(90));
 
-    const reminders = page.getByLabel('Remind me');
-    await expect(reminders.nth(0)).toHaveValue('30');
-    await expect(reminders.nth(1)).toHaveValue('30');
-    await reminders.nth(0).selectOption({ label: '7 days before' });
-    await reminders.nth(1).selectOption({ label: 'No reminder' });
+    const reminders = page.getByRole('radiogroup', { name: 'Remind me' });
+    for (const reminder of [reminders.nth(0), reminders.nth(1)]) {
+      await expect(
+        reminder.getByRole('radio', { name: '30 days before (suggested)' }),
+      ).toBeChecked();
+    }
+    await reminders.nth(0).getByRole('radio', { name: '1 week before' }).click();
+    await reminders.nth(1).getByRole('radio', { name: 'No reminder' }).click();
     await expectNoAccessibilityViolations(page);
     await page.getByRole('button', { name: 'Save', exact: true }).click();
 

@@ -22,8 +22,8 @@ async function addRenewal(page: Page, name: string, days: number): Promise<void>
   await page.getByRole('link', { name: 'Edit' }).click();
   await page.getByLabel('Cost').fill('12.99');
   await page.getByLabel('Currency').fill('EUR');
-  await page.getByLabel('Renews on').fill(dayFromToday(days));
-  await page.getByLabel('How often it renews').selectOption({ label: 'every month' });
+  await page.getByLabel('Next renewal').fill(dayFromToday(days));
+  await page.getByRole('radio', { name: 'Month' }).click();
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
 }
@@ -153,8 +153,8 @@ test.describe('The Overview decision card', () => {
     await page.getByLabel('Name').fill('Car insurance');
     await page.getByLabel('Cost').fill('412');
     await page.getByLabel('Currency').fill('EUR');
-    await page.getByLabel('Renews on').fill(dayFromToday(12));
-    await page.getByLabel('How often it renews').selectOption({ label: 'every year' });
+    await page.getByLabel('Next renewal').fill(dayFromToday(12));
+    await page.getByRole('radio', { name: 'Year' }).click();
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Car insurance');
     await openOverview(page);

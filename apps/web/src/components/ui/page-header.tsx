@@ -24,6 +24,7 @@ export function PageHeader({
   breadcrumbs,
   actions,
   className,
+  titleClassName,
 }: {
   readonly title: string;
   readonly accent?: string;
@@ -34,6 +35,8 @@ export function PageHeader({
   readonly breadcrumbs?: readonly Crumb[];
   readonly actions?: ReactNode;
   readonly className?: string;
+  /** Sets the title's size where the page's title is not the default one. */
+  readonly titleClassName?: string;
 }) {
   const t = useTranslations('pageHeader');
   return (
@@ -72,7 +75,7 @@ export function PageHeader({
               {eyebrow}
             </p>
           )}
-          <FocusedHeading>
+          <FocusedHeading {...(titleClassName !== undefined && { className: titleClassName })}>
             {title}
             {accent === undefined ? null : (
               <>

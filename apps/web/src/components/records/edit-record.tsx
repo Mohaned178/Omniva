@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { recordPath } from '@/lib/routes';
+import { modulePath, recordPath } from '@/lib/routes';
 import { QueryStatus } from '@/components/ui/query-status';
 import { RecordForm } from './record-form';
 import { useRecord, useTypes } from './record-queries';
@@ -9,6 +9,7 @@ import { useRecord, useTypes } from './record-queries';
 /** Editing the record the path names. */
 export function EditRecord({ recordId }: { readonly recordId: string }) {
   const t = useTranslations('records');
+  const areas = useTranslations('modulesShort');
   const record = useRecord(recordId);
   const types = useTypes();
 
@@ -24,6 +25,11 @@ export function EditRecord({ recordId }: { readonly recordId: string }) {
       type={type}
       record={record.data}
       heading={t('form.editHeading', { title })}
+      breadcrumbs={[
+        { label: areas(type.homeModule), href: modulePath(type.homeModule) },
+        { label: title, href: recordPath(recordId) },
+        { label: t('form.crumbEdit') },
+      ]}
       cancelPath={recordPath(recordId)}
     />
   );
