@@ -23,7 +23,7 @@ As run (started 8 Dec): D10 and D11 were built early during M1 (owner's fast-tra
 | D14 Area list | Merged and ticked (New… menu; every spec adds records through it) |
 | D15 Record page | Merged and ticked (amounts drop ".00"; item forms open on a button; Mark done on open Tasks in Connected) |
 | D16 Record form | Merged and ticked (Remind me without "Other…" in the group; date precision behind "Not sure of the exact day?"; sorting a capture keeps the cycle) |
-| D17 Tags and custom fields | Building |
+| D17 Tags and custom fields | Merged and ticked (tags and custom fields in Extras, shown in Details, not on rows; Warranty card in day wording; Mark done inside the Task row, on its own line when the row is narrow) |
 
 ## Owner decisions (8 Dec)
 
@@ -85,7 +85,7 @@ Effort high · plan §4 "New and edit record form" · Figma: [New record form](h
 ### D17 Tags and custom fields
 Effort medium · plan §4 "Tags and custom fields" (gap C33) · Figma: [New record form](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=11-967) · specs it touches: type-packs
 
-- [ ] Tags and custom fields in the form and on the record page, with Seam 3 tests
+- [x] Tags and custom fields in the form and on the record page, with Seam 3 tests
 
 ## Review C
 
