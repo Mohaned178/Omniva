@@ -12,12 +12,13 @@ import {
   type RecordView,
 } from '@omniva/schemas';
 import { CALENDAR_DAY } from './calendar-day';
+import { PackageX } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { useDayText } from '@/components/costs/use-day-text';
-import { useMoneyFormat } from '@/components/costs/use-money-format';
+import { useTidyMoneyFormat } from '@/components/costs/use-money-format';
 import { Button } from '@/components/ui/button';
 import { FormAlert } from '@/components/ui/form-alert';
 import { FormField } from '@/components/ui/form-field';
@@ -29,6 +30,8 @@ import {
   useDisposal,
   type DisposeBody,
 } from './assets-queries';
+import { RevealForm } from '@/components/ui/reveal-form';
+import { SectionCard } from '@/components/ui/section-card';
 
 const formSchema = z
   .object({
@@ -62,17 +65,13 @@ function requestOf({ how, price, currency, disposedOn }: FormValues): DisposeBod
  */
 export function ItemDisposal({ record }: { readonly record: RecordView }) {
   const t = useTranslations('assets.disposal');
-  const headingId = useId();
   const disposal = useDisposal(record.id);
 
   return (
-    <section aria-labelledby={headingId} className="space-y-3">
-      <h2 id={headingId} className="text-xl font-semibold">
-        {t('heading')}
-      </h2>
+    <SectionCard title={t('heading')} icon={PackageX}>
       {disposal.isError ? <p role="alert">{t('failed')}</p> : null}
       {disposal.data === undefined ? null : <DisposalPanel record={record} state={disposal.data} />}
-    </section>
+    </SectionCard>
   );
 }
 
@@ -87,11 +86,32 @@ function DisposalPanel({
   if (disposal !== null) {
     return <WhatWasSaid recordId={record.id} disposal={disposal} toAskAbout={toAskAbout} />;
   }
-  return record.lifecycleState === 'owned' ? <DisposeForm recordId={record.id} /> : null;
+  if (record.lifecycleState !== 'owned') return null;
+  return <DisposeOffer recordId={record.id} />;
 }
 
-function DisposeForm({ recordId }: { readonly recordId: string }) {
+/** The intro and one quiet button; the form opens only when the user says it has gone. */
+function DisposeOffer({ recordId }: { readonly recordId: string }) {
   const t = useTranslations('assets.disposal');
+  return (
+    <>
+      <p className="text-muted-foreground">{t('intro')}</p>
+      <RevealForm openLabel={t('open')}>
+        {(close) => <DisposeForm recordId={recordId} onClose={close} />}
+      </RevealForm>
+    </>
+  );
+}
+
+function DisposeForm({
+  recordId,
+  onClose,
+}: {
+  readonly recordId: string;
+  readonly onClose: () => void;
+}) {
+  const t = useTranslations('assets.disposal');
+  const tReveal = useTranslations('assets.reveal');
   const howId = useId();
   const dispose = useDispose(recordId);
   const {
@@ -109,7 +129,6 @@ function DisposeForm({ recordId }: { readonly recordId: string }) {
 
   return (
     <>
-      <p className="text-muted-foreground">{t('intro')}</p>
       <form
         noValidate
         aria-label={t('heading')}
@@ -147,9 +166,14 @@ function DisposeForm({ recordId }: { readonly recordId: string }) {
           error={errors.disposedOn ? t('invalid') : undefined}
           {...register('disposedOn')}
         />
-        <Button type="submit" disabled={dispose.isPending}>
-          {dispose.isPending ? t('saving') : t('save')}
-        </Button>
+        <div className="flex flex-wrap gap-2.5">
+          <Button type="submit" disabled={dispose.isPending}>
+            {dispose.isPending ? t('saving') : t('save')}
+          </Button>
+          <Button variant="outline" onClick={onClose}>
+            {tReveal('cancel')}
+          </Button>
+        </div>
       </form>
     </>
   );
@@ -167,7 +191,7 @@ function WhatWasSaid({
 }) {
   const t = useTranslations('assets.disposal');
   const dayText = useDayText();
-  const money = useMoneyFormat();
+  const money = useTidyMoneyFormat();
   const askId = useId();
   const confirm = useConfirmObligationEnded(recordId);
   const date = dayText(disposal.disposedOn);

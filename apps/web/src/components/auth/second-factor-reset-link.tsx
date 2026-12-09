@@ -9,6 +9,8 @@ import { FocusedHeading } from '@/components/ui/focused-heading';
 import { FormAlert } from '@/components/ui/form-alert';
 import { api } from '@/lib/api';
 import { SIGN_IN_PATH } from '@/lib/routes';
+import { AuthCard, AuthHeading, AuthShell } from './auth-shell';
+import { AUTH_LINK_CLASS_NAME, AUTH_TITLE_CLASS_NAME } from './auth-styles';
 import { useAuthErrorMessage } from './use-auth-error-message';
 
 /**
@@ -49,26 +51,28 @@ export function SecondFactorResetLink({ action }: { readonly action: 'confirm' |
   }
 
   return (
-    <section>
-      <FocusedHeading>{t('heading')}</FocusedHeading>
-      {outcome === undefined ? (
-        <>
-          <p className="text-muted-foreground mt-3">{t('body')}</p>
-          <div className="mt-8 space-y-5">
+    <AuthShell>
+      <AuthCard>
+        <AuthHeading
+          title={<FocusedHeading className={AUTH_TITLE_CLASS_NAME}>{t('heading')}</FocusedHeading>}
+          intro={outcome === undefined ? t('body') : undefined}
+        />
+        {outcome === undefined ? (
+          <>
             {failure ? <FormAlert>{failure}</FormAlert> : null}
             <Button className="w-full" disabled={isWorking} onClick={() => void act()}>
               {t('submit')}
             </Button>
-          </div>
-        </>
-      ) : (
-        <p role="status" className="mt-3">
-          {outcome}
-        </p>
-      )}
-      <Link href={SIGN_IN_PATH} className="mt-6 inline-block underline">
-        {t('signInLink')}
-      </Link>
-    </section>
+          </>
+        ) : (
+          <p role="status" className="text-body text-muted-foreground">
+            {outcome}
+          </p>
+        )}
+        <Link href={SIGN_IN_PATH} className={`${AUTH_LINK_CLASS_NAME} w-fit`}>
+          {t('signInLink')}
+        </Link>
+      </AuthCard>
+    </AuthShell>
   );
 }

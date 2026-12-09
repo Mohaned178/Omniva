@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
 import { openAppLink } from './support/app-nav';
+import { addInArea, openNewMenu } from './support/area';
 
 test.describe('the built-in Type packs', () => {
   test('a user adds a passport, a subscription and a booking, and finds each where it belongs', async ({
@@ -11,12 +12,14 @@ test.describe('the built-in Type packs', () => {
 
     await openAppLink(page, 'Documents & Files');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Documents & Files');
-    await expect(page.getByRole('link', { name: 'Add a passport' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Add a warranty document' })).toBeVisible();
+    await openNewMenu(page);
+    await expect(page.getByRole('menuitem', { name: 'Add a passport' })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: 'Add a warranty document' })).toBeVisible();
+    await page.keyboard.press('Escape');
     await expectNoAccessibilityViolations(page);
 
-    await page.getByRole('link', { name: 'Add a passport' }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('New passport');
+    await addInArea(page, 'Add a passport');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Add a passport');
     await page.getByLabel('Name').fill('My passport');
     await page.getByLabel('Expires on').fill('2031-05-01');
     await page.getByRole('button', { name: 'Save' }).click();
@@ -24,7 +27,7 @@ test.describe('the built-in Type packs', () => {
     await expect(page.getByText('Passport · Valid')).toBeVisible();
 
     await openAppLink(page, 'Subscriptions & Services');
-    await page.getByRole('link', { name: 'Add an insurance policy' }).click();
+    await addInArea(page, 'Add an insurance policy');
     await page.getByLabel('Name').fill('Car insurance');
     await page.getByLabel('Insurer').fill('Acme Mutual');
     await page.getByRole('button', { name: 'Save' }).click();
@@ -37,7 +40,7 @@ test.describe('the built-in Type packs', () => {
     await expect(page.getByRole('link', { name: 'My passport' })).toHaveCount(1);
 
     await openAppLink(page, 'Travel & Experiences');
-    await page.getByRole('link', { name: 'Add a booking' }).click();
+    await addInArea(page, 'Add a booking');
     await page.getByLabel('Name').fill('Flight to Berlin');
     await page.getByLabel('Starts at').fill('2027-03-26');
     await page.getByLabel('Time (optional)').fill('18:00');

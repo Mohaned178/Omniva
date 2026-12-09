@@ -52,7 +52,8 @@ export function PasskeySignIn() {
 
   if (!isSupported) return null;
   return (
-    <div className="mt-4 space-y-3">
+    <>
+      <p className="text-secondary text-faint-foreground text-center">{t('or')}</p>
       {failure ? <FormAlert>{failure}</FormAlert> : null}
       <Button
         variant="outline"
@@ -62,6 +63,6 @@ export function PasskeySignIn() {
       >
         {t('signIn')}
       </Button>
-    </div>
+    </>
   );
 }

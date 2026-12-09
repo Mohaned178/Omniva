@@ -1,18 +1,27 @@
 'use client';
 
-import { formatRecurrenceRule, parseRecurrenceRule } from '@omniva/domain-rules';
+import { parseRecurrenceRule, type RecurrenceFrequency } from '@omniva/domain-rules';
 import { useTranslations } from 'next-intl';
-import { useId } from 'react';
+import { useId, useState } from 'react';
+import { FORM_INPUT_CLASS } from '@/components/records/form-styles';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { SegmentedControl } from '@/components/ui/segmented-control';
+import { Select } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
+import {
+  CUSTOM_CHOICE,
+  CUSTOM_FREQUENCIES,
+  OTHER_PRESET_RULES,
+  SEGMENT_RULES,
+  customCycleOf,
+  customRuleOf,
+  otherChoiceOf,
+} from './cycle-choices';
 import { useCycleWords } from './use-cycle-words';
 
-/** The cycles most commitments have: monthly, quarterly, half-yearly and yearly. */
-const COMMON_CYCLES = [
-  { frequency: 'monthly', interval: 1 },
-  { frequency: 'monthly', interval: 3 },
-  { frequency: 'monthly', interval: 6 },
-  { frequency: 'yearly', interval: 1 },
-] as const;
+const OTHER = 'other';
+const SEGMENT_KEYS = ['week', 'month', 'year'] as const;
 
 interface CycleFieldProps {
   /** The cycle as a rule (`FREQ=MONTHLY;INTERVAL=1`), or empty when it has none yet. */
@@ -22,11 +31,14 @@ interface CycleFieldProps {
   readonly onAutoRenewingChange: (isAutoRenewing: boolean) => void;
   /** The message for the field's current error, already translated. */
   readonly error?: string | undefined;
+  /** Whether the renewal date is not yet an exact day, which the cycle needs. */
+  readonly needsExactDate: boolean;
 }
 
 /**
  * How often a renewing commitment renews, and whether it does so on its own (GLOSSARY.md,
- * Recurrence, Auto-renewing). Without a cycle, All recurring cannot count it.
+ * Recurrence, Auto-renewing): Week, Month or Year, or "Other…" for every 3 or 6 months, a custom
+ * rule, or none. Without a cycle, All recurring cannot count it.
  */
 export function CycleField({
   rule,
@@ -34,62 +46,159 @@ export function CycleField({
   isAutoRenewing,
   onAutoRenewingChange,
   error,
+  needsExactDate,
 }: CycleFieldProps) {
   const t = useTranslations('recurring.cycleField');
-  const cycleWords = useCycleWords();
   const id = useId();
-  const hintId = `${id}-hint`;
+  const noteId = `${id}-note`;
   const errorId = `${id}-error`;
-  const offered = COMMON_CYCLES.map((cycle) => formatRecurrenceRule(cycle));
-  // A cycle set elsewhere, such as through the API, stays visible and selected.
-  const options = rule === '' || offered.includes(rule) ? offered : [...offered, rule];
+  const [isOtherChosen, setIsOtherChosen] = useState(false);
+  const segment = SEGMENT_KEYS.find((key) => SEGMENT_RULES[key] === rule);
+  const showsOther = isOtherChosen || (rule !== '' && segment === undefined);
 
   return (
-    <div className="space-y-1.5">
-      <Label htmlFor={`${id}-select`}>{t('label')}</Label>
-      <select
-        id={`${id}-select`}
-        value={rule}
-        onChange={(event) => {
-          onRuleChange(event.target.value);
+    <div className="grid gap-2">
+      <span aria-hidden="true" className="text-sm font-bold">
+        {t('every')}
+      </span>
+      <SegmentedControl
+        label={t('label')}
+        gridBelow="narrow"
+        aria-describedby={[noteId, error && errorId].filter(Boolean).join(' ')}
+        value={showsOther ? OTHER : segment === undefined ? '' : SEGMENT_RULES[segment]}
+        onValueChange={(next) => {
+          setIsOtherChosen(next === OTHER);
+          if (next !== OTHER) onRuleChange(next);
         }}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={[hintId, error && errorId].filter(Boolean).join(' ')}
-        className="bg-background rounded-md border px-3 py-2 text-base"
-      >
-        <option value="">{t('none')}</option>
-        {options.map((option) => {
-          const cycle = parseRecurrenceRule(option);
-          return (
-            <option key={option} value={option}>
-              {cycle === undefined ? option : cycleWords(cycle)}
-            </option>
-          );
-        })}
-      </select>
-      <p id={hintId} className="text-muted-foreground text-sm">
-        {t('hint')}
+        options={[
+          ...SEGMENT_KEYS.map((key) => ({ value: SEGMENT_RULES[key], label: t(key) })),
+          { value: OTHER, label: t('other') },
+        ]}
+      />
+      {showsOther ? (
+        <OtherCycle rule={rule} onRuleChange={onRuleChange} isInvalid={error !== undefined} />
+      ) : null}
+      <p id={noteId} className="text-secondary text-muted-foreground">
+        {t('note')}
+        {rule !== '' && needsExactDate ? ` ${t('hint')}` : ''}
       </p>
       {error ? (
-        <p id={errorId} className="text-destructive text-sm">
+        <p id={errorId} className="text-secondary text-destructive">
           {error}
         </p>
       ) : null}
       {rule === '' ? null : (
-        <div>
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
+        <div className="grid gap-1">
+          <div className="flex items-center gap-3">
+            <Switch
+              id={`${id}-auto`}
               checked={isAutoRenewing}
-              onChange={(event) => {
-                onAutoRenewingChange(event.target.checked);
-              }}
+              onCheckedChange={onAutoRenewingChange}
+              aria-describedby={`${id}-auto-hint`}
             />
-            <span>{t('autoRenewing')}</span>
-          </label>
-          <p className="text-muted-foreground ms-6 text-sm">{t('autoRenewingHint')}</p>
+            <Label htmlFor={`${id}-auto`}>{t('autoRenewing')}</Label>
+          </div>
+          <p id={`${id}-auto-hint`} className="text-secondary text-muted-foreground">
+            {t('autoRenewingHint')}
+          </p>
         </div>
       )}
+    </div>
+  );
+}
+
+/** What "Other…" opens: no cycle, every 3 or 6 months, or a cycle of the user's own. */
+function OtherCycle({
+  rule,
+  onRuleChange,
+  isInvalid,
+}: {
+  readonly rule: string;
+  readonly onRuleChange: (rule: string) => void;
+  readonly isInvalid: boolean;
+}) {
+  const t = useTranslations('recurring.cycleField');
+  const cycleWords = useCycleWords();
+  const id = useId();
+  const [isCustomChosen, setIsCustomChosen] = useState(otherChoiceOf(rule) === CUSTOM_CHOICE);
+  const choice = isCustomChosen ? CUSTOM_CHOICE : otherChoiceOf(rule);
+  const custom = customCycleOf(rule);
+  const [intervalText, setIntervalText] = useState(String(custom.interval));
+  const [frequency, setFrequency] = useState<RecurrenceFrequency>(custom.frequency);
+
+  function change(nextFrequency: RecurrenceFrequency, nextInterval: string): void {
+    setFrequency(nextFrequency);
+    setIntervalText(nextInterval);
+    onRuleChange(customRuleOf(nextFrequency, nextInterval));
+  }
+
+  return (
+    <div className="grid gap-3">
+      <div className="grid gap-1.5">
+        <Label htmlFor={`${id}-select`}>{t('otherLabel')}</Label>
+        <Select
+          id={`${id}-select`}
+          value={choice}
+          onChange={(event) => {
+            const next = event.target.value;
+            setIsCustomChosen(next === CUSTOM_CHOICE);
+            if (next === CUSTOM_CHOICE) change(frequency, intervalText);
+            else onRuleChange(next);
+          }}
+          aria-invalid={isInvalid ? true : undefined}
+          className={`${FORM_INPUT_CLASS} sm:max-w-xs`}
+        >
+          <option value="">{t('none')}</option>
+          {OTHER_PRESET_RULES.map((preset) => {
+            const cycle = parseRecurrenceRule(preset);
+            return (
+              <option key={preset} value={preset}>
+                {cycle === undefined ? preset : cycleWords(cycle)}
+              </option>
+            );
+          })}
+          <option value={CUSTOM_CHOICE}>{t('custom')}</option>
+        </Select>
+      </div>
+      {choice === CUSTOM_CHOICE ? (
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="grid gap-1.5">
+            <Label htmlFor={`${id}-interval`}>{t('customEvery')}</Label>
+            <Input
+              id={`${id}-interval`}
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={99}
+              value={intervalText}
+              onChange={(event) => {
+                change(frequency, event.target.value);
+              }}
+              className={`${FORM_INPUT_CLASS} w-24`}
+            />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor={`${id}-unit`}>{t('customUnit')}</Label>
+            <Select
+              id={`${id}-unit`}
+              value={frequency}
+              onChange={(event) => {
+                const unit = CUSTOM_FREQUENCIES.find(
+                  (candidate) => candidate === event.target.value,
+                );
+                if (unit !== undefined) change(unit, intervalText);
+              }}
+              className={`${FORM_INPUT_CLASS} w-auto`}
+            >
+              {CUSTOM_FREQUENCIES.map((unit) => (
+                <option key={unit} value={unit}>
+                  {t('unit', { frequency: unit, count: Number(intervalText) || 1 })}
+                </option>
+              ))}
+            </Select>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

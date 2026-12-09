@@ -1,19 +1,19 @@
 'use client';
 
 import type { RecordView, WarrantyStatus } from '@omniva/schemas';
+import { BadgeCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useId } from 'react';
-import { useKeyDateText } from '@/components/key-dates/use-key-date-words';
 import { useTypes } from '@/components/records/record-queries';
+import { useRecordDateText } from '@/components/records/use-record-date-text';
 import { useWarranty } from './assets-queries';
+import { SectionCard } from '@/components/ui/section-card';
 
 /** The field of an Item's Type that holds the day its warranty ends. */
-const WARRANTY_END_FIELD = 'warrantyExpiresOn';
+export const WARRANTY_END_FIELD = 'warrantyExpiresOn';
 
 /** Whether the Item is under warranty today, said as a user would (spec H2 94). */
 export function ItemWarranty({ record }: { readonly record: RecordView }) {
   const t = useTranslations('assets.warranty');
-  const headingId = useId();
   const hasWarrantyField =
     useTypes()
       .data?.find(({ key }) => key === record.typeKey)
@@ -26,20 +26,17 @@ export function ItemWarranty({ record }: { readonly record: RecordView }) {
   if (!hasWarrantyField && warranty.data.status !== 'ended_with_item') return null;
 
   return (
-    <section aria-labelledby={headingId} className="space-y-2">
-      <h2 id={headingId} className="text-xl font-semibold">
-        {t('heading')}
-      </h2>
+    <SectionCard title={t('heading')} icon={BadgeCheck}>
       <p>
         <WarrantyLine status={warranty.data} />
       </p>
-    </section>
+    </SectionCard>
   );
 }
 
 function WarrantyLine({ status }: { readonly status: WarrantyStatus }) {
   const t = useTranslations('assets.warranty');
-  const dateText = useKeyDateText();
+  const dateText = useRecordDateText();
   switch (status.status) {
     case 'under_warranty':
       return t('underUntil', { date: dateText(status.endsOn) });

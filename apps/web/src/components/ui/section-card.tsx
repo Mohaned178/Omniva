@@ -53,7 +53,11 @@ export function SectionCard({
             {title}
           </Heading>
         </div>
-        {action === undefined ? null : <div className="text-label shrink-0">{action}</div>}
+        {action === undefined ? null : (
+          <div className="text-label shrink-0 [&_a]:-my-2.5 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
+            {action}
+          </div>
+        )}
       </div>
       {description === undefined ? null : (
         <p className="text-secondary text-muted-foreground">{description}</p>

@@ -1,12 +1,13 @@
 'use client';
 
 import type { TripChecks } from '@omniva/schemas';
+import { Plane } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useId } from 'react';
 import { useDayText } from '@/components/costs/use-day-text';
 import { recordPath } from '@/lib/routes';
 import { useTripChecks } from './trip-queries';
+import { SectionCard } from '@/components/ui/section-card';
 
 type Traveller = TripChecks['travellers'][number];
 
@@ -16,15 +17,11 @@ type Traveller = TripChecks['travellers'][number];
  */
 export function RecordTrip({ recordId }: { readonly recordId: string }) {
   const t = useTranslations('tripChecks');
-  const headingId = useId();
   const checks = useTripChecks(recordId).data;
   if (checks === undefined) return null;
 
   return (
-    <section aria-labelledby={headingId} className="space-y-4">
-      <h2 id={headingId} className="text-xl font-semibold">
-        {t('heading')}
-      </h2>
+    <SectionCard title={t('heading')} icon={Plane}>
       <p>{t(`status.${checks.status}`)}</p>
       {checks.travellers.length === 0 ? (
         <p className="text-muted-foreground">{t('noTravellers')}</p>
@@ -40,7 +37,7 @@ export function RecordTrip({ recordId }: { readonly recordId: string }) {
           ? t('entryRequirements.anywhere')
           : t('entryRequirements.destination', { destination: checks.destination })}
       </p>
-    </section>
+    </SectionCard>
   );
 }
 

@@ -58,7 +58,7 @@ From `visual-direction.md` sections 3 to 8, the approved documents and `CODING_S
 | **Shape** | 2px ink outlines on cards, buttons, inputs and pills. Corner rounding: cards 20 to 24px, buttons and inputs 12 to 14px, pills fully round. |
 | **Type** | Headings in Bricolage Grotesque 800 with tight letter-spacing. Sizes:<br>• page titles 44 to 46px<br>• card titles 20 to 22px<br>• public home hero 72px<br>Body in Plus Jakarta Sans:<br>• body text 15px<br>• secondary text 13 to 14px<br>• small uppercase labels 11 to 12px, weight 800, 0.1em spacing<br>One accent word in a heading may be teal or an area's deep ink. |
 | **Texture** | Cream paper with a faint paper grain everywhere (6 December: grain replaces the earlier dot pattern). White halftone dots on ink fills appear only on the decision card and tinted area cards, and **never behind small text** (white on teal is only 4.6:1). |
-| **Status never by colour alone** | Every status pill has a word **and** an icon: Soon (clock), Passed, Overdue or Decide now (alert), Done or Good (tick), Later (calendar). "Soon" means within about 7 days. |
+| **Status never by colour alone** | Every status pill has a word **and** an icon: Soon (clock), Passed, Overdue or Decide now (alert), Done or Good (tick), Later (calendar). "Soon" means within 14 days, matching Figma and the Overview's Next 14 days strip (owner's choice, 9 Dec). |
 | **Glossary words** | "Overdue" is only for a Task. A date that has gone by is "passed"; a passport that has run out is "expired". Lifecycle pills use the app's existing words ("Owned", not the mockup's "In use"). Users see "Important dates", "Recurring", "Costs", "Inbox", "People", "Plan", "At a glance". Internal names (Item, Obligation, Money record) never appear. |
 | **Ask, never assume** | No screen says "paid", "cancelled" or "renewed" unless the user said so. A cancellation shows as **Ending** until the user confirms it has ended. |
 | **Money is "expected"** | Projected amounts read "€14 expected". No green "paid" ticks. Converted totals say "about" and name the rate. |
@@ -156,7 +156,7 @@ Every page also meets the "Definition of done" in section 8. Each page lists its
    - Moving works by buttons, never by dragging alone (WCAG 2.5.7).
    - The 12-week strip uses one calendar request for all cards.
 6. **What changed:** the last three changes; "by Omniva" with Undo; "See all changes" to Activity.
-7. **Inbox nudge (L8, story 146)**: one quiet line, "3 things are waiting in your Inbox. They set no reminders until you sort them.", with the action "Sort them", only when captures have waited a while (Figma 6:6).
+7. **Inbox nudge (L8, story 146)**: one quiet line, "3 things are waiting in your Inbox. They set no reminders until you sort them.", with the action "Sort them", only when captures have waited a while (three days; Figma 6:6). It sits directly under the decision card.
 8. **Search:** a box in the header once T25 lands ("Search your records", Ctrl K; story 127). There is **no "This month" card**: the owner declined it on 7 December 2026 (money is shown on Recurring only).
 
 **Stories:** B27, D44, D46, D52, D55, D57, H3 105, H6 116, I124, I125, I127, K132, K133, F146, I149.
@@ -738,7 +738,7 @@ Status: **Kept** (built now, carried into the redesign), **Gap** (in spec, no sc
 | F71–F74 | Forwarding address, captures from email, verified senders | Settings Email forwarding; Inbox tag | **Gap**, D18 |
 | F75–F76 | Capture suggestions, duplicates and merge | Inbox cards, merge dialog | Ticket T24 (#25) |
 | F77 | Inbox reminders in the digest | Digest | Ticket T27 |
-| F146 | Inbox nudge: one quiet line on the Overview (L8) | Overview, after What changed | Gap, D11 |
+| F146 | Inbox nudge: one quiet line on the Overview (L8) | Overview, under the decision card | Gap, D11 |
 | F147 | Date spotting in Quick add, offered as the date hint (L9) | Quick add, "Add a hint" | Gap, D28 |
 | G78–G79 | Named links, both directions | Record Connected | Kept, D15 |
 | G80 | Connection suggestions on create | Form "Connect it?" | Kept, D16 |

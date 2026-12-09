@@ -48,27 +48,38 @@ export function DayStrip({
 }) {
   const cells = Array.from({ length: days }, (_, offset) => addCalendarDays(start, offset));
   return (
-    <ol aria-label={label} data-slot="day-strip" className={cn('flex gap-1', className)}>
-      {cells.map((day, index) => {
-        const iso = isoDayOf(day);
-        const ofDay = entries.filter(({ date }) => date === iso);
-        return (
-          <li key={iso} aria-current={index === 0 ? 'date' : undefined} className="min-w-0 flex-1">
+    <div className="@container">
+      <ol
+        aria-label={label}
+        data-slot="day-strip"
+        className={cn('grid grid-cols-7 gap-1 @min-[332px]:grid-cols-14', className)}
+      >
+        {cells.map((day, index) => {
+          const iso = isoDayOf(day);
+          return (
             <StripDay
+              key={iso}
               iso={iso}
               day={day}
               isToday={index === 0}
-              entries={ofDay}
+              entries={entries.filter(({ date }) => date === iso)}
               name={dayName(iso)}
               href={hrefFor(iso)}
             />
-          </li>
-        );
-      })}
-    </ol>
+          );
+        })}
+      </ol>
+    </div>
   );
 }
 
+/**
+ * One day's cell. A day with entries holds a link that is at least 24px wide and as tall as the
+ * cell, centred on it (WCAG 2.5.8): on a wide strip the cells are about 21px, and the link grows
+ * past the visible cell into the gap so the look stays the design's. The strip is a row of 14
+ * only where the cells are 24px apart or more (`332px` of width: 14 cells of 20px and 13 gaps
+ * of 4px); in anything narrower it is two rows of seven, the week still starting on today.
+ */
 function StripDay({
   iso,
   day,
@@ -86,10 +97,7 @@ function StripDay({
 }) {
   const weekday = new Date(Date.UTC(day.year, day.month - 1, day.day)).getUTCDay();
   const isWeekend = weekday === SATURDAY || weekday === SUNDAY;
-  const cell = cn(
-    'flex h-10 flex-col items-center gap-1 rounded-lg pt-1.5 text-[11px] leading-4 text-muted-foreground',
-    isToday ? 'bg-primary-tint' : isWeekend ? 'bg-muted' : 'bg-paper-raised',
-  );
+  const inside = 'flex h-full flex-col items-center gap-1 pt-1.5';
   const marks = distinctMarks(entries);
   const content = (
     <>
@@ -101,22 +109,33 @@ function StripDay({
       </span>
     </>
   );
-  if (entries.length === 0) {
-    return (
-      <div data-day={iso} className={cell}>
-        <span className="sr-only">{name}</span>
-        {content}
-      </div>
-    );
-  }
   return (
-    <Link
+    <li
       data-day={iso}
-      href={href}
-      aria-label={`${name}: ${entries.map(({ label }) => label).join(', ')}`}
-      className={cn(cell, 'hover:bg-row-hover')}
+      aria-current={isToday ? 'date' : undefined}
+      className={cn(
+        'relative h-10 min-w-0 rounded-lg text-[11px] leading-4 text-muted-foreground',
+        isToday ? 'bg-primary-tint' : isWeekend ? 'bg-muted' : 'bg-paper-raised',
+        entries.length > 0 && 'has-[a:hover]:bg-row-hover',
+      )}
     >
-      {content}
-    </Link>
+      {entries.length === 0 ? (
+        <div className={inside}>
+          <span className="sr-only">{name}</span>
+          {content}
+        </div>
+      ) : (
+        <Link
+          href={href}
+          aria-label={`${name}: ${entries.map(({ label }) => label).join(', ')}`}
+          className={cn(
+            inside,
+            'absolute inset-y-0 start-1/2 w-6 min-w-full -translate-x-1/2 rounded-lg rtl:translate-x-1/2',
+          )}
+        >
+          {content}
+        </Link>
+      )}
+    </li>
   );
 }

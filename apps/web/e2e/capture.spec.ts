@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
 import { openAppLink, openQuickAdd } from './support/app-nav';
+import { addInArea } from './support/area';
 
 /** A real one-pixel PNG. */
 const PNG_BYTES = Buffer.from(
@@ -22,7 +23,7 @@ test.describe('capture and the Inbox on a phone', () => {
   }) => {
     await signUpAndEnterApp(page);
     await openAppLink(page, 'Assets & Possessions');
-    await page.getByRole('link', { name: 'Add a vehicle' }).click();
+    await addInArea(page, 'Add a vehicle');
     await page.getByLabel('Name').fill('Family car');
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Family car');

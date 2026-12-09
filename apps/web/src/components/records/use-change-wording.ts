@@ -1,0 +1,53 @@
+import type { ChangedValue, LifecycleState, RecordView } from '@omniva/schemas';
+import { useTranslations } from 'next-intl';
+import { useAmountText } from '@/components/costs/use-amount-text';
+import { useTypes } from './record-queries';
+import { useFieldValueFormat } from './use-field-value-format';
+import { useRecordDateText } from './use-record-date-text';
+import { useTypeWording } from './use-type-wording';
+
+const FIELD_CHANGE_PREFIX = 'fields.';
+const CUSTOM_FIELD_CHANGE_PREFIX = 'customFields.';
+
+/** Names what a history entry changed and shows its values as the record page does. */
+export function useChangeWording(record: RecordView) {
+  const t = useTranslations('records');
+  const wording = useTypeWording();
+  const type = useTypes().data?.find(({ key }) => key === record.typeKey);
+  const formatValue = useFieldValueFormat();
+  const amountText = useAmountText();
+  const dateText = useRecordDateText();
+
+  function labelOf(field: string): string {
+    if (field.startsWith(FIELD_CHANGE_PREFIX)) {
+      return wording.fieldLabel(record.typeKey, field.slice(FIELD_CHANGE_PREFIX.length));
+    }
+    // A custom field is named by the label the user gave it.
+    if (field.startsWith(CUSTOM_FIELD_CHANGE_PREFIX)) {
+      return field.slice(CUSTOM_FIELD_CHANGE_PREFIX.length);
+    }
+    return t(`history.field.${field === 'tags' || field === 'title' ? field : 'lifecycleState'}`);
+  }
+
+  function fieldValueOf(key: string, value: string | number): string {
+    if (type?.keyDateFields.includes(key) === true && typeof value === 'string') {
+      return dateText(value);
+    }
+    const amount = amountText(type, record.fields, key, value);
+    if (amount !== undefined) return amount;
+    const kind = type?.fields.find((definition) => definition.key === key)?.kind;
+    return kind === undefined ? String(value) : formatValue(kind, value);
+  }
+
+  function valueOf(field: string, value: ChangedValue): string {
+    if (value === null) return t('history.nothing');
+    if (Array.isArray(value)) return value.join(', ');
+    if (field === 'lifecycleState') return t(`lifecycle.${value as LifecycleState}`);
+    if (field.startsWith(FIELD_CHANGE_PREFIX)) {
+      return fieldValueOf(field.slice(FIELD_CHANGE_PREFIX.length), value);
+    }
+    return String(value);
+  }
+
+  return { labelOf, valueOf };
+}

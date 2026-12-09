@@ -3,6 +3,7 @@
 import type { ConnectionSuggestion } from '@omniva/schemas';
 import { useTranslations } from 'next-intl';
 import { useTypeWording } from '@/components/records/use-type-wording';
+import { SectionCard } from '@/components/ui/section-card';
 import { useConnectionSuggestions } from './link-queries';
 import { useRelationshipWords } from './use-relationship-words';
 
@@ -31,6 +32,8 @@ interface ConnectionSuggestionFieldsProps {
   readonly typeKey: string;
   readonly confirmed: readonly ConfirmedLink[];
   readonly onChange: (confirmed: readonly ConfirmedLink[]) => void;
+  /** Draws the questions as a card of their own, as the record form does. */
+  readonly isCard?: boolean;
 }
 
 /**
@@ -42,10 +45,27 @@ export function ConnectionSuggestionFields({
   typeKey,
   confirmed,
   onChange,
+  isCard = false,
 }: ConnectionSuggestionFieldsProps) {
   const t = useTranslations('links.suggestions');
   const suggestions = useConnectionSuggestions(typeKey).data ?? [];
   if (suggestions.length === 0) return null;
+
+  const questions = suggestions.map((suggestion) => (
+    <SuggestionQuestion
+      key={suggestion.ruleId}
+      suggestion={suggestion}
+      confirmed={confirmed}
+      onChange={onChange}
+    />
+  ));
+  if (isCard) {
+    return (
+      <SectionCard title={t('heading')} description={t('hint')} className="gap-4">
+        {questions}
+      </SectionCard>
+    );
+  }
 
   return (
     <section aria-labelledby="connection-suggestions-heading" className="space-y-4">
@@ -55,14 +75,7 @@ export function ConnectionSuggestionFields({
         </h2>
         <p className="text-muted-foreground text-sm">{t('hint')}</p>
       </div>
-      {suggestions.map((suggestion) => (
-        <SuggestionQuestion
-          key={suggestion.ruleId}
-          suggestion={suggestion}
-          confirmed={confirmed}
-          onChange={onChange}
-        />
-      ))}
+      {questions}
     </section>
   );
 }
@@ -71,7 +84,7 @@ function SuggestionQuestion({
   suggestion,
   confirmed,
   onChange,
-}: Omit<ConnectionSuggestionFieldsProps, 'typeKey'> & {
+}: Omit<ConnectionSuggestionFieldsProps, 'typeKey' | 'isCard'> & {
   readonly suggestion: ConnectionSuggestion;
 }) {
   const t = useTranslations('links.suggestions');

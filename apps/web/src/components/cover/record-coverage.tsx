@@ -1,9 +1,11 @@
 'use client';
 
 import type { Coverage } from '@omniva/schemas';
+import { ShieldAlert, ShieldQuestion } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useId, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
+import { SectionCard } from '@/components/ui/section-card';
 import { recordPath } from '@/lib/routes';
 import { useCoverage } from './coverage-queries';
 
@@ -22,15 +24,10 @@ export function RecordCoverage({ recordId }: { readonly recordId: string }) {
 
 function PossibleCover({ possible }: { readonly possible: Coverage['possiblyCoveredBy'] }) {
   const t = useTranslations('coverage.possible');
-  const headingId = useId();
   if (possible.length === 0) return null;
 
   return (
-    <section aria-labelledby={headingId} className="space-y-3">
-      <h2 id={headingId} className="text-xl font-semibold">
-        {t('heading')}
-      </h2>
-      <p className="text-muted-foreground">{t('note')}</p>
+    <SectionCard title={t('heading')} icon={ShieldQuestion} description={t('note')}>
       <ul className="space-y-1">
         {possible.map(({ policy, property }) => (
           <li key={`${policy.id}:${property.id}`}>
@@ -43,21 +40,16 @@ function PossibleCover({ possible }: { readonly possible: Coverage['possiblyCove
           </li>
         ))}
       </ul>
-    </section>
+    </SectionCard>
   );
 }
 
 function OverlappingCover({ policies }: { readonly policies: Coverage['overlappingCover'] }) {
   const t = useTranslations('coverage.overlapping');
-  const headingId = useId();
   if (policies.length === 0) return null;
 
   return (
-    <section aria-labelledby={headingId} className="space-y-3">
-      <h2 id={headingId} className="text-xl font-semibold">
-        {t('heading')}
-      </h2>
-      <p className="text-muted-foreground">{t('note')}</p>
+    <SectionCard title={t('heading')} icon={ShieldAlert} description={t('note')}>
       <ul className="space-y-1">
         {policies.map(({ id, title }) => (
           <li key={id}>
@@ -65,7 +57,7 @@ function OverlappingCover({ policies }: { readonly policies: Coverage['overlappi
           </li>
         ))}
       </ul>
-    </section>
+    </SectionCard>
   );
 }
 

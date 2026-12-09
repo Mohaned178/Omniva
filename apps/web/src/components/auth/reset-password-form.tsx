@@ -11,9 +11,11 @@ import type { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { FocusedHeading } from '@/components/ui/focused-heading';
 import { FormAlert } from '@/components/ui/form-alert';
-import { FormField } from '@/components/ui/form-field';
 import { api } from '@/lib/api';
 import { FORGOT_PASSWORD_PATH, SIGN_IN_PATH } from '@/lib/routes';
+import { AuthField } from './auth-field';
+import { AuthCard, AuthHeading, AuthShell, AuthTitle } from './auth-shell';
+import { AUTH_LINK_CLASS_NAME, AUTH_TITLE_CLASS_NAME } from './auth-styles';
 import { useAuthErrorMessage } from './use-auth-error-message';
 
 /** The new password; the token comes from the link, not the form. */
@@ -57,42 +59,55 @@ export function ResetPasswordForm() {
 
   if (isDone) {
     return (
-      <section>
-        <FocusedHeading>{t('resetPassword.doneHeading')}</FocusedHeading>
-        <p className="text-muted-foreground mt-3">{t('resetPassword.doneBody')}</p>
-        <Link href={SIGN_IN_PATH} className="mt-6 inline-block underline">
-          {t('resetPassword.signInLink')}
-        </Link>
-      </section>
+      <AuthShell>
+        <AuthCard>
+          <AuthHeading
+            eyebrow={t('resetPassword.eyebrow')}
+            title={
+              <FocusedHeading className={AUTH_TITLE_CLASS_NAME}>
+                {t('resetPassword.doneHeading')}
+              </FocusedHeading>
+            }
+            intro={t('resetPassword.doneBody')}
+          />
+          <Link href={SIGN_IN_PATH} className={`${AUTH_LINK_CLASS_NAME} w-fit`}>
+            {t('resetPassword.signInLink')}
+          </Link>
+        </AuthCard>
+      </AuthShell>
     );
   }
   return (
-    <section>
-      <h1 className="text-3xl font-semibold">{t('resetPassword.heading')}</h1>
-      <form
-        noValidate
-        onSubmit={(event) => void handleSubmit(submit)(event)}
-        className="mt-8 space-y-5"
-      >
-        {failure ? <FormAlert>{failure}</FormAlert> : null}
-        <FormField
-          label={t('resetPassword.newPassword')}
-          type="password"
-          autoComplete="new-password"
-          maxLength={MAX_PASSWORD_LENGTH}
-          hint={t('signUp.passwordHint', { min: MIN_PASSWORD_LENGTH })}
-          error={passwordError()}
-          {...register('password')}
+    <AuthShell>
+      <AuthCard>
+        <AuthHeading
+          eyebrow={t('resetPassword.eyebrow')}
+          title={<AuthTitle>{t('resetPassword.heading')}</AuthTitle>}
         />
-        <Button type="submit" disabled={isSubmitting} className="w-full">
-          {t('resetPassword.submit')}
-        </Button>
-      </form>
-      <p className="mt-6 text-sm">
-        <Link href={FORGOT_PASSWORD_PATH} className="underline">
+        <form
+          noValidate
+          onSubmit={(event) => void handleSubmit(submit)(event)}
+          className="flex flex-col gap-[18px]"
+        >
+          {failure ? <FormAlert>{failure}</FormAlert> : null}
+          <AuthField
+            label={t('resetPassword.newPassword')}
+            type="password"
+            autoComplete="new-password"
+            maxLength={MAX_PASSWORD_LENGTH}
+            placeholder={t('resetPassword.passwordPlaceholder')}
+            hint={t('signUp.passwordHint', { min: MIN_PASSWORD_LENGTH })}
+            error={passwordError()}
+            {...register('password')}
+          />
+          <Button type="submit" disabled={isSubmitting} className="w-full">
+            {t('resetPassword.submit')}
+          </Button>
+        </form>
+        <Link href={FORGOT_PASSWORD_PATH} className={`${AUTH_LINK_CLASS_NAME} w-fit`}>
           {t('resetPassword.newLink')}
         </Link>
-      </p>
-    </section>
+      </AuthCard>
+    </AuthShell>
   );
 }

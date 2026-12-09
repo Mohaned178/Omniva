@@ -7,12 +7,14 @@ import {
   keyDateOccurrencesWithin,
   type DayWindow,
 } from '@omniva/domain-rules';
-import type { Calendar, CalendarEntry, CalendarQuery } from '@omniva/schemas';
+import type { Calendar, CalendarEntry, CalendarQuery, MoneyAmount } from '@omniva/schemas';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
+import { MoneyRecords } from '../records/money-records.js';
 import { KeyDateReader, type RemindableKeyDate } from '../records/key-dates/key-date-reader.js';
 import { TypeCatalog } from '../records/type-catalog.js';
+import { expectedAmountsOf } from './overview-decisions.js';
 
 /**
  * The calendar (spec I126): the Events and Key dates of the records in use between two days,
@@ -25,6 +27,7 @@ export class WorkspaceCalendar {
     private readonly database: ScopedDatabase,
     private readonly keyDates: KeyDateReader,
     private readonly types: TypeCatalog,
+    private readonly moneyRecords: MoneyRecords,
   ) {}
 
   async between(access: WorkspaceAccess, query: CalendarQuery): Promise<Calendar> {
@@ -50,10 +53,21 @@ export class WorkspaceCalendar {
       to,
       includeRepeating: true,
     });
+    const obligations = await this.moneyRecords.obligationsInUse(transaction, workspaceId);
+    const amounts = expectedAmountsOf(obligations, this.types);
     const entries = dated
       .filter((keyDate) => this.isWanted(keyDate, query))
-      .flatMap((keyDate) => entriesOf(keyDate, window));
+      .flatMap((keyDate) => entriesOf(keyDate, window, this.expectedAmountOf(keyDate, amounts)));
     return { entries: entries.sort(soonestFirst) };
+  }
+
+  /** What one cycle is expected to cost, on the date that renews the Obligation; null elsewhere. */
+  private expectedAmountOf(
+    { recordId, fieldKey, record }: RemindableKeyDate,
+    amounts: ReadonlyMap<string, MoneyAmount>,
+  ): MoneyAmount | null {
+    const isRenewal = this.types.find(record.typeKey)?.recurringKeyDateField === fieldKey;
+    return (isRenewal ? amounts.get(recordId) : undefined) ?? null;
   }
 
   /** Whether the Key date's record is in the module asked for, at home or also shown there. */
@@ -64,8 +78,12 @@ export class WorkspaceCalendar {
   }
 }
 
-function entriesOf(keyDate: RemindableKeyDate, window: DayWindow): CalendarEntry[] {
-  const { date, recurrence, time, record } = keyDate;
+function entriesOf(
+  keyDate: RemindableKeyDate,
+  window: DayWindow,
+  amount: MoneyAmount | null,
+): CalendarEntry[] {
+  const { date, recurrence, time, record, reminderDaysBefore } = keyDate;
   if (date === undefined) return [];
   const days = keyDateOccurrencesWithin(
     { day: date.day, ...(recurrence !== undefined && { recurrence }) },
@@ -83,6 +101,8 @@ function entriesOf(keyDate: RemindableKeyDate, window: DayWindow): CalendarEntry
     precision: date.precision,
     startsAt: time === undefined ? null : instantAt(day, time).toISOString(),
     timeZone: time?.timeZone ?? null,
+    reminderDaysBefore: [...reminderDaysBefore].sort((a, b) => a - b),
+    amount,
   }));
 }
 

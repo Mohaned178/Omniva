@@ -7,6 +7,8 @@ import { useEffect, useRef, useState } from 'react';
 import { FocusedHeading } from '@/components/ui/focused-heading';
 import { api } from '@/lib/api';
 import { FIRST_SESSION_PATH, SIGN_IN_PATH } from '@/lib/routes';
+import { AuthCard, AuthHeading, AuthShell } from './auth-shell';
+import { AUTH_LINK_CLASS_NAME, AUTH_TITLE_CLASS_NAME } from './auth-styles';
 import { useEnterApp } from './use-enter-app';
 
 /**
@@ -38,18 +40,28 @@ export function EmailVerification() {
 
   if (!hasFailed) {
     return (
-      <p role="status" className="text-muted-foreground">
-        {t('verifying')}
-      </p>
+      <AuthShell promise="slips">
+        <AuthCard>
+          <p role="status" className="text-body text-muted-foreground">
+            {t('verifying')}
+          </p>
+        </AuthCard>
+      </AuthShell>
     );
   }
   return (
-    <section>
-      <FocusedHeading>{t('failedHeading')}</FocusedHeading>
-      <p className="text-muted-foreground mt-3">{t('failedBody')}</p>
-      <Link href={SIGN_IN_PATH} className="mt-6 inline-block underline">
-        {t('signInLink')}
-      </Link>
-    </section>
+    <AuthShell promise="slips">
+      <AuthCard>
+        <AuthHeading
+          title={
+            <FocusedHeading className={AUTH_TITLE_CLASS_NAME}>{t('failedHeading')}</FocusedHeading>
+          }
+          intro={t('failedBody')}
+        />
+        <Link href={SIGN_IN_PATH} className={`${AUTH_LINK_CLASS_NAME} w-fit`}>
+          {t('signInLink')}
+        </Link>
+      </AuthCard>
+    </AuthShell>
   );
 }

@@ -9,6 +9,7 @@ const TYPE_SCALE = [
   'hero',
   'page-title',
   'card-title',
+  'auth-title',
   'body',
   'secondary',
   'label',

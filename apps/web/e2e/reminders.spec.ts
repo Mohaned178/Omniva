@@ -2,19 +2,15 @@ import { expect, test, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
 import { openAppLink } from './support/app-nav';
+import { addInArea } from './support/area';
+import { dayFromToday } from './support/days';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 /** The worker checks every second here, and email goes out in real time. */
 const REMINDER_TIMEOUT_MS = 30_000;
 
-/** A day this many days from today, as a date input takes it. */
-function dayFromToday(days: number): string {
-  return new Date(Date.now() + days * DAY_MS).toISOString().slice(0, 10);
-}
-
 async function addVehicle(page: Page, name: string, registrationExpiresOn: string): Promise<void> {
   await openAppLink(page, 'Assets & Possessions');
-  await page.getByRole('link', { name: 'Add a vehicle' }).click();
+  await addInArea(page, 'Add a vehicle');
   await page.getByLabel('Name').fill(name);
   await page.getByLabel('Registration expires').fill(registrationExpiresOn);
   await page.getByRole('button', { name: 'Save', exact: true }).click();
@@ -27,24 +23,27 @@ test.describe('Reminders', () => {
   }) => {
     await signUpAndEnterApp(page);
     await openAppLink(page, 'Assets & Possessions');
-    await page.getByRole('link', { name: 'Add a vehicle' }).click();
+    await addInArea(page, 'Add a vehicle');
     await page.getByLabel('Name').fill('Family car');
     await page.getByLabel('Registration expires').fill(dayFromToday(90));
 
-    const reminders = page.getByLabel('Remind me');
-    await expect(reminders.nth(0)).toHaveValue('30');
-    await expect(reminders.nth(1)).toHaveValue('30');
-    await reminders.nth(0).selectOption({ label: '7 days before' });
-    await reminders.nth(1).selectOption({ label: 'No reminder' });
+    const reminders = page.getByRole('radiogroup', { name: 'Remind me' });
+    for (const reminder of [reminders.nth(0), reminders.nth(1)]) {
+      await expect(
+        reminder.getByRole('radio', { name: '30 days before (suggested)' }),
+      ).toBeChecked();
+    }
+    await reminders.nth(0).getByRole('radio', { name: '1 week before' }).click();
+    await reminders.nth(1).getByRole('radio', { name: 'No reminder' }).click();
     await expectNoAccessibilityViolations(page);
     await page.getByRole('button', { name: 'Save', exact: true }).click();
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Family car');
-    await expect(page.getByText('Reminder: 7 days before')).toBeVisible();
+    await expect(page.getByText('Reminder 1 week before')).toBeVisible();
     await expectNoAccessibilityViolations(page);
   });
 
-  test('a user sees a reminder on their attention list, marks one handled and snoozes another', async ({
+  test('a user sees a reminder under Coming up, marks one handled and snoozes another', async ({
     page,
   }) => {
     await signUpAndEnterApp(page);
@@ -58,7 +57,7 @@ test.describe('Reminders', () => {
     await addVehicle(page, 'Tourer', dayFromToday(20));
 
     await page.goto('/app');
-    const attention = page.getByRole('region', { name: 'Needs your attention' });
+    const attention = page.getByRole('region', { name: 'Coming up' });
     const runabout = attention.getByRole('listitem').filter({ hasText: 'Runabout' });
     const tourer = attention.getByRole('listitem').filter({ hasText: 'Tourer' });
     await expect(async () => {
@@ -71,10 +70,12 @@ test.describe('Reminders', () => {
     }).toPass({ timeout: REMINDER_TIMEOUT_MS });
     await expectNoAccessibilityViolations(page);
 
-    await runabout.getByRole('button', { name: 'Handled' }).click();
+    await runabout.getByRole('button', { name: 'Actions for Runabout' }).click();
+    await page.getByRole('menuitem', { name: 'Handled' }).click();
     await expect(runabout).toBeHidden();
-    await tourer.getByRole('button', { name: 'Snooze for a week' }).click();
+    await tourer.getByRole('button', { name: 'Actions for Tourer' }).click();
+    await page.getByRole('menuitem', { name: 'Snooze for a week' }).click();
     await expect(tourer).toBeHidden();
-    await expect(page.getByText('Nothing needs your attention right now.')).toBeVisible();
+    await expect(page.getByText('Nothing is coming up.')).toBeVisible();
   });
 });

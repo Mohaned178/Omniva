@@ -139,7 +139,9 @@ export {
 } from './identity/sign-in-security.js';
 export {
   EmailVerificationRequestSchema,
+  EmailVerificationResendSchema,
   type EmailVerificationRequest,
+  type EmailVerificationResend,
 } from './identity/email-verification-request.js';
 export { SignInRequestSchema, type SignInRequest } from './identity/sign-in-request.js';
 export {
@@ -289,9 +291,12 @@ export {
   type CalendarQuery,
 } from './overview/calendar.js';
 export {
+  DECISION_KINDS,
   AreaCardSchema,
   ExpiringItemSchema,
   OverdueTaskItemSchema,
+  OverviewDecisionSchema,
+  OverviewKeyDateItemSchema,
   OverviewSchema,
   RecentChangeSchema,
   SetAreaCardsRequestSchema,
@@ -300,6 +305,8 @@ export {
   type OverdueTaskItem,
   type Overview,
   type OverviewAttention,
+  type OverviewDecision,
+  type OverviewKeyDateItem,
   type RecentChange,
   type SetAreaCardsRequest,
 } from './overview/overview.js';

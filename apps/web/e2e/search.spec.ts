@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
 import { openAppLink, openQuickAdd } from './support/app-nav';
+import { addInArea } from './support/area';
 
 test.describe('finding things', () => {
   test('a user finds a record through what it is linked to, sees what is attached, and saves the search', async ({
@@ -9,13 +10,13 @@ test.describe('finding things', () => {
   }) => {
     await signUpAndEnterApp(page);
     await openAppLink(page, 'Assets & Possessions');
-    await page.getByRole('link', { name: 'Add a vehicle' }).click();
+    await addInArea(page, 'Add a vehicle');
     await page.getByLabel('Name').fill('Family wagon');
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Family wagon');
 
     await openAppLink(page, 'Subscriptions & Services');
-    await page.getByRole('link', { name: 'Add an insurance policy' }).click();
+    await addInArea(page, 'Add an insurance policy');
     await page.getByLabel('Name').fill('Cover plan');
     await page.getByRole('checkbox', { name: /Family wagon/ }).check();
     await page.getByRole('button', { name: 'Save' }).click();

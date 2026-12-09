@@ -83,6 +83,42 @@
         "x-omniva-public": true
       }
     },
+    "/v1/auth/email-verification/resend": {
+      "post": {
+        "operationId": "resendEmailVerification",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailVerificationResend"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "A link is on its way if the address is waiting to be verified"
+          },
+          "429": {
+            "description": "Too many requests from this internet address lately",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Email a fresh verification link to an address that has not verified yet",
+        "tags": [
+          "auth"
+        ],
+        "x-omniva-public": true
+      }
+    },
     "/v1/auth/sign-in": {
       "post": {
         "operationId": "signIn",
@@ -8530,6 +8566,20 @@
         ],
         "additionalProperties": false
       },
+      "EmailVerificationResend": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "additionalProperties": false
+      },
       "SignInRequest": {
         "type": "object",
         "properties": {
@@ -9006,6 +9056,9 @@
           "typeKey": {
             "$ref": "#/components/schemas/TypeKey"
           },
+          "module": {
+            "$ref": "#/components/schemas/LifeModule"
+          },
           "fieldKey": {
             "$ref": "#/components/schemas/FieldKey"
           },
@@ -9040,6 +9093,7 @@
           "recordId",
           "recordTitle",
           "typeKey",
+          "module",
           "fieldKey",
           "precision",
           "date",
@@ -9060,6 +9114,9 @@
           "typeKey": {
             "$ref": "#/components/schemas/TypeKey"
           },
+          "module": {
+            "$ref": "#/components/schemas/LifeModule"
+          },
           "fieldKey": {
             "$ref": "#/components/schemas/FieldKey"
           }
@@ -9068,6 +9125,7 @@
           "recordId",
           "recordTitle",
           "typeKey",
+          "module",
           "fieldKey"
         ],
         "additionalProperties": false
@@ -9761,6 +9819,24 @@
         ],
         "additionalProperties": false
       },
+      "MoneyAmount": {
+        "type": "object",
+        "properties": {
+          "minorUnits": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "currency": {
+            "$ref": "#/components/schemas/CurrencyCode"
+          }
+        },
+        "required": [
+          "minorUnits",
+          "currency"
+        ],
+        "additionalProperties": false
+      },
       "CalendarEntry": {
         "type": "object",
         "properties": {
@@ -9807,6 +9883,22 @@
           "timeZone": {
             "nullable": true,
             "type": "string"
+          },
+          "reminderDaysBefore": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "amount": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyAmount"
+              }
+            ]
           }
         },
         "required": [
@@ -9838,6 +9930,330 @@
         ],
         "additionalProperties": false
       },
+      "AppliedExchangeRate": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "$ref": "#/components/schemas/CurrencyCode"
+          },
+          "to": {
+            "$ref": "#/components/schemas/CurrencyCode"
+          },
+          "rate": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "description": "Units of `to` for one whole unit of `from`"
+          },
+          "publishedOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "rate",
+          "publishedOn",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "MoneySubtotal": {
+        "type": "object",
+        "properties": {
+          "converted": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyAmount"
+              }
+            ]
+          },
+          "unconverted": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyAmount"
+            }
+          }
+        },
+        "required": [
+          "converted",
+          "unconverted"
+        ],
+        "additionalProperties": false
+      },
+      "IncludedCost": {
+        "type": "object",
+        "properties": {
+          "recordId": {
+            "$ref": "#/components/schemas/RecordId"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "recorded",
+              "projected"
+            ]
+          },
+          "parts": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "recordId",
+          "title",
+          "kind",
+          "parts"
+        ],
+        "additionalProperties": false
+      },
+      "CostOfOwnership": {
+        "type": "object",
+        "properties": {
+          "mainCurrency": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CurrencyCode"
+              }
+            ]
+          },
+          "recorded": {
+            "$ref": "#/components/schemas/MoneySubtotal"
+          },
+          "projected": {
+            "$ref": "#/components/schemas/MoneySubtotal"
+          },
+          "total": {
+            "$ref": "#/components/schemas/MoneySubtotal"
+          },
+          "isApproximate": {
+            "type": "boolean"
+          },
+          "conversions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AppliedExchangeRate"
+            }
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IncludedCost"
+            }
+          },
+          "projectedFrom": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "description": "The first day projected cycles are counted from"
+          },
+          "projectedUntil": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "description": "The day projected cycles stop at, not included"
+          }
+        },
+        "required": [
+          "mainCurrency",
+          "recorded",
+          "projected",
+          "total",
+          "isApproximate",
+          "conversions",
+          "included",
+          "projectedFrom",
+          "projectedUntil"
+        ],
+        "additionalProperties": false
+      },
+      "RecurringCycle": {
+        "type": "object",
+        "properties": {
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly",
+              "yearly"
+            ]
+          },
+          "interval": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "frequency",
+          "interval"
+        ],
+        "additionalProperties": false
+      },
+      "RecurringItem": {
+        "type": "object",
+        "properties": {
+          "recordId": {
+            "$ref": "#/components/schemas/RecordId"
+          },
+          "title": {
+            "type": "string"
+          },
+          "typeKey": {
+            "$ref": "#/components/schemas/TypeKey"
+          },
+          "homeModule": {
+            "$ref": "#/components/schemas/LifeModule"
+          },
+          "lifecycleState": {
+            "type": "string",
+            "enum": [
+              "active",
+              "ending"
+            ]
+          },
+          "price": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyAmount"
+              }
+            ]
+          },
+          "cycle": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecurringCycle"
+              }
+            ]
+          },
+          "nextRenewalOn": {
+            "nullable": true,
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "monthly": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyAmount"
+              }
+            ]
+          },
+          "yearly": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyAmount"
+              }
+            ]
+          },
+          "isCounted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "recordId",
+          "title",
+          "typeKey",
+          "homeModule",
+          "lifecycleState",
+          "price",
+          "cycle",
+          "nextRenewalOn",
+          "monthly",
+          "yearly",
+          "isCounted"
+        ],
+        "additionalProperties": false
+      },
+      "RecurringAreaTotals": {
+        "type": "object",
+        "properties": {
+          "homeModule": {
+            "$ref": "#/components/schemas/LifeModule"
+          },
+          "monthly": {
+            "$ref": "#/components/schemas/MoneySubtotal"
+          },
+          "yearly": {
+            "$ref": "#/components/schemas/MoneySubtotal"
+          }
+        },
+        "required": [
+          "homeModule",
+          "monthly",
+          "yearly"
+        ],
+        "additionalProperties": false
+      },
+      "RecurringView": {
+        "type": "object",
+        "properties": {
+          "mainCurrency": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CurrencyCode"
+              }
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecurringItem"
+            }
+          },
+          "monthly": {
+            "$ref": "#/components/schemas/MoneySubtotal"
+          },
+          "yearly": {
+            "$ref": "#/components/schemas/MoneySubtotal"
+          },
+          "byArea": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecurringAreaTotals"
+            }
+          },
+          "isApproximate": {
+            "type": "boolean"
+          },
+          "conversions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AppliedExchangeRate"
+            }
+          }
+        },
+        "required": [
+          "mainCurrency",
+          "items",
+          "monthly",
+          "yearly",
+          "byArea",
+          "isApproximate",
+          "conversions"
+        ],
+        "additionalProperties": false
+      },
       "OverdueTaskItem": {
         "type": "object",
         "properties": {
@@ -9849,6 +10265,9 @@
           },
           "typeKey": {
             "$ref": "#/components/schemas/TypeKey"
+          },
+          "module": {
+            "$ref": "#/components/schemas/LifeModule"
           },
           "fieldKey": {
             "$ref": "#/components/schemas/FieldKey"
@@ -9868,6 +10287,7 @@
           "recordId",
           "recordTitle",
           "typeKey",
+          "module",
           "fieldKey",
           "date",
           "daysOverdue"
@@ -9885,6 +10305,9 @@
           },
           "typeKey": {
             "$ref": "#/components/schemas/TypeKey"
+          },
+          "module": {
+            "$ref": "#/components/schemas/LifeModule"
           },
           "fieldKey": {
             "$ref": "#/components/schemas/FieldKey"
@@ -9904,9 +10327,77 @@
           "recordId",
           "recordTitle",
           "typeKey",
+          "module",
           "fieldKey",
           "date",
           "daysUntil"
+        ],
+        "additionalProperties": false
+      },
+      "OverviewKeyDateItem": {
+        "type": "object",
+        "properties": {
+          "recordId": {
+            "$ref": "#/components/schemas/RecordId"
+          },
+          "recordTitle": {
+            "type": "string"
+          },
+          "typeKey": {
+            "$ref": "#/components/schemas/TypeKey"
+          },
+          "module": {
+            "$ref": "#/components/schemas/LifeModule"
+          },
+          "fieldKey": {
+            "$ref": "#/components/schemas/FieldKey"
+          },
+          "precision": {
+            "type": "string",
+            "enum": [
+              "exact",
+              "month"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "daysUntil": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "remindedVia": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "email",
+              "app",
+              "digest"
+            ]
+          },
+          "amount": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyAmount"
+              }
+            ]
+          }
+        },
+        "required": [
+          "recordId",
+          "recordTitle",
+          "typeKey",
+          "module",
+          "fieldKey",
+          "precision",
+          "date",
+          "daysUntil",
+          "remindedVia",
+          "amount"
         ],
         "additionalProperties": false
       },
@@ -9916,7 +10407,7 @@
           "upcoming": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/KeyDateAttentionItem"
+              "$ref": "#/components/schemas/OverviewKeyDateItem"
             }
           },
           "overdueTasks": {
@@ -9958,6 +10449,9 @@
           "typeKey": {
             "$ref": "#/components/schemas/TypeKey"
           },
+          "module": {
+            "$ref": "#/components/schemas/LifeModule"
+          },
           "fieldKey": {
             "$ref": "#/components/schemas/FieldKey"
           },
@@ -9976,6 +10470,7 @@
           "recordId",
           "recordTitle",
           "typeKey",
+          "module",
           "fieldKey",
           "date",
           "daysUntil"
@@ -10058,9 +10553,84 @@
         ],
         "additionalProperties": false
       },
+      "OverviewDecision": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "renewal",
+              "ending",
+              "expired"
+            ]
+          },
+          "recordId": {
+            "$ref": "#/components/schemas/RecordId"
+          },
+          "recordTitle": {
+            "type": "string"
+          },
+          "typeKey": {
+            "$ref": "#/components/schemas/TypeKey"
+          },
+          "module": {
+            "$ref": "#/components/schemas/LifeModule"
+          },
+          "fieldKey": {
+            "$ref": "#/components/schemas/FieldKey"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "daysUntil": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "amount": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyAmount"
+              }
+            ]
+          },
+          "cycle": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecurringCycle"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "recordId",
+          "recordTitle",
+          "typeKey",
+          "module",
+          "fieldKey",
+          "date",
+          "daysUntil",
+          "amount",
+          "cycle"
+        ],
+        "additionalProperties": false
+      },
       "Overview": {
         "type": "object",
         "properties": {
+          "decision": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OverviewDecision"
+              }
+            ]
+          },
           "attention": {
             "$ref": "#/components/schemas/OverviewAttention"
           },
@@ -10078,6 +10648,7 @@
           }
         },
         "required": [
+          "decision",
           "attention",
           "areas",
           "recentChanges"
@@ -10318,175 +10889,6 @@
           "skippedCount",
           "importedAt",
           "isUndone"
-        ],
-        "additionalProperties": false
-      },
-      "MoneyAmount": {
-        "type": "object",
-        "properties": {
-          "minorUnits": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "currency": {
-            "$ref": "#/components/schemas/CurrencyCode"
-          }
-        },
-        "required": [
-          "minorUnits",
-          "currency"
-        ],
-        "additionalProperties": false
-      },
-      "AppliedExchangeRate": {
-        "type": "object",
-        "properties": {
-          "from": {
-            "$ref": "#/components/schemas/CurrencyCode"
-          },
-          "to": {
-            "$ref": "#/components/schemas/CurrencyCode"
-          },
-          "rate": {
-            "type": "number",
-            "minimum": 0,
-            "exclusiveMinimum": true,
-            "description": "Units of `to` for one whole unit of `from`"
-          },
-          "publishedOn": {
-            "type": "string",
-            "format": "date",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-          },
-          "source": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "from",
-          "to",
-          "rate",
-          "publishedOn",
-          "source"
-        ],
-        "additionalProperties": false
-      },
-      "MoneySubtotal": {
-        "type": "object",
-        "properties": {
-          "converted": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/MoneyAmount"
-              }
-            ]
-          },
-          "unconverted": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MoneyAmount"
-            }
-          }
-        },
-        "required": [
-          "converted",
-          "unconverted"
-        ],
-        "additionalProperties": false
-      },
-      "IncludedCost": {
-        "type": "object",
-        "properties": {
-          "recordId": {
-            "$ref": "#/components/schemas/RecordId"
-          },
-          "title": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 200
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "recorded",
-              "projected"
-            ]
-          },
-          "parts": {
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": true,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "recordId",
-          "title",
-          "kind",
-          "parts"
-        ],
-        "additionalProperties": false
-      },
-      "CostOfOwnership": {
-        "type": "object",
-        "properties": {
-          "mainCurrency": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CurrencyCode"
-              }
-            ]
-          },
-          "recorded": {
-            "$ref": "#/components/schemas/MoneySubtotal"
-          },
-          "projected": {
-            "$ref": "#/components/schemas/MoneySubtotal"
-          },
-          "total": {
-            "$ref": "#/components/schemas/MoneySubtotal"
-          },
-          "isApproximate": {
-            "type": "boolean"
-          },
-          "conversions": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AppliedExchangeRate"
-            }
-          },
-          "included": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/IncludedCost"
-            }
-          },
-          "projectedFrom": {
-            "type": "string",
-            "format": "date",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-            "description": "The first day projected cycles are counted from"
-          },
-          "projectedUntil": {
-            "type": "string",
-            "format": "date",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-            "description": "The day projected cycles stop at, not included"
-          }
-        },
-        "required": [
-          "mainCurrency",
-          "recorded",
-          "projected",
-          "total",
-          "isApproximate",
-          "conversions",
-          "included",
-          "projectedFrom",
-          "projectedUntil"
         ],
         "additionalProperties": false
       },
@@ -10760,179 +11162,6 @@
           "currency",
           "prices",
           "yearOnYear"
-        ],
-        "additionalProperties": false
-      },
-      "RecurringCycle": {
-        "type": "object",
-        "properties": {
-          "frequency": {
-            "type": "string",
-            "enum": [
-              "daily",
-              "weekly",
-              "monthly",
-              "yearly"
-            ]
-          },
-          "interval": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "frequency",
-          "interval"
-        ],
-        "additionalProperties": false
-      },
-      "RecurringItem": {
-        "type": "object",
-        "properties": {
-          "recordId": {
-            "$ref": "#/components/schemas/RecordId"
-          },
-          "title": {
-            "type": "string"
-          },
-          "typeKey": {
-            "$ref": "#/components/schemas/TypeKey"
-          },
-          "homeModule": {
-            "$ref": "#/components/schemas/LifeModule"
-          },
-          "lifecycleState": {
-            "type": "string",
-            "enum": [
-              "active",
-              "ending"
-            ]
-          },
-          "price": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/MoneyAmount"
-              }
-            ]
-          },
-          "cycle": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/RecurringCycle"
-              }
-            ]
-          },
-          "nextRenewalOn": {
-            "nullable": true,
-            "type": "string",
-            "format": "date",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-          },
-          "monthly": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/MoneyAmount"
-              }
-            ]
-          },
-          "yearly": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/MoneyAmount"
-              }
-            ]
-          },
-          "isCounted": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "recordId",
-          "title",
-          "typeKey",
-          "homeModule",
-          "lifecycleState",
-          "price",
-          "cycle",
-          "nextRenewalOn",
-          "monthly",
-          "yearly",
-          "isCounted"
-        ],
-        "additionalProperties": false
-      },
-      "RecurringAreaTotals": {
-        "type": "object",
-        "properties": {
-          "homeModule": {
-            "$ref": "#/components/schemas/LifeModule"
-          },
-          "monthly": {
-            "$ref": "#/components/schemas/MoneySubtotal"
-          },
-          "yearly": {
-            "$ref": "#/components/schemas/MoneySubtotal"
-          }
-        },
-        "required": [
-          "homeModule",
-          "monthly",
-          "yearly"
-        ],
-        "additionalProperties": false
-      },
-      "RecurringView": {
-        "type": "object",
-        "properties": {
-          "mainCurrency": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CurrencyCode"
-              }
-            ]
-          },
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RecurringItem"
-            }
-          },
-          "monthly": {
-            "$ref": "#/components/schemas/MoneySubtotal"
-          },
-          "yearly": {
-            "$ref": "#/components/schemas/MoneySubtotal"
-          },
-          "byArea": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RecurringAreaTotals"
-            }
-          },
-          "isApproximate": {
-            "type": "boolean"
-          },
-          "conversions": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AppliedExchangeRate"
-            }
-          }
-        },
-        "required": [
-          "mainCurrency",
-          "items",
-          "monthly",
-          "yearly",
-          "byArea",
-          "isApproximate",
-          "conversions"
         ],
         "additionalProperties": false
       },

@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
 import { openAppLink } from './support/app-nav';
+import { addInArea } from './support/area';
 
 /** A real one-pixel PNG. */
 const PNG_BYTES = Buffer.from(
@@ -21,7 +22,7 @@ function eicarTestFile(): Buffer {
 
 async function addFamilyCar(page: Page): Promise<void> {
   await openAppLink(page, 'Assets & Possessions');
-  await page.getByRole('link', { name: 'Add a vehicle' }).click();
+  await addInArea(page, 'Add a vehicle');
   await page.getByLabel('Name').fill('Family car');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Family car');
@@ -36,7 +37,7 @@ test.describe('files on a record', () => {
     await expect(page.getByText('No files yet.')).toBeVisible();
     await expectNoAccessibilityViolations(page);
 
-    await page.getByLabel('Add a file').setInputFiles({
+    await page.getByLabel('Add file').setInputFiles({
       name: 'registration.png',
       mimeType: 'image/png',
       buffer: PNG_BYTES,
@@ -60,7 +61,7 @@ test.describe('files on a record', () => {
     await page.getByRole('button', { name: 'Download registration.png' }).click();
     expect((await download).suggestedFilename()).toBe('registration.png');
 
-    await page.getByLabel('Add a file').setInputFiles({
+    await page.getByLabel('Add file').setInputFiles({
       name: 'invoice.pdf',
       mimeType: 'application/pdf',
       buffer: eicarTestFile(),

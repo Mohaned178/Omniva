@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type {
+  EmailVerificationResend,
   PasskeyAssertion,
   SecondFactorProof,
   SignInRequest,
@@ -89,6 +90,20 @@ export class Authentication {
       body: { email, password, name: NO_NAME },
       headers: client.headers,
     });
+  }
+
+  /**
+   * Emails a fresh verification link to an address that has not verified yet. Better Auth
+   * answers the same, in the same time, for an unknown or verified address, so nobody can
+   * find out who uses Omniva.
+   */
+  async resendVerification(
+    { email }: EmailVerificationResend,
+    client: ClientContext,
+  ): Promise<void> {
+    await this.limits.admitVerificationResend(client);
+    if (!(await this.limits.mayEmailVerificationLink(email))) return;
+    await this.engine.api.sendVerificationEmail({ body: { email } });
   }
 
   /**

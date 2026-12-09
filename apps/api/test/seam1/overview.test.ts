@@ -93,6 +93,181 @@ describe('Overview and calendar', () => {
     expect(attention.missing.map(({ recordId }) => recordId)).toEqual([trip]);
   });
 
+  it('names the area of each item on the attention list', async () => {
+    const member = await newMember();
+    await create(member, 'vehicle', 'Family car', { registrationExpiresOn: '2027-03-10' });
+    await create(member, 'task', 'File the return', { dueOn: '2027-02-20' });
+    await create(member, 'document', 'Passport', { expiresOn: '2027-04-01' });
+    await create(member, 'trip', 'Summer trip', { startsOn: 'missing' });
+
+    const { attention } = await overviewOf(member);
+
+    expect(attention.upcoming.map(({ module }) => module)).toContain('assets');
+    expect(attention.overdueTasks.map(({ module }) => module)).toEqual(['productivity']);
+    expect(attention.expiring.map(({ module }) => module)).toEqual(['documents']);
+    expect(attention.missing.map(({ module }) => module)).toEqual(['travel']);
+  });
+
+  describe('the decision', () => {
+    async function subscribe(
+      member: Member,
+      title: string,
+      renewsOn: string,
+      fields: Record<string, string | number> = { cost: 15_99, currency: 'EUR' },
+    ): Promise<string> {
+      const { data, error } = await member.visitor.api.POST(
+        '/v1/workspaces/{workspaceId}/records',
+        {
+          params: { path: { workspaceId: member.workspaceId } },
+          body: {
+            typeKey: 'subscription',
+            title,
+            fields: { renewsOn, ...fields },
+            recurrence: { rule: 'FREQ=MONTHLY', isAutoRenewing: true },
+            reminderRules: [],
+          },
+        },
+      );
+      if (!data) throw new Error(`The subscription was not created: ${JSON.stringify(error)}`);
+      await omniva.recordChangesPassedOn();
+      return data.id;
+    }
+
+    function setReminder(
+      { visitor, workspaceId }: Member,
+      recordId: string,
+      body: { readonly status: 'handled' | 'open'; readonly date: string },
+    ) {
+      return visitor.api.PUT(
+        '/v1/workspaces/{workspaceId}/records/{recordId}/key-dates/{fieldKey}/reminder',
+        { params: { path: { workspaceId, recordId, fieldKey: 'renewsOn' } }, body },
+      );
+    }
+
+    it('is nothing when nothing needs a decision', async () => {
+      const member = await newMember();
+      await subscribe(member, 'Far off', '2027-04-20');
+
+      expect((await overviewOf(member)).decision).toBeNull();
+    });
+
+    it('asks about a renewal inside its window, with what a cycle is expected to cost', async () => {
+      const member = await newMember();
+      const netflix = await subscribe(member, 'Netflix', '2027-03-04');
+      await subscribe(member, 'Spotify', '2027-03-20');
+
+      const { decision, attention } = await overviewOf(member);
+
+      expect(decision).toEqual({
+        kind: 'renewal',
+        recordId: netflix,
+        recordTitle: 'Netflix',
+        typeKey: 'subscription',
+        module: 'subscriptions',
+        fieldKey: 'renewsOn',
+        date: '2027-03-04',
+        daysUntil: 3,
+        amount: { minorUnits: 15_99, currency: 'EUR' },
+        cycle: { frequency: 'monthly', interval: 1 },
+      });
+      // The attention list is unchanged: the card is taken out of Coming up by the page.
+      expect(attention.upcoming.map(({ recordId }) => recordId)).toContain(netflix);
+    });
+
+    it('puts the expected amount on the upcoming renewal, and on no other date', async () => {
+      const member = await newMember();
+      const netflix = await subscribe(member, 'Netflix', '2027-03-04');
+      const car = await create(member, 'vehicle', 'Family car', {
+        registrationExpiresOn: '2027-03-10',
+      });
+
+      const { attention } = await overviewOf(member);
+
+      const amountOf = (id: string) =>
+        attention.upcoming.find(({ recordId }) => recordId === id)?.amount;
+      expect(amountOf(netflix)).toEqual({ minorUnits: 15_99, currency: 'EUR' });
+      expect(amountOf(car)).toBeNull();
+    });
+
+    it('offers the soonest of two renewals first, and the other once that one is handled', async () => {
+      const member = await newMember();
+      const later = await subscribe(member, 'Spotify', '2027-03-06');
+      const sooner = await subscribe(member, 'Netflix', '2027-03-04');
+
+      expect((await overviewOf(member)).decision?.recordId).toBe(sooner);
+      await setReminder(member, sooner, { status: 'handled', date: '2027-03-04' });
+      expect((await overviewOf(member)).decision?.recordId).toBe(later);
+      await setReminder(member, later, { status: 'handled', date: '2027-03-06' });
+      expect((await overviewOf(member)).decision).toBeNull();
+    });
+
+    it('asks about a renewal again once the user reopens its reminder', async () => {
+      const member = await newMember();
+      const netflix = await subscribe(member, 'Netflix', '2027-03-04');
+      await setReminder(member, netflix, { status: 'handled', date: '2027-03-04' });
+      expect((await overviewOf(member)).decision).toBeNull();
+
+      await setReminder(member, netflix, { status: 'open', date: '2027-03-04' });
+
+      expect((await overviewOf(member)).decision?.recordId).toBe(netflix);
+    });
+
+    it('leaves a price out when the subscription has none yet', async () => {
+      const member = await newMember();
+      await subscribe(member, 'Netflix', '2027-03-04', {});
+
+      expect((await overviewOf(member)).decision).toMatchObject({ amount: null });
+    });
+
+    it('asks whether an ending commitment has ended once its date has come, not before', async () => {
+      const member = await newMember();
+      const gym = await subscribe(member, 'Gym', '2027-03-05');
+      await member.visitor.api.POST(
+        '/v1/workspaces/{workspaceId}/records/{recordId}/cancellation',
+        { params: { path: { workspaceId: member.workspaceId, recordId: gym } } },
+      );
+      // It is ending, and still ahead: the cancellation is not asked about again.
+      expect((await overviewOf(member)).decision).toBeNull();
+
+      omniva.clock.setTo(new Date('2027-03-05T09:00:00.000Z'));
+
+      expect((await overviewOf(member)).decision).toMatchObject({
+        kind: 'ending',
+        recordId: gym,
+        date: '2027-03-05',
+        daysUntil: 0,
+      });
+    });
+
+    it('asks for the new date of a record that has expired', async () => {
+      const member = await newMember();
+      const passport = await create(member, 'document', 'Passport', { expiresOn: '2027-03-02' });
+      omniva.clock.setTo(new Date('2027-03-04T09:00:00.000Z'));
+      await omniva.passedDatesChecked();
+      await omniva.recordChangesPassedOn();
+
+      expect((await overviewOf(member)).decision).toMatchObject({
+        kind: 'expired',
+        recordId: passport,
+        module: 'documents',
+        fieldKey: 'expiresOn',
+        date: '2027-03-02',
+        daysUntil: -2,
+        amount: null,
+        cycle: null,
+      });
+    });
+
+    it("never offers another workspace's renewal", async () => {
+      const mine = await newMember();
+      const theirs = await newMember();
+      await subscribe(theirs, 'Their Netflix', '2027-03-04');
+
+      expect((await overviewOf(mine)).decision).toBeNull();
+      expect((await overviewOf(theirs)).decision).not.toBeNull();
+    });
+  });
+
   it('leaves an archived task out of the overdue ones', async () => {
     const member = await newMember();
     const chore = await create(member, 'task', 'Archived chore', { dueOn: '2027-02-01' });
@@ -200,6 +375,45 @@ describe('Overview and calendar', () => {
       startsAt: '2027-03-12T09:00:00.000Z',
       timeZone: 'Europe/Berlin',
     });
+  });
+
+  it('says when a calendar entry is reminded and what a renewal is expected to cost', async () => {
+    const member = await newMember();
+    const { data: passport } = await member.visitor.api.POST(
+      '/v1/workspaces/{workspaceId}/records',
+      {
+        params: { path: { workspaceId: member.workspaceId } },
+        body: {
+          typeKey: 'document',
+          title: 'Passport',
+          fields: { expiresOn: '2027-03-14' },
+          reminderRules: [{ keyDateField: 'expiresOn', daysBefore: 30 }],
+        },
+      },
+    );
+    const { data: netflix } = await member.visitor.api.POST(
+      '/v1/workspaces/{workspaceId}/records',
+      {
+        params: { path: { workspaceId: member.workspaceId } },
+        body: {
+          typeKey: 'subscription',
+          title: 'Netflix',
+          fields: { renewsOn: '2027-03-09', cost: 15_99, currency: 'EUR' },
+          recurrence: { rule: 'FREQ=MONTHLY', isAutoRenewing: true },
+        },
+      },
+    );
+    const car = await create(member, 'vehicle', 'Family car', {
+      registrationExpiresOn: '2027-03-10',
+    });
+    await omniva.recordChangesPassedOn();
+
+    const entries = await calendarOf(member, { from: '2027-03-01', to: '2027-03-20' });
+
+    const of = (id: string | undefined) => entries.find(({ recordId }) => recordId === id);
+    expect(of(passport?.id)).toMatchObject({ reminderDaysBefore: [30], amount: null });
+    expect(of(netflix?.id)?.amount).toEqual({ minorUnits: 15_99, currency: 'EUR' });
+    expect(of(car)?.amount).toBeNull();
   });
 
   it('shows every occurrence of a recurring task in the range', async () => {

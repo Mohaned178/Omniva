@@ -1,0 +1,358 @@
+import { expect, test, type Page } from '@playwright/test';
+import { expectNoAccessibilityViolations } from './support/accessibility';
+import { dayFromToday } from './support/days';
+import { createRecordViaApi, linkViaApi } from './support/records-api';
+import { keepScreenshot } from './support/screenshot';
+import { signUpAndEnterApp } from './support/session';
+
+const WEEKS_AHEAD = 4;
+const DAYS_PER_WEEK = 7;
+const WARRANTY_DAYS_AHEAD = 200;
+
+/** Makes a vehicle with two dates, one date missing, tags and a custom field. */
+async function addCar(page: Page): Promise<string> {
+  const id = await createRecordViaApi(page, {
+    typeKey: 'vehicle',
+    title: 'Toyota Corolla',
+    fields: {
+      registrationNumber: 'AB12 CDE',
+      purchasePrice: 2140000,
+      currency: 'EUR',
+      registrationExpiresOn: dayFromToday(WEEKS_AHEAD * DAYS_PER_WEEK),
+      warrantyExpiresOn: dayFromToday(WARRANTY_DAYS_AHEAD),
+    },
+    tags: ['car', 'family'],
+    customFields: [{ label: 'Mileage note', value: '42,000 km' }],
+  });
+  await page.goto(`/app/records/${id}`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Toyota Corolla');
+  return id;
+}
+
+test.describe('a record’s page', () => {
+  test('a user sees the header, their dates as tiles, and the details with tags and custom fields', async ({
+    page,
+  }) => {
+    await signUpAndEnterApp(page);
+    await addCar(page);
+
+    // The header names the area it is in, what it is and where it stands.
+    const breadcrumbs = page.getByRole('list', { name: 'Breadcrumbs' });
+    await expect(breadcrumbs.getByRole('link', { name: 'Assets' })).toHaveAttribute(
+      'href',
+      '/app/assets',
+    );
+    await expect(breadcrumbs).toContainText('Toyota Corolla');
+    await expect(page.getByText('Vehicle · Owned')).toBeVisible();
+    await expect(page.getByText(/^Under warranty until \w{3} \d{4}$/)).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Edit' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Archive' })).toBeVisible();
+
+    // Each Key date is a tile: what it is, the day, the reminder in words and how far away.
+    const dates = page.getByRole('region', { name: 'Important dates' });
+    const registration = dates.getByRole('listitem').filter({ hasText: 'Registration expires' });
+    await expect(registration).toContainText('Reminder 30 days before');
+    await expect(registration).toContainText('in 4 weeks');
+    // A missing date says so, and leads to where it can be added.
+    const service = dates.getByRole('listitem').filter({ hasText: 'Next service due' });
+    await expect(service).toContainText('Not set yet');
+    await expect(service.getByRole('link', { name: /Add the date/ })).toHaveAttribute(
+      'href',
+      /\/edit$/,
+    );
+
+    // Details show what is filled in, with tags and custom fields as plain text.
+    const details = page.getByRole('region', { name: 'Details' });
+    await expect(details).toContainText('Registration number');
+    await expect(details).toContainText('AB12 CDE');
+    // A whole amount drops its cents, as on the Overview.
+    await expect(details).toContainText('€21,400');
+    await expect(details).not.toContainText('€21,400.00');
+    await expect(details).toContainText('Tags');
+    await expect(details).toContainText('car, family');
+    await expect(details).toContainText('Mileage note');
+    await expect(details).toContainText('42,000 km');
+    await expectNoAccessibilityViolations(page);
+  });
+
+  test('Jump to leads to each section the page has, and only those', async ({ page }) => {
+    await signUpAndEnterApp(page);
+    await addCar(page);
+
+    const jump = page.getByRole('list', { name: 'Jump to' });
+    await expect(jump.getByRole('link')).toHaveText([
+      'Important dates',
+      'Details',
+      'Connected',
+      'Files',
+      'History',
+    ]);
+    await expect(jump.getByRole('link', { name: 'Costs' })).toHaveCount(0);
+
+    // The cards above load as their data arrives; once they have, the page stops moving.
+    await page.waitForLoadState('networkidle');
+    await jump.getByRole('link', { name: 'History' }).click();
+    await expect(page).toHaveURL(/#record-history$/);
+    await expect(page.getByRole('region', { name: 'History' })).toBeInViewport();
+    await jump.getByRole('link', { name: 'Files' }).click();
+    await expect(page.getByRole('region', { name: 'Files' })).toBeInViewport();
+    await expectNoAccessibilityViolations(page);
+  });
+
+  test('the Costs card shows what is expected and what it has cost, never as paid', async ({
+    page,
+  }) => {
+    await signUpAndEnterApp(page);
+    const carId = await addCar(page);
+    const policyId = await createRecordViaApi(page, {
+      typeKey: 'insurance_policy',
+      title: 'Car insurance',
+      // Far enough ahead that only one payment falls in the window Omniva looks at.
+      fields: { cost: 41200, currency: 'EUR', renewsOn: dayFromToday(60) },
+      recurrence: { rule: 'FREQ=YEARLY', isAutoRenewing: true },
+    });
+    await linkViaApi(page, { from: policyId, to: carId, relationship: 'costs' });
+    await page.goto(`/app/records/${carId}`);
+
+    const costs = page.getByRole('region', { name: 'Costs', exact: true });
+    await expect(costs).toContainText('Expected costs are never marked as paid.');
+    await expect(costs).toContainText('Upcoming costs');
+    await expect(costs).toContainText('€412');
+    await expect(costs).not.toContainText('€412.00');
+    await expect(costs).toContainText('Car insurance · expected');
+    await expect(costs).toContainText('Counts Car insurance');
+    // Each figure has one line; what it is made of waits behind a link.
+    await expect(costs.getByRole('heading', { name: 'Includes' })).toBeHidden();
+    await costs.getByText('How this is worked out').click();
+    await expect(costs.getByRole('heading', { name: 'Includes' })).toBeVisible();
+    await expect(costs).toContainText('Car insurance: 1 projected payment');
+    await expect(costs).not.toContainText(/\bpaid\b(?!\.)/);
+    await expect(
+      page.getByRole('list', { name: 'Jump to' }).getByRole('link', { name: 'Costs' }),
+    ).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+
+    // The policy's own page shows its coming payment as the figure.
+    await page.goto(`/app/records/${policyId}`);
+    const own = page.getByRole('region', { name: 'Costs', exact: true });
+    await expect(own).toContainText('€412');
+    await expect(own).toContainText('· expected');
+    await expectNoAccessibilityViolations(page);
+  });
+
+  test('the Connected card names each link in words and the Files card keeps its actions', async ({
+    page,
+  }) => {
+    await signUpAndEnterApp(page);
+    const carId = await addCar(page);
+    const policyId = await createRecordViaApi(page, {
+      typeKey: 'insurance_policy',
+      title: 'Car insurance',
+      fields: {},
+    });
+    await linkViaApi(page, { from: policyId, to: carId, relationship: 'covers' });
+    await page.goto(`/app/records/${carId}`);
+
+    const connected = page.getByRole('region', { name: 'Connected', exact: true });
+    await expect(connected).toContainText('Everything linked to this vehicle, in one place.');
+    const row = connected.getByRole('link', { name: /Car insurance/ });
+    await expect(row).toContainText('Subscriptions · covers this vehicle');
+    await expect(row).toHaveAttribute('href', `/app/records/${policyId}`);
+
+    // Removing a link is a deliberate step, kept out of the way of reading.
+    await expect(connected.getByRole('button', { name: /Remove link to/ })).toHaveCount(0);
+    await connected.getByRole('button', { name: 'Remove a connection' }).click();
+    await connected.getByRole('button', { name: 'Remove link to Car insurance' }).click();
+    await expect(page.getByText('Nothing is linked to this yet.')).toBeVisible();
+
+    const files = page.getByRole('region', { name: 'Files', exact: true });
+    await expect(files.getByLabel('Add file')).toBeAttached();
+    await expect(files.getByRole('link', { name: 'Download all files as a ZIP' })).toHaveText(
+      'Download all',
+    );
+    await expectNoAccessibilityViolations(page);
+  });
+
+  test('the item cards stay calm: each form opens on request, takes focus, and gives it back', async ({
+    page,
+  }) => {
+    await signUpAndEnterApp(page);
+    await addCar(page);
+
+    const cards = [
+      { card: 'Maintenance and repairs', open: 'Log work done', first: 'What was done' },
+      { card: 'Claims', open: 'Track a claim', first: 'What the claim is for' },
+      {
+        card: 'Disposing of this item',
+        open: 'Sold it or got rid of it?',
+        first: 'What happened to it',
+      },
+    ];
+    for (const { card, open, first } of cards) {
+      const region = page.getByRole('region', { name: card });
+      await expect(region.getByRole('form')).toHaveCount(0);
+      const opener = region.getByRole('button', { name: open });
+      await opener.click();
+      await expect(region.getByRole('form')).toBeVisible();
+      await expect(region.getByLabel(first)).toBeFocused();
+      await region.getByRole('button', { name: 'Cancel' }).click();
+      await expect(region.getByRole('form')).toHaveCount(0);
+      await expect(opener).toBeFocused();
+    }
+    await expectNoAccessibilityViolations(page);
+  });
+
+  test('an open Task linked to the record is marked done from Connected, and Undo reopens it', async ({
+    page,
+  }, testInfo) => {
+    await signUpAndEnterApp(page);
+    const carId = await addCar(page);
+    const taskId = await createRecordViaApi(page, {
+      typeKey: 'task',
+      title: 'Book the MOT',
+      fields: { dueOn: dayFromToday(11) },
+    });
+    await linkViaApi(page, { from: taskId, to: carId, relationship: 'related_to' });
+    await page.goto(`/app/records/${carId}`);
+
+    const connected = page.getByRole('region', { name: 'Connected', exact: true });
+    const row = connected.getByRole('listitem').filter({ hasText: 'Book the MOT' });
+    await expect(row).toContainText(/Task · due \d{1,2} \w{3}/);
+    // The title and the due date are read in full at every size: nothing is cut off.
+    const meta = row.locator('[data-slot="record-row"] span').filter({ hasText: /^Task · due / });
+    await expect(meta).toHaveText(/^Task · due \d{1,2} \w{3}( \d{4})? · .+/);
+    const isCut = (locator: typeof meta) =>
+      locator.evaluate(
+        (element) =>
+          element.scrollWidth > element.clientWidth ||
+          element.scrollHeight > element.clientHeight ||
+          getComputedStyle(element).webkitLineClamp !== 'none',
+      );
+    expect(await isCut(meta)).toBe(false);
+    const title = row
+      .locator('[data-slot="record-row"] span')
+      .filter({ hasText: /^Book the MOT$/ });
+    expect(await isCut(title)).toBe(false);
+    // Mark done is a row action: it sits inside the Task's row, under the text when the row is
+    // narrow and at its right-hand end when there is room.
+    const markDone = row.getByRole('button', { name: 'Mark done: Book the MOT' });
+    const rowBox = await row.getByRole('link').boundingBox();
+    const buttonBox = await markDone.boundingBox();
+    if (rowBox === null || buttonBox === null)
+      throw new Error('The row or its button is not shown');
+    expect(buttonBox.x).toBeGreaterThanOrEqual(rowBox.x);
+    expect(buttonBox.x + buttonBox.width).toBeLessThanOrEqual(rowBox.x + rowBox.width);
+    expect(buttonBox.y).toBeGreaterThanOrEqual(rowBox.y);
+    expect(buttonBox.y + buttonBox.height).toBeLessThanOrEqual(rowBox.y + rowBox.height);
+    // It never covers the text: it is under it, or beside it.
+    const metaBox = await meta.boundingBox();
+    if (metaBox === null) throw new Error('The due date is not shown');
+    expect(
+      buttonBox.y >= metaBox.y + metaBox.height || buttonBox.x >= metaBox.x + metaBox.width,
+    ).toBe(true);
+    await keepScreenshot(page, 'record-connected-task', testInfo.project.name);
+    await markDone.click();
+
+    const toast = page.getByRole('listitem').filter({ hasText: 'Marked done: Book the MOT' });
+    await expect(toast).toBeVisible();
+    await expect(row).toContainText('Task · done');
+    await expect(row.getByRole('button', { name: /Mark done/ })).toHaveCount(0);
+    await expectNoAccessibilityViolations(page);
+
+    await toast.getByRole('button', { name: 'Undo' }).click();
+    await expect(row).toContainText(/Task · due/);
+    await expect(row.getByRole('button', { name: 'Mark done: Book the MOT' })).toBeVisible();
+  });
+
+  test('every card can be reached and used from the keyboard', async ({ page }) => {
+    await signUpAndEnterApp(page);
+    const carId = await addCar(page);
+    const policyId = await createRecordViaApi(page, {
+      typeKey: 'insurance_policy',
+      title: 'Car insurance',
+      fields: {},
+    });
+    await linkViaApi(page, { from: policyId, to: carId, relationship: 'covers' });
+    await page.goto(`/app/records/${carId}`);
+
+    // A Jump to chip is a link: Enter takes the keyboard to the card.
+    const jump = page.getByRole('list', { name: 'Jump to' });
+    await jump.getByRole('link', { name: 'History' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/#record-history$/);
+
+    // Removing a connection is a button the keyboard can press, and it says it is pressed.
+    const removeMode = page.getByRole('button', { name: 'Remove a connection' });
+    await removeMode.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Done removing' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(page.getByRole('button', { name: 'Remove link to Car insurance' })).toBeVisible();
+
+    // "Add file" is a picker the keyboard can reach, and its ring shows where it is.
+    await page.getByLabel('Add file').focus();
+    await expect(page.locator('label', { hasText: 'Add file' })).toHaveCSS(
+      'outline-style',
+      'solid',
+    );
+    await expectNoAccessibilityViolations(page);
+  });
+
+  test('History offers Undo on what Omniva changed, and says politely when it can no longer be undone', async ({
+    page,
+  }) => {
+    await signUpAndEnterApp(page);
+    await addCar(page);
+
+    // The browser journeys cannot make Omniva roll a date on, so the real newest entry is told
+    // to be Omniva's undoable change; the history, its Undo and the toasts are the real ones.
+    let undone = false;
+    await page.route(/\/v1\/workspaces\/[^/]+\/records\/[^/]+\/history$/, async (route) => {
+      const response = await route.fetch();
+      const body = (await response.json()) as { entries: Record<string, unknown>[] };
+      const newest = body.entries.at(-1);
+      if (newest !== undefined && !undone) {
+        Object.assign(newest, {
+          action: 'rolled_forward',
+          actorUserId: null,
+          automaticChangeId: 'automatic-change-1',
+        });
+      }
+      await route.fulfill({ response, json: body });
+    });
+    let answer = 409;
+    await page.route(/\/automatic-changes\/automatic-change-1\/undo$/, async (route) => {
+      if (answer === 409) {
+        await route.fulfill({ status: 409, json: { message: 'Changed since' } });
+        return;
+      }
+      undone = true;
+      await route.fulfill({ status: 200, json: {} });
+    });
+
+    await page.reload();
+    const history = page.getByRole('list', { name: 'History' });
+    await expect(history).toContainText('Renewal date moved on by Omniva');
+    // Only Omniva's own changes can be undone.
+    await expect(history.getByRole('button', { name: /Undo/ })).toHaveCount(1);
+    await expectNoAccessibilityViolations(page);
+
+    const undo = history.getByRole('button', { name: 'Undo: Renewal date moved on' });
+    await undo.click();
+    await expect(
+      page.getByRole('status').filter({
+        hasText: 'That change can’t be undone any more. The record was changed after it.',
+      }),
+    ).toBeVisible();
+    await expect(undo).toBeVisible();
+
+    answer = 200;
+    await undo.click();
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Undone: Renewal date moved on' }),
+    ).toBeVisible();
+    await expect(history.getByRole('button', { name: /Undo/ })).toHaveCount(0);
+  });
+});

@@ -2,7 +2,11 @@ export { addCalendarDays } from './calendar/add-calendar-days.js';
 export { addCalendarMonths } from './calendar/add-calendar-months.js';
 export { calendarDateIn } from './calendar/calendar-date-in.js';
 export { calendarDateOf } from './calendar/calendar-date-of.js';
+export { defaultDayOfMonth } from './calendar/default-day-of-month.js';
 export { dayNumberOf } from './calendar/day-number.js';
+export { datedWeeksAhead } from './calendar/dated-weeks.js';
+export { howLongAgo, type HowLongAgo } from './calendar/how-long-ago.js';
+export { shouldNudgeAboutInbox } from './capture/inbox-nudge.js';
 export { dayOfIso } from './calendar/day-of-iso.js';
 export { daysTodayCanBe, type DaysOnEarth } from './calendar/days-today-can-be.js';
 export { isoDayOf } from './calendar/iso-day-of.js';
@@ -26,6 +30,11 @@ export {
 export { EXPIRING_SOON_DAYS, isExpiringSoon } from './key-dates/is-expiring-soon.js';
 export { keyDateValueOf } from './key-dates/key-date-value-of.js';
 export {
+  nextKeyDateOf,
+  type KeyDateSources,
+  type NextKeyDate,
+} from './key-dates/next-key-date-of.js';
+export {
   outcomeOfPassing,
   type PassingCheck,
   type PassingOutcome,
@@ -46,6 +55,7 @@ export {
   type OccurringKeyDate,
 } from './recurrence/key-date-occurrences-within.js';
 export { longestReminderLead } from './recurrence/longest-reminder-lead.js';
+export { suggestedReminderLead } from './recurrence/suggested-reminder-lead.js';
 export { occurrenceWindowFrom } from './recurrence/occurrence-window.js';
 export {
   nextOccurrenceOnOrAfter,
@@ -186,3 +196,9 @@ export {
   type RecordedProductEvent,
 } from './measurement/product-event.js';
 export { m8Report, type CriterionResult, type M8Report } from './measurement/m8-report.js';
+export {
+  chooseDecision,
+  renewalDecisionWindowDays,
+  type DecisionCandidate,
+  type DecisionKind,
+} from './reminders/choose-decision.js';

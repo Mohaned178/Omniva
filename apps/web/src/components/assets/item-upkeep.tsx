@@ -10,6 +10,7 @@ import {
   type RecordView,
 } from '@omniva/schemas';
 import { CALENDAR_DAY } from './calendar-day';
+import { Wrench } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useId } from 'react';
@@ -25,6 +26,8 @@ import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { recordPath } from '@/lib/routes';
 import { useLogMaintenance, type LogMaintenanceBody } from './assets-queries';
+import { RevealForm } from '@/components/ui/reveal-form';
+import { SectionCard } from '@/components/ui/section-card';
 
 const formSchema = z
   .object({
@@ -66,17 +69,13 @@ function requestOf({
 export function ItemUpkeep({ record }: { readonly record: RecordView }) {
   const t = useTranslations('assets.upkeep');
   const wording = useTypeWording();
-  const headingId = useId();
   const links = useRecordLinks(record.id);
   const work = (links.data ?? []).filter(
     ({ relationship, direction }) => relationship === 'maintains' && direction === 'incoming',
   );
 
   return (
-    <section aria-labelledby={headingId} className="space-y-3">
-      <h2 id={headingId} className="text-xl font-semibold">
-        {t('heading')}
-      </h2>
+    <SectionCard title={t('heading')} icon={Wrench}>
       {work.length === 0 ? (
         <p className="text-muted-foreground">{t('empty')}</p>
       ) : (
@@ -93,13 +92,22 @@ export function ItemUpkeep({ record }: { readonly record: RecordView }) {
           ))}
         </ul>
       )}
-      <LogWorkForm recordId={record.id} />
-    </section>
+      <RevealForm openLabel={t('logHeading')}>
+        {(close) => <LogWorkForm recordId={record.id} onClose={close} />}
+      </RevealForm>
+    </SectionCard>
   );
 }
 
-function LogWorkForm({ recordId }: { readonly recordId: string }) {
+function LogWorkForm({
+  recordId,
+  onClose,
+}: {
+  readonly recordId: string;
+  readonly onClose: () => void;
+}) {
   const t = useTranslations('assets.upkeep');
+  const tReveal = useTranslations('assets.reveal');
   const kindId = useId();
   const detailsId = useId();
   const log = useLogMaintenance(recordId);
@@ -117,6 +125,7 @@ function LogWorkForm({ recordId }: { readonly recordId: string }) {
     log.mutate(requestOf(values), {
       onSuccess: () => {
         reset();
+        onClose();
       },
     });
   }
@@ -169,9 +178,14 @@ function LogWorkForm({ recordId }: { readonly recordId: string }) {
         autoComplete="off"
         {...register('currency')}
       />
-      <Button type="submit" disabled={log.isPending}>
-        {log.isPending ? t('saving') : t('save')}
-      </Button>
+      <div className="flex flex-wrap gap-2.5">
+        <Button type="submit" disabled={log.isPending}>
+          {log.isPending ? t('saving') : t('save')}
+        </Button>
+        <Button variant="outline" onClick={onClose}>
+          {tReveal('cancel')}
+        </Button>
+      </div>
     </form>
   );
 }

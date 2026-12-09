@@ -2,13 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
 import { openAppLink } from './support/app-nav';
-
-const MILLISECONDS_PER_DAY = 86_400_000;
-
-/** A calendar date this many days from now, so a renewal is always ahead whenever this runs. */
-function dayFromNow(days: number): string {
-  return new Date(Date.now() + days * MILLISECONDS_PER_DAY).toISOString().slice(0, 10);
-}
+import { addInArea } from './support/area';
+import { dayFromToday } from './support/days';
 
 async function chooseMainCurrency(page: Page, currency: string): Promise<void> {
   await openAppLink(page, 'Settings');
@@ -50,19 +45,19 @@ test.describe('Recurring', () => {
     await page.getByLabel('Cost').fill('12.99');
     await page.getByLabel('Currency').fill('EUR');
     await page.getByLabel('How to cancel').fill('Account, then Membership, then Cancel');
-    await page.getByLabel('Renews on').fill(dayFromNow(10));
-    await page.getByLabel('How often it renews').selectOption({ label: 'every month' });
+    await page.getByLabel('Next renewal').fill(dayFromToday(10));
+    await page.getByRole('radio', { name: 'Month' }).click();
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Netflix');
 
     // A yearly insurance policy, through its own Type form.
     await openAppLink(page, 'Subscriptions & Services');
-    await page.getByRole('link', { name: 'Add an insurance policy' }).click();
+    await addInArea(page, 'Add an insurance policy');
     await page.getByLabel('Name').fill('Car insurance');
     await page.getByLabel('Cost').fill('240');
     await page.getByLabel('Currency').fill('EUR');
-    await page.getByLabel('Renews on').fill(dayFromNow(100));
-    await page.getByLabel('How often it renews').selectOption({ label: 'every year' });
+    await page.getByLabel('Next renewal').fill(dayFromToday(100));
+    await page.getByRole('radio', { name: 'Year' }).click();
     await expect(
       page.getByText('Does this insurance cover you or someone in your People?'),
     ).toBeVisible();

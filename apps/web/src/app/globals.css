@@ -136,6 +136,9 @@
   --text-card-title--line-height: 1.15;
   --text-card-title--letter-spacing: -0.02em;
   --text-card-title--font-weight: 800;
+  --text-auth-title: 36px;
+  --text-auth-title--line-height: 1.05;
+  --text-auth-title--font-weight: 800;
   --text-body: 15px;
   --text-body--line-height: 1.5;
   --text-body--font-weight: 400;

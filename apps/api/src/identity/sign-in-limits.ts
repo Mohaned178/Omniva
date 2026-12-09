@@ -41,6 +41,17 @@ const RESET_LINKS_PER_ADDRESS: RateLimit = {
   limit: 3,
   windowSeconds: ONE_HOUR,
 };
+const VERIFICATION_RESENDS_PER_CLIENT: RateLimit = {
+  name: 'verification-resend-client',
+  limit: 10,
+  windowSeconds: ONE_HOUR,
+};
+/** Verification links one inbox receives on request: more would only flood it. */
+const VERIFICATION_LINKS_PER_ADDRESS: RateLimit = {
+  name: 'verification-resend-address',
+  limit: 3,
+  windowSeconds: ONE_HOUR,
+};
 /** Re-authentications one user may try: a stolen session cannot guess the password through it. */
 const REAUTHENTICATIONS_PER_USER: RateLimit = {
   name: 'reauthentication-user',
@@ -75,6 +86,11 @@ export class SignInLimits {
     await this.admitClient(RESET_REQUESTS_PER_CLIENT, client);
   }
 
+  /** A request for the verification link again, from one internet address. */
+  async admitVerificationResend(client: ClientContext): Promise<void> {
+    await this.admitClient(VERIFICATION_RESENDS_PER_CLIENT, client);
+  }
+
   async admitReauthentication(userId: string): Promise<void> {
     await this.admit(REAUTHENTICATIONS_PER_USER, userId);
   }
@@ -82,6 +98,11 @@ export class SignInLimits {
   /** Whether another reset link may go to the address now; the request is answered either way. */
   async mayEmailResetLink(email: string): Promise<boolean> {
     return this.limiter.allows(RESET_LINKS_PER_ADDRESS, mailbox(email));
+  }
+
+  /** Whether another verification link may go to the address now; the request is answered either way. */
+  async mayEmailVerificationLink(email: string): Promise<boolean> {
+    return this.limiter.allows(VERIFICATION_LINKS_PER_ADDRESS, mailbox(email));
   }
 
   /** Refuses any sign-in to an address while its Sign-in lockout lasts. */

@@ -9,9 +9,6 @@ import { RecordForm } from './record-form';
 import { useTypes } from './record-queries';
 import { useTypeWording } from './use-type-wording';
 
-/** The longest name a record may have, so a long capture's first line still fits. */
-const MAX_TITLE_LENGTH = 200;
-
 /** Creating a record of the Type the path names, or sorting a Capture into one. */
 export function NewRecord({
   typeKey,
@@ -22,6 +19,8 @@ export function NewRecord({
   readonly captureId?: string | undefined;
 }) {
   const t = useTranslations('inbox');
+  const form = useTranslations('records.form');
+  const areas = useTranslations('modulesShort');
   const wording = useTypeWording();
   const types = useTypes();
   const capture = useCapture(captureId);
@@ -42,14 +41,16 @@ export function NewRecord({
       </p>
     );
   }
-  const firstLine = capture.data?.text?.split('\n')[0]?.trim().slice(0, MAX_TITLE_LENGTH);
   return (
     <RecordForm
       type={type}
-      heading={wording.newType(type.key)}
+      heading={wording.addType(type.key)}
+      breadcrumbs={[
+        { label: areas(type.homeModule), href: modulePath(type.homeModule) },
+        { label: form('crumbNew') },
+      ]}
       cancelPath={captureId === undefined ? modulePath(type.homeModule) : INBOX_PATH}
-      {...(captureId !== undefined && { captureId })}
-      {...(firstLine !== undefined && firstLine !== '' && { initialTitle: firstLine })}
+      {...(capture.data !== undefined && capture.data !== null && { capture: capture.data })}
     />
   );
 }

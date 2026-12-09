@@ -2,22 +2,18 @@ import { expect, test, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
 import { openAppLink } from './support/app-nav';
+import { addInArea } from './support/area';
+import { dayFromToday } from './support/days';
 
 const DAYS_FROM_NOW_EXPIRING_SOON = 30;
 const DAYS_FROM_NOW_FAR_OFF = 1500;
-
-/** A day this many days from today, as a date field takes it. */
-function dayFromNow(days: number): string {
-  const day = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
-  return day.toISOString().slice(0, 10);
-}
 
 async function addDocument(
   page: Page,
   { link, name, expiresOn }: { link: string; name: string; expiresOn: string },
 ): Promise<void> {
   await openAppLink(page, 'Documents & Files');
-  await page.getByRole('link', { name: link }).click();
+  await addInArea(page, link);
   await page.getByLabel('Name').fill(name);
   await page.getByLabel('Expires on').fill(expiresOn);
   await page.getByRole('button', { name: 'Save' }).click();
@@ -32,9 +28,9 @@ test.describe('documents', () => {
     await addDocument(page, {
       link: 'Add a passport',
       name: 'My passport',
-      expiresOn: dayFromNow(DAYS_FROM_NOW_EXPIRING_SOON),
+      expiresOn: dayFromToday(DAYS_FROM_NOW_EXPIRING_SOON),
     });
-    await page.getByLabel('Add a file').setInputFiles({
+    await page.getByLabel('Add file').setInputFiles({
       name: 'passport-scan.png',
       mimeType: 'image/png',
       buffer: Buffer.from(
@@ -51,7 +47,7 @@ test.describe('documents', () => {
     await addDocument(page, {
       link: 'Add a driving licence',
       name: 'Old licence',
-      expiresOn: dayFromNow(DAYS_FROM_NOW_FAR_OFF),
+      expiresOn: dayFromToday(DAYS_FROM_NOW_FAR_OFF),
     });
 
     await openAppLink(page, 'Documents & Files');

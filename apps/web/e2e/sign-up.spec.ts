@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
-import { verificationLinkFor } from './support/mail';
+import { subjectsTo, verificationLinkFor } from './support/mail';
 import { expectSignedInAs, signOutOfApp } from './support/app-nav';
+import { expectOnOverview } from './support/overview';
 
 const PASSWORD = 'correct horse battery staple';
 
@@ -26,7 +27,7 @@ test.describe('signing up', () => {
     await expect(page).toHaveURL(/\/app\/welcome$/);
     await page.getByRole('link', { name: 'Skip setup' }).click();
     await expect(page).toHaveURL(/\/app$/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Overview');
+    await expectOnOverview(page);
     await expectSignedInAs(page, email);
     await expectNoAccessibilityViolations(page);
 
@@ -68,5 +69,69 @@ test.describe('signing up', () => {
 
     await expect(page.getByText('Use at least 10 characters.')).toBeVisible();
     await expect(page.getByLabel('Password')).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  test('a visitor who has not found the verification email asks for it again', async ({ page }) => {
+    const email = `${randomUUID()}@example.test`;
+    const verifySubject = 'Verify your email address for Omniva';
+    await page.goto('/sign-up');
+    await page.getByLabel('Email address').fill(email);
+    await page.getByLabel('Password').fill(PASSWORD);
+    await page.getByRole('button', { name: 'Sign up' }).click();
+    await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
+    await expect(page.getByText(email)).toBeVisible();
+    await expect
+      .poll(async () => (await subjectsTo(email)).filter((s) => s === verifySubject))
+      .toHaveLength(1);
+
+    // Links made in the same second are the same link, so wait for a new one.
+    await page.waitForTimeout(1_100);
+    await page.getByRole('button', { name: 'Send it again' }).click();
+
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Another link is on its way.' }),
+    ).toBeVisible();
+    await expect
+      .poll(async () => (await subjectsTo(email)).filter((s) => s === verifySubject))
+      .toHaveLength(2);
+    await expectNoAccessibilityViolations(page);
+    await page.goto(await verificationLinkFor(email));
+    await expect(page).toHaveURL(/\/app\/welcome$/);
+  });
+
+  test('a visitor sent to sign in from a page that needs it is told to sign in to continue', async ({
+    page,
+  }) => {
+    await page.goto('/sign-in');
+    await expect(page.getByText('Sign in to see what needs you.')).toBeVisible();
+
+    await page.goto('/app');
+    await expect(page).toHaveURL(/\/sign-in$/);
+
+    await expect(page.getByText('Sign in to continue')).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+  });
+
+  test('paste and password managers are allowed on the sign-in and sign-up fields', async ({
+    context,
+    page,
+  }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto('/sign-up');
+    await expect(page.getByLabel('Email address')).toHaveAttribute('autocomplete', 'email');
+    await expect(page.getByLabel('Password')).toHaveAttribute('autocomplete', 'new-password');
+
+    await page.evaluate((text) => navigator.clipboard.writeText(text), PASSWORD);
+    await page.getByLabel('Password').focus();
+    await page.keyboard.press('ControlOrMeta+V');
+    await expect(page.getByLabel('Password')).toHaveValue(PASSWORD);
+
+    await page.goto('/sign-in');
+    await expect(page.getByLabel('Email address')).toHaveAttribute('autocomplete', 'email');
+    await expect(page.getByLabel('Password')).toHaveAttribute('autocomplete', 'current-password');
+    await expect(page.getByRole('button', { name: 'Sign in with a passkey' })).toBeVisible();
+    await page.getByLabel('Password').focus();
+    await page.keyboard.press('ControlOrMeta+V');
+    await expect(page.getByLabel('Password')).toHaveValue(PASSWORD);
   });
 });

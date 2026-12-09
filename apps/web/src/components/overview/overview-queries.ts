@@ -40,14 +40,18 @@ export function useArrangeAreaCards() {
 }
 
 /** The calendar's Events and Key dates between two days. */
-export function useCalendar(query: {
-  readonly from: string;
-  readonly to: string;
-  readonly module?: LifeModule;
-  readonly typeKey?: string;
-}) {
+export function useCalendar(
+  query: {
+    readonly from: string;
+    readonly to: string;
+    readonly module?: LifeModule;
+    readonly typeKey?: string;
+  },
+  options: { readonly isEnabled?: boolean } = {},
+) {
   const workspaceId = useWorkspaceId();
   return useQuery({
+    enabled: options.isEnabled ?? true,
     queryKey: [...recordKeys.all(workspaceId), 'calendar', query] as const,
     queryFn: async (): Promise<Calendar> => {
       const { data } = await api.GET('/v1/workspaces/{workspaceId}/calendar', {

@@ -2,51 +2,42 @@
 
 import { DOCUMENT_VIEWS, type DocumentView } from '@omniva/schemas';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
-import { QueryStatus } from '@/components/ui/query-status';
-import { RecordRows } from '@/components/records/record-rows';
-import { Button } from '@/components/ui/button';
-import { useDocuments } from './document-queries';
+import { Chip, ChipGroup } from '@/components/ui/chip';
+
+/** The "All" chip's value: no smart view. */
+const ALL = 'all';
 
 /**
- * The documents in use, found by what they are: all of them, or through a smart view. There is
- * no folder tree (spec H1, story 89).
+ * The smart views that find documents by what they are: all of them, those expiring soon, those
+ * added lately, those with no link. There is no folder tree (spec H1, story 89). One view is
+ * pressed at a time.
  */
-export function DocumentList() {
+export function DocumentViews({
+  view,
+  onChange,
+}: {
+  readonly view: DocumentView | undefined;
+  readonly onChange: (view: DocumentView | undefined) => void;
+}) {
   const t = useTranslations('documents');
-  const [view, setView] = useState<DocumentView | undefined>(undefined);
-  const documents = useDocuments(view);
-
+  const current = view ?? ALL;
   return (
-    <div className="space-y-4">
-      <div role="group" aria-label={t('views.label')} className="flex flex-wrap gap-2">
-        <Button
-          variant="outline"
-          aria-pressed={view === undefined}
-          onClick={() => {
-            setView(undefined);
-          }}
-        >
-          {t('views.all')}
-        </Button>
-        {DOCUMENT_VIEWS.map((option) => (
-          <Button
-            key={option}
-            variant="outline"
-            aria-pressed={view === option}
-            onClick={() => {
-              setView(option);
-            }}
-          >
-            {t(`views.${option}`)}
-          </Button>
-        ))}
-      </div>
-      {documents.data === undefined ? (
-        <QueryStatus isError={documents.isError} />
-      ) : (
-        <RecordRows records={documents.data} />
-      )}
-    </div>
+    <ChipGroup
+      label={t('views.label')}
+      value={[current]}
+      onValueChange={(pressed) => {
+        // Pressing the pressed chip leaves none pressed: it stays pressed, as a choice of one does.
+        const chosen = pressed.find((value) => value !== current);
+        if (chosen === undefined) return;
+        onChange(DOCUMENT_VIEWS.find((option) => option === chosen));
+      }}
+    >
+      <Chip value={ALL}>{t('views.all')}</Chip>
+      {DOCUMENT_VIEWS.map((option) => (
+        <Chip key={option} value={option}>
+          {t(`views.${option}`)}
+        </Chip>
+      ))}
+    </ChipGroup>
   );
 }

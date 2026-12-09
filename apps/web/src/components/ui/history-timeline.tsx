@@ -1,12 +1,17 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { buttonClassName } from './button-styles';
+import { LinkButton } from './link-button';
 import { cn } from '@/lib/utils';
 
-/** Who made a change: the user, or Omniva on its own (which is always automatic and undoable). */
-export type HistoryActor = 'you' | 'omniva';
+/**
+ * Who made a change: the user, another member of the workspace, or Omniva on its own (which is
+ * always automatic and undoable).
+ */
+export type HistoryActor = 'you' | 'member' | 'omniva';
 
 export interface HistoryEntry {
   readonly id: string;
@@ -15,6 +20,8 @@ export interface HistoryEntry {
   readonly action: string;
   /** What it was done to, named in bold: "Spotify". */
   readonly subject?: string;
+  /** Where the subject leads, when it is a record that can be opened. */
+  readonly subjectHref?: string;
   /** A second fact about the change: "to 4 January". */
   readonly detail?: string;
   /** When, already worded for where it shows: "09:12", "Yesterday". */
@@ -38,6 +45,7 @@ export type HistoryLook = 'page' | 'compact' | 'lines';
 function useByWords(actor: HistoryActor, { automatic }: { readonly automatic: boolean }): string {
   const t = useTranslations('historyTimeline');
   if (actor === 'you') return t('byYou');
+  if (actor === 'member') return t('byMember');
   return automatic ? t('byOmnivaAutomatic') : t('byOmniva');
 }
 
@@ -46,21 +54,29 @@ function changeOf({ action, subject }: HistoryEntry): string {
   return subject === undefined ? action : `${action} ${subject}`;
 }
 
+/** Undo, as an outlined button on a full row and as a teal link on the compact ones. */
 function UndoAction({
   entry,
+  look,
   className,
 }: {
   readonly entry: HistoryEntry;
-  readonly className: string;
+  readonly look: 'button' | 'link';
+  readonly className?: string;
 }) {
   const t = useTranslations('historyTimeline');
   if (entry.onUndo === undefined) return null;
-  return (
+  const label = t('undoLabel', { change: changeOf(entry) });
+  return look === 'link' ? (
+    <LinkButton onClick={entry.onUndo} aria-label={label} className={className}>
+      {t('undo')}
+    </LinkButton>
+  ) : (
     <button
       type="button"
       onClick={entry.onUndo}
-      aria-label={t('undoLabel', { change: changeOf(entry) })}
-      className={className}
+      aria-label={label}
+      className={buttonClassName('outline', 'shrink-0')}
     >
       {t('undo')}
     </button>
@@ -80,7 +96,13 @@ function Title({
       {entry.subject === undefined ? null : (
         <>
           {' '}
-          <span className={bold ? 'font-bold' : undefined}>{entry.subject}</span>
+          {entry.subjectHref === undefined ? (
+            <span className={bold ? 'font-bold' : undefined}>{entry.subject}</span>
+          ) : (
+            <Link href={entry.subjectHref} className={cn('underline', bold && 'font-bold')}>
+              {entry.subject}
+            </Link>
+          )}
         </>
       )}
     </>
@@ -90,7 +112,7 @@ function Title({
 function PageRow({ entry }: { readonly entry: HistoryEntry }) {
   const t = useTranslations('historyTimeline');
   const by = useByWords(entry.actor, { automatic: false });
-  const mine = entry.actor === 'you';
+  const mine = entry.actor !== 'omniva';
   const second =
     entry.detail === undefined
       ? t('pageLineNoDetail', { by, time: entry.time })
@@ -114,7 +136,7 @@ function PageRow({ entry }: { readonly entry: HistoryEntry }) {
         </p>
         <p className="text-secondary text-muted-foreground">{second}</p>
       </div>
-      <UndoAction entry={entry} className={buttonClassName('outline', 'shrink-0')} />
+      <UndoAction entry={entry} look="button" />
     </div>
   );
 }
@@ -129,23 +151,25 @@ function CompactRow({ entry }: { readonly entry: HistoryEntry }) {
         data-actor={entry.actor}
         className={cn(
           'border-outline mt-[7px] size-2.5 shrink-0 rounded-full border-[1.5px]',
-          entry.actor === 'you' ? 'bg-area-assets' : 'bg-primary',
+          entry.actor === 'omniva' ? 'bg-primary' : 'bg-area-assets',
         )}
       />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="text-body">
-          {entry.detail === undefined
-            ? changeOf(entry)
-            : t('titleWithDetail', { title: changeOf(entry), detail: entry.detail })}
+          {entry.detail === undefined ? (
+            <Title entry={entry} bold={false} />
+          ) : (
+            t.rich('titleWithDetail', {
+              title: () => <Title entry={entry} bold={false} />,
+              detail: entry.detail,
+            })
+          )}
         </p>
         <p className="text-secondary text-muted-foreground">
           {t('compactLine', { time: entry.time, by })}
         </p>
       </div>
-      <UndoAction
-        entry={entry}
-        className="text-primary-text text-label inline-flex min-h-11 shrink-0 items-center px-1 underline underline-offset-2"
-      />
+      <UndoAction entry={entry} look="link" className="shrink-0 px-1" />
     </div>
   );
 }
@@ -160,10 +184,7 @@ function LineRow({ entry }: { readonly entry: HistoryEntry }) {
         <Title entry={entry} bold={false} /> {t('lineWho', { by, time: entry.time })}
         {entry.detail === undefined ? null : <> {t('lineDetail', { detail: entry.detail })}</>}
       </span>
-      <UndoAction
-        entry={entry}
-        className="text-primary-text text-label ms-2 inline-flex min-h-11 items-center px-1 underline underline-offset-2"
-      />
+      <UndoAction entry={entry} look="link" className="ms-2 px-1" />
     </p>
   );
 }
@@ -180,16 +201,20 @@ const ROW_OF_LOOK: Readonly<
 export function HistoryTimeline({
   entries,
   look = 'page',
+  label,
   className,
 }: {
   readonly entries: readonly HistoryEntry[];
   readonly look?: HistoryLook;
+  /** Names the list for a screen reader ("History"). */
+  readonly label?: string;
   readonly className?: string;
 }) {
   const Row = ROW_OF_LOOK[look];
   return (
     <ol
       data-slot="history-timeline"
+      aria-label={label}
       className={cn(look === 'lines' ? 'grid gap-2' : 'grid', className)}
     >
       {entries.map((entry) => (
