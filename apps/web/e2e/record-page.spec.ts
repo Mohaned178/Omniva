@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { dayFromToday } from './support/overview';
 import { createRecordViaApi, linkViaApi } from './support/records-api';
+import { keepScreenshot } from './support/screenshot';
 import { signUpAndEnterApp } from './support/session';
 
 const WEEKS_AHEAD = 4;
@@ -203,7 +204,7 @@ test.describe('a record’s page', () => {
 
   test('an open Task linked to the record is marked done from Connected, and Undo reopens it', async ({
     page,
-  }) => {
+  }, testInfo) => {
     await signUpAndEnterApp(page);
     const carId = await addCar(page);
     const taskId = await createRecordViaApi(page, {
@@ -217,7 +218,18 @@ test.describe('a record’s page', () => {
     const connected = page.getByRole('region', { name: 'Connected', exact: true });
     const row = connected.getByRole('listitem').filter({ hasText: 'Book the MOT' });
     await expect(row).toContainText(/Task · due \d{1,2} \w{3}/);
-    await row.getByRole('button', { name: 'Mark done: Book the MOT' }).click();
+    // Mark done is a row action: it sits inside the Task's row, at its right-hand end.
+    const markDone = row.getByRole('button', { name: 'Mark done: Book the MOT' });
+    const rowBox = await row.getByRole('link').boundingBox();
+    const buttonBox = await markDone.boundingBox();
+    if (rowBox === null || buttonBox === null) throw new Error('The row or its button is not shown');
+    expect(buttonBox.x).toBeGreaterThanOrEqual(rowBox.x);
+    expect(buttonBox.x + buttonBox.width).toBeLessThanOrEqual(rowBox.x + rowBox.width);
+    expect(buttonBox.y).toBeGreaterThanOrEqual(rowBox.y);
+    expect(buttonBox.y + buttonBox.height).toBeLessThanOrEqual(rowBox.y + rowBox.height);
+    expect(buttonBox.x).toBeGreaterThan(rowBox.x + rowBox.width / 2);
+    await keepScreenshot(page, 'record-connected-task', testInfo.project.name);
+    await markDone.click();
 
     const toast = page.getByRole('listitem').filter({ hasText: 'Marked done: Book the MOT' });
     await expect(toast).toBeVisible();

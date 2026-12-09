@@ -28,6 +28,9 @@ import { useRelationshipWords } from './use-relationship-words';
 /** The Type of a Task, which can be marked done where it is listed. */
 const TASK_TYPE_KEY = 'task';
 
+/** Room at an open Task row's end for its Mark done button, so the title never runs under it. */
+const MARK_DONE_ROOM_CLASS = 'pe-32';
+
 const SELECT_CLASS = 'bg-background rounded-md border px-3 py-2 text-base';
 
 interface RecordLinksSectionProps {
@@ -228,33 +231,37 @@ function TaskLinkItem({ link, typeName, isRemoving, onRemove, isRemovePending }:
     );
   }
 
+  const isOpen = task?.lifecycleState === 'open';
   return (
     <li className="grid grid-cols-1 gap-1.5">
-      <RecordRow
-        href={recordPath(link.record.id)}
-        module={area}
-        letter={title}
-        title={title}
-        secondLine={line}
-      />
-      <div className="flex flex-wrap items-center gap-2.5">
-        {task?.lifecycleState === 'open' ? (
+      {/* The button sits over the row's end but outside its link, since the whole row is one link. */}
+      <div className="relative">
+        <RecordRow
+          href={recordPath(link.record.id)}
+          module={area}
+          letter={title}
+          title={title}
+          secondLine={line}
+          {...(isOpen && { className: MARK_DONE_ROOM_CLASS })}
+        />
+        {isOpen ? (
           <Button
             variant="outline"
             aria-label={t('markDoneLabel', { title })}
             disabled={markDone.isPending}
             onClick={markIt}
+            className="absolute end-2.5 top-1/2 -translate-y-1/2 px-3.5 py-1.5"
           >
             {t('markDone')}
           </Button>
         ) : null}
-        <RemoveLink
-          isShown={isRemoving}
-          title={title}
-          onRemove={onRemove}
-          isPending={isRemovePending}
-        />
       </div>
+      <RemoveLink
+        isShown={isRemoving}
+        title={title}
+        onRemove={onRemove}
+        isPending={isRemovePending}
+      />
     </li>
   );
 }
