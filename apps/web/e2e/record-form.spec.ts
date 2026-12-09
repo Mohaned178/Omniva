@@ -284,7 +284,7 @@ test.describe('the record form', () => {
     await expect(fromInbox).toContainText('Spotify family plan');
     await expect(fromInbox).toContainText('receipt.png');
     // The likely date is in the app's day wording ("28 Dec"), not the US order.
-    await expect(fromInbox).toContainText(/Likely date: d{1,2} [A-Z][a-z]{2}/);
+    await expect(fromInbox).toContainText(/Likely date: \d{1,2} [A-Z][a-z]{2}/);
     await expect(page.getByLabel('Name')).toHaveValue('Spotify family plan');
     await expect(page.getByLabel('Next renewal')).toHaveValue(renewsOn);
     await page.getByLabel('Cost').fill('16.99');
