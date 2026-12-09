@@ -112,7 +112,7 @@ function FileList({ files }: { readonly files: readonly StoredFile[] }) {
   if (files.length === 0) return <p className="text-muted-foreground">{t('empty')}</p>;
   return (
     <>
-      <ul aria-label={t('listLabel')} className="grid gap-2.5">
+      <ul aria-label={t('listLabel')} className="grid grid-cols-1 gap-2.5">
         {files.map((file) => (
           <FileRow
             key={file.id}
@@ -154,7 +154,7 @@ function FileRow({
   const sizeText = useFileSizeText();
 
   return (
-    <li className="grid gap-2">
+    <li className="grid grid-cols-1 gap-2">
       <FileTile
         name={file.name}
         sizeText={sizeText(file.sizeBytes)}

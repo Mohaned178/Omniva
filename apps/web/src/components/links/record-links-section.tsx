@@ -129,7 +129,7 @@ function LinkList({
   if (links.length === 0) return <p className="text-muted-foreground">{t('empty')}</p>;
   return (
     <>
-      <ul className="grid gap-2.5">
+      <ul className="grid grid-cols-1 gap-2.5">
         {links.map((link) => {
           const Item = link.record.typeKey === TASK_TYPE_KEY ? TaskLinkItem : LinkItem;
           return (
@@ -177,7 +177,7 @@ function LinkItem({ link, typeName, isRemoving, onRemove, isRemovePending }: Lin
   const area = useAreaOf(link.record.typeKey);
   const theirWords = useTheirWords(link);
   return (
-    <li className="grid gap-1.5">
+    <li className="grid grid-cols-1 gap-1.5">
       <RecordRow
         href={recordPath(link.record.id)}
         module={area}
@@ -229,7 +229,7 @@ function TaskLinkItem({ link, typeName, isRemoving, onRemove, isRemovePending }:
   }
 
   return (
-    <li className="grid gap-1.5">
+    <li className="grid grid-cols-1 gap-1.5">
       <RecordRow
         href={recordPath(link.record.id)}
         module={area}
