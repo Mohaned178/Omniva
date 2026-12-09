@@ -517,7 +517,8 @@
       "edit": "Edit",
       "archive": "Archive",
       "unarchive": "Unarchive",
-      "actionFailed": "That didn’t work. Try again in a moment."
+      "actionFailed": "That didn’t work. Try again in a moment.",
+      "jumpTo": "Jump to"
     },
     "lifecycle": {
       "owned": "Owned",
@@ -543,7 +544,13 @@
         "tags": "Tags",
         "lifecycleState": "State"
       },
-      "entry": "{action, select, created {Created} updated {Edited} archived {Archived} unarchived {Unarchived} rolled_forward {Renewal date moved on} expired {Marked expired} undone {Change undone} file_attached {File attached} linked {Linked} unlinked {Link removed} other {Changed}} {actor, select, you {by you} omniva {by Omniva} other {by another member}}, {time}"
+      "action": "{action, select, created {Created} updated {Edited} archived {Archived} unarchived {Unarchived} rolled_forward {Renewal date moved on} expired {Marked expired} undone {Change undone} file_attached {File attached} linked {Linked} unlinked {Link removed} other {Changed}}",
+      "today": "today {time}",
+      "yesterday": "yesterday",
+      "undone": "Undone: {change}",
+      "undoError": "That didn’t work. Try again in a moment.",
+      "undoRefused": "That change can’t be undone any more. The record was changed after it.",
+      "changeSeparator": "; "
     },
     "form": {
       "editHeading": "Edit {title}",
@@ -578,7 +585,7 @@
   "files": {
     "heading": "Files",
     "empty": "No files yet.",
-    "add": "Add a file",
+    "add": "Add file",
     "uploading": "Uploading…",
     "listLabel": "Files on this record",
     "loadFailed": "The files can’t be shown right now. Try again in a moment.",
@@ -603,7 +610,8 @@
       "tooLarge": "That file is too large to upload.",
       "uploadFailed": "The file couldn’t be uploaded. Try again.",
       "linkFailed": "The file can’t be opened right now. Try again in a moment."
-    }
+    },
+    "downloadAllShort": "Download all"
   },
   "keyDates": {
     "field": {
@@ -642,10 +650,18 @@
       "label": "Remind me",
       "none": "No reminder",
       "daysBefore": "{count, plural, =0 {On the day} one {# day before} other {# days before}}",
-      "onRecord": "Reminder: {when}"
+      "summary": "Reminder {when}",
+      "lead": "{count, plural, =0 {on the day} one {# day before} other {# days before}}",
+      "leadWeeks": "{count, plural, one {# week before} other {# weeks before}}"
     },
     "page": {
-      "heading": "Important dates"
+      "heading": "Important dates",
+      "notSet": "Not set yet",
+      "addDate": "Add the date",
+      "addDateFor": "Add the date for {field}",
+      "addDay": "Add the exact day",
+      "addDayFor": "Add the exact day for {field}",
+      "monthOnly": "Month only"
     },
     "attention": {
       "remindedByEmail": "Reminder sent by email",
@@ -1323,6 +1339,9 @@
       "replacedBy": "Replaced by",
       "empty": "Nothing is linked to this item yet. Link its documents, its policy, its loan and the people involved below."
     },
+    "reveal": {
+      "cancel": "Cancel"
+    },
     "upkeep": {
       "heading": "Maintenance and repairs",
       "empty": "No work is logged for this item yet.",
@@ -1362,6 +1381,7 @@
     },
     "disposal": {
       "heading": "Disposing of this item",
+      "open": "Sold it or got rid of it?",
       "intro": "Sold it, given it away or thrown it out? Say so here. Omniva will then ask about what is linked to it, and ends nothing until you confirm.",
       "how": "What happened to it",
       "methods": {
@@ -1392,9 +1412,9 @@
     }
   },
   "links": {
-    "heading": "Links",
+    "heading": "Connected",
     "empty": "Nothing is linked to this yet.",
-    "unmade": "A link you ticked could not be made. You can add it below.",
+    "unmade": "A link you ticked could not be made. Use “Connect something” to add it.",
     "relationship": {
       "attached_to": {
         "forward": "attached to",
@@ -1510,7 +1530,19 @@
       },
       "candidate": "{type} · {relationship} this record"
     },
-    "removeShort": "Remove"
+    "removeShort": "Remove",
+    "description": "Everything linked to this {type}, in one place.",
+    "line": "{area} · {relationship} this {type}",
+    "connect": "Connect something",
+    "taskLine": "Task · due {date} · {relationship} this {type}",
+    "taskLineUndated": "Task · {relationship} this {type}",
+    "taskLineDone": "Task · done · {relationship} this {type}",
+    "markDone": "Mark done",
+    "markDoneLabel": "Mark done: {title}",
+    "markedDone": "Marked done: {title}",
+    "markDoneFailed": "That didn’t work. Try again in a moment.",
+    "removeMode": "Remove a connection",
+    "removeDone": "Done removing"
   },
   "people": {
     "holder": {
@@ -1526,11 +1558,14 @@
     "projected": {
       "heading": "Upcoming costs",
       "note": "Worked out from how often this repeats. These are estimates, not payments, and nothing here needs confirming.",
-      "line": "{date}: {amount}"
+      "expectedOn": "{date} · expected",
+      "expectedFrom": "{titles} · expected",
+      "then": "Then {date}: {amount}"
     },
     "ownership": {
       "heading": "What it has cost",
-      "total": "Total: {amount}",
+      "madeOf": "Counts {titles}",
+      "madeOfMore": "Counts {titles} and {count} more",
       "approximateTotal": "About {amount} in total",
       "recordedPart": "Entered: {amount}",
       "projectedPart": "Upcoming, projected: {amount}",
@@ -1541,6 +1576,11 @@
       "window": "Projected payments are those from {from} up to {until}.",
       "conversion": "Converted from {from} to {to} at {rate}, published {date} by {source}.",
       "partialTotal": "{amount}, not counting {amounts}, which can’t be converted without a published rate"
+    },
+    "card": {
+      "heading": "Costs",
+      "note": "At a glance. Expected costs are never marked as paid.",
+      "workedOut": "How this is worked out"
     }
   },
   "coverage": {

@@ -1,14 +1,16 @@
 'use client';
 
 import type { CancellationStarted, RecordView } from '@omniva/schemas';
+import { CircleSlash } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { FormAlert } from '@/components/ui/form-alert';
 import { recordPath } from '@/lib/routes';
 import { useCancellationSteps } from './cancellation-queries';
 import { HOW_TO_CANCEL_FIELD } from './how-to-cancel';
+import { SectionCard } from '@/components/ui/section-card';
 
 /**
  * Cancelling a commitment (GLOSSARY.md, Cancellation). Starting makes a Task and marks the
@@ -17,7 +19,6 @@ import { HOW_TO_CANCEL_FIELD } from './how-to-cancel';
  */
 export function RecordCancellation({ record }: { readonly record: RecordView }) {
   const t = useTranslations('recurring.cancel');
-  const headingId = useId();
   const steps = useCancellationSteps(record.id);
   const [started, setStarted] = useState<CancellationStarted | undefined>(undefined);
   const isFailing = steps.start.isError || steps.confirm.isError || steps.withdraw.isError;
@@ -26,10 +27,7 @@ export function RecordCancellation({ record }: { readonly record: RecordView }) 
   if (lifecycleState === null) return null;
 
   return (
-    <section aria-labelledby={headingId} className="space-y-3">
-      <h2 id={headingId} className="text-xl font-semibold">
-        {t('heading')}
-      </h2>
+    <SectionCard title={t('heading')} icon={CircleSlash}>
       {isFailing ? <FormAlert>{t('failed')}</FormAlert> : null}
       {lifecycleState === 'ended' ? <p>{t('ended')}</p> : null}
       {lifecycleState === 'ending' ? (
@@ -78,7 +76,7 @@ export function RecordCancellation({ record }: { readonly record: RecordView }) 
           </Button>
         </>
       ) : null}
-    </section>
+    </SectionCard>
   );
 }
 

@@ -37,7 +37,7 @@ test.describe('files on a record', () => {
     await expect(page.getByText('No files yet.')).toBeVisible();
     await expectNoAccessibilityViolations(page);
 
-    await page.getByLabel('Add a file').setInputFiles({
+    await page.getByLabel('Add file').setInputFiles({
       name: 'registration.png',
       mimeType: 'image/png',
       buffer: PNG_BYTES,
@@ -61,7 +61,7 @@ test.describe('files on a record', () => {
     await page.getByRole('button', { name: 'Download registration.png' }).click();
     expect((await download).suggestedFilename()).toBe('registration.png');
 
-    await page.getByLabel('Add a file').setInputFiles({
+    await page.getByLabel('Add file').setInputFiles({
       name: 'invoice.pdf',
       mimeType: 'application/pdf',
       buffer: eicarTestFile(),

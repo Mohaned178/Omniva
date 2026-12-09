@@ -116,8 +116,10 @@ test.describe('first session', () => {
     await areas.getByRole('link', { name: 'Subscriptions & Services' }).click();
     // The policy is listed with the records and again among the important dates.
     await page.getByRole('link', { name: 'Car insurance' }).first().click();
-    const linksSection = page.getByRole('region', { name: 'Links', exact: true });
-    await expect(linksSection.getByRole('listitem')).toHaveText([/covers\s*Family car/]);
+    const linksSection = page.getByRole('region', { name: 'Connected', exact: true });
+    await expect(linksSection.getByRole('listitem')).toHaveText([
+      /Family car\s*Assets · covered by this insurance policy/,
+    ]);
   });
 
   // Every question of every Starting point makes a real record, and at least one connection
@@ -187,8 +189,8 @@ test.describe('first session', () => {
         .getByRole('link', { name: connected ?? '' })
         .first()
         .click();
-      const linksSection = page.getByRole('region', { name: 'Links', exact: true });
-      await expect(linksSection.getByRole('listitem')).toHaveText([/covers\s*\S+/]);
+      const linksSection = page.getByRole('region', { name: 'Connected', exact: true });
+      await expect(linksSection.getByRole('listitem')).toHaveText([/covered by this/]);
     });
   }
 

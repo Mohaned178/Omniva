@@ -61,7 +61,7 @@ test.describe('Key dates', () => {
     await page.getByLabel('Registration expires').fill('2027-06-30');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Old banger');
-    await expect(page.getByText('Jun 30, 2027')).toBeVisible();
+    await expect(page.getByText('30 Jun 2027')).toBeVisible();
   });
 
   test('a user who knows a date looks wrong can save it as given', async ({ page }) => {
@@ -73,6 +73,6 @@ test.describe('Key dates', () => {
     await page.getByRole('button', { name: 'Save as given' }).click();
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vintage car');
-    await expect(page.getByText('Jun 30, 2205')).toBeVisible();
+    await expect(page.getByText('30 Jun 2205')).toBeVisible();
   });
 });

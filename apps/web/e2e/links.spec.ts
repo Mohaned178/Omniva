@@ -33,18 +33,24 @@ test.describe('links between records', () => {
     await page.getByRole('button', { name: 'Save' }).click();
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Car insurance');
-    // An Item's page also groups what is linked to it, so these look in the Links section.
-    const linksSection = page.getByRole('region', { name: 'Links', exact: true });
+    // An Item's page also groups what is linked to it, so these look in the Connected card.
+    const linksSection = page.getByRole('region', { name: 'Connected', exact: true });
     const policyLinks = linksSection.getByRole('list').filter({ hasText: 'Family car' });
-    await expect(policyLinks.getByRole('listitem')).toHaveText([/covers\s*Family car/]);
+    await expect(policyLinks.getByRole('listitem')).toHaveText([
+      /Family car\s*Assets · covered by this insurance policy/,
+    ]);
     await expectNoAccessibilityViolations(page);
 
     await policyLinks.getByRole('link', { name: 'Family car' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Family car');
     const carLinks = linksSection.getByRole('list').filter({ hasText: 'Car insurance' });
-    await expect(carLinks.getByRole('listitem')).toHaveText([/covered by\s*Car insurance/]);
+    await expect(carLinks.getByRole('listitem')).toHaveText([
+      /Car insurance\s*Subscriptions · covers this vehicle/,
+    ]);
     await expectNoAccessibilityViolations(page);
 
+    // Removing a link is a deliberate step: the card shows Remove only once it is asked to.
+    await linksSection.getByRole('button', { name: 'Remove a connection' }).click();
     await carLinks.getByRole('button', { name: 'Remove link to Car insurance' }).click();
     await expect(page.getByText('Nothing is linked to this yet.')).toBeVisible();
   });
@@ -70,7 +76,7 @@ test.describe('links between records', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Car insurance');
     await expect(
       page.getByRole('alert').filter({
-        hasText: 'A link you ticked could not be made. You can add it below.',
+        hasText: 'A link you ticked could not be made. Use “Connect something” to add it.',
       }),
     ).toBeVisible();
     await expect(page.getByText('Nothing is linked to this yet.')).toBeVisible();
@@ -90,16 +96,17 @@ test.describe('links between records', () => {
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('New car');
 
+    await page.getByRole('button', { name: 'Connect something' }).click();
     await page.getByLabel('This record').selectOption({ label: 'replaces' });
     await page.getByLabel('Record', { exact: true }).selectOption({ label: 'Old car (Vehicle)' });
     await page.getByRole('button', { name: 'Add link' }).click();
 
     await expect(
       page
-        .getByRole('region', { name: 'Links', exact: true })
+        .getByRole('region', { name: 'Connected', exact: true })
         .getByRole('listitem')
         .filter({ hasText: 'Old car' }),
-    ).toHaveText(/replaces\s*Old car/);
+    ).toHaveText(/Old car\s*Assets · replaced by this vehicle/);
     await expectNoAccessibilityViolations(page);
   });
 });

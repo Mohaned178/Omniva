@@ -82,8 +82,8 @@ test.describe('a light trip', () => {
     await expect(page.getByRole('list', { name: 'Files on this record' })).toContainText(
       'ticket.png',
     );
-    const links = page.getByRole('region', { name: 'Links', exact: true });
-    await expect(links).toContainText(/part of\s*New trip/);
+    const links = page.getByRole('region', { name: 'Connected', exact: true });
+    await expect(links).toContainText(/New trip\s*Travel · includes this/);
 
     // The trip is given its dates and a destination.
     await links.getByRole('link', { name: 'New trip' }).click();
@@ -119,6 +119,7 @@ test.describe('a light trip', () => {
 
     await openAppLink(page, 'Travel & Experiences');
     await page.getByRole('link', { name: /^Lisbon/ }).click();
+    await page.getByRole('button', { name: 'Connect something' }).click();
     await page.getByLabel('This record').selectOption({ label: 'involves' });
     await page.getByLabel('Record', { exact: true }).selectOption({ label: 'Ana (Person)' });
     await page.getByRole('button', { name: 'Add link' }).click();

@@ -41,7 +41,7 @@ test.describe('Reminders', () => {
     await page.getByRole('button', { name: 'Save', exact: true }).click();
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Family car');
-    await expect(page.getByText('Reminder: 7 days before')).toBeVisible();
+    await expect(page.getByText('Reminder 1 week before')).toBeVisible();
     await expectNoAccessibilityViolations(page);
   });
 

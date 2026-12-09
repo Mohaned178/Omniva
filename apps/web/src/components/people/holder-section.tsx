@@ -1,5 +1,6 @@
 'use client';
 
+import { UserRound } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useId } from 'react';
@@ -12,6 +13,7 @@ import { QueryStatus } from '@/components/ui/query-status';
 import { FormAlert } from '@/components/ui/form-alert';
 import { Label } from '@/components/ui/label';
 import { recordPath } from '@/lib/routes';
+import { SectionCard } from '@/components/ui/section-card';
 
 const PERSON_TYPE_KEY = 'person';
 const NO_HOLDER = '';
@@ -19,7 +21,6 @@ const NO_HOLDER = '';
 /** Whose an Identity document is: the one Person it involves (GLOSSARY.md, Holder). */
 export function HolderSection({ recordId }: { readonly recordId: string }) {
   const t = useTranslations('people.holder');
-  const headingId = useId();
   const selectId = useId();
   const links = useRecordLinks(recordId);
   const records = useLinkableRecords();
@@ -35,10 +36,7 @@ export function HolderSection({ recordId }: { readonly recordId: string }) {
   );
 
   return (
-    <section aria-labelledby={headingId} className="space-y-3">
-      <h2 id={headingId} className="text-xl font-semibold">
-        {t('heading')}
-      </h2>
+    <SectionCard title={t('heading')} icon={UserRound}>
       {holderLink ? (
         <Link href={recordPath(holderLink.record.id)} className="underline">
           {holderLink.record.title}
@@ -71,6 +69,6 @@ export function HolderSection({ recordId }: { readonly recordId: string }) {
         </select>
       </div>
       {add.isError || remove.isError ? <FormAlert>{t('failed')}</FormAlert> : null}
-    </section>
+    </SectionCard>
   );
 }

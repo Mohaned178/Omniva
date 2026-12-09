@@ -34,6 +34,10 @@ test.describe('money', () => {
     // No main currency is chosen yet, so Omniva converts nothing and says so.
     await expect(cost).toContainText('Choose a main currency in Settings');
     await expect(cost).toContainText('€489.50');
+    await expect(cost).toContainText('Counts New brakes');
+    // What the total is made of is kept, behind "How this is worked out".
+    await expect(cost.getByRole('listitem')).toHaveCount(0);
+    await cost.getByText('How this is worked out').click();
     await expect(cost.getByRole('listitem')).toHaveText(['New brakes']);
     await expectNoAccessibilityViolations(page);
 
@@ -44,9 +48,9 @@ test.describe('money', () => {
 
     await openAppLink(page, 'Assets & Possessions');
     await page.getByRole('link', { name: 'Family car' }).click();
-    await expect(page.getByRole('region', { name: 'What it has cost' })).toContainText(
-      'Total: €489.50',
-    );
+    const total = page.getByRole('region', { name: 'What it has cost' });
+    await expect(total).toContainText('€489.50');
+    await expect(total).not.toContainText('Choose a main currency in Settings');
   });
 
   test('a user cannot enter a fraction of a minor unit', async ({ page }) => {
