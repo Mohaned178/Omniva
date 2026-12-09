@@ -22,6 +22,7 @@ export function RecordRow({
   reminder,
   status,
   isCompact = false,
+  isWrapping = false,
   className,
 }: {
   readonly href: string;
@@ -46,6 +47,8 @@ export function RecordRow({
    * date is then spoken but not shown, as the second line already carries the date.
    */
   readonly isCompact?: boolean;
+  /** Shows the title and second line in full, on as many lines as they need, never cut off. */
+  readonly isWrapping?: boolean;
   readonly className?: string;
 }) {
   const hasExtras = [when, amount, reminder, status].some((value) => value !== undefined);
@@ -63,7 +66,8 @@ export function RecordRow({
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span
           className={cn(
-            'text-body truncate font-bold leading-[1.27]',
+            'text-body font-bold leading-[1.27]',
+            isWrapping ? 'break-words' : 'truncate',
             // A compact row's title may take two lines on a phone rather than be cut off.
             isCompact && 'max-md:line-clamp-2 max-md:whitespace-normal max-md:break-words',
           )}
@@ -74,7 +78,11 @@ export function RecordRow({
           <span
             className={cn(
               'text-secondary text-muted-foreground',
-              isCompact ? 'truncate' : 'max-md:line-clamp-2 max-md:break-words md:truncate',
+              isWrapping
+                ? 'break-words'
+                : isCompact
+                  ? 'truncate'
+                  : 'max-md:line-clamp-2 max-md:break-words md:truncate',
             )}
           >
             {secondLine}

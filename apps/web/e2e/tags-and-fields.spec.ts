@@ -42,10 +42,10 @@ test.describe('tags and custom fields', () => {
     const first = page.getByRole('group', { name: 'Custom field 1' });
     await first.getByLabel('Label').fill('Parking space');
     await first.getByLabel('Value').fill('B-14');
-    await page.getByRole('button', { name: 'Add a field' }).click();
-    await expect(page.getByRole('group', { name: 'Custom field 2' })).toBeVisible();
     await expectNoAccessibilityViolations(page);
     await keepScreenshot(page, 'new-vehicle-extras', testInfo.project.name);
+    await page.getByRole('button', { name: 'Add a field' }).click();
+    await expect(page.getByRole('group', { name: 'Custom field 2' })).toBeVisible();
 
     // A tag typed but not yet added is not lost on Save; the empty second field is dropped.
     await page.getByLabel('Tags', { exact: true }).fill('Garage');

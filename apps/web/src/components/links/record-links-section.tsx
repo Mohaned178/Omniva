@@ -28,8 +28,14 @@ import { useRelationshipWords } from './use-relationship-words';
 /** The Type of a Task, which can be marked done where it is listed. */
 const TASK_TYPE_KEY = 'task';
 
-/** Room at an open Task row's end for its Mark done button, so the title never runs under it. */
-const MARK_DONE_ROOM_CLASS = 'pe-32';
+/**
+ * Room for an open Task row's Mark done button, so the text never runs under it. In a narrow
+ * row the button gets a line of its own under the text; once the row is wide enough for the
+ * title and its second line in full, it sits at the row's end.
+ */
+const MARK_DONE_ROOM_CLASS = 'pb-16 @[620px]:pb-2 @[620px]:pe-32';
+const MARK_DONE_PLACE_CLASS =
+  'absolute bottom-3 start-[70px] @[620px]:start-auto @[620px]:end-2.5 @[620px]:top-1/2 @[620px]:bottom-auto @[620px]:-translate-y-1/2';
 
 const SELECT_CLASS = 'bg-background rounded-md border px-3 py-2 text-base';
 
@@ -235,13 +241,14 @@ function TaskLinkItem({ link, typeName, isRemoving, onRemove, isRemovePending }:
   return (
     <li className="grid grid-cols-1 gap-1.5">
       {/* The button sits over the row's end but outside its link, since the whole row is one link. */}
-      <div className="relative">
+      <div className="@container relative">
         <RecordRow
           href={recordPath(link.record.id)}
           module={area}
           letter={title}
           title={title}
           secondLine={line}
+          isWrapping
           {...(isOpen && { className: MARK_DONE_ROOM_CLASS })}
         />
         {isOpen ? (
@@ -250,7 +257,7 @@ function TaskLinkItem({ link, typeName, isRemoving, onRemove, isRemovePending }:
             aria-label={t('markDoneLabel', { title })}
             disabled={markDone.isPending}
             onClick={markIt}
-            className="absolute end-2.5 top-1/2 -translate-y-1/2 px-3.5 py-1.5"
+            className={cn(MARK_DONE_PLACE_CLASS, 'px-3.5 py-1.5')}
           >
             {t('markDone')}
           </Button>
