@@ -3,8 +3,8 @@
 import type { RecordView, WarrantyStatus } from '@omniva/schemas';
 import { BadgeCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useKeyDateText } from '@/components/key-dates/use-key-date-words';
 import { useTypes } from '@/components/records/record-queries';
+import { useRecordDateText } from '@/components/records/use-record-date-text';
 import { useWarranty } from './assets-queries';
 import { SectionCard } from '@/components/ui/section-card';
 
@@ -36,7 +36,7 @@ export function ItemWarranty({ record }: { readonly record: RecordView }) {
 
 function WarrantyLine({ status }: { readonly status: WarrantyStatus }) {
   const t = useTranslations('assets.warranty');
-  const dateText = useKeyDateText();
+  const dateText = useRecordDateText();
   switch (status.status) {
     case 'under_warranty':
       return t('underUntil', { date: dateText(status.endsOn) });

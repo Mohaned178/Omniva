@@ -602,6 +602,27 @@
           "free_trial": "free trials"
         }
       },
+      "tags": {
+        "label": "Tags",
+        "hint": "Lower-case words. Press Enter to add one.",
+        "listLabel": "Tags on this record",
+        "remove": "Remove tag {tag}",
+        "invalid": "A tag can be up to 40 characters, and a record can have up to 20 tags."
+      },
+      "customFields": {
+        "add": "Add a field",
+        "group": "Custom field {number}",
+        "label": "Label",
+        "value": "Value",
+        "remove": "Remove field {number}",
+        "errors": {
+          "needsLabel": "Give the field a label.",
+          "needsValue": "Give the field a value.",
+          "duplicateLabel": "Another field already has this label.",
+          "tooLong": "This is too long.",
+          "tooManyFields": "A record can have up to 25 custom fields."
+        }
+      },
       "drop": {
         "label": "Drop a file here, or choose one",
         "hint": "PDF or image. Scanned for safety first.",
