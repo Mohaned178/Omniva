@@ -9,7 +9,27 @@ Every remaining app page in the riso look, and support access by the user's own 
 | Wave | Items | Why this order |
 |---|---|---|
 | 1 | D18, D19, D20, D21, D22, D23, D24 | each needs only M1 and M2 |
-| 2 | S139 | its grant screen lives in D18's Settings, Security section |
+| ~~2~~ | ~~S139~~ | deferred by the owner on 9 Dec (see Owner decisions) |
+
+## Status
+
+| Item | State |
+|---|---|
+| D18 Settings | Not started |
+| D19 Quick add | Not started |
+| D20 Recurring | Not started |
+| D21 Activity | Not started |
+| D22 Inbox | Not started |
+| D23 Make your own type, General | Not started |
+| D24 Health page | Not started |
+| S139 Support access | Deferred (owner, 9 Dec) |
+
+## Owner decisions (9 Dec)
+
+- **The bar is a 100% match with Figma** (as in M2). Where `frontend-plan.md` and a Figma frame disagree on look or copy, Figma wins; the plan still decides behaviour Figma does not show, and nothing a page did is lost.
+- **S139 is deferred.** No staff or admin path exists anywhere today (`omniva_app` is NOBYPASSRLS, the API is the only reader per ADR 0009/0019), so "no access" is true. The privacy wording stays as it is; the time-limited grant is built when a support tool exists, under a new ADR. M3 has only wave 1.
+- **D19:** after saving, Figma's inline "Added to your Inbox." line with "Open the Inbox", not a toast, and no mascot.
+- **D23:** a custom type's key-date fields each get a default reminder, through an additive API change (Seam 1 and isolation tests).
 
 ## Items
 
@@ -23,7 +43,7 @@ Effort medium · plan §4 "Settings" · Figma: [Settings](https://www.figma.com/
 Effort medium · plan §4 "Quick add", phone first · Figma: [Quick add](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=7-130), [Phone quick add](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=25-1525) · specs it touches: capture
 
 - [ ] Quick add on desktop and phone
-- [ ] Success toast with the mascot
+- [ ] After saving, the inline "Added to your Inbox." line with "Open the Inbox" (owner, 9 Dec: no toast, no mascot)
 
 ### D20 Recurring
 Effort medium · plan §4 "Recurring" · Figma: [Recurring](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=9-529) · specs it touches: recurring, coverage
@@ -55,7 +75,7 @@ Effort low · plan §4 "Health page" · Figma: none · specs it touches: none
 
 - [ ] `/health` uses the riso pieces
 
-### S139 Support access only by the user's time-limited grant
+### S139 Support access only by the user's time-limited grant (deferred by the owner, 9 Dec)
 Effort high · spec story 139, plan §7 Q13 · Figma: [Settings](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=12-941) · specs it touches: settings
 
 This is new behaviour, not a restyle: follow every CLAUDE.md ticket step, including row-level security and isolation tests, and `/domain-modeling` for any new term (for example the grant itself).
