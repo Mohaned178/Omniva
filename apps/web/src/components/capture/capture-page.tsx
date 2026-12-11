@@ -147,6 +147,10 @@ export function CapturePage() {
               onChoose={(chosen) => void addFiles(chosen)}
             />
           </div>
+          {/* Always on the page, so a screen reader hears "Uploading…" when it appears. */}
+          <div role="status" className="sr-only">
+            {isUploading ? t('uploading') : null}
+          </div>
           {uploadError ? (
             <div className="order-3">
               <FormAlert>{t(`errors.${uploadError}`)}</FormAlert>

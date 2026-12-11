@@ -160,11 +160,22 @@ test.describe('Quick add on every size', () => {
     if ((viewport?.width ?? 0) >= TABLET_MIN_WIDTH) await expect(phoneCard).toBeVisible();
     else await expect(phoneCard).toBeHidden();
 
+    // Hold the upload so its announcement can be seen.
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route('**/v1/workspaces/*/files?*', async (route) => {
+      await held;
+      await route.continue();
+    });
     await page.getByLabel('Add a file').setInputFiles({
       name: 'letter.png',
       mimeType: 'image/png',
       buffer: PNG_BYTES,
     });
+    await expect(page.getByRole('status').filter({ hasText: 'Uploading…' })).toBeAttached();
+    release();
     const files = page.getByRole('list', { name: 'Added files' });
     await expect(files).toContainText('letter.png');
     await expect(files).toContainText('1 KB · uploaded');
