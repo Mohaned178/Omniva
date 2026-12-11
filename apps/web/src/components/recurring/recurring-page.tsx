@@ -1,7 +1,11 @@
 'use client';
 
+import { Repeat } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useWorkspaceToday } from '@/components/overview/use-workspace-today';
+import { PageHeader } from '@/components/ui/page-header';
 import { QueryStatus } from '@/components/ui/query-status';
+import { SectionCard } from '@/components/ui/section-card';
 import { RecurringByArea } from './recurring-by-area';
 import { useRecurring } from './recurring-queries';
 import { RecurringTotals } from './recurring-totals';
@@ -12,25 +16,29 @@ import { SubscriptionChecklist } from './subscription-checklist';
 export function RecurringPage() {
   const t = useTranslations('recurring');
   const recurring = useRecurring();
+  const workspaceToday = useWorkspaceToday();
+  const view = recurring.data;
+  const isReady = view !== undefined && workspaceToday.isReady;
 
   return (
-    <div className="space-y-8">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-semibold">{t('heading')}</h1>
-        <p className="text-muted-foreground">{t('intro')}</p>
-      </header>
-      {recurring.data === undefined ? (
-        <QueryStatus isError={recurring.isError} />
-      ) : recurring.data.items.length === 0 ? (
-        <p className="text-muted-foreground">{t('empty')}</p>
-      ) : (
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-7">
+      <PageHeader title={t('heading')} description={t('intro')} />
+      {isReady && view.items.length > 0 ? (
         <>
-          <RecurringTotals view={recurring.data} />
-          <RecurringByArea view={recurring.data} />
-          <RenewalTimeline items={recurring.data.items} />
+          <RecurringTotals view={view} today={workspaceToday.today} />
+          <RecurringByArea view={view} />
         </>
-      )}
-      <SubscriptionChecklist />
+      ) : null}
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        {!isReady ? (
+          <QueryStatus isError={recurring.isError} />
+        ) : view.items.length === 0 ? (
+          <SectionCard title={t('timeline.heading')} icon={Repeat} description={t('empty')} />
+        ) : (
+          <RenewalTimeline items={view.items} today={workspaceToday.today} />
+        )}
+        <SubscriptionChecklist />
+      </div>
     </div>
   );
 }
