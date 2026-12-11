@@ -93,12 +93,12 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
       <main
         id="content"
         tabIndex={-1}
-        className="mx-auto w-full max-w-[1192px] min-w-0 flex-1 space-y-7 px-4 pt-2 pb-[calc(7.5rem+env(safe-area-inset-bottom))] outline-none md:px-10 md:pt-10 md:pb-14 lg:px-12"
+        className="mx-auto flex w-full max-w-[1192px] min-w-0 flex-1 flex-col space-y-7 px-4 pt-2 pb-[calc(7.5rem+env(safe-area-inset-bottom))] outline-none md:px-10 md:pt-10 md:pb-14 lg:px-12"
       >
         <SecondFactorResetNotice session={session} />
         <DeliveryProblemNotice />
         <TimeZonePrompt />
-        <div>{children}</div>
+        <div className="flex-1">{children}</div>
       </main>
     </div>
   );

@@ -37,20 +37,57 @@ test.describe('the Inbox: merging a duplicate', () => {
     }).toPass({ timeout: SUGGESTION_TIMEOUT_MS });
     await expect(waiting.getByRole('listitem').filter({ hasText: NOTE })).toHaveCount(2);
 
-    // Asking changes nothing; "Keep both" closes the question and both captures stay.
-    await flagged.getByRole('button', { name: 'Merge them' }).click();
+    // By keyboard: Enter opens the question, focus moves into it, and Escape or "Keep both"
+    // hands focus back to the button that asked. Asking changes nothing; both captures stay.
+    const merge = flagged.getByRole('button', { name: 'Merge them' });
     const dialog = page.getByRole('dialog', { name: 'Merge these two captures?' });
+    await merge.focus();
+    await page.keyboard.press('Enter');
     await expect(dialog).toContainText('can’t be undone');
+    await expect(dialog.locator(':focus')).toHaveCount(1);
     await expectNoAccessibilityViolations(page);
-    await dialog.getByRole('button', { name: 'Keep both' }).click();
+    await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
+    await expect(merge).toBeFocused();
+    await page.keyboard.press('Enter');
+    await dialog.getByRole('button', { name: 'Keep both' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(dialog).toBeHidden();
+    await expect(merge).toBeFocused();
     await expect(waiting.getByRole('listitem').filter({ hasText: NOTE })).toHaveCount(2);
 
     // Confirming merges them into one.
-    await flagged.getByRole('button', { name: 'Merge them' }).click();
+    await merge.click();
     await dialog.getByRole('button', { name: 'Merge them' }).click();
     await expect(dialog).toBeHidden();
     await expect(waiting.getByRole('listitem').filter({ hasText: NOTE })).toHaveCount(1);
     await expect(page.getByText('Is this a duplicate')).toHaveCount(0);
+  });
+});
+
+test.describe('the Inbox: sorting', () => {
+  test('pressing Sort with no kind chosen says so, and sorting works once one is', async ({
+    page,
+  }) => {
+    await signUpAndEnterApp(page);
+    await capture(page, 'Warranty card for the new dishwasher');
+    await page.getByRole('link', { name: 'Open the Inbox' }).click();
+    const card = page
+      .getByRole('list', { name: 'Captures waiting to be sorted' })
+      .getByRole('listitem')
+      .filter({ hasText: 'Warranty card' });
+    const kind = card.getByLabel('Sort into');
+
+    await card.getByRole('button', { name: 'Sort' }).click();
+    await expect(kind).toBeFocused();
+    await expect(kind).toHaveAttribute('aria-invalid', 'true');
+    await expect(card.getByRole('alert')).toHaveText('Choose a kind of record first.');
+    await expect(kind).toHaveAccessibleDescription('Choose a kind of record first.');
+    await expectNoAccessibilityViolations(page);
+
+    await kind.selectOption({ label: 'Insurance policy' });
+    await expect(card.getByRole('alert')).toHaveCount(0);
+    await card.getByRole('link', { name: 'Sort' }).click();
+    await expect(page.getByLabel('Name')).toHaveValue('Warranty card for the new dishwasher');
   });
 });

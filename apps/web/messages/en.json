@@ -397,6 +397,7 @@
     "sortInto": "Sort into",
     "chooseType": "Choose a kind of record",
     "sort": "Sort",
+    "chooseTypeFirst": "Choose a kind of record first.",
     "alreadySorted": "This capture is no longer in your Inbox; it may already be sorted.",
     "backToInbox": "Back to the Inbox",
     "suggestions": {

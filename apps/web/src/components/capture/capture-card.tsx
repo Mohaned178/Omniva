@@ -3,7 +3,7 @@
 import type { Capture, TypeDefinition } from '@omniva/schemas';
 import { useFormatter, useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTypeWording } from '@/components/records/use-type-wording';
 import { useWorkspaceToday } from '@/components/overview/use-workspace-today';
 import { Button } from '@/components/ui/button';
@@ -27,7 +27,10 @@ export function CaptureCard({
   const format = useFormatter();
   const wording = useTypeWording();
   const selectId = useId();
+  const errorId = useId();
+  const selectRef = useRef<HTMLSelectElement>(null);
   const [typeKey, setTypeKey] = useState('');
+  const [isKindMissing, setIsKindMissing] = useState(false);
   const { now, timeZone } = useWorkspaceToday();
   const whenWords = useWhenWords(now, timeZone, { capitalise: false });
   const capturedAt = new Date(capture.capturedAt);
@@ -92,30 +95,50 @@ export function CaptureCard({
         </p>
       )}
       <CaptureSuggestions capture={capture} />
-      <div className="flex flex-wrap items-center gap-2.5">
-        <Label htmlFor={selectId} className="text-label">
-          {t('sortInto')}
-        </Label>
-        <Select
-          id={selectId}
-          value={typeKey}
-          onChange={(event) => {
-            setTypeKey(event.target.value);
-          }}
-          className="w-full sm:w-70"
-        >
-          <option value="">{t('chooseType')}</option>
-          {types.map(({ key }) => (
-            <option key={key} value={key}>
-              {wording.typeName(key)}
-            </option>
-          ))}
-        </Select>
-        {typeKey === '' ? (
-          <Button disabled>{t('sort')}</Button>
-        ) : (
-          <ButtonLink href={newRecordFromCapturePath(typeKey, capture.id)}>{t('sort')}</ButtonLink>
-        )}
+      <div className="grid gap-1.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Label htmlFor={selectId} className="text-label">
+            {t('sortInto')}
+          </Label>
+          <Select
+            ref={selectRef}
+            id={selectId}
+            value={typeKey}
+            aria-invalid={isKindMissing}
+            aria-describedby={isKindMissing ? errorId : undefined}
+            onChange={(event) => {
+              setTypeKey(event.target.value);
+              setIsKindMissing(false);
+            }}
+            className="w-full sm:w-70"
+          >
+            <option value="">{t('chooseType')}</option>
+            {types.map(({ key }) => (
+              <option key={key} value={key}>
+                {wording.typeName(key)}
+              </option>
+            ))}
+          </Select>
+          {typeKey === '' ? (
+            <Button
+              onClick={() => {
+                setIsKindMissing(true);
+                selectRef.current?.focus();
+              }}
+            >
+              {t('sort')}
+            </Button>
+          ) : (
+            <ButtonLink href={newRecordFromCapturePath(typeKey, capture.id)}>
+              {t('sort')}
+            </ButtonLink>
+          )}
+        </div>
+        {isKindMissing ? (
+          <p id={errorId} role="alert" className="text-secondary text-destructive font-bold">
+            {t('chooseTypeFirst')}
+          </p>
+        ) : null}
       </div>
     </li>
   );

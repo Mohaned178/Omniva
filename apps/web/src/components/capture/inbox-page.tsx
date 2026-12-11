@@ -29,7 +29,7 @@ export function InboxPage() {
   // Nothing waiting: the card is the page, as in Figma; the heading stays for screen readers.
   if (inbox.data.length === 0) {
     return (
-      <section className="grid gap-7">
+      <section className="grid gap-7 md:h-full md:content-center">
         <FocusedHeading className="sr-only">{t('heading')}</FocusedHeading>
         <EmptyState
           title={t('empty')}

@@ -105,6 +105,7 @@ test.describe('review pictures', () => {
   test('the Inbox with captures and a suggestion', async ({ page }, testInfo) => {
     test.setTimeout(120_000);
     await signUpAndEnterApp(page);
+    await createRecordViaApi(page, { typeKey: 'vehicle', title: 'Family car', fields: {} });
     for (const [text, withFile] of [
       ['Garage quote for new brakes', true],
       ['Gym membership 30 a month, renews yearly', false],
@@ -120,6 +121,10 @@ test.describe('review pictures', () => {
         });
         await expect(page.getByRole('list', { name: 'Added files' })).toContainText('quote.png');
       }
+      if (withFile) {
+        await page.getByLabel('Link to… (optional)').selectOption({ label: 'Family car' });
+        await page.getByLabel('Is there a date? (optional)').fill('2027-05-23');
+      }
       await page.getByRole('button', { name: 'Add to Inbox' }).click();
       await expect(page.getByText('Added to your Inbox.')).toBeVisible();
     }
@@ -130,5 +135,14 @@ test.describe('review pictures', () => {
       await expect(page.getByText('Is this a duplicate').first()).toBeVisible({ timeout: 2000 });
     }).toPass({ timeout: 30_000 });
     await keepScreenshot(page, 'inbox', testInfo.project.name);
+  });
+
+  test('the empty Inbox', async ({ page }, testInfo) => {
+    await signUpAndEnterApp(page);
+    await page.getByRole('link', { name: 'Inbox' }).first().click();
+    await expect(page.getByRole('heading', { name: 'Your Inbox is clear.' })).toBeVisible();
+    // The time zone notice is shown first; the picture is taken with it accepted, as in Figma.
+    await expect(page.getByRole('button', { name: /^Use / })).toBeVisible();
+    await keepScreenshot(page, 'inbox-empty', testInfo.project.name);
   });
 });
