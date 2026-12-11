@@ -175,7 +175,9 @@ export function CapturePage() {
           ) : null}
           <details
             open={isHintOpen}
-            onToggle={(event) => setIsHintOpen(event.currentTarget.open)}
+            onToggle={(event) => {
+              setIsHintOpen(event.currentTarget.open);
+            }}
             className="group order-4 ps-1.5"
           >
             <summary className="text-primary-text text-label -my-2 flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 font-bold [&::-webkit-details-marker]:hidden">
@@ -221,11 +223,11 @@ export function CapturePage() {
             {create.isPending ? t('saving') : t('save')}
           </Button>
         </form>
-        <aside className="grid w-full xl:w-90">
+        <aside className="grid w-full xl:w-90 xl:shrink-0">
           {/* Always on the page, so a screen reader hears the line when it appears. */}
           <div role="status">
             {wasCaptured ? (
-              <div className="bg-success-tint border-outline mb-6 shadow-row rounded-[14px] border-2 p-3.5 md:shadow-card md:rounded-[22px] md:p-5">
+              <div className="bg-success-tint border-outline mb-6 w-fit shadow-row rounded-[14px] border-2 p-3.5 md:shadow-card md:rounded-[22px] md:p-5">
                 <p className="text-success text-label font-bold">{t('captured')}</p>
                 <Link
                   href={INBOX_PATH}
