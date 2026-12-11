@@ -4,7 +4,6 @@ import { signUpAndEnterApp } from './support/session';
 import { openAppLink } from './support/app-nav';
 import { addInArea } from './support/area';
 import { dayFromToday } from './support/days';
-import { publishExchangeRates } from './support/exchange-rates';
 import { createRecordViaApi } from './support/records-api';
 import { keepScreenshot } from './support/screenshot';
 
@@ -176,21 +175,28 @@ test.describe('Recurring', () => {
   test('says the rate behind a converted total calmly: four decimals and a short date', async ({
     page,
   }) => {
-    // Published rates sit in Redis (ADR 0020); seed ones of our own so the journey needs no network.
-    await publishExchangeRates({
-      base: 'EUR',
-      date: dayFromToday(-1),
-      source: 'test-provider',
-      rates: { USD: 1.25 },
-    });
-
     await signUpAndEnterApp(page);
     await chooseMainCurrency(page, 'EUR');
     await createRecordViaApi(page, {
       typeKey: 'subscription',
       title: 'Design tool',
-      fields: { cost: 1200, currency: 'USD', renewsOn: dayFromToday(5) },
+      fields: { cost: 1200, currency: 'EUR', renewsOn: dayFromToday(5) },
       recurrence: { rule: 'FREQ=MONTHLY', isAutoRenewing: true },
+    });
+    // This checks how the page words a conversion, not the rates behind it: the real answer
+    // carries one more, so no published rates are needed.
+    const recurringEndpoint = '**/v1/workspaces/*/recurring';
+    await page.route(recurringEndpoint, async (route) => {
+      const response = await route.fetch();
+      const view = (await response.json()) as { conversions: unknown[] };
+      view.conversions.push({
+        from: 'USD',
+        to: 'EUR',
+        rate: 1.25,
+        publishedOn: dayFromToday(-1),
+        source: 'test-provider',
+      });
+      await route.fulfill({ response, json: view });
     });
     await openAppLink(page, 'Recurring', { exact: true });
 
@@ -200,5 +206,6 @@ test.describe('Recurring', () => {
     await expect(conversion).toContainText(/at \d\.\d{4}\b/);
     await expect(conversion).not.toContainText(/[A-Z][a-z]{2} \d{1,2},/);
     await expect(conversion).toContainText(/published \d{1,2} [A-Z][a-z]{2} by test-provider/);
+    await page.unroute(recurringEndpoint);
   });
 });
