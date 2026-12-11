@@ -121,6 +121,7 @@ test.describe('review pictures', () => {
     await page.getByLabel('Where should it live?').selectOption('general');
     await page.getByRole('button', { name: 'Make this type' }).click();
     await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Commuter bike');
+    await page.getByLabel('Bought on').fill('2027-09-01');
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Commuter bike');
     await page.goto('/app/general');
