@@ -19,7 +19,7 @@ Every remaining app page in the riso look, and support access by the user's own 
 | D19 Quick add | Not started |
 | D20 Recurring | Not started |
 | D21 Activity | Not started |
-| D22 Inbox | Not started |
+| D22 Inbox | Merged and ticked (merge asks to confirm, as it has no Undo; Forwarded email tag from the capture's email; Sort always shown, says so when no kind is chosen) |
 | D23 Make your own type, General | Not started |
 | D24 Health page | Not started |
 | S139 Support access | Deferred (owner, 9 Dec) |
@@ -61,8 +61,8 @@ Effort medium · plan §4 "Inbox" · Figma: [Inbox](https://www.figma.com/design
 
 T24 (#25, suggestions) is merged. First check what it already restyled; build only what is left.
 
-- [ ] Inbox matches Figma, including T24's suggestion cards and merge dialog
-- [ ] "Your Inbox is clear." empty state with the mascot
+- [x] Inbox matches Figma, including T24's suggestion cards and merge dialog
+- [x] "Your Inbox is clear." empty state with the mascot
 
 ### D23 Make your own type, and the General area
 Effort medium · plan §4 "Make your own type" (gaps C31 and C32) · Figma: none (follow the plan and the design system page) · specs it touches: type-packs
