@@ -39,7 +39,7 @@ export function CaptureCard({
         <span
           className={cn(
             'text-xs inline-flex h-6 items-center rounded-full px-2.5 font-bold',
-            isForwarded ? 'text-area-travel-deep bg-card' : 'bg-muted text-muted-foreground',
+            isForwarded ? 'text-(--area-travel-deep) bg-card' : 'bg-muted text-muted-foreground',
           )}
         >
           {isForwarded ? t('tagEmail') : t('tagHere')}
