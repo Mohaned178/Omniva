@@ -15,7 +15,7 @@ Every remaining app page in the riso look, and support access by the user's own 
 
 | Item | State |
 |---|---|
-| D18 Settings | Not started |
+| D18 Settings | Merged and ticked (explicit Save settings kept; Your data and Calendar feed hidden until T33; new /verify-sender page; shared fields now 49px and segmented control fixed inside forms) |
 | D19 Quick add | Not started |
 | D20 Recurring | Not started |
 | D21 Activity | Not started |
@@ -36,8 +36,8 @@ Every remaining app page in the riso look, and support access by the user's own 
 ### D18 Settings frame, Email forwarding, Account
 Effort medium · plan §4 "Settings" · Figma: [Settings](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=12-941) · specs it touches: settings, reminders, money
 
-- [ ] Settings sections as in Figma, including Email forwarding (gap) and Account
-- [ ] The sections earlier tickets added (Security, Notifications and digest, Your data, Calendar feed) use the M1 pieces
+- [x] Settings sections as in Figma, including Email forwarding (gap) and Account
+- [x] The sections earlier tickets added (Security, Notifications and digest, Your data, Calendar feed) use the M1 pieces
 
 ### D19 Quick add
 Effort medium · plan §4 "Quick add", phone first · Figma: [Quick add](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=7-130), [Phone quick add](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=25-1525) · specs it touches: capture
