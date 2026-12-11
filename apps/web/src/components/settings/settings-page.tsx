@@ -81,7 +81,7 @@ function SectionMenu() {
               setActive(id);
             }}
             className={cn(
-              'text-label flex min-h-11 items-center rounded-[10px] px-3',
+              'text-label flex min-h-9 items-center rounded-[10px] px-3',
               active === id
                 ? 'bg-primary-tint text-primary-deep'
                 : 'text-foreground hover:bg-muted',

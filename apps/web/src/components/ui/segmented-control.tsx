@@ -67,8 +67,9 @@ export function SegmentedControl({
           value={value}
           data-slot="segmented-option"
           className={cn(
-            'text-label text-foreground bg-card relative inline-flex items-center justify-center px-4 text-center first:rounded-s-[10px] last:rounded-e-[10px] focus-visible:z-10',
-            gridBelow !== undefined && '[&:last-child:nth-child(odd)]:col-span-2',
+            // last-of-type, not last-child: inside a form Radix adds a hidden input after each item.
+            'text-label text-foreground bg-card relative inline-flex items-center justify-center px-4 text-center first:rounded-s-[10px] last-of-type:rounded-e-[10px] focus-visible:z-10',
+            gridBelow !== undefined && '[&:last-of-type:nth-of-type(odd)]:col-span-2',
             'data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=unchecked]:hover:bg-muted',
             SEGMENT_HEIGHT[size],
           )}
