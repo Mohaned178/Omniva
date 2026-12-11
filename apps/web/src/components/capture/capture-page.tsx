@@ -228,7 +228,10 @@ export function CapturePage() {
           <div role="status">
             {wasCaptured ? (
               <div className="bg-success-tint border-outline mb-6 w-fit shadow-row rounded-[14px] border-2 p-3.5 md:shadow-card md:rounded-[22px] md:p-5">
-                <p className="text-success text-label font-bold">{t('captured')}</p>
+                <p className="text-success text-label font-bold">
+                  <span aria-hidden="true">✓ </span>
+                  {t('captured')}
+                </p>
                 <Link
                   href={INBOX_PATH}
                   className="text-primary-text text-label inline-flex min-h-11 items-center font-bold underline underline-offset-2"
