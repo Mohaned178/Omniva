@@ -16,11 +16,11 @@ Every remaining app page in the riso look, and support access by the user's own 
 | Item | State |
 |---|---|
 | D18 Settings | Merged and ticked (explicit Save settings kept; Your data and Calendar feed hidden until T33; new /verify-sender page; shared fields now 49px and segmented control fixed inside forms) |
-| D19 Quick add | Not started |
-| D20 Recurring | Not started |
-| D21 Activity | Not started |
+| D19 Quick add | Built, matches Figma (no mascot, "On your phone" card desktop only); two last fixes in review: "Uploading…" announced to screen readers again, Seam 3 rerun for the saved line's tick |
+| D20 Recurring | Built, matches Figma; totals say "expected", with a test that no "paid" wording appears; one last fix in review: the conversion line rounds the rate to 4 places and writes the date as "10 Dec" |
+| D21 Activity | Worktree being set up |
 | D22 Inbox | Merged and ticked (merge asks to confirm, as it has no Undo; Forwarded email tag from the capture's email; Sort always shown, says so when no kind is chosen) |
-| D23 Make your own type, General | Not started |
+| D23 Make your own type, General | Built and approved (per-key-date default reminders through an additive API change; General shown in the Calendar area filter once it has records); final Seam 3 run in progress, then merge |
 | D24 Health page | Not started |
 | S139 Support access | Deferred (owner, 9 Dec) |
 
