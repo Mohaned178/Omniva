@@ -4,6 +4,8 @@ import { signUpAndEnterApp } from './support/session';
 import { openAppLink } from './support/app-nav';
 import { addInArea } from './support/area';
 import { dayFromToday } from './support/days';
+import { createRecordViaApi } from './support/records-api';
+import { keepScreenshot } from './support/screenshot';
 
 async function chooseMainCurrency(page: Page, currency: string): Promise<void> {
   await openAppLink(page, 'Settings');
@@ -13,7 +15,7 @@ async function chooseMainCurrency(page: Page, currency: string): Promise<void> {
 }
 
 async function addFromChecklist(page: Page, services: readonly string[]): Promise<void> {
-  await page.getByText('Choose from the checklist').click();
+  // The checklist is always open, as in Figma: ticking is the only step before Add selected.
   for (const service of services) {
     await page.getByRole('checkbox', { name: service, exact: true }).check();
   }
@@ -35,9 +37,12 @@ test.describe('Recurring', () => {
       'Netflix and Spotify',
     );
     const timeline = page.getByRole('region', { name: 'Renewals' });
-    await expect(timeline.getByText(/Not counted yet: add a price/)).toHaveCount(2);
-    const totals = page.getByRole('region', { name: 'Totals' });
+    await expect(timeline.getByText(/No price yet\. Not counted yet\./)).toHaveCount(2);
+    const totals = page.getByRole('region', { name: 'At a glance' });
     await expect(totals).toContainText('2 commitments are left out');
+    await expect(totals).toContainText('Counting 0 commitments.');
+    // The page never says paid: every amount on it is expected.
+    await expect(page.getByRole('main')).not.toContainText(/\bpaid\b/i);
 
     // Netflix gets a price, a monthly cycle with its next renewal, and how to cancel it.
     await timeline.getByRole('link', { name: 'Netflix' }).click();
@@ -66,20 +71,22 @@ test.describe('Recurring', () => {
 
     // Both are counted: 12.99 a month and 240 a year come to 32.99 a month and 395.88 a year.
     await openAppLink(page, 'Recurring', { exact: true });
-    await expect(totals).toContainText('Every month');
+    await expect(totals).toContainText('Every month · expected');
+    await expect(totals).toContainText('Every year · expected');
     await expect(totals).toContainText('€32.99');
     await expect(totals).toContainText('€395.88');
     await expect(totals).toContainText('Counting 2 commitments');
     await expect(totals).toContainText('1 commitment is left out');
     await expect(page.getByRole('region', { name: 'By area' })).toContainText(
-      'Subscriptions & Services',
+      'Subscriptions: €32.99 a month',
     );
     // Soonest renewal first, and what has no date yet last.
     await expect(timeline.getByRole('listitem')).toHaveText([
-      /Netflix.*€12\.99 every month/,
-      /Car insurance.*€240\.00 every year/,
+      /Netflix.*€12\.99 every month.*Renews.*in 10 days.*Soon/,
+      /Car insurance.*€240 every year.*Renews.*Later/,
       /Spotify.*Not counted yet/,
     ]);
+    await expect(page.getByRole('main')).not.toContainText(/\bpaid\b/i);
     await expectNoAccessibilityViolations(page);
 
     // A price change is recorded and kept in the price history.
@@ -116,8 +123,8 @@ test.describe('Recurring', () => {
     // Ended, it leaves All recurring and its total drops.
     await openAppLink(page, 'Recurring', { exact: true });
     await expect(timeline.getByRole('link', { name: 'Netflix' })).toHaveCount(0);
-    await expect(totals).toContainText('€20.00');
-    await expect(totals).toContainText('€240.00');
+    await expect(totals).toContainText(/€20(?![\d.])/);
+    await expect(totals).toContainText(/€240(?![\d.])/);
     await expect(totals).not.toContainText('€32.99');
     await expectNoAccessibilityViolations(page);
   });
@@ -138,5 +145,30 @@ test.describe('Recurring', () => {
 
     await expect(cancel.getByRole('button', { name: 'Start cancelling' })).toBeVisible();
     await expect(page.getByText('Subscription · Active')).toBeVisible();
+  });
+
+  test('keeps a picture of the Recurring page with data', async ({ page }, testInfo) => {
+    test.skip(process.env['SCREENSHOT_DIR'] === undefined, 'Pictures are kept only on request');
+    await signUpAndEnterApp(page);
+    await chooseMainCurrency(page, 'EUR');
+    const commitments = [
+      { title: 'Gym membership', cost: 3900, currency: 'EUR', days: 2, cycle: 'MONTHLY' },
+      { title: 'Netflix', cost: 1599, currency: 'EUR', days: 3, cycle: 'MONTHLY' },
+      { title: 'Design tool', cost: 1200, currency: 'USD', days: 9, cycle: 'MONTHLY' },
+      { title: 'Car insurance', cost: 41200, currency: 'EUR', days: 40, cycle: 'YEARLY' },
+    ];
+    for (const { title, cost, currency, days, cycle } of commitments) {
+      await createRecordViaApi(page, {
+        typeKey: 'subscription',
+        title,
+        fields: { cost, currency, renewsOn: dayFromToday(days) },
+        recurrence: { rule: `FREQ=${cycle}`, isAutoRenewing: true },
+      });
+    }
+    await openAppLink(page, 'Recurring', { exact: true });
+    await addFromChecklist(page, ['Spotify']);
+    await expect(page.getByRole('status').filter({ hasText: 'Added:' })).toBeVisible();
+    await page.getByRole('status').filter({ hasText: 'Added:' }).waitFor();
+    await keepScreenshot(page, 'recurring', testInfo.project.name);
   });
 });

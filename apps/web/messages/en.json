@@ -1761,7 +1761,8 @@
       "words": "{frequency, select, daily {{interval, plural, one {every day} other {every # days}}} weekly {{interval, plural, one {every week} other {every # weeks}}} monthly {{interval, plural, one {every month} other {every # months}}} yearly {{interval, plural, one {every year} other {every # years}}} other {every cycle}}"
     },
     "totals": {
-      "heading": "Totals",
+      "heading": "At a glance",
+      "expected": "{cycle} · expected",
       "monthly": "Every month",
       "yearly": "Every year",
       "counting": "Counting {count, plural, one {# commitment} other {# commitments}}.",
@@ -1776,38 +1777,36 @@
     },
     "byArea": {
       "heading": "By area",
-      "line": "{area}: {monthly} every month, {yearly} every year"
+      "line": "{area}: {monthly} a month",
+      "yearlyForReader": ", {yearly} a year"
     },
     "timeline": {
       "heading": "Renewals",
+      "sorted": "Sorted by date.",
       "noDate": "No renewal date yet",
-      "noPrice": "No price yet",
+      "noPriceNotCounted": "No price yet. Not counted yet.",
+      "noCycleNotCounted": "{amount}. Not counted yet.",
       "amountPerCycle": "{amount} {cycle}",
       "renews": "Renews {date}",
+      "cancellationStarted": "cancellation started",
+      "ends": "ends {date}",
       "ending": "Ending",
-      "notCounted": "Not counted yet: add a price and how often it renews."
+      "status": {
+        "soon": "Soon",
+        "later": "Later",
+        "passed": "Passed"
+      }
     },
     "checklist": {
       "heading": "What are you paying for?",
       "intro": "Tick what you pay for. Omniva adds each one as a subscription with just a name; you add the price later.",
-      "toggle": "Choose from the checklist",
       "unavailable": "The checklist can’t be shown right now. Try again in a moment.",
       "add": "Add selected",
       "adding": "Adding…",
       "added": "Added: {names}.",
       "alreadyThere": "You already had: {names}.",
       "nothingAdded": "Nothing new was added.",
-      "failed": "Those could not be added. Try again in a moment.",
-      "categories": {
-        "streaming": "Streaming",
-        "music": "Music",
-        "cloud_storage": "Cloud storage",
-        "software": "Software",
-        "gaming": "Gaming",
-        "news_and_reading": "News and reading",
-        "fitness_and_wellbeing": "Fitness and wellbeing",
-        "shopping_and_delivery": "Shopping and delivery"
-      }
+      "failed": "Those could not be added. Try again in a moment."
     },
     "price": {
       "heading": "Price history",
