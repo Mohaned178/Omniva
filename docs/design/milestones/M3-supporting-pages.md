@@ -90,7 +90,7 @@ This is new behaviour, not a restyle: follow every CLAUDE.md ticket step, includ
 
 A phone walk-through of every app page, in the running app.
 
-- [ ] The owner approves, or their changes are made
+- [x] The owner approves, or their changes are made (approved 12 Dec, after the tablet overflow fix on Recurring and the shared area-page layout; owner kept the underlined record titles in Activity, consistent with the Overview and record page)
 
 ## Milestone done
 
