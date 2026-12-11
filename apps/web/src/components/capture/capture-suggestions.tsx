@@ -2,8 +2,19 @@
 
 import type { Capture, CaptureSuggestion } from '@omniva/schemas';
 import { useTranslations } from 'next-intl';
-import { FormAlert } from '@/components/ui/form-alert';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { FormAlert } from '@/components/ui/form-alert';
+import { LinkButton } from '@/components/ui/link-button';
 import { useDecideSuggestion } from './capture-queries';
 
 /**
@@ -15,7 +26,7 @@ export function CaptureSuggestions({ capture }: { readonly capture: Capture }) {
   if (capture.suggestions.length === 0) return null;
 
   return (
-    <ul aria-label={t('label')} className="space-y-2">
+    <ul aria-label={t('label')} className="grid gap-2.5">
       {capture.suggestions.map((suggestion) => (
         <Suggestion key={suggestion.id} captureId={capture.id} suggestion={suggestion} />
       ))}
@@ -33,35 +44,69 @@ function Suggestion({
   const t = useTranslations('inbox.suggestions');
   const confirm = useDecideSuggestion('confirm');
   const dismiss = useDecideSuggestion('dismiss');
+  const [isAskingToMerge, setIsAskingToMerge] = useState(false);
   const decide = { captureId, suggestionId: suggestion.id };
   const isBusy = confirm.isPending || dismiss.isPending;
+  // Merging cannot be undone, so it is asked about first; the others are plain answers.
+  const asksFirst = suggestion.kind === 'possible_duplicate';
 
   return (
-    <li className="bg-muted/50 space-y-2 rounded-md p-3">
-      <p className="font-medium">
-        {t(`${suggestion.kind}.question`, { record: suggestion.record?.title ?? '' })}
-      </p>
-      <p className="text-muted-foreground text-sm">{t('why', { reason: suggestion.reason })}</p>
-      <div className="flex flex-wrap gap-2">
-        <Button
-          disabled={isBusy}
-          onClick={() => {
-            confirm.mutate(decide);
-          }}
-        >
-          {t(`${suggestion.kind}.confirm`)}
-        </Button>
-        <Button
-          variant="outline"
-          disabled={isBusy}
-          onClick={() => {
-            dismiss.mutate(decide);
-          }}
-        >
-          {t('dismiss')}
-        </Button>
+    <li className="bg-primary-tint flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[14px] px-4 py-3">
+      <div className="grid min-w-0 flex-1 basis-60 gap-0.5">
+        <p className="text-label text-primary-deep">
+          {t(`${suggestion.kind}.question`, { record: suggestion.record?.title ?? '' })}
+        </p>
+        <p className="text-secondary text-muted-foreground">
+          {t('why', { reason: suggestion.reason })}
+        </p>
       </div>
-      {confirm.isError || dismiss.isError ? <FormAlert>{t('failed')}</FormAlert> : null}
+      <Button
+        variant="outline"
+        disabled={isBusy}
+        onClick={() => {
+          if (asksFirst) setIsAskingToMerge(true);
+          else confirm.mutate(decide);
+        }}
+      >
+        {t(`${suggestion.kind}.confirm`)}
+      </Button>
+      <LinkButton
+        disabled={isBusy}
+        onClick={() => {
+          dismiss.mutate(decide);
+        }}
+      >
+        {t('dismiss')}
+      </LinkButton>
+      {confirm.isError || dismiss.isError ? (
+        <div className="basis-full">
+          <FormAlert>{t('failed')}</FormAlert>
+        </div>
+      ) : null}
+      {asksFirst ? (
+        <Dialog open={isAskingToMerge} onOpenChange={setIsAskingToMerge}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{t('merge.title')}</DialogTitle>
+              <DialogDescription>{t('merge.description')}</DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button variant="outline">{t('merge.cancel')}</Button>
+              </DialogClose>
+              <Button
+                disabled={isBusy}
+                onClick={() => {
+                  setIsAskingToMerge(false);
+                  confirm.mutate(decide);
+                }}
+              >
+                {t('merge.confirm')}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      ) : null}
     </li>
   );
 }

@@ -386,6 +386,9 @@
     "heading": "Inbox",
     "intro": "Things you captured that aren’t sorted yet. They set no reminders, calendar entries or totals until you sort them.",
     "add": "Quick add",
+    "waiting": "{count} waiting",
+    "tagHere": "Added here",
+    "tagEmail": "Forwarded email",
     "empty": "Your Inbox is clear.",
     "listLabel": "Captures waiting to be sorted",
     "filesLabel": "Files in this capture",
@@ -400,6 +403,12 @@
       "label": "Suggestions",
       "why": "Why Omniva asks: {reason}",
       "dismiss": "No thanks",
+      "merge": {
+        "title": "Merge these two captures?",
+        "description": "This capture goes away. Its files, and its likely record and date where the other has none, move to the other capture, which stays in your Inbox. This can’t be undone.",
+        "confirm": "Merge them",
+        "cancel": "Keep both"
+      },
       "failed": "That didn’t work. Try again.",
       "matches_record": {
         "question": "Does this belong with {record}?",
