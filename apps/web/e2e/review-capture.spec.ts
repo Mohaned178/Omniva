@@ -224,4 +224,57 @@ test.describe('review pictures', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('General');
     await keepScreenshot(page, 'area-general', testInfo.project.name);
   });
+
+  test('Activity over several days, with an Undo on what Omniva did', async ({
+    page,
+  }, testInfo) => {
+    await signUpAndEnterApp(page);
+    await createRecordViaApi(page, { typeKey: 'vehicle', title: 'Toyota Corolla', fields: {} });
+    // Omniva's changes and older days cannot be made in a browser journey, so the API's answer is
+    // told what to hold; the page is the real one.
+    // Clock times are the viewer's own (the workspace zone is the browser's), as Figma's are.
+    const at = (daysAgo: number, time: string): string => {
+      const [hours = 0, minutes = 0] = time.split(':').map(Number);
+      const day = new Date();
+      day.setDate(day.getDate() - daysAgo);
+      day.setHours(hours, minutes, 0, 0);
+      return day.toISOString();
+    };
+    await page.route(/\/v1\/workspaces\/[^/]+\/activity$/, async (route) => {
+      const response = await route.fetch();
+      const body = (await response.json()) as { entries: Record<string, unknown>[] };
+      const real = body.entries[0] ?? {};
+      const entry = (
+        id: string,
+        action: string,
+        title: string | null,
+        occurredAt: string,
+        omniva = false,
+      ) => ({
+        ...real,
+        id,
+        action,
+        recordId: title === null ? null : `record-${id}`,
+        recordTitle: title,
+        importBatchId: title === null ? 'batch-1' : null,
+        importedCount: title === null ? 12 : null,
+        actorUserId: omniva ? null : real['actorUserId'],
+        occurredAt,
+        automaticChangeId: omniva ? `automatic-${id}` : null,
+        isUndoable: omniva,
+      });
+      body.entries = [
+        entry('a', 'rolled_forward', 'Spotify', at(0, '09:12'), true),
+        entry('b', 'updated', 'Car insurance', at(0, '08:40')),
+        entry('c', 'created', 'Toyota Corolla', at(1, '18:03')),
+        entry('d', 'file_attached', 'Passport', at(1, '17:55')),
+        entry('e', 'expired', 'Old driving licence', at(3, '00:05'), true),
+        entry('f', 'imported', null, at(3, '14:20')),
+      ];
+      await route.fulfill({ response, json: body });
+    });
+    await openAppLink(page, 'Activity');
+    await expect(page.getByRole('button', { name: /Undo/ })).toHaveCount(2);
+    await keepScreenshot(page, 'activity', testInfo.project.name);
+  });
 });
