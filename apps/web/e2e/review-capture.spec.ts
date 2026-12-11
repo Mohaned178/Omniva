@@ -102,4 +102,29 @@ test.describe('review pictures', () => {
     await first.getByLabel('Value').fill('sam@example.com');
     await keepScreenshot(page, 'new-subscription-extras', testInfo.project.name);
   });
+  test('the type builder and the General area', async ({ page }, testInfo) => {
+    await signUpAndEnterApp(page);
+    await page.goto('/app/types/new?area=assets');
+    await page.getByLabel('Name', { exact: true }).fill('Bicycle');
+    await page.getByRole('button', { name: 'Add a detail' }).click();
+    const detail = page.getByRole('group', { name: 'Detail 1' });
+    await detail.getByLabel('Detail name').fill('Bought on');
+    await detail.getByLabel('Kind of detail').selectOption('date');
+    await detail.getByRole('switch', { name: 'This is an important date' }).click();
+    await page.getByRole('button', { name: 'Add a detail' }).click();
+    await page
+      .getByRole('group', { name: 'Detail 2' })
+      .getByLabel('Detail name')
+      .fill('Frame size');
+    await keepScreenshot(page, 'type-builder', testInfo.project.name);
+
+    await page.getByLabel('Where should it live?').selectOption('general');
+    await page.getByRole('button', { name: 'Make this type' }).click();
+    await page.getByLabel('Name', { exact: true }).fill('Commuter bike');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Commuter bike');
+    await page.goto('/app/general');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('General');
+    await keepScreenshot(page, 'area-general', testInfo.project.name);
+  });
 });
