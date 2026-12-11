@@ -53,7 +53,7 @@ export function CaptureCard({
         </time>
       </div>
       {capture.text === null ? null : (
-        <p className="font-display text-xl leading-snug font-extrabold whitespace-pre-wrap">
+        <p className="font-display text-[19px] leading-snug font-extrabold whitespace-pre-wrap">
           {capture.text}
         </p>
       )}

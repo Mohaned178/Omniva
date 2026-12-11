@@ -26,7 +26,11 @@ test.describe('the Inbox: merging a duplicate', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Inbox' })).toBeVisible();
 
     const waiting = page.getByRole('list', { name: 'Captures waiting to be sorted' });
-    const flagged = waiting.getByRole('listitem').filter({ hasText: 'Is this a duplicate' });
+    // Both copies may be flagged, and a suggestion is itself a list item: take the first capture.
+    const flagged = waiting
+      .getByRole('listitem')
+      .filter({ hasText: 'Is this a duplicate' })
+      .first();
     await expect(async () => {
       await page.reload();
       await expect(flagged).toBeVisible({ timeout: 2000 });

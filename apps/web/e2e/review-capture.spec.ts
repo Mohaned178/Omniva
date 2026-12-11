@@ -127,7 +127,7 @@ test.describe('review pictures', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Inbox' })).toBeVisible();
     await expect(async () => {
       await page.reload();
-      await expect(page.getByText('Is this a duplicate')).toBeVisible({ timeout: 2000 });
+      await expect(page.getByText('Is this a duplicate').first()).toBeVisible({ timeout: 2000 });
     }).toPass({ timeout: 30_000 });
     await keepScreenshot(page, 'inbox', testInfo.project.name);
   });
