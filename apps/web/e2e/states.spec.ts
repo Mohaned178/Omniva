@@ -52,9 +52,7 @@ test.describe('States, 404 page and skip link', () => {
     await expectNoAccessibilityViolations(page);
   });
 
-  test('a fresh Inbox teaches what goes there and offers one action', async ({
-    page,
-  }, testInfo) => {
+  test('a fresh Inbox teaches what goes there and offers one action', async ({ page }) => {
     await signUpAndEnterApp(page);
     await page.getByRole('link', { name: 'Inbox' }).click();
     const main = page.getByRole('main');
@@ -66,7 +64,6 @@ test.describe('States, 404 page and skip link', () => {
     ).toBeVisible();
     await expect(main.locator('svg[aria-hidden="true"]').first()).toBeVisible();
     await expect(main.getByRole('img')).toHaveCount(0);
-    await keepScreenshot(page, 'inbox-empty', testInfo.project.name);
     const action = main.getByRole('link', { name: 'Quick add' });
     await expect(action).toHaveCount(1);
     await action.click();
