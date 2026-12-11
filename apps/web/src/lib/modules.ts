@@ -15,10 +15,19 @@ export const APP_MODULES: readonly LifeModule[] = [
   'social',
 ];
 
+/**
+ * The fallback home of a custom Type that fits no module (GLOSSARY.md, General area). It is not
+ * one of the twelve, so the navigation and the Overview show it only once it has records.
+ */
+export const GENERAL_MODULE = 'general' satisfies LifeModule;
+
+/** Every area that has a list page: the modules, then General. */
+export const AREA_PAGES: readonly LifeModule[] = [...APP_MODULES, GENERAL_MODULE];
+
 /** The module a path segment names, or undefined when it names none the app shows. */
 export function appModuleOf(segment: string): LifeModule | undefined {
   const parsed = LifeModuleSchema.safeParse(segment);
-  return parsed.success && APP_MODULES.includes(parsed.data) ? parsed.data : undefined;
+  return parsed.success && AREA_PAGES.includes(parsed.data) ? parsed.data : undefined;
 }
 
 /** The three inks an area has in the stylesheet: its own, a light wash of it, and a deep one for text on the wash. */

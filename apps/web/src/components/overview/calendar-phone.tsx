@@ -4,7 +4,8 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { useDayWording } from '@/components/ui/use-day-wording';
-import { APP_MODULES, areaInk } from '@/lib/modules';
+import { shownAreasOf, useAreaRecordCounts } from '@/components/app/nav-counts';
+import { areaInk } from '@/lib/modules';
 import { recordPath } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 import { useCalendarWords } from './use-calendar-words';
@@ -23,9 +24,10 @@ export function CalendarAreaPills({
 }) {
   const t = useTranslations('calendar');
   const short = useTranslations('modulesShort');
+  const areaCounts = useAreaRecordCounts();
   const choices: readonly { key: LifeModule | ''; label: string }[] = [
     { key: '', label: t('allAreas') },
-    ...APP_MODULES.map((module) => ({ key: module, label: short(module) })),
+    ...shownAreasOf(areaCounts).map((module) => ({ key: module, label: short(module) })),
   ];
   return (
     <div

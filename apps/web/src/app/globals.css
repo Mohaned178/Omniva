@@ -59,6 +59,10 @@
   --area-social: #765ba7;
   --area-social-tint: #e3daf2;
   --area-social-deep: #4f3a7a;
+  /* General: a neutral grey-brown, for the types that fit no area. */
+  --area-general: #8c877b;
+  --area-general-tint: #e6e3da;
+  --area-general-deep: #4a463d;
 
   /* Soft dividers, calendar and row surfaces (plan section 3, group 0) */
   --divider-soft: #e4d9c4;

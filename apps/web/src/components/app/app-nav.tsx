@@ -4,7 +4,6 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { APP_MODULES } from '@/lib/modules';
 import {
   ACTIVITY_PATH,
   APP_HOME_PATH,
@@ -21,7 +20,7 @@ import { isCurrentPath } from './current-path';
 import { MoreSheet } from './more-sheet';
 import { NavIcon, type NavIconName } from './nav-icons';
 import { NAV_ICON_SIZE, navItemClassName } from './nav-item-styles';
-import { useAreaRecordCounts, useInboxCount } from './nav-counts';
+import { shownAreasOf, useAreaRecordCounts, useInboxCount } from './nav-counts';
 
 const BOTTOM_ITEMS: readonly { key: 'activity' | 'settings'; href: string }[] = [
   { key: 'activity', href: ACTIVITY_PATH },
@@ -132,7 +131,7 @@ export function AppNav({
           {t('nav.areas')}
         </p>
         <ul className="flex flex-col gap-0.5">
-          {APP_MODULES.map((module) => (
+          {shownAreasOf(areaCounts).map((module) => (
             <li key={module}>
               <AreaLink
                 module={module}

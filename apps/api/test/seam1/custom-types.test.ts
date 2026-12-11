@@ -119,6 +119,23 @@ describe('Custom types, custom fields and tags', () => {
       expect(attention.data?.upcoming.map((item) => item.recordId)).toContain(created.data?.id);
     });
 
+    it('gives a record the default reminder chosen for a Key date, when the record sets none of its own', async () => {
+      const type = await createdType({
+        ...BICYCLE,
+        fields: [{ label: 'Next service', kind: 'date', isKeyDate: true, reminderDaysBefore: 7 }],
+      });
+      const serviceKey = type.fields[0]?.key ?? '';
+
+      const created = await createRecord({
+        typeKey: type.key,
+        title: `Reminded bike ${crypto.randomUUID()}`,
+        fields: { [serviceKey]: IN_THREE_DAYS },
+      });
+
+      expect(type.defaultReminderRules).toEqual([{ keyDateField: serviceKey, daysBefore: 7 }]);
+      expect(created.data?.reminderRules).toEqual([{ keyDateField: serviceKey, daysBefore: 7 }]);
+    });
+
     it('refuses a field of the wrong kind, or one it does not have, in a record of the Type', async () => {
       const type = await createdType();
       const [frameSize] = type.fields;
@@ -164,6 +181,16 @@ describe('Custom types, custom fields and tags', () => {
             { label: 'Size', kind: 'text' },
             { label: ' size ', kind: 'number' },
           ],
+        },
+      ],
+      [
+        'a default reminder on a field that is not a Key date',
+        { fields: [{ label: 'Bought on', kind: 'date', reminderDaysBefore: 7 }] },
+      ],
+      [
+        'a default reminder further out than two years',
+        {
+          fields: [{ label: 'Due', kind: 'date', isKeyDate: true, reminderDaysBefore: 731 }],
         },
       ],
       ['a building block Omniva does not use yet', { block: 'measurement' }],

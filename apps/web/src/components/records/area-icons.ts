@@ -5,6 +5,7 @@ import {
   Package,
   Plane,
   Repeat,
+  Shapes,
   Users,
   Wallet,
   type LucideIcon,
@@ -21,6 +22,7 @@ const ICONS: Readonly<Partial<Record<LifeModule, LucideIcon>>> = {
   productivity: ListChecks,
   travel: Plane,
   social: Users,
+  general: Shapes,
 };
 
 export function areaIconOf(module: LifeModule): LucideIcon {
