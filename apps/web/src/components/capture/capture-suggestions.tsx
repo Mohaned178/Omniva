@@ -12,6 +12,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
 } from '@/components/ui/dialog';
 import { FormAlert } from '@/components/ui/form-alert';
 import { LinkButton } from '@/components/ui/link-button';
@@ -60,31 +61,13 @@ function Suggestion({
           {t('why', { reason: suggestion.reason })}
         </p>
       </div>
-      <Button
-        variant="outline"
-        disabled={isBusy}
-        onClick={() => {
-          if (asksFirst) setIsAskingToMerge(true);
-          else confirm.mutate(decide);
-        }}
-      >
-        {t(`${suggestion.kind}.confirm`)}
-      </Button>
-      <LinkButton
-        disabled={isBusy}
-        onClick={() => {
-          dismiss.mutate(decide);
-        }}
-      >
-        {t('dismiss')}
-      </LinkButton>
-      {confirm.isError || dismiss.isError ? (
-        <div className="basis-full">
-          <FormAlert>{t('failed')}</FormAlert>
-        </div>
-      ) : null}
       {asksFirst ? (
         <Dialog open={isAskingToMerge} onOpenChange={setIsAskingToMerge}>
+          <DialogTrigger asChild>
+            <Button variant="outline" disabled={isBusy}>
+              {t(`${suggestion.kind}.confirm`)}
+            </Button>
+          </DialogTrigger>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>{t('merge.title')}</DialogTitle>
@@ -106,6 +89,29 @@ function Suggestion({
             </DialogFooter>
           </DialogContent>
         </Dialog>
+      ) : (
+        <Button
+          variant="outline"
+          disabled={isBusy}
+          onClick={() => {
+            confirm.mutate(decide);
+          }}
+        >
+          {t(`${suggestion.kind}.confirm`)}
+        </Button>
+      )}
+      <LinkButton
+        disabled={isBusy}
+        onClick={() => {
+          dismiss.mutate(decide);
+        }}
+      >
+        {t('dismiss')}
+      </LinkButton>
+      {confirm.isError || dismiss.isError ? (
+        <div className="basis-full">
+          <FormAlert>{t('failed')}</FormAlert>
+        </div>
       ) : null}
     </li>
   );
