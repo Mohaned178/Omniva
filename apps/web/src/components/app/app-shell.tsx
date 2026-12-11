@@ -16,6 +16,7 @@ import { AccountBlock } from './account-block';
 import { AppLogo, LogoMark } from './app-logo';
 import { AppNav } from './app-nav';
 import { PhoneSearchLink, SidebarAddButton, SidebarSearch } from './sidebar-tools';
+import { SignOutProvider } from './sign-out-context';
 import { CURRENT_SESSION_QUERY_KEY, useCurrentSession } from './use-current-session';
 
 /**
@@ -98,7 +99,9 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
         <SecondFactorResetNotice session={session} />
         <DeliveryProblemNotice />
         <TimeZonePrompt />
-        <div>{children}</div>
+        <SignOutProvider value={{ signOut: () => void signOut(), isSigningOut }}>
+          <div>{children}</div>
+        </SignOutProvider>
       </main>
     </div>
   );

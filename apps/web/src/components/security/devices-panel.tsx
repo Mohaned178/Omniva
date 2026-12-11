@@ -17,7 +17,7 @@ export function DevicesPanel() {
 
   return (
     <section aria-labelledby={headingId} className="space-y-3">
-      <h3 id={headingId} className="text-lg font-semibold">
+      <h3 id={headingId} className="text-body font-extrabold">
         {t('heading')}
       </h3>
       {devices.data === undefined ? (
@@ -62,7 +62,7 @@ function DeviceItem({
     <li className="flex flex-wrap items-center gap-3">
       <p className="flex-1">
         <span className="font-medium">{device.description}</span>{' '}
-        <span className="text-muted-foreground text-sm">
+        <span className="text-muted-foreground text-secondary">
           {device.isThisDevice ? t('thisDevice') : t('lastActive', { date: lastActive })}
         </span>
       </p>

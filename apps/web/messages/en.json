@@ -1121,7 +1121,9 @@
       "mainCurrencyNotChosen": "Not chosen yet"
     },
     "email": {
-      "heading": "Email",
+      "heading": "Email delivery",
+      "working": "Emails are getting through",
+      "notWorking": "Emails aren’t getting through",
       "goesTo": "Reminders are emailed to {address}.",
       "send": "Send a test notification",
       "sending": "Sending…",
@@ -1139,6 +1141,69 @@
       "refused": "Emails to {address} aren’t reaching you: the mail server refused the address. Your reminders still show here.",
       "bounced": "Emails to {address} aren’t reaching you: they came back undelivered. Your reminders still show here.",
       "link": "Check your email settings"
+    },
+    "description": "How and when Omniva gets in touch, and your account.",
+    "menu": {
+      "label": "Settings sections",
+      "notifications": "Notifications",
+      "digest": "Your digest",
+      "timeAndMoney": "Time zone and money",
+      "emailDelivery": "Email delivery",
+      "emailForwarding": "Email forwarding",
+      "security": "Security",
+      "account": "Account"
+    },
+    "notifications": {
+      "heading": "Notifications",
+      "intro": "Calm by default. Urgent reminders come on their day; everything else waits for your digest."
+    },
+    "timeAndMoney": {
+      "heading": "Time zone and money"
+    },
+    "account": {
+      "heading": "Account",
+      "signedInAs": "{email} · verified",
+      "signOut": "Sign out"
+    },
+    "forwarding": {
+      "heading": "Email forwarding",
+      "intro": "Forward bills, bookings and letters to your private address. They land in your Inbox.",
+      "copy": "Copy",
+      "copied": "Address copied.",
+      "copyFailed": "The address couldn’t be copied. Select it and copy it yourself.",
+      "newAddress": "Make a new address",
+      "newAddressTitle": "Make a new address?",
+      "newAddressBody": "Your current address stops working at once. Mail sent to it after that won’t reach your Inbox, so change anything that forwards to it.",
+      "newAddressConfirm": "Yes, make a new address",
+      "newAddressKeep": "Keep this address",
+      "newAddressFailed": "A new address couldn’t be made just now. Try again in a moment.",
+      "sendersLabel": "Verified senders",
+      "sendersIntro": "Omniva accepts forwarded mail only from these addresses.",
+      "status": {
+        "sign-in": "Your sign-in address",
+        "verified": "Verified",
+        "pending": "Waiting for confirmation"
+      },
+      "removeLabel": "Remove {address}",
+      "remove": "Remove",
+      "removeFailed": "That sender couldn’t be removed just now. Try again in a moment.",
+      "addLabel": "Add a sender",
+      "addHint": "We email the address a link to confirm it. Open the link while you’re signed in.",
+      "add": "Add sender",
+      "adding": "Adding…",
+      "added": "We sent a link to {address}. Open it to confirm the sender.",
+      "addFailed": "That sender couldn’t be added just now. Try again in a moment.",
+      "tooMany": "Too many confirmation emails have been sent lately. Try again in a little while.",
+      "invalidAddress": "Enter an email address, like name@example.com."
+    },
+    "verifySender": {
+      "title": "Verify a sender",
+      "verifying": "Confirming the sender…",
+      "successHeading": "Sender verified",
+      "successBody": "That address is now a verified sender. Mail you forward from it lands in your Inbox.",
+      "failedHeading": "That link didn’t work",
+      "failedBody": "It may have expired, been used already, or been sent for another account. Add the sender again in Settings to get a new link.",
+      "back": "Back to Settings"
     }
   },
   "digest": {
@@ -1170,6 +1235,7 @@
         "monthly": "Every month"
       },
       "suggestsConnections": "Suggest records to connect",
+      "suggestsConnectionsHint": "At most two in each digest.",
       "saysWhenQuiet": "Say so in a week with nothing for me",
       "saved": "Saved.",
       "failed": "That didn’t work. Try again in a moment."

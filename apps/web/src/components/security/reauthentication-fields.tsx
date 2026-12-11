@@ -43,7 +43,7 @@ export function ReauthenticationFields({
   const t = useTranslations('security.reauthentication');
   return (
     <fieldset className="space-y-4">
-      <legend className="text-muted-foreground mb-2 text-sm">{t('legend')}</legend>
+      <legend className="text-muted-foreground text-secondary mb-2">{t('legend')}</legend>
       <FormField
         label={t('password')}
         type="password"

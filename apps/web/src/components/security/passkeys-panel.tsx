@@ -44,7 +44,7 @@ export function PasskeysPanel({ security }: { readonly security: SecurityOvervie
 
   return (
     <section aria-labelledby={headingId} className="space-y-3">
-      <h3 id={headingId} className="text-lg font-semibold">
+      <h3 id={headingId} className="text-body font-extrabold">
         {t('heading')}
       </h3>
       {security.passkeys.length === 0 ? (
@@ -64,7 +64,7 @@ export function PasskeysPanel({ security }: { readonly security: SecurityOvervie
       {isSupported ? (
         <AddPasskey isTwoFactorOn={isTwoFactorOn} onAdded={refresh} />
       ) : (
-        <p className="text-muted-foreground text-sm">{t('unsupported')}</p>
+        <p className="text-muted-foreground text-secondary">{t('unsupported')}</p>
       )}
     </section>
   );
@@ -152,7 +152,7 @@ function PasskeyItem({
     <li className="space-y-2">
       <p>
         <span className="font-medium">{name}</span>{' '}
-        <span className="text-muted-foreground text-sm">
+        <span className="text-muted-foreground text-secondary">
           {t('addedAt', {
             date: format.dateTime(new Date(passkey.addedAt), { dateStyle: 'medium' }),
           })}
