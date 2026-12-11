@@ -1,8 +1,9 @@
 'use client';
 
+import { ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useId } from 'react';
 import { QueryStatus } from '@/components/ui/query-status';
+import { SectionCard } from '@/components/ui/section-card';
 import { DevicesPanel } from './devices-panel';
 import { PasskeysPanel } from './passkeys-panel';
 import { useSecurityOverview } from './security-queries';
@@ -13,14 +14,15 @@ import { TwoFactorPanel } from './two-factor-panel';
 /** How the user's sign-in is protected, where they are signed in, and what has happened. */
 export function SecuritySection() {
   const t = useTranslations('security');
-  const headingId = useId();
   const security = useSecurityOverview();
 
   return (
-    <section aria-labelledby={headingId} className="space-y-8">
-      <h2 id={headingId} className="text-xl font-semibold">
-        {t('heading')}
-      </h2>
+    <SectionCard
+      id="security"
+      icon={ShieldCheck}
+      title={t('heading')}
+      className="scroll-mt-6 gap-6 [&>section]:border-divider-soft [&>section+section]:border-t-2 [&>section+section]:pt-6"
+    >
       {security.data === undefined ? (
         <QueryStatus isError={security.isError} />
       ) : (
@@ -32,6 +34,6 @@ export function SecuritySection() {
       )}
       <DevicesPanel />
       <SecurityLogPanel />
-    </section>
+    </SectionCard>
   );
 }

@@ -40,7 +40,8 @@ export async function openAppLink(
 
 /** Signs out from wherever the sidebar or the "More" sheet keeps the button. */
 export async function signOutOfApp(page: Page): Promise<void> {
-  const signOut = page.getByRole('button', { name: 'Sign out', exact: true });
+  // Settings has its own Sign out beside the sidebar's: either ends the session.
+  const signOut = page.getByRole('button', { name: 'Sign out', exact: true }).first();
   if (!(await signOut.isVisible())) await openMoreSheet(page);
   await signOut.click();
 }

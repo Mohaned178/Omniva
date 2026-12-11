@@ -1,8 +1,10 @@
+import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import { openAppLink } from './support/app-nav';
 import { addInArea } from './support/area';
 import { dayFromToday } from './support/days';
 import { createRecordViaApi, linkViaApi } from './support/records-api';
+import { linkIn } from './support/mail';
 import { keepScreenshot } from './support/screenshot';
 import { signUpAndEnterApp } from './support/session';
 
@@ -101,5 +103,25 @@ test.describe('review pictures', () => {
     await first.getByLabel('Label').fill('Account email');
     await first.getByLabel('Value').fill('sam@example.com');
     await keepScreenshot(page, 'new-subscription-extras', testInfo.project.name);
+  });
+
+  test('Settings, and the page that verifies a sender', async ({ page }, testInfo) => {
+    await signUpAndEnterApp(page);
+    await openAppLink(page, 'Settings');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings');
+    const sender = `${randomUUID()}@example.test`;
+    await page.getByLabel('Add a sender').fill(sender);
+    await page.getByRole('button', { name: 'Add sender' }).click();
+    await expect(page.getByRole('status').filter({ hasText: `to ${sender}` })).toBeVisible();
+    await keepScreenshot(page, 'settings', testInfo.project.name);
+
+    await page.goto(
+      await linkIn(sender, 'Confirm this address for forwarding to Omniva', '/verify-sender'),
+    );
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sender verified');
+    await keepScreenshot(page, 'verify-sender', testInfo.project.name);
+    await page.goto('/verify-sender?token=not-a-link-omniva-sent-at-all');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('That link didn’t work');
+    await keepScreenshot(page, 'verify-sender-failed', testInfo.project.name);
   });
 });

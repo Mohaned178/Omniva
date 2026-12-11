@@ -14,7 +14,7 @@ export function SecurityLogPanel() {
 
   return (
     <section aria-labelledby={headingId} className="space-y-3">
-      <h3 id={headingId} className="text-lg font-semibold">
+      <h3 id={headingId} className="text-body font-extrabold">
         {t('heading')}
       </h3>
       {log.data === undefined ? (
@@ -22,7 +22,7 @@ export function SecurityLogPanel() {
       ) : (
         <ol aria-labelledby={headingId} className="space-y-2">
           {log.data.map((entry) => (
-            <li key={entry.id} className="text-sm">
+            <li key={entry.id} className="text-secondary">
               <span className="font-medium">{t(`events.${entry.kind}`)}</span>
               {entry.device === null ? null : ` · ${entry.device}`}
               {' · '}

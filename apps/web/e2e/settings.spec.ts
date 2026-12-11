@@ -40,7 +40,7 @@ test.describe('Settings', () => {
 
     await openAppLink(page, 'Settings');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings');
-    await expect(page.getByLabel('Time zone')).toHaveValue('Europe/Berlin');
+    await expect(page.getByLabel('Time zone', { exact: true })).toHaveValue('Europe/Berlin');
     await expect(page.getByLabel('Keep quiet hours')).toBeChecked();
     await expect(page.getByLabel('From')).toHaveValue('22:00');
     await page.getByLabel('From').fill('23:30');
