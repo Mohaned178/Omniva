@@ -3,6 +3,7 @@ import { expectNoAccessibilityViolations } from './support/accessibility';
 import { openAppLink, openQuickAdd } from './support/app-nav';
 import { addInArea } from './support/area';
 import { dayFromToday } from './support/days';
+import { openHints } from './support/capture';
 import { signUpAndEnterApp } from './support/session';
 import { keepScreenshot } from './support/screenshot';
 
@@ -248,6 +249,7 @@ test.describe('the record form', () => {
       buffer: PNG_BYTES,
     });
     const renewsOn = dayFromToday(20);
+    await openHints(page);
     await page.getByLabel('Is there a date? (optional)').fill(renewsOn);
     await page.getByRole('button', { name: 'Add to Inbox' }).click();
     await expect(page.getByText('Added to your Inbox.')).toBeVisible();

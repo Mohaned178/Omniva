@@ -31,7 +31,7 @@ export function PageHeader({
   /** A CSS colour for the accent word: a variable such as `var(--area-assets-deep)`. */
   readonly accentInk?: string;
   readonly eyebrow?: string;
-  readonly description?: string;
+  readonly description?: ReactNode;
   readonly breadcrumbs?: readonly Crumb[];
   readonly actions?: ReactNode;
   readonly className?: string;

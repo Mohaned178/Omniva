@@ -6,6 +6,7 @@ import { dayFromToday } from './support/days';
 import { createRecordViaApi, linkViaApi } from './support/records-api';
 import { linkIn } from './support/mail';
 import { keepScreenshot } from './support/screenshot';
+import { openHints } from './support/capture';
 import { signUpAndEnterApp } from './support/session';
 
 /** A real one-pixel PNG. */
@@ -125,6 +126,32 @@ test.describe('review pictures', () => {
     await keepScreenshot(page, 'verify-sender-failed', testInfo.project.name);
   });
 
+  test('Quick add empty, with a file and the hints open, and after saving', async ({
+    page,
+  }, testInfo) => {
+    await signUpAndEnterApp(page);
+    await createRecordViaApi(page, { typeKey: 'vehicle', title: 'Family car', fields: {} });
+    await page.goto('/app/capture');
+    await expect(page.getByRole('heading', { level: 1, name: 'Quick add' })).toBeVisible();
+    await keepScreenshot(page, 'quick-add-empty', testInfo.project.name);
+
+    await page
+      .getByLabel('What do you want to remember?')
+      .fill('Renewal letter for home insurance came today, check the new price');
+    await page.getByLabel('Add a file').setInputFiles({
+      name: 'insurance-letter.png',
+      mimeType: 'image/png',
+      buffer: PNG_BYTES,
+    });
+    await expect(page.getByRole('list', { name: 'Added files' })).toContainText('uploaded');
+    await openHints(page);
+    await keepScreenshot(page, 'quick-add-file', testInfo.project.name);
+
+    await page.getByRole('button', { name: 'Add to Inbox' }).click();
+    await expect(page.getByText('Added to your Inbox.')).toBeVisible();
+    await keepScreenshot(page, 'quick-add-saved', testInfo.project.name);
+  });
+
   test('the Inbox with captures and a suggestion', async ({ page }, testInfo) => {
     test.setTimeout(120_000);
     await signUpAndEnterApp(page);
@@ -145,6 +172,7 @@ test.describe('review pictures', () => {
         await expect(page.getByRole('list', { name: 'Added files' })).toContainText('quote.png');
       }
       if (withFile) {
+        await openHints(page);
         await page.getByLabel('Link to… (optional)').selectOption({ label: 'Family car' });
         await page.getByLabel('Is there a date? (optional)').fill('2027-05-23');
       }

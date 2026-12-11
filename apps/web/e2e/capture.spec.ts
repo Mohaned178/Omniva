@@ -3,6 +3,7 @@ import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
 import { openAppLink, openQuickAdd } from './support/app-nav';
 import { addInArea } from './support/area';
+import { openHints } from './support/capture';
 
 /** A real one-pixel PNG. */
 const PNG_BYTES = Buffer.from(
@@ -44,6 +45,7 @@ test.describe('capture and the Inbox on a phone', () => {
       buffer: PNG_BYTES,
     });
     await expect(page.getByRole('list', { name: 'Added files' })).toContainText('quote.png');
+    await openHints(page);
     await page.getByLabel('Link to… (optional)').selectOption({ label: 'Family car' });
     await page.getByLabel('Is there a date? (optional)').fill('2027-05-23');
     await expectNoAccessibilityViolations(page);
@@ -121,5 +123,82 @@ test.describe('capture and the Inbox on a phone', () => {
     await expect(page.locator('link[rel="manifest"]')).toHaveCount(1);
     await expect(page.locator('link[rel="icon"]')).not.toHaveCount(0);
     await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
+  });
+});
+
+const TABLET_MIN_WIDTH = 768;
+
+test.describe('Quick add on every size', () => {
+  test('the hints fold is closed until it is opened, by keyboard too', async ({ page }) => {
+    await signUpAndEnterApp(page);
+    await openQuickAdd(page);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Quick add');
+
+    await expect(page.getByLabel('Link to… (optional)')).toBeHidden();
+    await expect(page.getByLabel('Is there a date? (optional)')).toBeHidden();
+
+    await page.locator('summary', { hasText: 'Add a hint' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByLabel('Link to… (optional)')).toBeVisible();
+    await expect(page.getByLabel('Is there a date? (optional)')).toBeVisible();
+    await expect(
+      page.getByText('Only a note for when you sort it. It sets no reminder.'),
+    ).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+  });
+
+  test('a file shows its name, size and that it is uploaded, and the saved line follows a save', async ({
+    page,
+    viewport,
+  }) => {
+    await signUpAndEnterApp(page);
+    await openQuickAdd(page);
+    await expect(page.getByText('Added to your Inbox.')).toHaveCount(0);
+
+    // "On your phone" is for a computer or tablet: on the phone itself it makes no sense.
+    const phoneCard = page.getByRole('heading', { name: 'On your phone' });
+    if ((viewport?.width ?? 0) >= TABLET_MIN_WIDTH) await expect(phoneCard).toBeVisible();
+    else await expect(phoneCard).toBeHidden();
+
+    // Hold the upload so its announcement can be seen.
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route('**/v1/workspaces/*/files?*', async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.getByLabel('Add a file').setInputFiles({
+      name: 'letter.png',
+      mimeType: 'image/png',
+      buffer: PNG_BYTES,
+    });
+    await expect(page.getByRole('status').filter({ hasText: 'Uploading…' })).toBeAttached();
+    release();
+    const files = page.getByRole('list', { name: 'Added files' });
+    await expect(files).toContainText('letter.png');
+    await expect(files).toContainText('1 KB · uploaded');
+    await expectNoAccessibilityViolations(page);
+
+    await page.getByRole('button', { name: 'Add to Inbox' }).click();
+    const saved = page.getByRole('status').filter({ hasText: 'Added to your Inbox.' });
+    await expect(saved).toBeVisible();
+    await expect(saved.getByRole('link', { name: 'Open the Inbox' })).toBeVisible();
+    await expect(files).toHaveCount(0);
+    await expectNoAccessibilityViolations(page);
+  });
+
+  test('the photo button comes before the text box on a phone, after it elsewhere', async ({
+    page,
+    viewport,
+  }) => {
+    await signUpAndEnterApp(page);
+    await openQuickAdd(page);
+    const photo = await page.locator('label', { hasText: 'Take a photo' }).boundingBox();
+    const text = await page.getByLabel('What do you want to remember?').boundingBox();
+    if (photo === null || text === null) throw new Error('Quick add did not show its fields');
+    if ((viewport?.width ?? 0) <= PHONE_MAX_WIDTH) expect(photo.y).toBeLessThan(text.y);
+    else expect(photo.y).toBeGreaterThan(text.y);
   });
 });
