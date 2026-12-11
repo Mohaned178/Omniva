@@ -36,7 +36,7 @@ test.describe('making your own type', () => {
     await expect(page.getByLabel('Where should it live?')).toHaveValue('assets');
     await expectNoAccessibilityViolations(page);
 
-    await page.getByLabel('Name', { exact: true }).fill('Bicycle');
+    await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Bicycle');
     await page.getByRole('button', { name: 'Add a detail' }).click();
     const detail = page.getByRole('group', { name: 'Detail 1' });
     await detail.getByLabel('Detail name').fill('Bought on');
@@ -50,7 +50,7 @@ test.describe('making your own type', () => {
 
     // The first one of the new type is added at once.
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Add Bicycle');
-    await page.getByLabel('Name', { exact: true }).fill('Commuter bike');
+    await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Commuter bike');
     await page.getByLabel('Bought on').fill('2027-09-01');
     await expect(
       page.getByRole('radiogroup', { name: 'Remind me' }).getByRole('radio', {
@@ -96,13 +96,13 @@ test.describe('the General area', () => {
 
     await openBuilderFromAddMenu(page);
     await expect(page.getByLabel('Where should it live?')).toHaveValue('general');
-    await page.getByLabel('Name', { exact: true }).fill('Warranty claim');
+    await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Warranty claim');
     await page.getByLabel('What kind of thing is it?').selectOption('note');
     await page.getByRole('button', { name: 'Make this type' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Add Warranty claim');
     // The type alone does not bring the area into the navigation.
     expect(await generalLinkCount(page)).toBe(0);
-    await page.getByLabel('Name', { exact: true }).fill('Washing machine claim');
+    await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Washing machine claim');
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Washing machine claim');
 

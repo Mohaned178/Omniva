@@ -105,7 +105,7 @@ test.describe('review pictures', () => {
   test('the type builder and the General area', async ({ page }, testInfo) => {
     await signUpAndEnterApp(page);
     await page.goto('/app/types/new?area=assets');
-    await page.getByLabel('Name', { exact: true }).fill('Bicycle');
+    await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Bicycle');
     await page.getByRole('button', { name: 'Add a detail' }).click();
     const detail = page.getByRole('group', { name: 'Detail 1' });
     await detail.getByLabel('Detail name').fill('Bought on');
@@ -120,7 +120,7 @@ test.describe('review pictures', () => {
 
     await page.getByLabel('Where should it live?').selectOption('general');
     await page.getByRole('button', { name: 'Make this type' }).click();
-    await page.getByLabel('Name', { exact: true }).fill('Commuter bike');
+    await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Commuter bike');
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Commuter bike');
     await page.goto('/app/general');
