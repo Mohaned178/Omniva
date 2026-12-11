@@ -17,7 +17,7 @@ Every remaining app page in the riso look, and support access by the user's own 
 |---|---|
 | D18 Settings | Merged and ticked (explicit Save settings kept; Your data and Calendar feed hidden until T33; new /verify-sender page; shared fields now 49px and segmented control fixed inside forms) |
 | D19 Quick add | Merged and ticked (phone puts the photo buttons above the text box; "On your phone" card desktop only; hints fold under "Add a hint"; inline "✓ Added to your Inbox." with "Open the Inbox", no toast, no mascot; "Uploading…" still announced to screen readers) |
-| D20 Recurring | Built, matches Figma; totals say "expected", with a test that no "paid" wording appears; one last fix in review: the conversion line rounds the rate to 4 places and writes the date as "10 Dec" |
+| D20 Recurring | Merged and ticked (At a glance cards "Every month · expected" and "Every year · expected", with a test that no "paid" wording appears; By area chips; Renewals as record rows with Soon (14 days), Later, Ending; checklist as one flat list of chips, scrolling inside its card, with the explicit Add selected button kept; conversion line rounds the rate to 4 places and writes the date as "10 Dec") |
 | D21 Activity | Worktree being set up |
 | D22 Inbox | Merged and ticked (merge asks to confirm, as it has no Undo; Forwarded email tag from the capture's email; Sort always shown, says so when no kind is chosen) |
 | D23 Make your own type, General | Merged and ticked (builder page in the record-form card style, from the Add menu and each area's New… menu; each key-date field gets a default reminder through an additive API change, with Seam 1 and isolation tests; General has a neutral ink, sits last among areas, and shows in the sidebar, Overview and Calendar area filter once it has records; custom type edit and delete not built, as neither the API nor the plan has them) |
@@ -48,8 +48,8 @@ Effort medium · plan §4 "Quick add", phone first · Figma: [Quick add](https:/
 ### D20 Recurring
 Effort medium · plan §4 "Recurring" · Figma: [Recurring](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=9-529) · specs it touches: recurring, coverage
 
-- [ ] Recurring page matches Figma
-- [ ] Totals are "expected", never "paid"
+- [x] Recurring page matches Figma
+- [x] Totals are "expected", never "paid"
 
 ### D21 Activity
 Effort medium · plan §4 "Activity" · Figma: [Activity](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=10-503) · specs it touches: activity
