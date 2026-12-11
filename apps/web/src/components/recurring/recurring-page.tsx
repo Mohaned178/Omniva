@@ -25,7 +25,7 @@ export function RecurringPage() {
       <PageHeader title={t('heading')} description={t('intro')} />
       {isReady && view.items.length > 0 ? (
         <>
-          <RecurringTotals view={view} />
+          <RecurringTotals view={view} today={workspaceToday.today} />
           <RecurringByArea view={view} />
         </>
       ) : null}

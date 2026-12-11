@@ -4,6 +4,7 @@ import { signUpAndEnterApp } from './support/session';
 import { openAppLink } from './support/app-nav';
 import { addInArea } from './support/area';
 import { dayFromToday } from './support/days';
+import { publishExchangeRates } from './support/exchange-rates';
 import { createRecordViaApi } from './support/records-api';
 import { keepScreenshot } from './support/screenshot';
 
@@ -170,5 +171,34 @@ test.describe('Recurring', () => {
     await addFromChecklist(page, ['Spotify']);
     await expect(page.getByRole('status').filter({ hasText: 'Added:' })).toBeVisible();
     await keepScreenshot(page, 'recurring', testInfo.project.name);
+  });
+
+  test('says the rate behind a converted total calmly: four decimals and a short date', async ({
+    page,
+  }) => {
+    // Published rates sit in Redis (ADR 0020); seed ones of our own so the journey needs no network.
+    await publishExchangeRates({
+      base: 'EUR',
+      date: dayFromToday(-1),
+      source: 'test-provider',
+      rates: { USD: 1.25 },
+    });
+
+    await signUpAndEnterApp(page);
+    await chooseMainCurrency(page, 'EUR');
+    await createRecordViaApi(page, {
+      typeKey: 'subscription',
+      title: 'Design tool',
+      fields: { cost: 1200, currency: 'USD', renewsOn: dayFromToday(5) },
+      recurrence: { rule: 'FREQ=MONTHLY', isAutoRenewing: true },
+    });
+    await openAppLink(page, 'Recurring', { exact: true });
+
+    const conversion = page
+      .getByRole('region', { name: 'At a glance' })
+      .getByText(/^Converted from USD to EUR/);
+    await expect(conversion).toContainText(/at \d\.\d{4}\b/);
+    await expect(conversion).not.toContainText(/[A-Z][a-z]{2} \d{1,2},/);
+    await expect(conversion).toContainText(/published \d{1,2} [A-Z][a-z]{2} by test-provider/);
   });
 });

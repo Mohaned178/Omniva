@@ -1,10 +1,11 @@
 'use client';
 
 import type { RecurringView } from '@omniva/schemas';
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useId, type ReactNode } from 'react';
-import { useDayText } from '@/components/costs/use-day-text';
+import type { CalendarDate } from '@omniva/schemas';
+import { useDayWording } from '@/components/ui/use-day-wording';
 import { areaInk } from '@/lib/modules';
 import { SETTINGS_PATH } from '@/lib/routes';
 import { useSubtotalText } from './use-subtotal-text';
@@ -16,7 +17,13 @@ type Subtotal = RecurringView['monthly'];
  * as paid. Two tinted cards give the figures and how many were counted; a third says how many were
  * left out, how approximate the figures are and which rates were used, so nothing is taken on trust.
  */
-export function RecurringTotals({ view }: { readonly view: RecurringView }) {
+export function RecurringTotals({
+  view,
+  today,
+}: {
+  readonly view: RecurringView;
+  readonly today: CalendarDate;
+}) {
   const t = useTranslations('recurring.totals');
   const subtotalText = useSubtotalText();
   const headingId = useId();
@@ -66,7 +73,7 @@ export function RecurringTotals({ view }: { readonly view: RecurringView }) {
           {view.isApproximate ? (
             <p className="text-secondary text-faint-foreground">{t('approximateNote')}</p>
           ) : null}
-          <Conversions conversions={view.conversions} />
+          <Conversions conversions={view.conversions} today={today} />
         </div>
       ) : null}
     </section>
@@ -112,12 +119,25 @@ function GlanceCard({
 }
 
 /** The rates behind an approximate total: which, from when, and from whom. */
-function Conversions({ conversions }: { readonly conversions: RecurringView['conversions'] }) {
+function Conversions({
+  conversions,
+  today,
+}: {
+  readonly conversions: RecurringView['conversions'];
+  readonly today: CalendarDate;
+}) {
   const t = useTranslations('recurring.totals');
-  const dayText = useDayText();
+  const dates = useDayWording(today);
+  const format = useFormatter();
   return conversions.map(({ from, to, rate, publishedOn, source }) => (
     <p key={from} className="text-secondary text-faint-foreground">
-      {t('conversion', { from, to, rate, date: dayText(publishedOn), source })}
+      {t('conversion', {
+        from,
+        to,
+        rate: format.number(rate, { minimumFractionDigits: 4, maximumFractionDigits: 4 }),
+        date: dates.short(publishedOn),
+        source,
+      })}
     </p>
   ));
 }
