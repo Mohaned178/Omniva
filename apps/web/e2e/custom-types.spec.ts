@@ -59,7 +59,7 @@ test.describe('making your own type', () => {
     ).toBeChecked();
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Commuter bike');
-    await expect(page.getByText(/^Bicycleb/).first()).toBeVisible();
+    await expect(page.getByText(/^Bicycle/).first()).toBeVisible();
     await expect(page.getByText('Reminder 1 week before', { exact: true })).toBeVisible();
 
     await openAppLink(page, 'Assets & Possessions');
@@ -110,7 +110,7 @@ test.describe('the General area', () => {
     await openAppLink(page, 'General');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('General');
     await expect(page.getByRole('link', { name: 'Washing machine claim' })).toHaveCount(1);
-    await expect(page.getByText(/^Warranty claimb/).first()).toBeVisible();
+    await expect(page.getByText(/^Warranty claim/).first()).toBeVisible();
     await expectNoAccessibilityViolations(page);
 
     await page.goto('/app');
