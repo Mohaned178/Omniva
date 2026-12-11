@@ -21,7 +21,7 @@ Every remaining app page in the riso look, and support access by the user's own 
 | D21 Activity | Merged and ticked (one white card per day in the workspace time zone: Today, Yesterday, then the date; Omniva's own changes show the Omniva dot and Undo where the API allows it, with toasts for done and refused as on the Overview; footer "Activity records changes, never who looked at what."; times read 00:05, not 24:05; Figma's per-change detail lines left out, as the API returns none; record titles keep the shared underlined link style) |
 | D22 Inbox | Merged and ticked (merge asks to confirm, as it has no Undo; Forwarded email tag from the capture's email; Sort always shown, says so when no kind is chosen) |
 | D23 Make your own type, General | Merged and ticked (builder page in the record-form card style, from the Add menu and each area's New… menu; each key-date field gets a default reminder through an additive API change, with Seam 1 and isolation tests; General has a neutral ink, sits last among areas, and shows in the sidebar, Overview and Calendar area filter once it has records; custom type edit and delete not built, as neither the API nor the plan has them) |
-| D24 Health page | Not started |
+| D24 Health page | Merged and ticked (Omniva logo and "System health" heading over a white riso card; status pills with icons, status words unchanged; paper grain; no navigation, no personal data; new health.spec) |
 | S139 Support access | Deferred (owner, 9 Dec) |
 
 ## Owner decisions (9 Dec)
@@ -73,7 +73,7 @@ Effort medium · plan §4 "Make your own type" (gaps C31 and C32) · Figma: none
 ### D24 Health page, light restyle
 Effort low · plan §4 "Health page" · Figma: none · specs it touches: none
 
-- [ ] `/health` uses the riso pieces
+- [x] `/health` uses the riso pieces
 
 ### S139 Support access only by the user's time-limited grant (deferred by the owner, 9 Dec)
 Effort high · spec story 139, plan §7 Q13 · Figma: [Settings](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=12-941) · specs it touches: settings
