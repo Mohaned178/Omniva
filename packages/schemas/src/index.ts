@@ -160,7 +160,11 @@ export type {
   Relationship,
 } from '@omniva/domain-types';
 export { CustomFieldsSchema, type CustomFields } from './records/custom-field.js';
-export { CustomTypeRequestSchema, type CustomTypeRequest } from './records/custom-type-request.js';
+export {
+  CUSTOM_TYPE_BLOCKS,
+  CustomTypeRequestSchema,
+  type CustomTypeRequest,
+} from './records/custom-type-request.js';
 export { RecordTagsSchema } from './records/record-tags.js';
 export {
   CreateRecordRequestSchema,
@@ -232,6 +236,7 @@ export {
 export { CurrencyCodeSchema, isKnownCurrency, type CurrencyCode } from './money/currency-code.js';
 export {
   CycleCostSchema,
+  FIELD_KINDS,
   FieldKeySchema,
   MAX_REMINDER_DAYS_BEFORE,
   MoneyFieldSchema,

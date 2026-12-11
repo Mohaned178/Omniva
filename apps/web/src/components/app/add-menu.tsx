@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { AreaMark } from '@/components/ui/area-mark';
 import { APP_MODULES } from '@/lib/modules';
-import { CAPTURE_PATH, newRecordPath } from '@/lib/routes';
+import { CAPTURE_PATH, newRecordPath, newTypePath } from '@/lib/routes';
 
 interface AreaTypes {
   readonly module: LifeModule;
@@ -81,6 +81,10 @@ export function AddMenu({
           groupByArea(types.data).map(({ module, types: areaTypes }) => (
             <AreaGroup key={module} module={module} types={areaTypes} />
           ))}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link href={newTypePath()}>{t('makeOwnType')}</Link>
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

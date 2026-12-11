@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useId, useState } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { APP_MODULES } from '@/lib/modules';
+import { AREA_PAGES } from '@/lib/modules';
 import {
   ACTIVITY_PATH,
   DIGEST_PATH,
@@ -19,6 +19,7 @@ import { AccountBlock } from './account-block';
 import { AreaLink } from './area-link';
 import { isCurrentPath } from './current-path';
 import { NavIcon } from './nav-icons';
+import { shownAreasOf } from './nav-counts';
 import { NAV_ICON_SIZE, navCurrentClassName, navItemClassName } from './nav-item-styles';
 
 const OTHER_ITEMS: readonly {
@@ -60,7 +61,7 @@ export function MoreSheet({
   // The slot is filled when the page shown is one of those the sheet holds.
   const holdsCurrentPage =
     OTHER_ITEMS.some(({ href }) => isCurrentPath(pathname, href)) ||
-    APP_MODULES.some((module) => isCurrentPath(pathname, modulePath(module)));
+    AREA_PAGES.some((module) => isCurrentPath(pathname, modulePath(module)));
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -79,7 +80,7 @@ export function MoreSheet({
             {t('nav.areas')}
           </p>
           <ul aria-labelledby={areasLabelId} className="space-y-0.5">
-            {APP_MODULES.map((module) => {
+            {shownAreasOf(areaCounts).map((module) => {
               const current = isCurrentPath(pathname, modulePath(module));
               const count = areaCounts.get(module);
               return (

@@ -44,6 +44,16 @@ export const SETTINGS_PATH = '/app/settings';
 /** Where a visitor signs up. */
 export const SIGN_UP_PATH = '/sign-up';
 
+/** The search parameter that preselects the area of a new custom Type. */
+export const NEW_TYPE_AREA_PARAM = 'area';
+
+/** Making a custom Type of the user's own, in an area when one is given. */
+export function newTypePath(area?: LifeModule): string {
+  return area === undefined
+    ? '/app/types/new'
+    : `/app/types/new?${NEW_TYPE_AREA_PARAM}=${encodeURIComponent(area)}`;
+}
+
 /** A module's list: the records whose home it is. */
 export function modulePath(module: LifeModule): string {
   return `/app/${module}`;

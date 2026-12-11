@@ -459,6 +459,7 @@
     "quickAdd": "Quick add",
     "quickAddHint": "Put it in your Inbox and sort it later",
     "newRecord": "New record",
+    "makeOwnType": "Make your own type…",
     "loading": "Loading…",
     "unavailable": "The record types can’t be shown right now. Try again in a moment."
   },
@@ -750,6 +751,61 @@
       "snooze": "Snooze for a week",
       "actionFailed": "That didn’t work. Try again in a moment."
     }
+  },
+  "customType": {
+    "add": "Add {name}",
+    "new": "New {name}",
+    "menuItem": "Make your own type…",
+    "title": "Make your own type",
+    "intro": "Name it, say where it lives and what kind of thing it is, and list the details you want to keep. Everything else can wait.",
+    "crumb": "Make your own type",
+    "basics": "The basics",
+    "name": "Name",
+    "nameHint": "What you call it, such as “Bicycle”.",
+    "area": "Where should it live?",
+    "general": "General (none of these fit)",
+    "block": "What kind of thing is it?",
+    "blocks": {
+      "item": "Something you own",
+      "document": "A document",
+      "money_record": "An amount of money",
+      "obligation": "Something you pay for regularly",
+      "event": "Something that happens at a set time",
+      "task": "Something to do",
+      "person": "A person",
+      "note": "A note",
+      "plan": "A plan that groups other records"
+    },
+    "details": "Details to keep",
+    "detailsIntro": "Add the details each one should have. Only the name is required, so you can add none.",
+    "group": "Detail {number}",
+    "detailName": "Detail name",
+    "detailKind": "Kind of detail",
+    "kinds": {
+      "text": "Text",
+      "number": "Number",
+      "date": "Date",
+      "datetime": "Date and time"
+    },
+    "important": "This is an important date",
+    "importantHint": "Omniva shows it in Coming up and the Calendar, and reminds you before it.",
+    "remove": "Remove detail {number}",
+    "addDetail": "Add a detail",
+    "tooManyDetails": "A type can have up to {count} details.",
+    "save": "Make this type",
+    "saving": "Making it…",
+    "cancel": "Cancel",
+    "ready": "{name} is ready. Add the first one.",
+    "errors": {
+      "nameRequired": "Give it a name.",
+      "nameTooLong": "Use 60 characters or fewer.",
+      "detailNameRequired": "Give this detail a name.",
+      "detailNameTooLong": "Use 60 characters or fewer.",
+      "detailNameTwice": "Two details can’t have the same name.",
+      "saveFailed": "Your type wasn’t made. Check the details and try again."
+    },
+    "previewTitle": "What you will get",
+    "previewBody": "A form for adding a {name}, and a list of them in {area}. Important dates get reminders like any other record’s."
   },
   "types": {
     "vehicle": {
@@ -2390,6 +2446,7 @@
     "newMenu": "New…",
     "newMenuLoading": "Loading…",
     "newMenuUnavailable": "The list of types can’t be shown right now.",
+    "makeOwnType": "Make your own type…",
     "archivedLink": "Archived ({count})",
     "summaryLabel": "At a glance",
     "sortedBy": "Sorted by next date",

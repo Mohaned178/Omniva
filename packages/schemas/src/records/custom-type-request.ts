@@ -2,13 +2,18 @@ import { BLOCKS } from '@omniva/domain-types';
 import { foldedText } from '@omniva/domain-rules';
 import { z } from 'zod';
 import { LifeModuleSchema } from './life-module.js';
-import { FIELD_KINDS, LabelSchema, MAX_REMINDER_DAYS_BEFORE, TypeNameSchema } from './type-definition.js';
+import {
+  FIELD_KINDS,
+  LabelSchema,
+  MAX_REMINDER_DAYS_BEFORE,
+  TypeNameSchema,
+} from './type-definition.js';
 
 /** How many fields one custom Type may define. */
 const MAX_CUSTOM_TYPE_FIELDS = 30;
 
 /** Measurement is not used in the MVP (spec, Domain model), so a custom Type cannot choose it. */
-const CUSTOM_TYPE_BLOCKS = BLOCKS.filter((block) => block !== 'measurement');
+export const CUSTOM_TYPE_BLOCKS = BLOCKS.filter((block) => block !== 'measurement');
 
 /** The kinds of field a Key date can be. */
 const KEY_DATE_KINDS: readonly string[] = ['date', 'datetime'];
