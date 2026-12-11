@@ -5,6 +5,7 @@ import { openAppLink } from './support/app-nav';
 import { addInArea } from './support/area';
 import { dayFromToday } from './support/days';
 import { createRecordViaApi } from './support/records-api';
+import { expectItemsWithin, expectNoSidewaysScroll } from './support/layout';
 import { keepScreenshot } from './support/screenshot';
 
 async function chooseMainCurrency(page: Page, currency: string): Promise<void> {
@@ -145,6 +146,29 @@ test.describe('Recurring', () => {
 
     await expect(cancel.getByRole('button', { name: 'Start cancelling' })).toBeVisible();
     await expect(page.getByText('Subscription · Active')).toBeVisible();
+  });
+
+  test('keeps long commitments inside the Renewals card on every screen', async ({ page }) => {
+    test.setTimeout(90_000);
+    await signUpAndEnterApp(page);
+    await chooseMainCurrency(page, 'EUR');
+    const names = [
+      'Annual household contents and personal possessions insurance with the extended cover',
+      'Streaming service family plan with every extra channel and the sports package',
+    ];
+    for (const [index, title] of names.entries()) {
+      await createRecordViaApi(page, {
+        typeKey: 'subscription',
+        title,
+        fields: { cost: 1099, currency: 'EUR', renewsOn: dayFromToday(10 + index) },
+        recurrence: { rule: 'FREQ=MONTHLY', isAutoRenewing: true },
+      });
+    }
+    await openAppLink(page, 'Recurring', { exact: true });
+    const timeline = page.getByRole('region', { name: 'Renewals' });
+    await expect(timeline.getByRole('link')).toHaveCount(2);
+    await expectNoSidewaysScroll(page);
+    await expectItemsWithin(timeline.getByRole('link'), timeline);
   });
 
   test('keeps a picture of the Recurring page with data', async ({ page }, testInfo) => {

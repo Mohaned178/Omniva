@@ -31,7 +31,7 @@ export function RenewalTimeline({
   const t = useTranslations('recurring.timeline');
   return (
     <SectionCard title={t('heading')} icon={Repeat} description={t('sorted')}>
-      <ul className="grid gap-3">
+      <ul className="grid grid-cols-[minmax(0,1fr)] gap-3">
         {items.map((item) => (
           <li key={item.recordId}>
             <RenewalRow item={item} today={today} />

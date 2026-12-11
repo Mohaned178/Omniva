@@ -94,7 +94,7 @@ function AreaPage({
   const isEmpty = moduleList.rows.length === 0 && shownList.rows.length === 0;
 
   return (
-    <div className="grid gap-7">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-7">
       {archived ? (
         <ArchivedHeader module={module} />
       ) : (
