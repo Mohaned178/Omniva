@@ -31,7 +31,10 @@ export function RecurringTotals({ view }: { readonly view: RecurringView }) {
   ];
 
   return (
-    <section aria-labelledby={headingId} className="grid items-start gap-5 lg:grid-cols-3">
+    <section
+      aria-labelledby={headingId}
+      className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-3"
+    >
       <h2 id={headingId} className="sr-only">
         {t('heading')}
       </h2>

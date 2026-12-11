@@ -48,7 +48,8 @@ export function SubscriptionChecklist() {
   return (
     <SectionCard title={t('heading')} icon={Wallet} description={t('intro')}>
       {checklist.isError ? <FormAlert>{t('unavailable')}</FormAlert> : null}
-      <ul className="flex flex-wrap gap-2">
+      {/* Dozens of names: the list scrolls inside the card, so the card stays the height Figma draws. */}
+      <ul className="-m-1 flex max-h-72 flex-wrap content-start gap-2 overflow-y-auto p-1">
         {(checklist.data?.categories ?? []).flatMap(({ key, services }) =>
           services.map((name) => (
             <ServiceChip

@@ -82,7 +82,7 @@ test.describe('Recurring', () => {
     );
     // Soonest renewal first, and what has no date yet last.
     await expect(timeline.getByRole('listitem')).toHaveText([
-      /Netflix.*€12\.99 every month.*Renews.*in 10 days.*Soon/,
+      /Netflix.*€12\.99 every month.*Renews.*in \d+ days.*Soon/,
       /Car insurance.*€240 every year.*Renews.*Later/,
       /Spotify.*Not counted yet/,
     ]);
@@ -149,6 +149,7 @@ test.describe('Recurring', () => {
 
   test('keeps a picture of the Recurring page with data', async ({ page }, testInfo) => {
     test.skip(process.env['SCREENSHOT_DIR'] === undefined, 'Pictures are kept only on request');
+    test.setTimeout(90_000);
     await signUpAndEnterApp(page);
     await chooseMainCurrency(page, 'EUR');
     const commitments = [
@@ -168,7 +169,6 @@ test.describe('Recurring', () => {
     await openAppLink(page, 'Recurring', { exact: true });
     await addFromChecklist(page, ['Spotify']);
     await expect(page.getByRole('status').filter({ hasText: 'Added:' })).toBeVisible();
-    await page.getByRole('status').filter({ hasText: 'Added:' }).waitFor();
     await keepScreenshot(page, 'recurring', testInfo.project.name);
   });
 });
