@@ -803,9 +803,7 @@
       "detailNameTooLong": "Use 60 characters or fewer.",
       "detailNameTwice": "Two details can’t have the same name.",
       "saveFailed": "Your type wasn’t made. Check the details and try again."
-    },
-    "previewTitle": "What you will get",
-    "previewBody": "A form for adding a {name}, and a list of them in {area}. Important dates get reminders like any other record’s."
+    }
   },
   "types": {
     "vehicle": {

@@ -117,5 +117,23 @@ test.describe('the General area', () => {
     await expect(
       page.getByRole('region', { name: 'Your areas' }).getByText('General').first(),
     ).toBeVisible();
+
+    // The Calendar's area filter offers General now that it has a record.
+    await page.goto('/app/calendar');
+    // The page lays its filters out as a select from 768 px and as pills below it.
+    const isPhone = (page.viewportSize()?.width ?? 0) < 768;
+    if (!isPhone) {
+      await expect(
+        page
+          .getByRole('combobox', { name: 'Area', exact: true })
+          .getByRole('option', { name: 'General' }),
+      ).toHaveCount(1);
+    } else {
+      await expect(
+        page.getByRole('group', { name: 'Area', exact: true }).getByRole('button', {
+          name: 'General',
+        }),
+      ).toBeVisible();
+    }
   });
 });
