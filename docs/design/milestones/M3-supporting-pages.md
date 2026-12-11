@@ -20,7 +20,7 @@ Every remaining app page in the riso look, and support access by the user's own 
 | D20 Recurring | Built, matches Figma; totals say "expected", with a test that no "paid" wording appears; one last fix in review: the conversion line rounds the rate to 4 places and writes the date as "10 Dec" |
 | D21 Activity | Worktree being set up |
 | D22 Inbox | Merged and ticked (merge asks to confirm, as it has no Undo; Forwarded email tag from the capture's email; Sort always shown, says so when no kind is chosen) |
-| D23 Make your own type, General | Built and approved (per-key-date default reminders through an additive API change; General shown in the Calendar area filter once it has records); final Seam 3 run in progress, then merge |
+| D23 Make your own type, General | Merged and ticked (builder page in the record-form card style, from the Add menu and each area's New… menu; each key-date field gets a default reminder through an additive API change, with Seam 1 and isolation tests; General has a neutral ink, sits last among areas, and shows in the sidebar, Overview and Calendar area filter once it has records; custom type edit and delete not built, as neither the API nor the plan has them) |
 | D24 Health page | Not started |
 | S139 Support access | Deferred (owner, 9 Dec) |
 
@@ -67,8 +67,8 @@ T24 (#25, suggestions) is merged. First check what it already restyled; build on
 ### D23 Make your own type, and the General area
 Effort medium · plan §4 "Make your own type" (gaps C31 and C32) · Figma: none (follow the plan and the design system page) · specs it touches: type-packs
 
-- [ ] Make-your-own-type flow, with Seam 3 tests
-- [ ] The General area, with Seam 3 tests
+- [x] Make-your-own-type flow, with Seam 3 tests
+- [x] The General area, with Seam 3 tests
 
 ### D24 Health page, light restyle
 Effort low · plan §4 "Health page" · Figma: none · specs it touches: none
