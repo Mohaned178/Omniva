@@ -1467,15 +1467,13 @@
     "empty": "Nothing has changed yet.",
     "loading": "Loading activity…",
     "unavailable": "Activity can’t be shown right now.",
-    "by": {
-      "omniva": "by Omniva",
-      "you": "by you",
-      "member": "by another member"
-    },
-    "undo": "Undo",
-    "undoLabel": "Undo the change to {title}",
     "importedCount": "{count, plural, one {# record} other {# records}}",
     "undoFailed": "That change can’t be undone any more. The record was changed after it.",
+    "footer": "Activity records changes, never who looked at what.",
+    "day": {
+      "today": "Today",
+      "yesterday": "Yesterday"
+    },
     "action": {
       "created": "Added",
       "updated": "Changed",

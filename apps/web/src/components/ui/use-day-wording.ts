@@ -97,7 +97,7 @@ export function useDayWording(today?: CalendarDate) {
       format.dateTime(new Date(instant), {
         hour: '2-digit',
         minute: '2-digit',
-        hour12: false,
+        hourCycle: 'h23',
         timeZone,
       }),
   };
