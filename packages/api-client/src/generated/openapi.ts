@@ -2248,6 +2248,7 @@ export interface components {
             /** @enum {string} */
             kind: "text" | "number" | "date" | "datetime";
             isKeyDate?: boolean;
+            reminderDaysBefore?: number;
         };
         CustomTypeRequest: {
             name: string;
