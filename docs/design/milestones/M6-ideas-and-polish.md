@@ -36,7 +36,7 @@ Effort low · plan §3 group F notes · Figma: none · specs it touches: none
 
 Ask the owner at the start of M6 which of these to build now; leave the rest unticked and say so in the PR.
 
-- [ ] Custom riso icon set
+- [x] Custom riso icon set
 - [ ] One illustration per Type
 - [ ] Dark mode ("riso at night"), changing only `globals.css`
 
