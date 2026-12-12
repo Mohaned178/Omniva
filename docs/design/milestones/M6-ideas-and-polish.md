@@ -22,8 +22,8 @@ Effort high · spec L9 (added in D09) · Figma: [Quick add](https://www.figma.co
 ### D29 Photo as record header (C3)
 Effort high · spec C3 (added in D09) · Figma: [Record](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=11-719) · specs it touches: vehicle
 
-- [ ] Additive API change with Seam 1 and isolation tests
-- [ ] The record header shows the photo
+- [x] Additive API change with Seam 1 and isolation tests
+- [x] The record header shows the photo
 
 ### D30 Print styles
 Effort low · plan §8 "Print" · Figma: none · specs it touches: none
