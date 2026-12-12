@@ -1211,7 +1211,7 @@
       "bounced": "Emails to {address} aren’t reaching you: they came back undelivered. Your reminders still show here.",
       "link": "Check your email settings"
     },
-    "description": "How and when Omniva gets in touch, and your account.",
+    "description": "How and when Omniva gets in touch, and who is signed in.",
     "menu": {
       "label": "Settings sections",
       "notifications": "Notifications",
@@ -1220,7 +1220,7 @@
       "emailDelivery": "Email delivery",
       "emailForwarding": "Email forwarding",
       "security": "Security",
-      "account": "Account"
+      "signIn": "Your sign-in"
     },
     "notifications": {
       "heading": "Notifications",
@@ -1229,8 +1229,8 @@
     "timeAndMoney": {
       "heading": "Time zone and money"
     },
-    "account": {
-      "heading": "Account",
+    "signIn": {
+      "heading": "Your sign-in",
       "signedInAs": "{email} · verified",
       "signOut": "Sign out"
     },

@@ -7,12 +7,12 @@ import { SecuritySection } from '@/components/security/security-section';
 import { PageHeader } from '@/components/ui/page-header';
 import { QueryStatus } from '@/components/ui/query-status';
 import { cn } from '@/lib/utils';
-import { AccountCard } from './account-card';
 import { EmailDeliverySection } from './email-delivery-section';
 import { EmailForwardingCard } from './email-forwarding-card';
 import { NotificationsCard } from './notifications-card';
 import { SettingsForm } from './settings-form';
 import { useWorkspaceSettings } from './settings-queries';
+import { SignInCard } from './sign-in-card';
 import { TimeAndMoneyCard } from './time-and-money-card';
 
 /** Each section the menu jumps to, in the order the cards come: the card's id and its words. */
@@ -23,7 +23,7 @@ const SECTIONS = [
   { id: 'email-delivery', label: 'emailDelivery' },
   { id: 'email-forwarding', label: 'emailForwarding' },
   { id: 'security', label: 'security' },
-  { id: 'account', label: 'account' },
+  { id: 'sign-in', label: 'signIn' },
 ] as const;
 
 /**
@@ -52,7 +52,7 @@ export function SettingsPage() {
           <EmailDeliverySection />
           <EmailForwardingCard />
           <SecuritySection />
-          <AccountCard />
+          <SignInCard />
         </div>
       </div>
     </div>

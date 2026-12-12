@@ -4,6 +4,7 @@ import type { TestNotificationResult } from '@omniva/schemas';
 import { Check, TriangleAlert, Mail } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { QueryStatus } from '@/components/ui/query-status';
 import { SectionCard } from '@/components/ui/section-card';
 import { StatusPill } from '@/components/ui/status-pill';
 import { useEmailDelivery, useSendTestNotification } from './settings-queries';
@@ -19,7 +20,9 @@ export function EmailDeliverySection() {
 
   return (
     <SectionCard id="email-delivery" icon={Mail} title={t('heading')} className="scroll-mt-6">
-      {delivery.data === undefined ? null : (
+      {delivery.data === undefined ? (
+        <QueryStatus isError={delivery.isError} shape="lines" />
+      ) : (
         <>
           <div>
             {delivery.data.problem == null ? (
