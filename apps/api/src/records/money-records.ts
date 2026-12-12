@@ -105,9 +105,9 @@ export class MoneyRecords {
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       select: { from: { select: MONEY_RECORD_SELECT } },
     });
-    const once = [...new Map(links.map(({ from }) => [from.id, from])).values()];
+    const distinctCostSources = [...new Map(links.map(({ from }) => [from.id, from])).values()];
     const records = await Promise.all(
-      once.map((from) => this.carryingMoney(transaction, workspaceId, from)),
+      distinctCostSources.map((from) => this.carryingMoney(transaction, workspaceId, from)),
     );
     return records.filter((record) => record !== undefined);
   }

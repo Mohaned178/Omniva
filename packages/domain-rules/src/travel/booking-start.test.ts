@@ -14,7 +14,11 @@ describe('when a booking starts', () => {
   });
 
   it('is a day when the booking has no time, and nothing when it says nothing usable', () => {
-    expect(bookingStartOf('2027-03-14')).toEqual({ kind: 'day', day: '2027-03-14' });
+    expect(bookingStartOf('2027-03-14')).toEqual({
+      kind: 'day',
+      day: '2027-03-14',
+      firstMoment: Date.UTC(2027, 2, 14),
+    });
     expect(bookingStartOf('2027-03')).toEqual({ kind: 'unknown' });
     expect(bookingStartOf('missing')).toEqual({ kind: 'unknown' });
     expect(bookingStartOf(undefined)).toEqual({ kind: 'unknown' });

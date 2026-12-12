@@ -35,6 +35,6 @@ Effort high · plan §4 "New screens from upcoming tickets" · Figma: the frames
 
 ## Milestone done
 
-- [ ] Every item above is ticked, with the shared boxes from the README
-- [ ] `/code-review` shows no hard violations; `graphify update .` run
-- [ ] PR open with screenshots and the owner's review answers
+- [x] Every item above is ticked, with the shared boxes from the README
+- [x] `/code-review` shows no hard violations; `graphify update .` run
+- [x] PR open with screenshots and the owner's review answers
