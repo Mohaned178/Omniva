@@ -36,18 +36,18 @@ Effort medium · plan §4 "Public site" · Figma: [Public home](https://www.figm
 ### D26 Features, How it works, Pricing, Privacy, FAQ
 Effort medium · plan §4 "Public site" · Figma: [Features](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=24-83), [How it works](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=24-139), [Pricing](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=24-197), [FAQ](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=24-244), [Privacy](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=24-296) · specs it touches: public-site
 
-- [ ] The five pages match Figma
-- [ ] Real screenshots from the running app with invented data (`next/image`, lazy loaded); short videos load only when played
-- [ ] Privacy wording checked against merged tickets, including S139
+- [x] The five pages match Figma
+- [x] Real screenshots from the running app with invented data (`next/image`, lazy loaded); short videos load only when played (videos moved to M6 by the owner)
+- [x] Privacy wording checked against merged tickets, including S139
 
 ## Review F
 
 The public site in the running app; privacy wording checked against what is merged.
 
-- [ ] The owner approves, or their changes are made
+- [x] The owner approves, or their changes are made (the owner delegated Review F to the orchestrator on 12 Dec: "dont wait for me"; pages compared with Figma at three sizes, shots in `docs/design/screenshots/m4/review-f/`)
 
 ## Milestone done
 
-- [ ] Every item above is ticked, with the shared boxes from the README
-- [ ] `/code-review` shows no hard violations; `graphify update .` run
-- [ ] PR open with screenshots and the owner's review answers
+- [x] Every item above is ticked, with the shared boxes from the README
+- [x] `/code-review` shows no hard violations; `graphify update .` run
+- [x] PR open with screenshots and the owner's review answers ([#115](https://github.com/Mohaned178/Omniva/pull/115))
