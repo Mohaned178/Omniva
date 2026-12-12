@@ -163,6 +163,7 @@ export { CustomFieldsSchema, type CustomFields } from './records/custom-field.js
 export {
   CUSTOM_TYPE_BLOCKS,
   CustomTypeRequestSchema,
+  MAX_CUSTOM_TYPE_FIELDS,
   type CustomTypeRequest,
 } from './records/custom-type-request.js';
 export { RecordTagsSchema } from './records/record-tags.js';
@@ -238,6 +239,7 @@ export {
   CycleCostSchema,
   FIELD_KINDS,
   FieldKeySchema,
+  KEY_DATE_KINDS,
   MAX_REMINDER_DAYS_BEFORE,
   MoneyFieldSchema,
   ReminderRuleSchema,

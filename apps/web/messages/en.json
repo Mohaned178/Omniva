@@ -779,6 +779,7 @@
     "nameHint": "What you call it, such as “Bicycle”.",
     "area": "Where should it live?",
     "general": "General (none of these fit)",
+    "chooseArea": "Choose where it lives",
     "block": "What kind of thing is it?",
     "blocks": {
       "item": "Something you own",
@@ -814,6 +815,7 @@
     "errors": {
       "nameRequired": "Give it a name.",
       "nameTooLong": "Use 60 characters or fewer.",
+      "areaRequired": "Choose where this type lives.",
       "detailNameRequired": "Give this detail a name.",
       "detailNameTooLong": "Use 60 characters or fewer.",
       "detailNameTwice": "Two details can’t have the same name.",
