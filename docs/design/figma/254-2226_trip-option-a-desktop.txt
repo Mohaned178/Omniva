@@ -1,0 +1,205 @@
+Frame "Trip — Lisbon — desktop (option A)" 1440x2003 fill=paper/background layout=HORIZONTAL gap0 pad0,0,0,0
+  Rectangle "Paper grain" 1440x2003 fill=paper/background
+  Instance "Sidebar" 248x2003 fill=paper/raised stroke=ink/outline/mix layout=VERTICAL gap6 pad24,18,20,18 instance (shared sidebar, see 5-43_sidebar.txt)
+  Frame "Main" 1192x2003 layout=VERTICAL gap28 pad40,48,56,48
+    Frame "Frame" 1096x18 layout=HORIZONTAL gap8 pad0,0,0,0
+      Text "Travel" 40x18 fill=primary/text text="Travel" Body/Label Plus Bold 14px underline
+      Text "/ Lisbon, March 2027" 145x18 fill=ink/muted text="/  Lisbon, March 2027" Body/Label Plus Bold 14px
+    Frame "Record header" 1096x162 fill=area/travel-tint stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=HORIZONTAL gap20 pad28,28,28,28
+      Frame "Frame" 72x72 fill=area/travel stroke=ink/outline/2 r=18 shadow(3,3,r0) layout=HORIZONTAL gap0 pad0,0,0,0
+        Text "L" 22x46 fill=ink/foreground text="L" Display/Page title Bricolage ExtraBold 44px
+      Frame "Frame" 594x102 layout=VERTICAL gap8 pad0,0,0,0
+        Text "Trip · Portugal" 594x13 fill=area/travel-deep text="Trip · Portugal" Body/Eyebrow Plus ExtraBold 11px
+        Text "Lisbon, March 2027" 594x46 fill=ink/foreground text="Lisbon, March 2027" Display/Page title Bricolage ExtraBold 44px
+        Frame "Frame" 487x27 layout=HORIZONTAL gap12 pad0,0,0,0
+          Instance "Status pill" 212x27 fill=paper/muted stroke=ink/outline/1.5 r=999 layout=HORIZONTAL gap5 pad4,11,4,9 instance
+            Frame "icon/cal" 13x13 icon
+            Text "Label" 171x16 fill=ink/muted text="Upcoming · starts in 13 weeks"  Plus Bold 12px
+          Text "Fri 14 – Tue 18 March 2027 · 2 travellers" 263x23 fill=ink/foreground text="Fri 14 – Tue 18 March 2027 · 2 travellers" Body/Default Plus Regular 15px
+      Instance "Button" 74x46 fill=paper/card stroke=ink/outline/2 r=12 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,20,12,20 instance
+        Text "Label" 30x18 fill=ink/foreground text="Edit" Body/Button Plus ExtraBold 15px
+      Instance "Button" 236x46 fill=paper/card stroke=ink/outline/2 r=12 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,20,12,20 instance
+        Text "Label" 192x18 fill=ink/foreground text="Download trip documents" Body/Button Plus ExtraBold 15px
+    Frame "Jump to" 1096x34 layout=HORIZONTAL gap8 pad0,0,0,0
+      Frame "Frame" 124x34 fill=paper/card stroke=paper/border/2 r=999 layout=HORIZONTAL gap0 pad6,12,6,12
+        Text "Before you go" 96x18 fill=ink/foreground text="Before you go" Body/Label Plus Bold 14px
+      Frame "Frame" 93x34 fill=paper/card stroke=paper/border/2 r=999 layout=HORIZONTAL gap0 pad6,12,6,12
+        Text "Bookings" 65x18 fill=ink/foreground text="Bookings" Body/Label Plus Bold 14px
+      Frame "Frame" 68x34 fill=paper/card stroke=paper/border/2 r=999 layout=HORIZONTAL gap0 pad6,12,6,12
+        Text "Dates" 40x18 fill=ink/foreground text="Dates" Body/Label Plus Bold 14px
+      Frame "Frame" 69x34 fill=paper/card stroke=paper/border/2 r=999 layout=HORIZONTAL gap0 pad6,12,6,12
+        Text "Costs" 41x18 fill=ink/foreground text="Costs" Body/Label Plus Bold 14px
+      Frame "Frame" 106x34 fill=paper/card stroke=paper/border/2 r=999 layout=HORIZONTAL gap0 pad6,12,6,12
+        Text "Connected" 78x18 fill=ink/foreground text="Connected" Body/Label Plus Bold 14px
+      Frame "Frame" 60x34 fill=paper/card stroke=paper/border/2 r=999 layout=HORIZONTAL gap0 pad6,12,6,12
+        Text "Files" 32x18 fill=ink/foreground text="Files" Body/Label Plus Bold 14px
+      Frame "Frame" 78x34 fill=paper/card stroke=paper/border/2 r=999 layout=HORIZONTAL gap0 pad6,12,6,12
+        Text "History" 50x18 fill=ink/foreground text="History" Body/Label Plus Bold 14px
+    Frame "Columns" 1096x1609 layout=HORIZONTAL gap24 pad0,0,0,0
+      Frame "Column" 712x1609 layout=VERTICAL gap24 pad0,0,0,0
+        Frame "Card: Before you go" 712x538 fill=paper/card stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=VERTICAL gap14 pad24,24,24,24
+          Frame "Card head" 660x25 layout=HORIZONTAL gap12 pad0,0,0,0
+            Frame "Card title" 660x25 layout=HORIZONTAL gap10 pad0,0,0,0
+              Frame "Icon" 22x22 icon
+              Text "Before you go" 628x25 fill=ink/foreground text="Before you go" Display/Card title Bricolage ExtraBold 22px
+          Text "This trip is upcoming." 660x23 fill=ink/foreground text="This trip is upcoming." Body/Default Plus Regular 15px
+          Text "TRAVELLERS" 79x13 fill=ink/faint text="TRAVELLERS" Body/Eyebrow Plus ExtraBold 11px
+          Frame "Traveller" 660x128 fill=paper/raised stroke=paper/border/2 r=16 layout=VERTICAL gap10 pad16,16,16,16
+            Text "Sam Rivera" 76x18 fill=primary/text text="Sam Rivera" Body/Label Plus Bold 14px underline
+            Frame "Check" 624x27 layout=HORIZONTAL gap12 pad0,0,0,0
+              Instance "Status pill" 123x27 fill=status/success-tint stroke=ink/outline/1.5 r=999 layout=HORIZONTAL gap5 pad4,11,4,9 instance
+                Frame "icon/tick" 13x13 icon
+                Text "Label" 82x16 fill=status/success text="Passport valid"  Plus Bold 12px
+              Text "Sam passport is valid through 18 Sep 2027, the end of the trip plus 6 months." 489x19 fill=ink/muted text="Sam passport is valid through 18 Sep 2027, the end of the trip plus 6 months." Body/Secondary Plus Regular 13px
+            Frame "Check" 624x27 layout=HORIZONTAL gap12 pad0,0,0,0
+              Instance "Status pill" 92x27 fill=status/success-tint stroke=ink/outline/1.5 r=999 layout=HORIZONTAL gap5 pad4,11,4,9 instance
+                Frame "icon/tick" 13x13 icon
+                Text "Label" 51x16 fill=status/success text="Covered"  Plus Bold 12px
+              Text "Annual travel policy covers them for the trip dates." 520x19 fill=ink/muted text="Annual travel policy covers them for the trip dates." Body/Secondary Plus Regular 13px
+          Frame "Traveller" 660x128 fill=paper/raised stroke=paper/border/2 r=16 layout=VERTICAL gap10 pad16,16,16,16
+            Text "Ana Rivera" 72x18 fill=primary/text text="Ana Rivera" Body/Label Plus Bold 14px underline
+            Frame "Check" 624x27 layout=HORIZONTAL gap12 pad0,0,0,0
+              Instance "Status" 134x27 fill=status/destructive-tint stroke=ink/outline/1.5 r=999 layout=HORIZONTAL gap5 pad4,11,4,9 instance
+                Frame "icon/alert" 13x13 icon
+                Text "Label" 93x16 fill=status/destructive text="Check passport"  Plus Bold 12px
+              Text "Ana passport runs out before 18 Sep 2027, the end of the trip plus 6 months." 478x19 fill=ink/muted text="Ana passport runs out before 18 Sep 2027, the end of the trip plus 6 months." Body/Secondary Plus Regular 13px
+            Frame "Check" 624x27 layout=HORIZONTAL gap12 pad0,0,0,0
+              Instance "Status" 94x27 fill=status/warning-tint stroke=ink/outline/1.5 r=999 layout=HORIZONTAL gap5 pad4,11,4,9 instance
+                Frame "icon/clock" 13x13 icon
+                Text "Label" 53x16 fill=status/warning text="No cover"  Plus Bold 12px
+              Text "No travel insurance found." 518x19 fill=ink/muted text="No travel insurance found." Body/Secondary Plus Regular 13px
+          Frame "Entry requirements" 660x66 fill=paper/card stroke=paper/border/2 r=12 dashed layout=HORIZONTAL gap12 pad12,14,12,14
+            Frame "Icon" 22x22 icon
+            Text "Omniva doesn’t state entry requirements, which change. Check the official requir" 594x38 fill=ink/foreground text="Omniva doesn’t state entry requirements, which change. Check the official requirements for Portugal before you travel." Body/Secondary Plus Regular 13px
+          Frame "Margin" 660x19 layout=HORIZONTAL wrap gap10 pad0,0,0,0
+            Text "Documents must stay valid 6 months after the trip." 306x19 fill=ink/muted text="Documents must stay valid 6 months after the trip." Body/Secondary Plus Regular 13px
+            Text "Change" 54x18 fill=primary/text text="Change" Body/Label Plus Bold 14px underline
+        Frame "Card: Bookings" 712x344 fill=paper/card stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=VERTICAL gap10 pad24,24,24,24
+          Frame "Card head" 660x25 layout=HORIZONTAL gap12 pad0,0,0,0
+            Frame "Card title" 660x25 layout=HORIZONTAL gap10 pad0,0,0,0
+              Frame "Icon" 22x22 icon
+              Text "Bookings" 628x25 fill=ink/foreground text="Bookings" Display/Card title Bricolage ExtraBold 22px
+          Text "Each booking is an event with its own time, shown in the local time zone." 660x19 fill=ink/muted text="Each booking is an event with its own time, shown in the local time zone." Body/Secondary Plus Regular 13px
+          Instance "Record row" 660x60 fill=paper/card stroke=ink/outline/2 r=14 shadow(3,3,r0) layout=HORIZONTAL gap14 pad12,16,12,16 instance
+            Frame "Area tile" 40x40 fill=area/travel-tint stroke=ink/outline/2 r=10 layout=HORIZONTAL gap0 pad0,0,0,0
+              Text "Initial" 11x21 fill=area/travel-deep text="F"  Bricolage ExtraBold 18px
+            Frame "Text" 378x40 layout=VERTICAL gap2 pad0,0,0,0
+              Text "Title" 111x19 fill=ink/foreground text="Flight to Lisbon"  Plus Bold 15px
+              Text "Meta" 206x19 fill=ink/muted text="TAP TP1351 · confirmation K7QX2P" Body/Secondary Plus Regular 13px
+            Text "When" 178x19 fill=ink/muted text="Fri 14 Mar, 07:40 London time" Body/Secondary Plus Regular 13px
+          Instance "Record row" 660x60 fill=paper/card stroke=ink/outline/2 r=14 shadow(3,3,r0) layout=HORIZONTAL gap14 pad12,16,12,16 instance
+            Frame "Area tile" 40x40 fill=area/travel-tint stroke=ink/outline/2 r=10 layout=HORIZONTAL gap0 pad0,0,0,0
+              Text "Initial" 14x21 fill=area/travel-deep text="H"  Bricolage ExtraBold 18px
+            Frame "Text" 334x40 layout=VERTICAL gap2 pad0,0,0,0
+              Text "Title" 132x19 fill=ink/foreground text="Hotel Lisboa Plaza"  Plus Bold 15px
+              Text "Meta" 175x19 fill=ink/muted text="4 nights · confirmation 48213" Body/Secondary Plus Regular 13px
+            Text "When" 222x19 fill=ink/muted text="Fri 14 Mar, check in 15:00 Lisbon time" Body/Secondary Plus Regular 13px
+          Instance "Record row" 660x60 fill=paper/card stroke=ink/outline/2 r=14 shadow(3,3,r0) layout=HORIZONTAL gap14 pad12,16,12,16 instance
+            Frame "Area tile" 40x40 fill=area/travel-tint stroke=ink/outline/2 r=10 layout=HORIZONTAL gap0 pad0,0,0,0
+              Text "Initial" 11x21 fill=area/travel-deep text="F"  Bricolage ExtraBold 18px
+            Frame "Text" 381x40 layout=VERTICAL gap2 pad0,0,0,0
+              Text "Title" 86x19 fill=ink/foreground text="Flight home"  Plus Bold 15px
+              Text "Meta" 210x19 fill=ink/muted text="TAP TP1350 · confirmation K7QX2P" Body/Secondary Plus Regular 13px
+            Text "When" 175x19 fill=ink/muted text="Tue 18 Mar, 19:05 Lisbon time" Body/Secondary Plus Regular 13px
+          Text "Add a booking" 99x18 fill=primary/text text="Add a booking" Body/Label Plus Bold 14px underline
+        Frame "Card: Important dates" 712x246 fill=paper/card stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=VERTICAL gap12 pad24,24,24,24
+          Frame "Card head" 660x25 layout=HORIZONTAL gap12 pad0,0,0,0
+            Frame "Card title" 660x25 layout=HORIZONTAL gap10 pad0,0,0,0
+              Frame "Icon/calendar" 22x22 icon
+              Text "Dates" 628x25 fill=ink/foreground text="Dates" Display/Card title Bricolage ExtraBold 22px
+          Frame "Frame" 660x157 layout=HORIZONTAL gap12 pad0,0,0,0
+            Frame "Frame" 212x138 fill=paper/raised stroke=paper/border/2 r=16 layout=VERTICAL gap6 pad16,16,16,16
+              Text "Starts" 176x13 fill=ink/faint text="Starts" Body/Eyebrow Plus ExtraBold 11px
+              Text "14 Mar 2027" 176x25 fill=ink/foreground text="14 Mar 2027" Display/Card title Bricolage ExtraBold 22px
+              Text "Reminder 1 week before" 176x19 fill=ink/muted text="Reminder 1 week before" Body/Secondary Plus Regular 13px
+              Instance "Status pill" 106x27 fill=paper/muted stroke=ink/outline/1.5 r=999 layout=HORIZONTAL gap5 pad4,11,4,9 instance
+                Frame "icon/cal" 13x13 icon
+                Text "Label" 65x16 fill=ink/muted text="in 13 weeks"  Plus Bold 12px
+            Frame "Frame" 212x138 fill=paper/raised stroke=paper/border/2 r=16 layout=VERTICAL gap6 pad16,16,16,16
+              Text "Ends" 176x13 fill=ink/faint text="Ends" Body/Eyebrow Plus ExtraBold 11px
+              Text "18 Mar 2027" 176x25 fill=ink/foreground text="18 Mar 2027" Display/Card title Bricolage ExtraBold 22px
+              Text "No reminder" 176x19 fill=ink/muted text="No reminder" Body/Secondary Plus Regular 13px
+              Instance "Status pill" 107x27 fill=paper/muted stroke=ink/outline/1.5 r=999 layout=HORIZONTAL gap5 pad4,11,4,9 instance
+                Frame "icon/cal" 13x13 icon
+                Text "Label" 66x16 fill=ink/muted text="in 14 weeks"  Plus Bold 12px
+            Frame "Frame" 212x157 fill=paper/raised stroke=paper/border/2 r=16 layout=VERTICAL gap6 pad16,16,16,16
+              Text "Documents valid until" 176x13 fill=ink/faint text="Documents valid until" Body/Eyebrow Plus ExtraBold 11px
+              Text "18 Sep 2027" 176x25 fill=ink/foreground text="18 Sep 2027" Display/Card title Bricolage ExtraBold 22px
+              Text "The end of the trip plus 6 months" 176x38 fill=ink/muted text="The end of the trip plus 6 months" Body/Secondary Plus Regular 13px
+              Instance "Status pill" 126x27 fill=paper/muted stroke=ink/outline/1.5 r=999 layout=HORIZONTAL gap5 pad4,11,4,9 instance
+                Frame "icon/cal" 13x13 icon
+                Text "Label" 85x16 fill=ink/muted text="6 months after"  Plus Bold 12px
+        Frame "Card: Costs" 712x227 fill=paper/card stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=VERTICAL gap12 pad24,24,24,24
+          Frame "Card head" 660x25 layout=HORIZONTAL gap12 pad0,0,0,0
+            Frame "Card title" 660x25 layout=HORIZONTAL gap10 pad0,0,0,0
+              Frame "Icon/wallet" 22x22 icon
+              Text "Costs" 628x25 fill=ink/foreground text="Costs" Display/Card title Bricolage ExtraBold 22px
+          Text "From the costs that are part of this trip. Expected costs are never marked as pa" 660x19 fill=ink/muted text="From the costs that are part of this trip. Expected costs are never marked as paid." Body/Secondary Plus Regular 13px
+          Frame "Frame" 660x107 layout=HORIZONTAL gap12 pad0,0,0,0
+            Frame "Frame" 324x107 fill=area/finance-tint stroke=paper/border/2 r=16 layout=VERTICAL gap4 pad16,16,16,16
+              Text "Trip total" 288x13 fill=area/finance-deep text="Trip total" Body/Eyebrow Plus ExtraBold 11px
+              Text "€1,240" 288x31 fill=ink/foreground text="€1,240"  Bricolage ExtraBold 30px
+              Text "Flights, hotel and train · expected" 288x19 fill=ink/muted text="Flights, hotel and train · expected" Body/Secondary Plus Regular 13px
+            Frame "Frame" 324x107 fill=area/finance-tint stroke=paper/border/2 r=16 layout=VERTICAL gap4 pad16,16,16,16
+              Text "Biggest cost" 288x13 fill=area/finance-deep text="Biggest cost" Body/Eyebrow Plus ExtraBold 11px
+              Text "€690" 288x31 fill=ink/foreground text="€690"  Bricolage ExtraBold 30px
+              Text "Hotel Lisboa Plaza, 4 nights" 288x19 fill=ink/muted text="Hotel Lisboa Plaza, 4 nights" Body/Secondary Plus Regular 13px
+        Frame "Card: History" 712x158 fill=paper/card stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=VERTICAL gap8 pad24,24,24,24
+          Frame "Card head" 660x25 layout=HORIZONTAL gap12 pad0,0,0,0
+            Frame "Card title" 660x25 layout=HORIZONTAL gap10 pad0,0,0,0
+              Frame "Icon/history" 22x22 icon
+              Text "History" 628x25 fill=ink/foreground text="History" Display/Card title Bricolage ExtraBold 22px
+          Text "• Booking added by you, today 08:40 · Hotel Lisboa Plaza" 660x19 fill=ink/muted text="•  Booking added by you, today 08:40 · Hotel Lisboa Plaza" Body/Secondary Plus Regular 13px
+          Text "• Trip created from a forwarded email, yesterday" 660x19 fill=ink/muted text="•  Trip created from a forwarded email, yesterday" Body/Secondary Plus Regular 13px
+          Text "• Ana Rivera linked as a traveller, yesterday" 660x19 fill=ink/muted text="•  Ana Rivera linked as a traveller, yesterday" Body/Secondary Plus Regular 13px
+      Frame "Column" 360x708 layout=VERTICAL gap24 pad0,0,0,0
+        Frame "Card: Connected" 360x363 fill=paper/card stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=VERTICAL gap10 pad24,24,24,24
+          Frame "Card head" 308x25 layout=HORIZONTAL gap12 pad0,0,0,0
+            Frame "Card title" 308x25 layout=HORIZONTAL gap10 pad0,0,0,0
+              Frame "Icon/link" 22x22 icon
+              Text "Connected" 276x25 fill=ink/foreground text="Connected" Display/Card title Bricolage ExtraBold 22px
+          Text "The people travelling and the documents that come with them." 308x38 fill=ink/muted text="The people travelling and the documents that come with them." Body/Secondary Plus Regular 13px
+          Instance "Record row" 308x60 fill=paper/card stroke=ink/outline/2 r=14 shadow(3,3,r0) layout=HORIZONTAL gap14 pad12,16,12,16 instance
+            Frame "Area tile" 40x40 fill=area/social-tint stroke=ink/outline/2 r=10 layout=HORIZONTAL gap0 pad0,0,0,0
+              Text "Initial" 12x21 fill=area/social-deep text="S"  Bricolage ExtraBold 18px
+            Frame "Text" 204x40 layout=VERTICAL gap2 pad0,0,0,0
+              Text "Title" 81x19 fill=ink/foreground text="Sam Rivera"  Plus Bold 15px
+              Text "Meta" 165x19 fill=ink/muted text="People · involved in this trip" Body/Secondary Plus Regular 13px
+            Text "When" 0x19 fill=ink/muted text="" Body/Secondary Plus Regular 13px
+          Instance "Record row" 308x60 fill=paper/card stroke=ink/outline/2 r=14 shadow(3,3,r0) layout=HORIZONTAL gap14 pad12,16,12,16 instance
+            Frame "Area tile" 40x40 fill=area/social-tint stroke=ink/outline/2 r=10 layout=HORIZONTAL gap0 pad0,0,0,0
+              Text "Initial" 13x21 fill=area/social-deep text="A"  Bricolage ExtraBold 18px
+            Frame "Text" 204x40 layout=VERTICAL gap2 pad0,0,0,0
+              Text "Title" 77x19 fill=ink/foreground text="Ana Rivera"  Plus Bold 15px
+              Text "Meta" 165x19 fill=ink/muted text="People · involved in this trip" Body/Secondary Plus Regular 13px
+            Text "When" 0x19 fill=ink/muted text="" Body/Secondary Plus Regular 13px
+          Instance "Record row" 308x60 fill=paper/card stroke=ink/outline/2 r=14 shadow(3,3,r0) layout=HORIZONTAL gap14 pad12,16,12,16 instance
+            Frame "Area tile" 40x40 fill=area/finance-tint stroke=ink/outline/2 r=10 layout=HORIZONTAL gap0 pad0,0,0,0
+              Text "Initial" 13x21 fill=area/finance-deep text="A"  Bricolage ExtraBold 18px
+            Frame "Text" 204x40 layout=VERTICAL gap2 pad0,0,0,0
+              Text "Title" 143x19 fill=ink/foreground text="Annual travel policy"  Plus Bold 15px
+              Text "Meta" 147x19 fill=ink/muted text="Finance · covers this trip" Body/Secondary Plus Regular 13px
+            Text "When" 0x19 fill=ink/muted text="" Body/Secondary Plus Regular 13px
+          Text "Link a traveller" 97x18 fill=primary/text text="Link a traveller" Body/Label Plus Bold 14px underline
+        Frame "Card: Files" 360x321 fill=paper/card stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=VERTICAL gap10 pad24,24,24,24
+          Frame "Card head" 308x25 layout=HORIZONTAL gap12 pad0,0,0,0
+            Frame "Card title" 244x25 layout=HORIZONTAL gap10 pad0,0,0,0
+              Frame "Icon/file" 22x22 icon
+              Text "Files" 212x25 fill=ink/foreground text="Files" Display/Card title Bricolage ExtraBold 22px
+            Text "Add file" 52x18 fill=primary/text text="Add file" Body/Label Plus Bold 14px underline
+          Frame "Frame" 308x62 fill=paper/raised stroke=paper/border/2 r=12 layout=HORIZONTAL gap12 pad10,12,10,12
+            Rectangle "Rectangle" 28x36 fill=paper/muted stroke=ink/outline/1 r=5
+            Frame "Frame" 240x38 layout=VERTICAL gap1 pad0,0,0,0
+              Text "booking-confirmation.pdf" 240x18 fill=ink/foreground text="booking-confirmation.pdf" Body/Label Plus Bold 14px
+              Text "180 KB · from the flight booking" 240x19 fill=ink/muted text="180 KB · from the flight booking" Body/Secondary Plus Regular 13px
+          Frame "Frame" 308x62 fill=paper/raised stroke=paper/border/2 r=12 layout=HORIZONTAL gap12 pad10,12,10,12
+            Rectangle "Rectangle" 28x36 fill=paper/muted stroke=ink/outline/1 r=5
+            Frame "Frame" 240x38 layout=VERTICAL gap1 pad0,0,0,0
+              Text "hotel-lisboa-plaza.pdf" 240x18 fill=ink/foreground text="hotel-lisboa-plaza.pdf" Body/Label Plus Bold 14px
+              Text "96 KB · from the hotel booking" 240x19 fill=ink/muted text="96 KB · from the hotel booking" Body/Secondary Plus Regular 13px
+          Frame "Frame" 308x62 fill=paper/raised stroke=paper/border/2 r=12 layout=HORIZONTAL gap12 pad10,12,10,12
+            Rectangle "Rectangle" 28x36 fill=paper/muted stroke=ink/outline/1 r=5
+            Frame "Frame" 240x38 layout=VERTICAL gap1 pad0,0,0,0
+              Text "sam-passport.pdf" 240x18 fill=ink/foreground text="sam-passport.pdf" Body/Label Plus Bold 14px
+              Text "1.1 MB · from Sam’s passport" 240x19 fill=ink/muted text="1.1 MB · from Sam’s passport" Body/Secondary Plus Regular 13px
+          Text "Download trip documents" 178x18 fill=primary/text text="Download trip documents" Body/Label Plus Bold 14px underline
