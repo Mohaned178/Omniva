@@ -1834,8 +1834,7 @@
     },
     "byArea": {
       "heading": "By area",
-      "line": "{area}: {monthly} a month",
-      "yearlyForReader": ", {yearly} a year"
+      "line": "{area}: {monthly} a month"
     },
     "timeline": {
       "heading": "Renewals",
@@ -1844,6 +1843,8 @@
       "noPriceNotCounted": "No price yet. Not counted yet.",
       "noCycleNotCounted": "{amount}. Not counted yet.",
       "amountPerCycle": "{amount} {cycle}",
+      "priceAndState": "{price} · {state}",
+      "secondLine": "{area} · {details}",
       "renews": "Renews {date}",
       "cancellationStarted": "cancellation started",
       "ends": "ends {date}",

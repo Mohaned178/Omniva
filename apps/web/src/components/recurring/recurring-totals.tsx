@@ -10,6 +10,9 @@ import { areaInk } from '@/lib/modules';
 import { SETTINGS_PATH } from '@/lib/routes';
 import { useSubtotalText } from './use-subtotal-text';
 
+/** A conversion rate is shown to four places, so a small difference between two rates stays visible. */
+const RATE_DECIMALS = 4;
+
 type Subtotal = RecurringView['monthly'];
 
 /**
@@ -134,7 +137,7 @@ function Conversions({
       {t('conversion', {
         from,
         to,
-        rate: format.number(rate, { minimumFractionDigits: 4, maximumFractionDigits: 4 }),
+        rate: format.number(rate, { minimumFractionDigits: RATE_DECIMALS, maximumFractionDigits: RATE_DECIMALS }),
         date: dates.short(publishedOn),
         source,
       })}

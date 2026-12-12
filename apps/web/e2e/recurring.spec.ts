@@ -130,6 +130,26 @@ test.describe('Recurring', () => {
     await expectNoAccessibilityViolations(page);
   });
 
+  test('a renewal date already gone reads Passed in ink, never as a warning', async ({ page }) => {
+    await signUpAndEnterApp(page);
+    await createRecordViaApi(page, {
+      typeKey: 'subscription',
+      title: 'Old magazine',
+      fields: { cost: 500, currency: 'EUR', renewsOn: dayFromToday(-3) },
+      recurrence: { rule: 'FREQ=MONTHLY', isAutoRenewing: false },
+    });
+    await openAppLink(page, 'Recurring', { exact: true });
+    const row = page
+      .getByRole('region', { name: 'Renewals' })
+      .getByRole('listitem')
+      .filter({ hasText: 'Old magazine' });
+    const passed = row.locator('[data-slot="status-pill"]', { hasText: 'Passed' });
+    await expect(passed).toBeVisible();
+    await expect(passed).toHaveClass(/bg-muted/);
+    await expect(passed).not.toHaveClass(/warning/);
+    await expect(row).not.toContainText('Overdue');
+  });
+
   test('a user can keep a commitment they started cancelling', async ({ page }) => {
     await signUpAndEnterApp(page);
     await openAppLink(page, 'Recurring', { exact: true });
