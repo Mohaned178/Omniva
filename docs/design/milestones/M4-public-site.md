@@ -4,6 +4,20 @@
 
 The public pages in the riso look, with real screenshots of the finished app pages.
 
+## Owner decisions (12 Dec 2026)
+
+- **Screenshots:** real app screenshots replace the two current placeholders only, below the Features cards (Overview: Coming up and a decision) and below the How it works steps (Calendar or a record page). They sit in a riso card frame (ink outline, 5px shadow), use invented data, and load lazily through `next/image`. Nothing else departs from Figma.
+- **Videos:** moved to M6; M4 ships screenshots only.
+- **Sharing copy:** reworded to what is true, keeping the Figma layout and colours. Features card 5 reads "Private by default: Your workspace is yours. Nothing in it is shared, and staff have no routine access." The FAQ "Who can see my data?" answer reads "Only you. Staff have no routine access, and we never sell your data or use it to train AI models." "Nothing is shared unless you share it" stays on Home and Privacy.
+- **Export and deletion:** both claims stay as drawn. On Privacy the deletion row reads "Deleting your data really deletes it: gone from live systems at once and from backups within 14 days" (plan M142). The missing Export and Delete account screens become a follow-up issue.
+
+## Orchestrator choices (principle order)
+
+- D25 and D26 run side by side, with separate file ownership, for speed: D25 owns the layout, header, footer, home page and shared logo; D26 owns the page intro, cards, screenshots and the five pages.
+- Figma wins over plan Appendix C: the home page has no "How it works, 3 steps" and no "Private by design" section, and the area chips carry no descriptions.
+- The home hero is 60px as drawn, with "what is coming" in `--primary-text`. The hero picture is one non-interactive `role="img"` with an en.json label. The overprint circles stay as drawn, in area inks.
+- There is no phone menu: the Main nav stays visible and wraps, so the journeys work on every size. The footer links sit in a nav named "Footer".
+
 ## Waves
 
 | Wave | Items | Why this order |
