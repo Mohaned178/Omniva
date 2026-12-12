@@ -1,9 +1,15 @@
 'use client';
 
-import type { ForwardingSender } from '@omniva/schemas';
+import { zodResolver } from '@hookform/resolvers/zod';
+import {
+  AddForwardingSenderRequestSchema,
+  type AddForwardingSenderRequest,
+  type ForwardingSender,
+} from '@omniva/schemas';
 import { Check, Clock, UserRound } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { FormAlert } from '@/components/ui/form-alert';
 import { FormField } from '@/components/ui/form-field';
@@ -75,31 +81,30 @@ function SenderRow({ sender }: { readonly sender: ForwardingSender }) {
 function AddSender() {
   const t = useTranslations('settings.forwarding');
   const add = useAddForwardingSender();
-  const [address, setAddress] = useState('');
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<AddForwardingSenderRequest>({
+    resolver: zodResolver(AddForwardingSenderRequestSchema),
+    defaultValues: { address: '' },
+  });
 
-  function submit(): void {
-    const trimmed = address.trim();
-    if (trimmed === '') return;
+  function submit({ address }: AddForwardingSenderRequest): void {
     setSentTo(null);
-    add.mutate(trimmed, {
+    add.mutate(address, {
       onSuccess: () => {
-        setSentTo(trimmed);
-        setAddress('');
+        setSentTo(address);
+        reset();
       },
     });
   }
 
   const error = add.error;
   return (
-    <form
-      noValidate
-      className="flex flex-col gap-3"
-      onSubmit={(event) => {
-        event.preventDefault();
-        submit();
-      }}
-    >
+    <form noValidate className="flex flex-col gap-3" onSubmit={(event) => void handleSubmit(submit)(event)}>
       <div className="flex flex-col items-start gap-3">
         <div className="w-full">
           <FormField
@@ -107,10 +112,8 @@ function AddSender() {
             autoComplete="off"
             label={t('addLabel')}
             hint={t('addHint')}
-            value={address}
-            onChange={(event) => {
-              setAddress(event.target.value);
-            }}
+            error={errors.address ? t('invalidAddress') : undefined}
+            {...register('address', { setValueAs: trimmed })}
           />
         </div>
         <Button type="submit" variant="outline" disabled={add.isPending}>
@@ -127,4 +130,9 @@ function AddSender() {
       )}
     </form>
   );
+}
+
+/** What the user typed without the spaces around it. */
+function trimmed(value: unknown): string {
+  return typeof value === 'string' ? value.trim() : '';
 }

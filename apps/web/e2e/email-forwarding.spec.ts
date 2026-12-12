@@ -51,6 +51,9 @@ test.describe('Email forwarding', () => {
 
     // A sender is added, waits for its link, and is verified by following it.
     const sender = `${randomUUID()}@example.test`;
+    await card.getByLabel('Add a sender').fill('not an address');
+    await card.getByRole('button', { name: 'Add sender' }).click();
+    await expect(card).toContainText('Enter an email address, like name@example.com.');
     await card.getByLabel('Add a sender').fill(sender);
     await card.getByRole('button', { name: 'Add sender' }).click();
     await expect(card.getByRole('status').filter({ hasText: `to ${sender}` })).toBeVisible();
