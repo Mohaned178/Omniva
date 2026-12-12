@@ -313,7 +313,6 @@
   textarea,
   dialog,
   [role='dialog'],
-  ol[tabindex='-1'],
   a[href='#content'] {
     display: none !important;
   }

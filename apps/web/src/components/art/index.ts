@@ -6,4 +6,4 @@ export { OverprintCircles } from './overprint-circles';
 export { OmnivaMark } from './omniva-mark';
 export { LogoMark } from './logo-mark';
 export { HeroCircles } from './hero-circles';
-export { TYPE_ART, TypeArt } from './type-art';
+export { TYPE_ART, TypeArt, type BuiltInTypeKey } from './type-art';

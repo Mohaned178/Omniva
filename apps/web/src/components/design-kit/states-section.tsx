@@ -1,7 +1,15 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { AreaArt, LostPageArt, Mascot, OmnivaMark, TYPE_ART, TypeArt } from '@/components/art';
+import {
+  AreaArt,
+  LostPageArt,
+  Mascot,
+  OmnivaMark,
+  TYPE_ART,
+  TypeArt,
+  type BuiltInTypeKey,
+} from '@/components/art';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
@@ -60,7 +68,8 @@ export function ArtSection() {
         note={t('typeArtNote')}
         className="grid grid-cols-2 gap-6 sm:grid-cols-4 md:grid-cols-6"
       >
-        {Object.keys(TYPE_ART).map((typeKey) => (
+        {/* TYPE_ART holds exactly the built-in keys, which Object.keys cannot say. */}
+        {(Object.keys(TYPE_ART) as BuiltInTypeKey[]).map((typeKey) => (
           <figure
             key={typeKey}
             className="grid justify-items-center gap-2"
@@ -70,7 +79,7 @@ export function ArtSection() {
               <TypeArt typeKey={typeKey} homeModule="general" size={72} />
             </span>
             <figcaption className="text-secondary text-center">
-              {typeNames(`${typeKey}.name` as never)}
+              {typeNames(`${typeKey}.name`)}
             </figcaption>
           </figure>
         ))}
