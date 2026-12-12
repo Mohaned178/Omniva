@@ -13,7 +13,7 @@ const TILE_RADIUS = 'rounded-[14px] md:rounded-[18px]';
  * The record's picture in its header (Figma "Record header"): its letter tile, or, once the user
  * has chosen a Cover photo (GLOSSARY.md), that photo cropped to fill the same tile. The tile
  * stays under the photo, so the box never moves while the photo loads, and it shows again if
- * the photo cannot be shown. The photo is decorative: the title is beside it.
+ * the photo cannot be shown; the photo is opaque, so a transparent picture hides the letter. The photo is decorative: the title is beside it.
  */
 export function RecordTile({ record }: { readonly record: RecordView }) {
   const url = useCoverPhotoUrl(record.coverFileId);
@@ -36,7 +36,7 @@ export function RecordTile({ record }: { readonly record: RecordView }) {
           alt=""
           data-slot="record-cover"
           className={cn(
-            'border-outline absolute inset-0 size-full border-2 object-cover',
+            'border-outline bg-paper-raised absolute inset-0 size-full border-2 object-cover',
             TILE_RADIUS,
             loadedUrl !== url && 'invisible',
           )}

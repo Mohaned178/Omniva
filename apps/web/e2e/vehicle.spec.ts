@@ -3,12 +3,18 @@ import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
 import { openAppLink } from './support/app-nav';
 import { addInArea } from './support/area';
+import { pngOf } from './support/png';
+import { keepScreenshot } from './support/screenshot';
 
-/** A real one-pixel PNG. */
-const PNG_BYTES = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==',
-  'base64',
-);
+/** A stand-in photo of a car: sky, road and a red body, wider than the header's square tile. */
+const CAR_PHOTO_WIDTH = 120;
+const CAR_PHOTO = pngOf(CAR_PHOTO_WIDTH, 80, (x, y) => {
+  if (y > 54) return [86, 84, 80];
+  const isBody = x > 22 && x < 98 && y > 34 && y <= 54;
+  const isCabin = x > 40 && x < 80 && y > 22 && y <= 34;
+  if (isBody || isCabin) return [196, 60, 52];
+  return [150 + y, 200 + Math.floor(y / 3), 230];
+});
 
 /** The record page's history, as the user reads it. */
 function historyOf(page: Page) {
@@ -69,7 +75,7 @@ test.describe('a vehicle in Assets & Possessions', () => {
 
   test('a user shows one of their car’s photos as its header picture, changes it and takes it away', async ({
     page,
-  }) => {
+  }, testInfo) => {
     await signUpAndEnterApp(page);
     await openAppLink(page, 'Assets & Possessions');
     await addInArea(page, 'Add a vehicle');
@@ -86,16 +92,18 @@ test.describe('a vehicle in Assets & Possessions', () => {
     await page.getByLabel('Add file').setInputFiles({
       name: 'front.png',
       mimeType: 'image/png',
-      buffer: PNG_BYTES,
+      buffer: CAR_PHOTO,
     });
+    const files = page.getByRole('list', { name: 'Files on this record' });
+    const front = files.getByRole('listitem').filter({ hasText: 'front.png' });
+    await expect(front.getByText('scanned, safe')).toBeVisible();
+    // The page takes one file at a time.
+    await expect(page.getByText('Uploading…')).toBeHidden();
     await page.getByLabel('Add file').setInputFiles({
       name: 'registration.pdf',
       mimeType: 'application/pdf',
       buffer: Buffer.from('%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF\n'),
     });
-    const files = page.getByRole('list', { name: 'Files on this record' });
-    const front = files.getByRole('listitem').filter({ hasText: 'front.png' });
-    await expect(front.getByText('scanned, safe')).toBeVisible();
     await expect(files.getByRole('listitem').filter({ hasText: 'registration.pdf' })).toContainText(
       'scanned, safe',
     );
@@ -107,7 +115,7 @@ test.describe('a vehicle in Assets & Possessions', () => {
     await expect(cover).toBeVisible();
     await expect
       .poll(() => cover.evaluate((image: HTMLImageElement) => image.naturalWidth))
-      .toBe(1);
+      .toBe(CAR_PHOTO_WIDTH);
     // The picture takes the tile's place and size, cropped to fill it.
     await expect(cover).toHaveAttribute('alt', '');
     await expect(cover).toHaveCSS('object-fit', 'cover');
@@ -120,12 +128,13 @@ test.describe('a vehicle in Assets & Possessions', () => {
       'Header picture: nothing → a photo',
     );
     await expectNoAccessibilityViolations(page);
+    await keepScreenshot(page, 'record-header-picture', testInfo.project.name);
 
     await page.reload();
     await expect(cover).toBeVisible();
     await expect
       .poll(() => cover.evaluate((image: HTMLImageElement) => image.naturalWidth))
-      .toBe(1);
+      .toBe(CAR_PHOTO_WIDTH);
 
     await front.getByRole('button', { name: 'Remove header picture' }).click();
 
