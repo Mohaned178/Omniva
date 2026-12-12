@@ -14,7 +14,7 @@ export const FIELD_KINDS = ['text', 'number', 'date', 'datetime'] as const;
 export type FieldKind = (typeof FIELD_KINDS)[number];
 
 /** The kinds a Key date can be. */
-const DATE_KINDS: readonly FieldKind[] = ['date', 'datetime'];
+export const KEY_DATE_KINDS: readonly FieldKind[] = ['date', 'datetime'];
 
 /** Names a field within its Type, such as `registrationNumber`. */
 export const FieldKeySchema = z
@@ -131,7 +131,7 @@ interface DefinitionIssue {
 type DefinitionCheck = (definition: Definition) => readonly DefinitionIssue[];
 
 function dateFieldsOf({ fields }: Definition): ReadonlySet<string> {
-  return new Set(fields.filter(({ kind }) => DATE_KINDS.includes(kind)).map(({ key }) => key));
+  return new Set(fields.filter(({ kind }) => KEY_DATE_KINDS.includes(kind)).map(({ key }) => key));
 }
 
 function kindOf(fields: Definition['fields'], key: string): FieldKind | undefined {

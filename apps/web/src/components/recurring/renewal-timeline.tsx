@@ -2,7 +2,7 @@
 
 import { dayNumberOf, dayOfIso, isoDayOf } from '@omniva/domain-rules';
 import type { CalendarDate, RecurringItem } from '@omniva/schemas';
-import { Calendar, Clock, Repeat, TriangleAlert } from 'lucide-react';
+import { Calendar, Clock, Repeat } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useTidyMoneyFormat } from '@/components/costs/use-money-format';
 import { useUpcomingWords } from '@/components/key-dates/upcoming-words';
@@ -60,36 +60,24 @@ function RenewalRow({
   const daysUntil =
     renewalDay === undefined ? undefined : dayNumberOf(renewalDay) - dayNumberOf(today);
 
-  const parts: string[] = [areaName(item.homeModule)];
-  if (item.price === null) {
-    parts.push(t('noPriceNotCounted'));
-  } else {
-    const amount = money(item.price.minorUnits, item.price.currency);
-    if (item.cycle === null) {
-      parts.push(t('noCycleNotCounted', { amount }));
-    } else {
-      parts.push(t('amountPerCycle', { amount, cycle: cycleWords(item.cycle) }));
-      if (isEnding) parts.push(t('cancellationStarted'));
-      else if (renewalDay === undefined) parts.push(t('noDate'));
-      else parts.push(t('renews', { date: dates.short(isoDayOf(renewalDay)) }));
-    }
+  function renewalState(): string {
+    if (isEnding) return t('cancellationStarted');
+    if (renewalDay === undefined) return t('noDate');
+    return t('renews', { date: dates.short(isoDayOf(renewalDay)) });
   }
 
-  const status = isEnding ? (
-    <LifecyclePill state="ending">{t('ending')}</LifecyclePill>
-  ) : daysUntil === undefined ? undefined : daysUntil < 0 ? (
-    <StatusPill tone="warning" icon={TriangleAlert}>
-      {t('status.passed')}
-    </StatusPill>
-  ) : daysUntil <= SOON_WITHIN_DAYS ? (
-    <StatusPill tone="warning" icon={Clock}>
-      {t('status.soon')}
-    </StatusPill>
-  ) : (
-    <StatusPill tone="quiet" icon={Calendar}>
-      {t('status.later')}
-    </StatusPill>
-  );
+  function details(): string {
+    if (item.price === null) return t('noPriceNotCounted');
+    const amount = money(item.price.minorUnits, item.price.currency);
+    if (item.cycle === null) return t('noCycleNotCounted', { amount });
+    const price = t('amountPerCycle', { amount, cycle: cycleWords(item.cycle) });
+    return t('priceAndState', { price, state: renewalState() });
+  }
+
+  const status =
+    daysUntil === undefined && !isEnding ? undefined : (
+      <RenewalStatus isEnding={isEnding} daysUntil={daysUntil} />
+    );
 
   return (
     <RecordRow
@@ -97,7 +85,7 @@ function RenewalRow({
       module={item.homeModule}
       letter={item.title}
       title={item.title}
-      secondLine={parts.join(' · ')}
+      secondLine={t('secondLine', { area: areaName(item.homeModule), details: details() })}
       {...(renewalDay === undefined || daysUntil === undefined
         ? {}
         : {
@@ -108,5 +96,33 @@ function RenewalRow({
           })}
       {...(status === undefined ? {} : { status })}
     />
+  );
+}
+
+/**
+ * The pill that says where a renewal stands. A date already gone is only "Passed", in ink like
+ * "Later": an Obligation is never overdue, and Omniva does not say it has ended.
+ */
+function RenewalStatus({
+  isEnding,
+  daysUntil,
+}: {
+  readonly isEnding: boolean;
+  readonly daysUntil: number | undefined;
+}) {
+  const t = useTranslations('recurring.timeline');
+  if (isEnding) return <LifecyclePill state="ending">{t('ending')}</LifecyclePill>;
+  if (daysUntil === undefined) return null;
+  if (daysUntil >= 0 && daysUntil <= SOON_WITHIN_DAYS) {
+    return (
+      <StatusPill tone="warning" icon={Clock}>
+        {t('status.soon')}
+      </StatusPill>
+    );
+  }
+  return (
+    <StatusPill tone="quiet" icon={Calendar}>
+      {daysUntil < 0 ? t('status.passed') : t('status.later')}
+    </StatusPill>
   );
 }

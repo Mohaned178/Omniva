@@ -2,14 +2,10 @@ import {
   CUSTOM_TYPE_BLOCKS,
   CustomTypeRequestSchema,
   FIELD_KINDS,
-  LifeModuleSchema,
+  KEY_DATE_KINDS,
   type CustomTypeRequest,
-  type FieldKind,
 } from '@omniva/schemas';
 import { z } from 'zod';
-
-/** The kinds of field that can be an important date. */
-const DATE_KINDS: readonly FieldKind[] = ['date', 'datetime'];
 
 /** What a new detail starts as: nothing named yet, plain text, not a date. */
 export const NEW_DETAIL = { label: '', kind: 'text', isKeyDate: false, reminder: '' } as const;
@@ -20,7 +16,8 @@ export const DEFAULT_REMINDER = '7';
 /** What the form's inputs hold: text and switches, one row for each detail. */
 const CustomTypeFormInputSchema = z.object({
   name: z.string(),
-  homeModule: LifeModuleSchema,
+  /** Empty until the user chooses an area; the request's schema then refuses it. */
+  homeModule: z.string(),
   block: z.enum(CUSTOM_TYPE_BLOCKS),
   fields: z.array(
     z.object({
@@ -48,7 +45,7 @@ export const customTypeFormSchema = CustomTypeFormInputSchema.transform(
     block,
     fields: fields.map(({ label, kind, isKeyDate, reminder }) => {
       const field: CustomTypeRequest['fields'][number] = { label, kind };
-      if (isKeyDate && DATE_KINDS.includes(kind)) {
+      if (isKeyDate && KEY_DATE_KINDS.includes(kind)) {
         field.isKeyDate = true;
         if (reminder !== '') field.reminderDaysBefore = Number(reminder);
       }

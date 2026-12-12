@@ -197,7 +197,7 @@ test.describe('review pictures', () => {
     await keepScreenshot(page, 'inbox-empty', testInfo.project.name);
   });
 
-  test('the type builder and the General area', async ({ page }, testInfo) => {
+  test('making a custom type and the General area', async ({ page }, testInfo) => {
     await signUpAndEnterApp(page);
     await page.goto('/app/types/new?area=assets');
     await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Bicycle');

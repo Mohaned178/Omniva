@@ -79,6 +79,8 @@ test.describe('making your own type', () => {
     await page.getByRole('button', { name: 'Make this type' }).click();
 
     await expect(page.getByText('Give it a name.')).toBeVisible();
+    // From the Add menu no area is chosen for the user, so one is asked for.
+    await expect(page.getByText('Choose where this type lives.')).toBeVisible();
     await expect(page.getByText('Two details can’t have the same name.')).toBeVisible();
     await expect(page).toHaveURL(/\/app\/types\/new/);
     await page.getByRole('button', { name: 'Remove detail 2' }).click();
@@ -95,8 +97,15 @@ test.describe('the General area', () => {
     await expect(page.getByText('Nothing here yet.')).toBeVisible();
 
     await openBuilderFromAddMenu(page);
-    await expect(page.getByLabel('Where should it live?')).toHaveValue('general');
+    // Nothing is chosen for the user: the area is asked for, and General is their choice.
+    const area = page.getByLabel('Where should it live?');
+    await expect(area).toHaveValue('');
+    await expect(area.getByRole('option').first()).toHaveText('Choose where it lives');
     await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Warranty claim');
+    await page.getByRole('button', { name: 'Make this type' }).click();
+    await expect(page.getByText('Choose where this type lives.')).toBeVisible();
+    await expect(page).toHaveURL(/\/app\/types\/new/);
+    await area.selectOption('general');
     await page.getByLabel('What kind of thing is it?').selectOption('note');
     await page.getByRole('button', { name: 'Make this type' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Add Warranty claim');

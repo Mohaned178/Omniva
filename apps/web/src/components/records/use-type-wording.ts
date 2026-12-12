@@ -13,10 +13,11 @@ export function useTypeWording() {
   const types = useTypes();
   // Type and field keys are data from the API, so they can't be checked against the messages
   // at compile time; `t.has` checks them at run time instead.
+  const typeOf = (typeKey: string) => types.data?.find(({ key }) => key === typeKey);
   const wording = (key: string): string => (t.has(key as never) ? t(key as never) : key);
   const isBuiltIn = (typeKey: string) => t.has(`${typeKey}.name` as never);
   const customName = (typeKey: string): string | undefined =>
-    isBuiltIn(typeKey) ? undefined : types.data?.find(({ key }) => key === typeKey)?.name;
+    isBuiltIn(typeKey) ? undefined : typeOf(typeKey)?.name;
   return {
     typeName: (typeKey: string) => customName(typeKey) ?? wording(`${typeKey}.name`),
     addType: (typeKey: string) => {
@@ -30,8 +31,6 @@ export function useTypeWording() {
     fieldLabel: (typeKey: string, fieldKey: string) =>
       t.has(`${typeKey}.fields.${fieldKey}` as never)
         ? wording(`${typeKey}.fields.${fieldKey}`)
-        : (types.data
-            ?.find(({ key }) => key === typeKey)
-            ?.fields.find(({ key }) => key === fieldKey)?.label ?? fieldKey),
+        : (typeOf(typeKey)?.fields.find(({ key }) => key === fieldKey)?.label ?? fieldKey),
   };
 }

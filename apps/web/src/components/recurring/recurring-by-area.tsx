@@ -24,7 +24,7 @@ export function RecurringByArea({ view }: { readonly view: RecurringView }) {
         {t('heading')}
       </h2>
       <ul className="flex flex-wrap gap-2.5">
-        {view.byArea.map(({ homeModule, monthly, yearly }) => (
+        {view.byArea.map(({ homeModule, monthly }) => (
           <li
             key={homeModule}
             className="border-outline shadow-card text-label rounded-full border-2 px-3.5 py-2.5"
@@ -34,9 +34,6 @@ export function RecurringByArea({ view }: { readonly view: RecurringView }) {
               area: areaName(homeModule),
               monthly: subtotalText(monthly, view.isApproximate),
             })}
-            <span className="sr-only">
-              {t('yearlyForReader', { yearly: subtotalText(yearly, view.isApproximate) })}
-            </span>
           </li>
         ))}
       </ul>
