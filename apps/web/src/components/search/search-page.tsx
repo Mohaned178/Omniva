@@ -1,17 +1,20 @@
 'use client';
 
-import type { SearchHit, SearchQuery, SmartView } from '@omniva/schemas';
+import type { SearchQuery } from '@omniva/schemas';
+import { Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { type SyntheticEvent, useState } from 'react';
-import { useTypeWording } from '@/components/records/use-type-wording';
-import { LifecyclePill } from '@/components/ui/lifecycle-pill';
+import { type SyntheticEvent, useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { FocusedHeading } from '@/components/ui/focused-heading';
 import { FormField } from '@/components/ui/form-field';
-import { INBOX_PATH, recordPath, SEARCH_TEXT_PARAM, searchPath } from '@/lib/routes';
-import { useDeleteSmartView, useSaveSmartView, useSearch, useSmartViews } from './search-queries';
+import { PageHeader } from '@/components/ui/page-header';
+import { QueryStatus } from '@/components/ui/query-status';
+import { SectionCard } from '@/components/ui/section-card';
+import { SEARCH_TEXT_PARAM, searchPath } from '@/lib/routes';
+import { cn } from '@/lib/utils';
+import { SavedSearches } from './saved-searches';
+import { SearchHitRow } from './search-hit-row';
+import { useSaveSmartView, useSearch } from './search-queries';
 
 /** What the address asks: the words, and a Type or tag when a smart view narrowed them. */
 function queryOf(params: URLSearchParams): SearchQuery | null {
@@ -32,12 +35,22 @@ export function SearchPage() {
   const query = queryOf(useSearchParams());
 
   return (
-    <section className="space-y-6">
-      <FocusedHeading>{t('heading')}</FocusedHeading>
-      <p className="text-muted-foreground">{t('intro')}</p>
+    <section className="grid gap-5 md:gap-7">
+      <PageHeader
+        title={t('heading')}
+        description={t('intro')}
+        titleClassName="text-[30px] leading-[1.05] tracking-[-0.03em] md:text-[44px]"
+      />
       <SearchForm key={query?.q ?? ''} initialText={query?.q ?? ''} />
-      <SavedSearches />
-      {query === null ? null : <Results query={query} />}
+      <div
+        className={cn(
+          'grid items-start gap-6',
+          query !== null && 'lg:grid-cols-[minmax(0,1fr)_320px]',
+        )}
+      >
+        {query === null ? null : <Results query={query} />}
+        <SavedSearches className={cn(query === null && 'lg:max-w-[320px]')} />
+      </div>
     </section>
   );
 }
@@ -53,8 +66,8 @@ function SearchForm({ initialText }: { readonly initialText: string }) {
   }
 
   return (
-    <form role="search" onSubmit={run} className="flex flex-wrap items-end gap-3">
-      <div className="min-w-64 flex-1">
+    <form role="search" onSubmit={run} className="flex items-end gap-3">
+      <div className="min-w-0 flex-1">
         <FormField
           label={t('label')}
           type="search"
@@ -64,88 +77,53 @@ function SearchForm({ initialText }: { readonly initialText: string }) {
           }}
         />
       </div>
-      <Button type="submit">{t('run')}</Button>
+      <Button type="submit" className="shrink-0">
+        {t('run')}
+      </Button>
     </form>
   );
 }
 
-function SavedSearches() {
-  const t = useTranslations('search');
-  const views = useSmartViews();
-  const remove = useDeleteSmartView();
-  if (!views.data || views.data.length === 0) return null;
-
-  return (
-    <div className="space-y-2">
-      <h2 className="text-lg font-medium">{t('saved.heading')}</h2>
-      <ul aria-label={t('saved.listLabel')} className="flex flex-wrap gap-3">
-        {views.data.map((view) => (
-          <SavedSearch
-            key={view.id}
-            view={view}
-            onDelete={() => {
-              remove.mutate(view.id);
-            }}
-          />
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function SavedSearch({
-  view,
-  onDelete,
-}: {
-  readonly view: SmartView;
-  readonly onDelete: () => void;
-}) {
-  const t = useTranslations('search');
-  return (
-    <li className="flex items-center gap-2 rounded-md border px-3 py-1.5">
-      <Link href={searchPath(view.query)} className="underline underline-offset-4">
-        {view.name}
-      </Link>
-      <Button
-        variant="outline"
-        className="px-2 py-0.5 text-sm"
-        aria-label={t('saved.delete', { name: view.name })}
-        onClick={onDelete}
-      >
-        {t('saved.remove')}
-      </Button>
-    </li>
-  );
-}
-
+/** What the search found, in a card that counts it, with the form to save the search below. */
 function Results({ query }: { readonly query: SearchQuery }) {
   const t = useTranslations('search');
   const search = useSearch(query);
 
-  if (search.isError) return <p role="alert">{t('failed')}</p>;
   if (search.data === undefined) {
     return (
-      <p role="status" className="text-muted-foreground">
-        {t('searching')}
-      </p>
+      <SectionCard title={t('resultsLabel')} icon={Search} className="p-5 md:p-6">
+        <QueryStatus
+          isError={search.isError}
+          shape="rows"
+          loadingLabel={t('searching')}
+          errorMessage={t('failed')}
+        />
+      </SectionCard>
     );
   }
+  const narrowing = [query.typeKey, query.tag].filter(Boolean).join(', ');
   return (
-    <div className="space-y-4">
-      {query.typeKey === undefined && query.tag === undefined ? null : (
-        <p className="text-muted-foreground text-sm">
-          {t('narrowedTo', { narrowing: [query.typeKey, query.tag].filter(Boolean).join(', ') })}
-        </p>
-      )}
-      {search.data.length === 0 ? (
-        <p>{t('nothing', { text: query.q })}</p>
-      ) : (
-        <ul aria-label={t('resultsLabel')} className="space-y-4">
-          {search.data.map((hit) => (
-            <Hit key={hit.kind === 'record' ? hit.recordId : hit.captureId} hit={hit} />
-          ))}
-        </ul>
-      )}
+    <div className="grid gap-6">
+      <SectionCard
+        title={
+          search.data.length === 0
+            ? t('nothing', { text: query.q })
+            : t('resultsTitle', { count: search.data.length, text: query.q })
+        }
+        icon={Search}
+        className="p-5 md:p-6"
+        {...(narrowing !== '' && { description: t('narrowedTo', { narrowing }) })}
+      >
+        {search.data.length === 0 ? null : (
+          <ul aria-label={t('resultsLabel')} className="grid grid-cols-[minmax(0,1fr)] gap-3">
+            {search.data.map((hit) => (
+              <li key={hit.kind === 'record' ? hit.recordId : hit.captureId}>
+                <SearchHitRow hit={hit} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </SectionCard>
       <SaveSearch query={query} />
     </div>
   );
@@ -155,6 +133,7 @@ function SaveSearch({ query }: { readonly query: SearchQuery }) {
   const t = useTranslations('search');
   const save = useSaveSmartView();
   const [name, setName] = useState('');
+  const hintId = useId();
 
   function submit(event: SyntheticEvent): void {
     event.preventDefault();
@@ -170,91 +149,31 @@ function SaveSearch({ query }: { readonly query: SearchQuery }) {
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-wrap items-end gap-3 border-t pt-4">
-      <div className="min-w-64 flex-1">
-        <FormField
-          label={t('save.name')}
-          hint={t('save.hint')}
-          value={name}
-          maxLength={60}
-          onChange={(event) => {
-            setName(event.target.value);
-          }}
-        />
+    <form
+      onSubmit={submit}
+      className="bg-paper-raised border-outline shadow-card grid gap-3 rounded-[22px] border-2 p-5 md:p-6"
+    >
+      <div className="flex items-end gap-3">
+        <div className="min-w-0 flex-1">
+          <FormField
+            label={t('save.name')}
+            aria-describedby={hintId}
+            value={name}
+            maxLength={60}
+            onChange={(event) => {
+              setName(event.target.value);
+            }}
+          />
+        </div>
+        <Button type="submit" variant="outline" disabled={save.isPending} className="shrink-0">
+          {t('save.submit')}
+        </Button>
       </div>
-      <Button type="submit" variant="outline" disabled={save.isPending}>
-        {t('save.submit')}
-      </Button>
+      <p id={hintId} className="text-secondary text-muted-foreground">
+        {t('save.hint')}
+      </p>
       {save.isSuccess ? <p role="status">{t('save.saved')}</p> : null}
       {save.isError ? <p role="alert">{t('save.failed')}</p> : null}
     </form>
-  );
-}
-
-function Hit({ hit }: { readonly hit: SearchHit }) {
-  const t = useTranslations('search');
-  const wording = useTypeWording();
-
-  if (hit.kind === 'capture') {
-    return (
-      <li className="space-y-2 rounded-md border p-4">
-        <p className="whitespace-pre-wrap">{hit.text ?? hit.emailSubject}</p>
-        <p className="text-muted-foreground text-sm">
-          {t('inInbox')}{' '}
-          <Link href={INBOX_PATH} className="underline">
-            {t('openInbox')}
-          </Link>
-        </p>
-        <Attachments files={hit.files} links={[]} />
-      </li>
-    );
-  }
-  return (
-    <li className="space-y-2 rounded-md border p-4">
-      <p className="flex flex-wrap items-center gap-2">
-        <Link href={recordPath(hit.recordId)} className="text-lg font-medium underline">
-          {hit.title}
-        </Link>
-        <span className="text-muted-foreground text-sm">{wording.typeName(hit.typeKey)}</span>
-        {hit.isArchived ? <LifecyclePill state="archived">{t('archived')}</LifecyclePill> : null}
-      </p>
-      {hit.tags.length > 0 ? (
-        <p className="text-muted-foreground text-sm">{hit.tags.join(', ')}</p>
-      ) : null}
-      <Attachments files={hit.files} links={hit.links} />
-    </li>
-  );
-}
-
-/** What is attached to a result: its files and the records it is linked to. */
-function Attachments({
-  files,
-  links,
-}: {
-  readonly files: SearchHit['files'];
-  readonly links: readonly { readonly id: string; readonly title: string }[];
-}) {
-  const t = useTranslations('search');
-  return (
-    <>
-      {files.length > 0 ? (
-        <ul aria-label={t('filesLabel')} className="text-sm">
-          {files.map(({ id, name }) => (
-            <li key={id}>{name}</li>
-          ))}
-        </ul>
-      ) : null}
-      {links.length > 0 ? (
-        <ul aria-label={t('linksLabel')} className="flex flex-wrap gap-3 text-sm">
-          {links.map(({ id, title }) => (
-            <li key={id}>
-              <Link href={recordPath(id)} className="underline">
-                {title}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-    </>
   );
 }
