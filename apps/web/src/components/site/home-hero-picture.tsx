@@ -53,7 +53,7 @@ export function HomeHeroPicture() {
         className="relative mx-auto flex max-w-105 flex-col gap-4 xl:block xl:h-115 xl:w-135 xl:max-w-none"
       >
         <HeroCircles />
-        <div className="bg-card border-outline shadow-card relative flex flex-col gap-2.5 rounded-[22px] border-2 p-5 xl:absolute xl:start-0 xl:top-5 xl:w-105">
+        <div className="bg-card border-outline shadow-card relative flex flex-col gap-2.5 rounded-[22px] border-2 p-5 xl:absolute xl:start-0 xl:top-5 xl:w-115">
           <p aria-hidden="true" className="font-display text-card-title">
             {t('comingUp')}
           </p>
