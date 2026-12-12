@@ -16,7 +16,7 @@ export default function PublicLayout({ children }: { readonly children: ReactNod
         {t('skipToContent')}
       </a>
       <SiteHeader />
-      <main id="content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:py-16">
+      <main id="content" className="w-full flex-1">
         {children}
       </main>
       <SiteFooter />

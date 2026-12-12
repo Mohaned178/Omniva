@@ -4,3 +4,5 @@ export { LostPageArt } from './lost-page-art';
 export { Mascot } from './mascot';
 export { OverprintCircles } from './overprint-circles';
 export { OmnivaMark } from './omniva-mark';
+export { LogoMark } from './logo-mark';
+export { HeroCircles } from './hero-circles';

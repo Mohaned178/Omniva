@@ -7,6 +7,7 @@ import { extendTailwindMerge } from 'tailwind-merge';
  */
 const TYPE_SCALE = [
   'hero',
+  'site-hero',
   'page-title',
   'card-title',
   'auth-title',
