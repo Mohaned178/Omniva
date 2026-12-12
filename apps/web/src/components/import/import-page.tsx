@@ -1,24 +1,16 @@
 'use client';
 
-import type { ImportBatch, ImportPreview, TypeDefinition } from '@omniva/schemas';
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
-import { useId, useState } from 'react';
-import { QueryStatus } from '@/components/ui/query-status';
+import { useState } from 'react';
 import { useTypes } from '@/components/records/record-queries';
-import { useTypeWording } from '@/components/records/use-type-wording';
-import { Button } from '@/components/ui/button';
-import { ButtonLink } from '@/components/ui/button-link';
-import { FocusedHeading } from '@/components/ui/focused-heading';
-import { FormAlert } from '@/components/ui/form-alert';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select } from '@/components/ui/select';
-import { ACTIVITY_PATH, APP_HOME_PATH } from '@/lib/routes';
+import { PageHeader } from '@/components/ui/page-header';
+import { QueryStatus } from '@/components/ui/query-status';
 import { ImportColumns } from './import-columns';
+import { ImportDone } from './import-done';
+import { ImportFileCard, NO_TYPE_CHOSEN } from './import-file-card';
 import { ImportProblems } from './import-problems';
+import { ImportNeedsName, ImportReady } from './import-ready';
 import {
-  IMPORT_FILE_ACCEPT,
   ImportRefused,
   LEAVE_OUT,
   importFormatOf,
@@ -26,17 +18,12 @@ import {
   usePreviewImport,
   useRunImport,
 } from './import-queries';
-
-/** The choice in the list of Types before one is chosen. */
-const NO_TYPE_CHOSEN = '';
+import { IMPORT_TITLE_CLASS } from './import-styles';
 
 /** Bringing an existing spreadsheet in as one batch: choose, check, then import (spec B26, L136). */
 export function ImportPage() {
   const t = useTranslations('spreadsheetImport');
   const types = useTypes();
-  const wording = useTypeWording();
-  const typeId = useId();
-  const fileId = useId();
   const preview = usePreviewImport();
   const run = useRunImport();
   const [typeKey, setTypeKey] = useState(NO_TYPE_CHOSEN);
@@ -91,149 +78,68 @@ export function ImportPage() {
     await run.mutateAsync({ request, mapping, idempotencyKey: attemptKey }).catch(() => undefined);
   }
 
-  if (batch !== undefined) return <Imported batch={batch} />;
+  if (batch !== undefined) return <ImportDone batch={batch} />;
 
-  const mapping = mappingOf(targets);
+  const hasName = mappingOf(targets) !== null;
+  const problem = isFormatWrong
+    ? t('errors.format')
+    : preview.error instanceof ImportRefused
+      ? t(`errors.${preview.error.reason}`)
+      : undefined;
+  const importError = run.error instanceof ImportRefused ? run.error : undefined;
+
   return (
-    <section className="max-w-xl space-y-8">
-      <div className="space-y-2">
-        <FocusedHeading>{t('heading')}</FocusedHeading>
-        <p className="text-muted-foreground">{t('intro')}</p>
-      </div>
-      <form
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault();
-          void checkFile();
-        }}
-        className="space-y-5"
-      >
-        <div className="space-y-1.5">
-          <Label htmlFor={typeId}>{t('type')}</Label>
-          <Select
-            id={typeId}
-            value={typeKey}
-            onChange={(event) => {
-              setTypeKey(event.target.value);
+    <div className="grid gap-7">
+      <PageHeader
+        title={t('heading')}
+        description={t('intro')}
+        titleClassName={IMPORT_TITLE_CLASS}
+      />
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="grid min-w-0 gap-6">
+          <ImportFileCard
+            types={importable}
+            typeKey={typeKey}
+            onTypeChange={(next) => {
+              setTypeKey(next);
               preview.reset();
             }}
-          >
-            <option value={NO_TYPE_CHOSEN}>{t('chooseType')}</option>
-            {importable.map(({ key }) => (
-              <option key={key} value={key}>
-                {wording.typeName(key)}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor={fileId}>{t('file')}</Label>
-          <Input
-            id={fileId}
-            type="file"
-            accept={IMPORT_FILE_ACCEPT}
-            onChange={(event) => {
-              setFile(event.target.files?.[0]);
+            onFileChange={(next) => {
+              setFile(next);
               setIsFormatWrong(false);
               preview.reset();
             }}
+            canCheck={type !== undefined && file !== undefined}
+            isChecking={preview.isPending}
+            onCheck={() => void checkFile()}
+            problem={problem}
           />
-          <p className="text-muted-foreground text-sm">{t('fileHint')}</p>
+          {type !== undefined && checked !== undefined ? (
+            <>
+              <ImportColumns
+                type={type}
+                columns={checked.columns}
+                targets={targets}
+                onChange={changeColumn}
+              />
+              {hasName ? <ImportProblems type={type} rows={checked.rows} /> : null}
+            </>
+          ) : null}
         </div>
-        {isFormatWrong ? <FormAlert>{t('errors.format')}</FormAlert> : null}
-        {preview.error instanceof ImportRefused ? (
-          <FormAlert>{t(`errors.${preview.error.reason}`)}</FormAlert>
+        {type !== undefined && checked !== undefined ? (
+          hasName ? (
+            <ImportReady
+              readyCount={checked.readyCount}
+              rowCount={checked.rowCount}
+              isImporting={run.isPending}
+              error={importError === undefined ? undefined : t(`errors.${importError.reason}`)}
+              onImport={() => void runImport()}
+            />
+          ) : (
+            <ImportNeedsName />
+          )
         ) : null}
-        <Button
-          type="submit"
-          disabled={type === undefined || file === undefined || preview.isPending}
-        >
-          {preview.isPending ? t('checking') : t('check')}
-        </Button>
-      </form>
-      {type !== undefined && checked !== undefined ? (
-        <Checked
-          type={type}
-          preview={checked}
-          targets={targets}
-          onColumnChange={changeColumn}
-          onImport={() => void runImport()}
-          isImporting={run.isPending}
-          hasName={mapping !== null}
-          error={run.error instanceof ImportRefused ? run.error : undefined}
-        />
-      ) : null}
-    </section>
-  );
-}
-
-interface CheckedProps {
-  readonly type: TypeDefinition;
-  readonly preview: ImportPreview;
-  readonly targets: readonly string[];
-  readonly onColumnChange: (columnIndex: number, target: string) => void;
-  readonly onImport: () => void;
-  readonly isImporting: boolean;
-  /** Whether a column is chosen for the name, which every record needs. */
-  readonly hasName: boolean;
-  readonly error: ImportRefused | undefined;
-}
-
-/** What the file would do, so the user decides before anything is saved. */
-function Checked({
-  type,
-  preview,
-  targets,
-  onColumnChange,
-  onImport,
-  isImporting,
-  hasName,
-  error,
-}: CheckedProps) {
-  const t = useTranslations('spreadsheetImport');
-  return (
-    <div className="space-y-6">
-      <ImportColumns
-        type={type}
-        columns={preview.columns}
-        targets={targets}
-        onChange={onColumnChange}
-      />
-      {hasName ? (
-        <>
-          <p role="status">
-            {t('summary', { ready: preview.readyCount, total: preview.rowCount })}
-          </p>
-          <ImportProblems type={type} rows={preview.rows} />
-          {error ? <FormAlert>{t(`errors.${error.reason}`)}</FormAlert> : null}
-          <Button onClick={onImport} disabled={preview.readyCount === 0 || isImporting}>
-            {isImporting ? t('importing') : t('import', { count: preview.readyCount })}
-          </Button>
-        </>
-      ) : (
-        <p role="alert">{t('needsName')}</p>
-      )}
+      </div>
     </div>
-  );
-}
-
-/** What an import did, and where to see it and take it back. */
-function Imported({ batch }: { readonly batch: ImportBatch }) {
-  const t = useTranslations('spreadsheetImport.done');
-  return (
-    <section className="max-w-xl space-y-4">
-      <FocusedHeading>{t('heading')}</FocusedHeading>
-      <p role="status">{t('imported', { count: batch.recordCount })}</p>
-      {batch.skippedCount > 0 ? (
-        <p className="text-muted-foreground">{t('skipped', { count: batch.skippedCount })}</p>
-      ) : null}
-      <p className="text-muted-foreground">
-        {t('undoHint')}{' '}
-        <Link href={ACTIVITY_PATH} className="underline">
-          {t('activity')}
-        </Link>
-      </p>
-      <ButtonLink href={APP_HOME_PATH}>{t('overview')}</ButtonLink>
-    </section>
   );
 }
