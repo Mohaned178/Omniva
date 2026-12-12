@@ -32,6 +32,8 @@ export interface ChangedRecord {
   readonly reminderRules: readonly ReminderRule[];
   readonly recurrence: KeptRecurrence | undefined;
   readonly lifecycleState: LifecycleState | null;
+  /** The file chosen as its Cover photo, null for none; not yet checked to be one of its images. */
+  readonly coverFileId: string | null;
 }
 
 /**
@@ -39,7 +41,8 @@ export interface ChangedRecord {
  * recurrence replace the old ones as a whole. Reminders that are still Omniva's defaults follow
  * a changed cycle; the user's own are refused if they no longer fit it. Giving an expired
  * record's renewal a new date brings it back into use (GLOSSARY.md, Expired). Tags and custom
- * fields, when given, replace the record's own as a whole.
+ * fields, when given, replace the record's own as a whole. A Cover photo given, or null to take it
+ * away, replaces the old one.
  */
 export function changedRecordOf(
   type: TypeDefinition,
@@ -73,6 +76,7 @@ export function changedRecordOf(
     reminderRules,
     recurrence,
     lifecycleState: lifecycleAfterChange(type, stored.lifecycleState, current.fields, fields),
+    coverFileId: request.coverFileId === undefined ? current.coverFileId : request.coverFileId,
   };
 }
 
@@ -89,7 +93,8 @@ export function isUnchanged(current: RecordView, stored: StoredRecord, changed: 
       recurrenceStartsOn: stored.recurrenceStartsOn,
       isAutoRenewing: stored.isAutoRenewing,
     }) &&
-    changed.lifecycleState === stored.lifecycleState
+    changed.lifecycleState === stored.lifecycleState &&
+    changed.coverFileId === current.coverFileId
   );
 }
 

@@ -30,6 +30,7 @@ export const STORED_RECORD_SELECT = {
   recurrenceRule: true,
   recurrenceStartsOn: true,
   isAutoRenewing: true,
+  coverFileId: true,
   createdAt: true,
   updatedAt: true,
 } as const satisfies Prisma.RecordSelect;
@@ -79,6 +80,7 @@ export function toRecordView(record: StoredRecord, fields: RecordFields): Record
     customFields: CustomFieldsSchema.parse(record.customFields),
     reminderRules: [...reminderRulesOf(record)],
     recurrence: recurrenceViewOf(keptRecurrenceOf(record)),
+    coverFileId: record.coverFileId,
     createdAt: record.createdAt.toISOString(),
     updatedAt: record.updatedAt.toISOString(),
   };

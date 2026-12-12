@@ -346,10 +346,15 @@ model Record {
   recurrenceStartsOn  DateTime?       @map("recurrence_starts_on") @db.Date
   /// Whether an Obligation renews in the real world without the user acting; null otherwise.
   isAutoRenewing      Boolean?        @map("is_auto_renewing")
+  /// The Cover photo (GLOSSARY.md): one of the record's own image files, shown as its header
+  /// picture; null when it has none. The composite key keeps it inside the record's workspace, and
+  /// the migration makes a deleted file set only this column to null (Prisma cannot say so here).
+  coverFileId         String?         @map("cover_file_id")
   createdAt           DateTime        @default(now()) @map("created_at")
   updatedAt           DateTime        @updatedAt @map("updated_at")
 
   workspace          Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  coverFile          StoredFile?         @relation("RecordCoverFile", fields: [workspaceId, coverFileId], references: [workspaceId, id], onDelete: NoAction)
   member             Member?
   activityEntries    ActivityEntry[]
   keyDates           KeyDate[]
@@ -786,10 +791,14 @@ model StoredFile {
   uploadedAt    DateTime       @map("uploaded_at")
   scannedAt     DateTime?      @map("scanned_at")
 
-  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  record    Record?   @relation(fields: [recordId], references: [id], onDelete: Cascade)
-  capture   Capture?  @relation(fields: [captureId], references: [id], onDelete: Cascade)
+  workspace      Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  record         Record?   @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  capture        Capture?  @relation(fields: [captureId], references: [id], onDelete: Cascade)
+  /// The records that show this file as their Cover photo.
+  coveredRecords Record[]  @relation("RecordCoverFile")
 
+  /// The target of the composite key that keeps a Cover photo inside one workspace.
+  @@unique([workspaceId, id])
   @@index([workspaceId, recordId])
   @@index([captureId])
   @@map("stored_file")
