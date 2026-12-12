@@ -132,6 +132,11 @@
   --text-hero--line-height: 1;
   --text-hero--letter-spacing: -0.03em;
   --text-hero--font-weight: 800;
+  /* The public home page's hero (Figma 60px), scaled down to 40px on a phone. */
+  --text-site-hero: clamp(2.5rem, 1rem + 5vw, 60px);
+  --text-site-hero--line-height: 1;
+  --text-site-hero--letter-spacing: -0.03em;
+  --text-site-hero--font-weight: 800;
   --text-page-title: 44px;
   --text-page-title--line-height: 1.05;
   --text-page-title--letter-spacing: -0.03em;
