@@ -79,6 +79,25 @@ describe('spotDate', () => {
       expect(dateSpottedIn('paid 3 Jan 2020')).toEqual(date(2020, 1, 3));
     });
 
+    it('does not spot a day followed by a number that is not a four-digit year', () => {
+      // "27" may be a year cut short, and reading 14 Dec on its own could offer the wrong year.
+      expect(spotDate('14 Dec 27', TODAY)).toBeUndefined();
+      expect(spotDate('Dec 14 27', TODAY)).toBeUndefined();
+      expect(spotDate('Dec 14, 27', TODAY)).toBeUndefined();
+      expect(spotDate('14th December, 27', TODAY)).toBeUndefined();
+      expect(spotDate('renews 14 Dec 127', TODAY)).toBeUndefined();
+      expect(spotDate('renews 14 Dec 20277', TODAY)).toBeUndefined();
+    });
+
+    it('still spots a day followed by its year, or by words', () => {
+      expect(dateSpottedIn('renews 14 Dec 2027')).toEqual(date(2027, 12, 14));
+      expect(dateSpottedIn('Dec 14, 2027 5 items')).toEqual(date(2027, 12, 14));
+      // A comma and words after the date do not make a number follow it, so it stands.
+      expect(dateSpottedIn('14 Dec, then 3 more')).toEqual(date(2026, 12, 14));
+      // A number straight after it is declined, whatever the number means: "3 more" could be a year.
+      expect(spotDate('14 Dec 3 more', TODAY)).toBeUndefined();
+    });
+
     it('does not spot a month alone, even with a year', () => {
       expect(spotDate('renews in Dec', TODAY)).toBeUndefined();
       expect(spotDate('renews Dec 2027', TODAY)).toBeUndefined();

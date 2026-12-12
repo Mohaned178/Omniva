@@ -48,7 +48,11 @@ const PRECEDED_BY_NO_NUMBER = String.raw`(?<![\p{L}\p{N}./-])`;
 const FOLLOWED_BY_NO_NUMBER = String.raw`(?!\p{N}|[./-]\p{N})`;
 const ORDINAL_DAY = String.raw`(?<day>\d{1,2})(?:st|nd|rd|th)?`;
 const WRITTEN_MONTH = `(?<month>${MONTH_WORDS.join('|')})(?!\\p{L})`;
-const OPTIONAL_YEAR = String.raw`(?:,?\s+(?<year>\d{4})(?!\p{N}))?`;
+// A year, or no number straight after: "14 Dec 27" may be a year cut short, so it is declined
+// rather than read as 14 Dec of whatever year comes next.
+const YEAR_OR_NO_NUMBER = String.raw`(?:,?\s+(?<year>\d{4})(?!\p{N})|(?!,?\s+\d))`;
+// "14 Dec 27" must not leave "Dec 27" to be read as a day of its own.
+const NOT_AFTER_A_DAY = String.raw`(?<!\d(?:st|nd|rd|th)?,?\s+)`;
 
 interface DatePattern {
   readonly regex: RegExp;
@@ -66,10 +70,13 @@ const pattern = (source: string, monthOf: DatePattern['monthOf']): DatePattern =
 
 const PATTERNS: readonly DatePattern[] = [
   // "14 Dec", "14th December 2027"
-  pattern(`${PRECEDED_BY_NO_WORD}${ORDINAL_DAY}\\s+${WRITTEN_MONTH}${OPTIONAL_YEAR}`, monthByName),
+  pattern(
+    `${PRECEDED_BY_NO_WORD}${ORDINAL_DAY}\\s+${WRITTEN_MONTH}${YEAR_OR_NO_NUMBER}`,
+    monthByName,
+  ),
   // "Dec 14", "December 14th, 2027"
   pattern(
-    `${PRECEDED_BY_NO_WORD}${WRITTEN_MONTH}\\s+${ORDINAL_DAY}${FOLLOWED_BY_NO_WORD}${OPTIONAL_YEAR}`,
+    `${PRECEDED_BY_NO_WORD}${NOT_AFTER_A_DAY}${WRITTEN_MONTH}\\s+${ORDINAL_DAY}${FOLLOWED_BY_NO_WORD}${YEAR_OR_NO_NUMBER}`,
     monthByName,
   ),
   // "14/12", "14/12/2027": only a slash may leave the year out, as dots and dashes mean other things
@@ -143,6 +150,8 @@ function spotsOf(
  * - A date with a year is offered as written, even in the past. One without a year means its
  *   next occurrence counting from `today` (today itself counts); `today` is the day in the
  *   workspace's time zone, never the device's.
+ * - A date written with a month name and followed straight away by a number that is not a four-digit
+ *   year ("14 Dec 27") is declined: the number may be a year cut short, and no year may be assumed.
  * - A day the calendar does not have (31 Feb) is not offered; the next real date in the text is.
  *   With several dates, the one written first is offered.
  */

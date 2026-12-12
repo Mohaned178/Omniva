@@ -206,13 +206,16 @@ test.describe('Quick add on every size', () => {
     await page.getByLabel('What do you want to remember?').fill('Broadband renews 14 Dec 2027');
     const offer = page.getByRole('status').filter({ hasText: 'Looks like a date: 14 Dec 2027' });
     await expect(offer).toBeVisible();
+    // The live line holds only the words; the buttons sit beside it, so they are not read out with it.
+    await expect(offer.getByRole('button')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Use this date' })).toBeVisible();
     // Nothing is set by itself: the hints fold stays shut and its date empty until it is pressed.
     await expect(page.getByLabel('Is there a date? (optional)')).toBeHidden();
     await expect(page.getByLabel('Is there a date? (optional)')).toHaveValue('');
     await expectNoAccessibilityViolations(page);
     await keepScreenshot(page, 'quick-add-date-offer', testInfo.project.name);
 
-    await offer.getByRole('button', { name: 'Use this date' }).click();
+    await page.getByRole('button', { name: 'Use this date' }).click();
     await expect(offer).toHaveCount(0);
     const dateField = page.getByLabel('Is there a date? (optional)');
     await expect(dateField).toBeVisible();
@@ -238,7 +241,7 @@ test.describe('Quick add on every size', () => {
     const text = page.getByLabel('What do you want to remember?');
     await text.fill('Gym fees go up 3 Jan 2028');
     const offer = page.getByRole('status').filter({ hasText: 'Looks like a date: 3 Jan 2028' });
-    await offer.getByRole('button', { name: 'Not this' }).click();
+    await page.getByRole('button', { name: 'Not this' }).click();
     await expect(offer).toHaveCount(0);
     await expect(text).toBeFocused();
 
@@ -251,7 +254,7 @@ test.describe('Quick add on every size', () => {
     ).toBeVisible();
     // Once the text has held a different date, the first one is a fresh offer again.
     await text.fill('Gym fees go up 3 Jan 2028');
-    await offer.getByRole('button', { name: 'Not this' }).click();
+    await page.getByRole('button', { name: 'Not this' }).click();
     await expect(offer).toHaveCount(0);
 
     await openHints(page);
