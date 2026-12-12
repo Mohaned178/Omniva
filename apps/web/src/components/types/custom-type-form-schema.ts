@@ -6,6 +6,7 @@ import {
   type CustomTypeRequest,
 } from '@omniva/schemas';
 import { z } from 'zod';
+import { GENERAL_MODULE } from '@/lib/modules';
 
 /** What a new detail starts as: nothing named yet, plain text, not a date. */
 export const NEW_DETAIL = { label: '', kind: 'text', isKeyDate: false, reminder: '' } as const;
@@ -57,11 +58,12 @@ export const customTypeFormSchema = CustomTypeFormInputSchema.transform(
   // when its area is invalid, so they run with the general area and the area is reported apart.
   const isAreaMissing = request.homeModule === '';
   const parsed = CustomTypeRequestSchema.safeParse(
-    isAreaMissing ? { ...request, homeModule: 'general' } : request,
+    isAreaMissing ? { ...request, homeModule: GENERAL_MODULE } : request,
   );
   if (!parsed.success) {
     for (const issue of parsed.error.issues) {
-      context.addIssue({ code: 'custom', path: issue.path, message: issue.message });
+      // Each problem keeps its own code: the form words "too long", "missing" and "twice" by it.
+      context.addIssue({ ...issue });
     }
   }
   if (isAreaMissing) {
