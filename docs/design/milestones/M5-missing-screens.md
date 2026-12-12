@@ -30,8 +30,8 @@ The owner picks from the Figma frames.
 ### D27b Build the picked screens
 Effort high · plan §4 "New screens from upcoming tickets" · Figma: the frames picked in review G · specs it touches: search, trip, import, first-session (whichever exist in `apps/web/e2e/`)
 
-- [ ] Search results, Trip, Import and the first session match their picked frames on desktop and phone
-- [ ] Nothing these pages did before is lost
+- [x] Search results, Trip, Import and the first session match their picked frames on desktop and phone
+- [x] Nothing these pages did before is lost
 
 ## Milestone done
 
