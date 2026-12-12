@@ -44,15 +44,37 @@
       "tagline": "A calm, private home for the important parts of your life.",
       "copyright": "© Omniva"
     },
-    "screenshot": "Placeholder screenshot: {name}"
+    "footerNav": "Footer"
   },
   "home": {
     "title": "Omniva: keep track of what matters",
     "hero": {
-      "heading": "Keep track of what matters, and know what is coming",
+      "eyebrow": "Personal life management",
+      "heading": "Keep track of what matters, and know <accent>what is coming</accent>",
       "body": "Omniva keeps your documents, subscriptions, insurance, vehicles and more in one place, connects them, and reminds you before a date slips. You stay in control of your data.",
       "secondary": "See how it works",
-      "screenshotName": "your records and what is coming"
+      "picture": {
+        "label": "Example: a Coming up list and a decision card",
+        "comingUp": "Coming up",
+        "passport": {
+          "title": "Passport",
+          "meta": "Documents · expires 14 Dec",
+          "when": "in 8 days",
+          "status": "Soon"
+        },
+        "insurance": {
+          "title": "Car insurance",
+          "meta": "Finance · renews 18 Dec",
+          "when": "in 12 days",
+          "status": "Later"
+        },
+        "decision": {
+          "eyebrow": "Needs your decision",
+          "title": "Netflix renews in 3 days. Keep it?",
+          "keep": "Keep it",
+          "cancel": "Cancel it"
+        }
+      }
     },
     "pillars": {
       "heading": "Made for people who organize life by hand",
@@ -75,6 +97,10 @@
       "heading": "Start with the one date that matters",
       "body": "Add a car, a passport or a subscription and see what is coming in your first session.",
       "button": "Create your account"
+    },
+    "areas": {
+      "heading": "One home for every part of life",
+      "label": "Areas of life"
     }
   },
   "features": {
@@ -98,16 +124,18 @@
         "title": "Capture from anywhere",
         "body": "Send a photo, a file or a forwarded email and turn it into a record when you are ready."
       },
-      "sharing": {
-        "title": "Share on your terms",
-        "body": "Invite family or others to a workspace with the access you choose. Nothing is shared unless you share it."
+      "private": {
+        "title": "Private by default",
+        "body": "Your workspace is yours. Nothing in it is shared, and staff have no routine access."
       },
       "export": {
         "title": "Export, anytime",
         "body": "Take everything with you in an open format whenever you want."
       }
     },
-    "screenshotName": "your records and what is coming"
+    "screenshot": {
+      "alt": "Overview of an invented workspace: a renewal that needs a decision, what is coming up, the next 14 days and the areas."
+    }
   },
   "how": {
     "title": "How it works",
@@ -131,7 +159,11 @@
         "body": "Link related records, capture new ones from email or photos, and let Omniva point out what needs attention."
       }
     },
-    "screenshotName": "the upcoming view"
+    "screenshot": {
+      "alt": "Calendar of an invented workspace for December, with appointments, renewals and key dates on their days, and the two items of the 21st listed beside it."
+    },
+    "stepsLabel": "The four steps",
+    "cta": "Get started"
   },
   "pricing": {
     "title": "Pricing",
@@ -155,14 +187,15 @@
       "sell": "We never sell your data or show you ads.",
       "ai": "We never use your data to train AI models.",
       "export": "You can export everything, anytime.",
-      "delete": "Deleting your data really deletes it.",
+      "delete": "Deleting your data really deletes it: gone from live systems at once and from backups within 14 days.",
       "share": "Nothing is shared unless you share it.",
       "readOnly": "You keep read-only access and export with no time limit, even if you stop paying."
     },
     "analytics": {
       "heading": "On this website",
       "body": "This public website sets no cookies and uses no third-party trackers."
-    }
+    },
+    "commitmentsLabel": "Our commitments"
   },
   "faq": {
     "title": "FAQ",
@@ -182,13 +215,14 @@
       },
       "data": {
         "q": "Who can see my data?",
-        "a": "Only you, and the people you choose to share with. We never sell your data or use it to train AI models."
+        "a": "Only you. Staff have no routine access, and we never sell your data or use it to train AI models."
       },
       "leave": {
         "q": "Can I take my data with me?",
         "a": "Yes. You can export everything, anytime."
       }
-    }
+    },
+    "intro": "Short answers to what people ask first."
   },
   "auth": {
     "email": "Email address",

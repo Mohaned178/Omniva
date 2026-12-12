@@ -71,6 +71,9 @@ export const SETTINGS_PATH = '/app/settings';
 /** Where a visitor signs up. */
 export const SIGN_UP_PATH = '/sign-up';
 
+/** The public page that explains how Omniva works. */
+export const HOW_IT_WORKS_PATH = '/how-it-works';
+
 /** The search parameter that preselects the area of a new custom Type. */
 export const NEW_TYPE_AREA_PARAM = 'area';
 
