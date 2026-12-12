@@ -313,8 +313,6 @@
   textarea,
   dialog,
   [role='dialog'],
-  [role='status'],
-  [role='alert'],
   ol[tabindex='-1'],
   a[href='#content'] {
     display: none !important;
@@ -323,7 +321,6 @@
     max-width: none !important;
     padding: 0 !important;
   }
-  main > div,
   main section,
   main article,
   main li {
@@ -363,7 +360,7 @@ html[data-printing='recovery-codes'] [data-print-area] ul {
   font-size: 1.125rem;
   column-gap: 3rem;
 }
-html[data-printing="recovery-codes"] body *:has([data-print-area]) {
+html[data-printing='recovery-codes'] body *:has([data-print-area]) {
   border: 0 !important;
   padding: 0 !important;
   margin: 0 !important;

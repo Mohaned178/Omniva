@@ -93,7 +93,7 @@ export function TripBookings({ tripId }: { readonly tripId: string }) {
       )}
       <Link
         href={newPartOfRecordPath(BOOKING_TYPE_KEY, tripId)}
-        className={`${TEXT_ACTION} self-start`}
+        className={`${TEXT_ACTION} self-start print:hidden`}
       >
         {t('add')}
       </Link>

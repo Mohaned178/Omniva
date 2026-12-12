@@ -28,7 +28,7 @@ export function TripHeader(props: RecordHeaderProps) {
       eyebrow={destination === null ? typeName : t('eyebrow', { type: typeName, destination })}
       summary={checks === undefined ? undefined : <TripSummary record={record} checks={checks} />}
       actions={
-        <a href={zipUrl} className={buttonClassName('outline')}>
+        <a href={zipUrl} className={buttonClassName('outline', 'print:hidden')}>
           {t('download')}
         </a>
       }

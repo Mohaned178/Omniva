@@ -93,7 +93,7 @@ function DocumentPackLink({
     <a
       href={href}
       {...(!isTrip && { 'aria-label': t('downloadAll') })}
-      className={`${TEXT_ACTION} self-start`}
+      className={`${TEXT_ACTION} self-start print:hidden`}
     >
       {isTrip ? tTrip('download') : t('downloadAllShort')}
     </a>
@@ -110,7 +110,7 @@ function AddFile({
 }) {
   const t = useTranslations('files');
   return (
-    <label className="text-primary-text text-label cursor-pointer underline underline-offset-2 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-outline">
+    <label className="text-primary-text text-label cursor-pointer underline print:hidden underline-offset-2 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-outline">
       {t('add')}
       <input
         type="file"

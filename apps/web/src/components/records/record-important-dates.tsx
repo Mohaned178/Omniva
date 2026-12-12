@@ -137,7 +137,7 @@ function DateTile({
         <Link
           href={editRecordPath(record.id)}
           aria-label={t(knowledge === 'monthOnly' ? 'addDayFor' : 'addDateFor', { field: label })}
-          className="rounded-full"
+          className="rounded-full print:hidden"
         >
           <StatusPill tone="quiet" icon={CalendarDays}>
             {t(knowledge === 'monthOnly' ? 'addDay' : 'addDate')}

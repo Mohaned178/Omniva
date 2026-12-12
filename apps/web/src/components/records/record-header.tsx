@@ -93,7 +93,7 @@ export function RecordHeader({
           {isMe ? <p className="text-muted-foreground text-body">{tPeople('meNote')}</p> : null}
         </div>
         <div className="flex flex-wrap gap-2.5">
-          <ButtonLink href={editRecordPath(record.id)} variant="outline">
+          <ButtonLink href={editRecordPath(record.id)} variant="outline" className="print:hidden">
             {t('page.edit')}
           </ButtonLink>
           {actions}

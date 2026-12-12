@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { openAppLink } from './support/app-nav';
 import { PASSWORD, signUpAndEnterApp } from './support/session';
+import { dayFromToday } from './support/days';
 import { createRecordViaApi } from './support/records-api';
 
 const WHITE = 'rgb(255, 255, 255)';
@@ -38,6 +39,7 @@ test.describe('Print', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Toyota Corolla');
     await expectPrintPaper(page);
     await expect(page.getByRole('list', { name: 'Jump to' })).toBeHidden();
+    await expect(page.getByRole('link', { name: 'Edit' })).toBeHidden();
     const breadcrumb = page.getByRole('list', { name: 'Breadcrumbs' }).getByRole('link').first();
     const href = (await breadcrumb.getAttribute('href')) ?? '';
     const written = await breadcrumb.evaluate((el) => getComputedStyle(el, '::after').content);
@@ -49,6 +51,24 @@ test.describe('Print', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Recurring');
     await expectPrintPaper(page);
     await keepPrintPicture(page, `recurring-print`);
+  });
+
+  test('a trip prints on white paper without its controls', async ({ page }) => {
+    await signUpAndEnterApp(page);
+    const id = await createRecordViaApi(page, {
+      typeKey: 'trip',
+      title: 'Lisbon, March 2027',
+      fields: {
+        destination: 'Portugal',
+        startsOn: dayFromToday(30),
+        endsOn: dayFromToday(34),
+      },
+    });
+    await page.goto(`/app/records/${id}`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lisbon, March 2027');
+    await expectPrintPaper(page);
+    await expect(page.getByRole('link', { name: 'Edit' })).toBeHidden();
+    await keepPrintPicture(page, 'trip-print');
   });
 
   test('the recovery codes have a Print codes button, and print alone', async ({ page }) => {
