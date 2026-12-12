@@ -1,10 +1,23 @@
+import { setTimeout as sleep } from 'node:timers/promises';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { MAIL_ARRIVAL_TIMEOUT_MS } from './support/mail-catcher.js';
 import { OmnivaHarness } from './support/omniva-harness.js';
 import { TEST_WEB_ORIGIN } from './support/test-environment.js';
 import { PASSWORD, newEmail, verificationTokenFor, verifiedUser } from './support/users.js';
 
 /** Workspace and record identifiers are random UUIDs (CODING_STANDARDS §6). */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+const MILLISECONDS_PER_SECOND = 1000;
+
+/**
+ * A verification link is signed with the second it was made in, so a second request in the same
+ * second makes the same link, which is already queued: one email, not two. A test that expects
+ * a fresh link waits for the next second first.
+ */
+async function untilNextSecond(): Promise<void> {
+  await sleep(MILLISECONDS_PER_SECOND - (Date.now() % MILLISECONDS_PER_SECOND) + 1);
+}
 
 describe('sign-up, email verification and sign-in', () => {
   let omniva: OmnivaHarness;
@@ -33,6 +46,7 @@ describe('sign-up, email verification and sign-in', () => {
     const visitor = omniva.visitor();
     await visitor.api.POST('/v1/auth/sign-up', { body: { email, password: PASSWORD } });
     await omniva.mail.waitForMessageTo(email);
+    await untilNextSecond();
 
     const { error, response } = await visitor.api.POST('/v1/auth/sign-in', {
       body: { email, password: PASSWORD },
@@ -41,7 +55,11 @@ describe('sign-up, email verification and sign-in', () => {
     expect(response.status).toBe(403);
     expect(error).toMatchObject({ code: 'EMAIL_NOT_VERIFIED' });
     expect(visitor.hasCookies).toBe(false);
-    await expect.poll(async () => (await omniva.mail.messagesTo(email)).length).toBe(2);
+    await expect
+      .poll(async () => (await omniva.mail.messagesTo(email)).length, {
+        timeout: MAIL_ARRIVAL_TIMEOUT_MS,
+      })
+      .toBe(2);
   });
 
   it('signs a user in once they verify, into their own personal workspace as its Owner, with a Me record', async () => {
