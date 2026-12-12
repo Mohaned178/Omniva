@@ -30,8 +30,8 @@ The public pages in the riso look, with real screenshots of the finished app pag
 ### D25 Public home page
 Effort medium · plan §4 "Public site" · Figma: [Public home](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=23-57) · specs it touches: public-site
 
-- [ ] Home page matches Figma, with the site header and footer as shared pieces
-- [ ] Privacy wording checked against merged tickets (no unverified claims)
+- [x] Home page matches Figma, with the site header and footer as shared pieces
+- [x] Privacy wording checked against merged tickets (no unverified claims)
 
 ### D26 Features, How it works, Pricing, Privacy, FAQ
 Effort medium · plan §4 "Public site" · Figma: [Features](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=24-83), [How it works](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=24-139), [Pricing](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=24-197), [FAQ](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=24-244), [Privacy](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=24-296) · specs it touches: public-site
