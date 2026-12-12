@@ -1,6 +1,6 @@
 'use client';
 
-import { Clock } from 'lucide-react';
+import { Clock } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { QueryStatus } from '@/components/ui/query-status';
 import { SectionCard } from '@/components/ui/section-card';

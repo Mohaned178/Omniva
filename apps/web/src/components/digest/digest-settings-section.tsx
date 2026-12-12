@@ -1,7 +1,7 @@
 'use client';
 
 import { DigestCadenceSchema, type DigestSettings } from '@omniva/schemas';
-import { Mail } from 'lucide-react';
+import { Mail } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useState } from 'react';

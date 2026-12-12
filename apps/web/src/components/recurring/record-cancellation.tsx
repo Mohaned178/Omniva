@@ -1,7 +1,7 @@
 'use client';
 
 import type { CancellationStarted, RecordView } from '@omniva/schemas';
-import { CircleSlash } from 'lucide-react';
+import { CircleSlash } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useState } from 'react';

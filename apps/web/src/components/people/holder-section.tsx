@@ -1,6 +1,6 @@
 'use client';
 
-import { UserRound } from 'lucide-react';
+import { UserRound } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useId } from 'react';

@@ -1,6 +1,6 @@
 'use client';
 
-import { Bell, Clock } from 'lucide-react';
+import { Bell, Clock } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { DateTile } from '@/components/ui/date-tile';

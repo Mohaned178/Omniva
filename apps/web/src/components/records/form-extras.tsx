@@ -1,7 +1,7 @@
 'use client';
 
 import { normalizedTag } from '@omniva/domain-rules';
-import { Plus, X } from 'lucide-react';
+import { Plus, X } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { useState, type KeyboardEvent } from 'react';
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form';

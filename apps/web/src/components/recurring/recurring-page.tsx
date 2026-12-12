@@ -1,6 +1,6 @@
 'use client';
 
-import { Repeat } from 'lucide-react';
+import { Repeat } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { useWorkspaceToday } from '@/components/overview/use-workspace-today';
 import { PageHeader } from '@/components/ui/page-header';

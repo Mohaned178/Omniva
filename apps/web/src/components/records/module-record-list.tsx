@@ -1,7 +1,7 @@
 'use client';
 
 import type { DocumentView, LifeModule, RecordView, TypeDefinition } from '@omniva/schemas';
-import { Search } from 'lucide-react';
+import { Search } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useId, useState, type ReactNode } from 'react';

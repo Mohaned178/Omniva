@@ -1,7 +1,7 @@
 'use client';
 
 import type { SearchQuery } from '@omniva/schemas';
-import { Search } from 'lucide-react';
+import { Search } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { type SyntheticEvent, useId, useState } from 'react';

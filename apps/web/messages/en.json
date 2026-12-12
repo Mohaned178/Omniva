@@ -2413,7 +2413,7 @@
       },
       "icons": {
         "title": "Icons",
-        "intro": "Line icons from lucide-react, drawn at 22px beside card titles and 13px in pills."
+        "intro": "Riso line icons with an ink fill, drawn at 22px beside card titles and 13px in pills."
       },
       "marks": {
         "title": "Marks and labels",

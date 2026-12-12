@@ -1,6 +1,6 @@
 'use client';
 
-import { MailWarning } from 'lucide-react';
+import { MailWarning } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { NoticeStrip } from '@/components/ui/notice-strip';

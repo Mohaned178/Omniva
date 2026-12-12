@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { RecordImportantDates, InfoTile } from '@/components/records/record-important-dates';
 import { useRecordDateText } from '@/components/records/use-record-date-text';

@@ -9,7 +9,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { useWorkspaceId } from '@/components/app/use-workspace-id';
 import { UploadRefused, uploadFile } from '@/components/files/file-queries';
 import { useLinkableRecords } from '@/components/links/link-queries';
-import { Smartphone } from 'lucide-react';
+import { Smartphone } from '@/components/icons';
 import { useFileSizeText } from '@/components/files/use-file-size-text';
 import { Button } from '@/components/ui/button';
 import { buttonClassName } from '@/components/ui/button-styles';

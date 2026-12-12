@@ -1,7 +1,7 @@
 'use client';
 
 import type { LifeModule } from '@omniva/schemas';
-import { Compass } from 'lucide-react';
+import { Compass } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';

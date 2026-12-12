@@ -1,7 +1,15 @@
 'use client';
 
 import type { LifeModule } from '@omniva/schemas';
-import { Calendar, Check, CircleAlert, Clock, History, Mail, TriangleAlert } from 'lucide-react';
+import {
+  Calendar,
+  Check,
+  CircleAlert,
+  Clock,
+  History,
+  Mail,
+  TriangleAlert,
+} from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { AreaMark, AreaTile } from '@/components/ui/area-mark';
 import { LifecyclePill } from '@/components/ui/lifecycle-pill';

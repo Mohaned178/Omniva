@@ -1,5 +1,5 @@
 import type { CalendarDate, CalendarEntry } from '@omniva/schemas';
-import { Calendar } from 'lucide-react';
+import { Calendar } from '@/components/icons';
 import { useFormatter, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { SectionCard } from '@/components/ui/section-card';

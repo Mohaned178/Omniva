@@ -1,7 +1,7 @@
 'use client';
 
 import type { StoredFile } from '@omniva/schemas';
-import { Download, Eye, EyeOff, File as FileIcon } from 'lucide-react';
+import { Download, Eye, EyeOff, File as FileIcon } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useWorkspaceId } from '@/components/app/use-workspace-id';

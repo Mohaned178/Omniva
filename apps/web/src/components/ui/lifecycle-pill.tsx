@@ -13,7 +13,7 @@ import {
   PackageX,
   ShieldCheck,
   TriangleAlert,
-} from 'lucide-react';
+} from '@/components/icons';
 import type { ReactNode } from 'react';
 import { StatusPill, type PillTone } from './status-pill';
 

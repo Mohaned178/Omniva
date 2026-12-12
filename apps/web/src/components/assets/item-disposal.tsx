@@ -12,7 +12,7 @@ import {
   type RecordView,
 } from '@omniva/schemas';
 import { CALENDAR_DAY } from './calendar-day';
-import { PackageX } from 'lucide-react';
+import { PackageX } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { useForm } from 'react-hook-form';

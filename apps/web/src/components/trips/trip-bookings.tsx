@@ -8,7 +8,7 @@ import {
 } from '@omniva/domain-rules';
 import type { LinkView, RecordView } from '@omniva/schemas';
 import { useQueries } from '@tanstack/react-query';
-import { Ticket } from 'lucide-react';
+import { Ticket } from '@/components/icons';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useWorkspaceId } from '@/components/app/use-workspace-id';

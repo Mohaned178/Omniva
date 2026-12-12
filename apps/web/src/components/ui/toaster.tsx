@@ -1,6 +1,6 @@
 'use client';
 
-import { X } from 'lucide-react';
+import { X } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { Toast as ToastPrimitive } from 'radix-ui';

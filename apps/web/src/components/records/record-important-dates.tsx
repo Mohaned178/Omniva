@@ -2,7 +2,7 @@
 
 import { parseDateValue } from '@omniva/domain-rules';
 import { reminderRulesFor, type RecordView, type TypeDefinition } from '@omniva/schemas';
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays } from '@/components/icons';
 import { useFormatter, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode } from 'react';

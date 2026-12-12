@@ -1,7 +1,7 @@
 'use client';
 
 import { TITLE_TARGET, type ImportPreview, type TypeDefinition } from '@omniva/schemas';
-import { TriangleAlert } from 'lucide-react';
+import { TriangleAlert } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { useTypeWording } from '@/components/records/use-type-wording';
 import { SectionCard } from '@/components/ui/section-card';

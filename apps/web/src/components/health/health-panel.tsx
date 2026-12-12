@@ -1,7 +1,7 @@
 'use client';
 
 import { useFormatter, useTranslations } from 'next-intl';
-import { CircleHelp, Check, Hourglass, TriangleAlert } from 'lucide-react';
+import { CircleHelp, Check, Hourglass, TriangleAlert } from '@/components/icons';
 import { StatusPill, type PillTone } from '@/components/ui/status-pill';
 import { LogoMark } from '@/components/art/logo-mark';
 import { SectionCard } from '@/components/ui/section-card';

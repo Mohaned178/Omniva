@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react';
+import type { RisoIcon } from '@/components/icons';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
@@ -12,7 +12,7 @@ interface NoticeStripBase {
 
 /** What the strip's circle holds: a line icon, or a count of what the words are about. */
 type NoticeStripMark =
-  | { readonly icon: LucideIcon; readonly count?: never }
+  | { readonly icon: RisoIcon; readonly count?: never }
   | { readonly count: number; readonly icon?: never };
 
 /**

@@ -2,7 +2,7 @@
 
 import { isoDayOf } from '@omniva/domain-rules';
 import type { CalendarDate } from '@omniva/schemas';
-import { Calendar } from 'lucide-react';
+import { Calendar } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { DayStrip, type DayStripEntry } from '@/components/ui/day-strip';

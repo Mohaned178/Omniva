@@ -1,7 +1,7 @@
 'use client';
 
 import type { CostOfOwnership, MoneyAmount, ProjectedMoney } from '@omniva/schemas';
-import { Wallet } from 'lucide-react';
+import { Wallet } from '@/components/icons';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useId, type ReactNode } from 'react';
 import { SectionCard } from '@/components/ui/section-card';
