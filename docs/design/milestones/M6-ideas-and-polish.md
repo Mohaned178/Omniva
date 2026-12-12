@@ -36,9 +36,13 @@ The ideas the owner approved into the spec in D09, print styles, and the parked 
   - D29 photo as record header.
   - D30 print styles.
   - D31 riso icon set: 63 icons under lucide's names in `components/icons/`, and `lucide-react` is removed.
-- **Building:** D31 one illustration per Type: 30 overprint drawings in the record header tile. A Cover photo still replaces the drawing. Custom Types fall back to their home area's drawing.
+- **Merged and ticked (13 Dec):** D31 one illustration per Type.
+  - 30 overprint drawings, shown in the record header tile.
+  - A Cover photo still replaces the drawing.
+  - Custom Types fall back to their home area's drawing, and General gets a stacked-boxes drawing.
+  - Every Type key needs a drawing to typecheck.
+- **Follow-up, not M6:** `trip.spec.ts` "starts in 8 weeks" fails locally between midnight and 2 a.m. in UTC+2. The test helper `dayFromToday` counts days in UTC, while the page counts from the workspace's local date. CI runs in UTC and is not affected.
 - **Still to do:**
-  - Merge the Type drawings.
   - Run full verification.
   - Run `/code-review`.
   - Open the PR.
@@ -69,7 +73,7 @@ Effort low · plan §3 group F notes · Figma: none · specs it touches: none
 Ask the owner at the start of M6 which of these to build now; leave the rest unticked and say so in the PR.
 
 - [x] Custom riso icon set
-- [ ] One illustration per Type
+- [x] One illustration per Type
 - [ ] Dark mode ("riso at night"), changing only `globals.css`: left out by the owner's choice (12 Dec)
 
 ## Milestone done
