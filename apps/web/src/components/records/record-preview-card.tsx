@@ -108,7 +108,7 @@ export function HurryCard() {
       <p className="text-secondary text-muted-foreground">{t('body')}</p>
       <Link
         href={CAPTURE_PATH}
-        className="text-primary-text text-label self-start font-bold underline underline-offset-2"
+        className="text-primary-text text-label self-start font-bold underline underline-offset-2 print:hidden"
       >
         {t('link')}
       </Link>

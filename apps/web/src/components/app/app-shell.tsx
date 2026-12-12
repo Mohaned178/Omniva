@@ -16,6 +16,7 @@ import { AccountBlock } from './account-block';
 import { LogoMark } from '@/components/art/logo-mark';
 import { AppLogo } from './app-logo';
 import { AppNav } from './app-nav';
+import { PrintOrigin } from './print-origin';
 import { PhoneSearchLink, SidebarAddButton, SidebarSearch } from './sidebar-tools';
 import { SignOutProvider } from './sign-out-context';
 import { CURRENT_SESSION_QUERY_KEY, useCurrentSession } from './use-current-session';
@@ -85,6 +86,7 @@ export function AppShell({
       >
         {t('skipToContent')}
       </a>
+      <PrintOrigin />
       {/* A phone: the top bar, with the logo and the search button. From md: the sidebar. */}
       <aside className="flex items-center gap-2.5 px-5 pt-[18px] pb-2.5 md:border-outline md:bg-paper-raised md:sticky md:top-0 md:h-screen md:w-62 md:shrink-0 md:flex-col md:items-stretch md:gap-1.5 md:overflow-y-auto md:[scrollbar-width:none] md:[&::-webkit-scrollbar]:hidden md:border-e-2 md:px-[18px] md:pt-6 md:pb-5 md:[@media(max-height:899px)]:pt-4 md:[@media(max-height:899px)]:pb-3 md:[@media(max-height:899px)]:gap-1 md:[@media(max-height:799px)]:pt-3 md:[@media(max-height:799px)]:pb-2">
         <AppLogo />
@@ -108,9 +110,11 @@ export function AppShell({
         tabIndex={-1}
         className="mx-auto flex w-full max-w-[1192px] min-w-0 flex-1 flex-col space-y-7 px-4 pt-2 pb-[calc(7.5rem+env(safe-area-inset-bottom))] outline-none md:px-10 md:pt-10 md:pb-14 lg:px-12"
       >
-        <SecondFactorResetNotice session={session} />
-        <DeliveryProblemNotice />
-        <TimeZonePrompt />
+        <div className="space-y-7 print:hidden">
+          <SecondFactorResetNotice session={session} />
+          <DeliveryProblemNotice />
+          <TimeZonePrompt />
+        </div>
         <SignOutProvider value={{ signOut: () => void signOut(), isSigningOut }}>
           <div className="flex-1">{children}</div>
         </SignOutProvider>

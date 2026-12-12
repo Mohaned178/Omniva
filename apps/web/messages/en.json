@@ -1999,7 +1999,8 @@
     },
     "recoveryCodes": {
       "heading": "Your recovery codes",
-      "keepSafe": "Save these somewhere safe now: they are shown only once. Each signs you in once if you lose your app. Older codes no longer work."
+      "keepSafe": "Save these somewhere safe now: they are shown only once. Each signs you in once if you lose your app. Older codes no longer work.",
+      "print": "Print codes"
     },
     "passkeys": {
       "heading": "Passkeys",

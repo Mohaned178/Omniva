@@ -53,7 +53,7 @@ export function RecordTrip({ recordId }: { readonly recordId: string }) {
         {t('margin.text', { months: checks.marginMonths })}
         <Link
           href={editRecordPath(recordId)}
-          className="text-primary-text text-label inline-flex min-h-11 items-center underline underline-offset-2"
+          className="text-primary-text text-label inline-flex min-h-11 items-center underline underline-offset-2 print:hidden"
         >
           {t('margin.change')}
         </Link>
