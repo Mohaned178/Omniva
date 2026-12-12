@@ -699,7 +699,8 @@
         "emailFrom": "Forwarded by {sender}",
         "emailSubject": "Subject: {subject}",
         "noText": "This capture has no text."
-      }
+      },
+      "partOf": "This will be part of {plan}."
     }
   },
   "documents": {
@@ -2070,6 +2071,73 @@
     "entryRequirements": {
       "destination": "Omniva doesn’t state entry requirements, which change. Check the official requirements for {destination} before you travel.",
       "anywhere": "Omniva doesn’t state entry requirements, which change. Check the official requirements for where you’re going before you travel."
+    },
+    "travellersEyebrow": "Travellers",
+    "pill": {
+      "identityDocument": {
+        "valid": "Document valid",
+        "expires_too_soon": "Check document",
+        "cannot_tell": "Can’t tell",
+        "no_document": "No document"
+      },
+      "insurance": {
+        "covered": "Covered",
+        "cannot_tell": "Check cover",
+        "none_found": "No cover"
+      }
+    },
+    "margin": {
+      "text": "Documents must stay valid {months, plural, one {# month} other {# months}} after the trip.",
+      "change": "Change"
+    }
+  },
+  "trips": {
+    "header": {
+      "eyebrow": "{type} · {destination}",
+      "status": {
+        "upcoming": "Upcoming · starts {when}",
+        "in_progress": "In progress · ends {when}",
+        "past": "Over · ended {when}"
+      },
+      "travellers": "{count, plural, one {# traveller} other {# travellers}}",
+      "summary": "{dates} · {travellers}",
+      "download": "Download trip documents",
+      "range": "{start} – {end}"
+    },
+    "bookings": {
+      "heading": "Bookings",
+      "description": "Each booking is an event with its own time, shown in the local time zone.",
+      "empty": "No bookings yet. Add one to keep its time and its documents with this trip.",
+      "add": "Add a booking",
+      "confirmation": "confirmation {number}",
+      "list": "Bookings of this trip",
+      "loadFailed": "The bookings can’t be shown right now. Try again in a moment.",
+      "when": {
+        "timed": "{date}, {time} {place} time",
+        "day": "{date}"
+      }
+    },
+    "dates": {
+      "heading": "Dates",
+      "starts": "Starts",
+      "ends": "Ends",
+      "documentsValidUntil": "Documents valid until",
+      "documentsNote": "The end of the trip plus {months, plural, one {# month} other {# months}}",
+      "documentsPill": "{months, plural, one {# month} other {# months}} after"
+    },
+    "costs": {
+      "description": "From the costs that are part of this trip. Expected costs are never marked as paid.",
+      "total": "Trip total",
+      "madeOf": "{titles} · expected",
+      "madeOfMore": "{titles} and {count} more · expected",
+      "biggest": "Biggest cost"
+    },
+    "connected": {
+      "description": "The people travelling and the documents that come with them.",
+      "linkTraveller": "Link a traveller"
+    },
+    "files": {
+      "download": "Download trip documents"
     }
   },
   "firstSession": {

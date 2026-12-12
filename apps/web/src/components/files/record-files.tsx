@@ -17,11 +17,24 @@ import { useFileSizeText } from './use-file-size-text';
 /** The id the Jump to chips lead to. */
 export const FILES_ID = 'record-files';
 
+/** The address of the ZIP of a record's files, and those of the Documents and parts that go with it. */
+export function useFilesZipUrl(recordId: string): string {
+  const workspaceId = useWorkspaceId();
+  return `${API_URL}/v1/workspaces/${workspaceId}/records/${recordId}/files.zip`;
+}
+
 const TEXT_ACTION =
   'text-primary-text text-label underline underline-offset-2 inline-flex min-h-11 items-center';
 
 /** A record's files (Figma "Card: Files"): add one, see where its scan stands, preview, download. */
-export function RecordFiles({ recordId }: { readonly recordId: string }) {
+export function RecordFiles({
+  recordId,
+  isTrip = false,
+}: {
+  readonly recordId: string;
+  /** The record is a Trip, whose pack is its "trip documents". */
+  readonly isTrip?: boolean;
+}) {
   const t = useTranslations('files');
   const files = useRecordFiles(recordId);
   const upload = useUploadFile(recordId);
@@ -57,22 +70,32 @@ export function RecordFiles({ recordId }: { readonly recordId: string }) {
       ) : (
         <FileList files={files.data} />
       )}
-      <DocumentPackLink recordId={recordId} />
+      <DocumentPackLink recordId={recordId} isTrip={isTrip} />
     </SectionCard>
   );
 }
 
-/** Saves the record's files, and those of the Documents linked to it, together as one ZIP. */
-function DocumentPackLink({ recordId }: { readonly recordId: string }) {
+/**
+ * Saves the record's files, and those of the Documents linked to it, together as one ZIP; for a
+ * Trip, those of what is part of it (its bookings) too.
+ */
+function DocumentPackLink({
+  recordId,
+  isTrip,
+}: {
+  readonly recordId: string;
+  readonly isTrip: boolean;
+}) {
   const t = useTranslations('files');
-  const workspaceId = useWorkspaceId();
+  const tTrip = useTranslations('trips.files');
+  const href = useFilesZipUrl(recordId);
   return (
     <a
-      href={`${API_URL}/v1/workspaces/${workspaceId}/records/${recordId}/files.zip`}
-      aria-label={t('downloadAll')}
+      href={href}
+      {...(!isTrip && { 'aria-label': t('downloadAll') })}
       className={`${TEXT_ACTION} self-start`}
     >
-      {t('downloadAllShort')}
+      {isTrip ? tTrip('download') : t('downloadAllShort')}
     </a>
   );
 }

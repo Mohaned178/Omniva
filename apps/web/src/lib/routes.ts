@@ -112,6 +112,14 @@ export function editRecordPath(recordId: string): string {
   return `${recordPath(recordId)}/edit`;
 }
 
+/** The search parameter that names the Plan a new record is to be part of ("Add a booking"). */
+export const PART_OF_PARAM = 'partOf';
+
+/** Where a new record is created as part of a Plan, such as a Booking of a Trip. */
+export function newPartOfRecordPath(typeKey: string, planId: string): string {
+  return `${newRecordPath(typeKey)}?${PART_OF_PARAM}=${encodeURIComponent(planId)}`;
+}
+
 /** Where a new record of a Type is created. */
 export function newRecordPath(typeKey: string): string {
   return `/app/records/new/${encodeURIComponent(typeKey)}`;

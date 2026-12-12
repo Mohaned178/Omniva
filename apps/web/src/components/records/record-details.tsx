@@ -24,12 +24,17 @@ interface Detail {
 export function RecordDetails({
   record,
   type,
+  isExtrasOnly = false,
 }: {
   readonly record: RecordView;
   readonly type: TypeDefinition | undefined;
+  /** Leaves out the Type's own fields, which the page shows elsewhere (a Trip's). */
+  readonly isExtrasOnly?: boolean;
 }) {
   const t = useTranslations('records');
-  const details = useDetails(record, type);
+  const details = useDetails(record, type, isExtrasOnly);
+  // A card of what the page has no other place for says nothing while there is nothing to say.
+  if (isExtrasOnly && details.length === 0) return null;
 
   return (
     <SectionCard
@@ -54,7 +59,11 @@ export function RecordDetails({
   );
 }
 
-function useDetails(record: RecordView, type: TypeDefinition | undefined): readonly Detail[] {
+function useDetails(
+  record: RecordView,
+  type: TypeDefinition | undefined,
+  isExtrasOnly: boolean,
+): readonly Detail[] {
   const t = useTranslations('records');
   const wording = useTypeWording();
   const formatValue = useFieldValueFormat();
@@ -65,7 +74,7 @@ function useDetails(record: RecordView, type: TypeDefinition | undefined): reado
     .filter(({ amountField }) => record.fields[amountField] !== undefined)
     .map(({ currencyField }) => currencyField);
 
-  const ofType = (type?.fields ?? [])
+  const ofType = (isExtrasOnly ? [] : (type?.fields ?? []))
     .filter(({ key }) => record.fields[key] !== undefined)
     .filter(({ key }) => !keyDates.includes(key) && !currencies.includes(key))
     .map(({ key, kind }): Detail => {

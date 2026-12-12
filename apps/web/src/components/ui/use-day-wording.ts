@@ -73,6 +73,26 @@ export function useDayWording(today?: CalendarDate) {
         year: yearOf(iso),
       });
     },
+    /** "Fri 14 Mar", or "Tue 18 March 2027": a day with its weekday, and its year when asked. */
+    withWeekday: (
+      iso: string,
+      { month = 'short', hasYear = false }: { month?: 'long' | 'short'; hasYear?: boolean } = {},
+    ): string => {
+      const day = asDay(iso);
+      const date = t('fullDay', {
+        weekday: part(day, { weekday: 'short' }),
+        day: part(day, { day: 'numeric' }),
+        month: part(day, { month }),
+      });
+      return hasYear ? t('withYear', { date, year: yearOf(iso) }) : date;
+    },
+    /** "Fri 14 Mar", for the instant in the zone it is read in. */
+    shortDateLine: (instant: Date, timeZone: string): string =>
+      t('fullDay', {
+        weekday: format.dateTime(instant, { weekday: 'short', timeZone }),
+        day: format.dateTime(instant, { day: 'numeric', timeZone }),
+        month: format.dateTime(instant, { month: 'short', timeZone }),
+      }),
     /** "9 December", for a sentence. */
     long: (iso: string): string => {
       const day = asDay(iso);

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { NewRecord } from '@/components/records/new-record';
-import { SORTED_CAPTURE_PARAM } from '@/lib/routes';
+import { PART_OF_PARAM, SORTED_CAPTURE_PARAM } from '@/lib/routes';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('records.titles');
@@ -17,11 +17,14 @@ export default async function NewRecordRoute({
   readonly searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { typeKey } = await params;
-  const captureId = (await searchParams)[SORTED_CAPTURE_PARAM];
+  const query = await searchParams;
+  const captureId = query[SORTED_CAPTURE_PARAM];
+  const partOfId = query[PART_OF_PARAM];
   return (
     <NewRecord
       typeKey={typeKey}
       captureId={typeof captureId === 'string' ? captureId : undefined}
+      partOfId={typeof partOfId === 'string' ? partOfId : undefined}
     />
   );
 }

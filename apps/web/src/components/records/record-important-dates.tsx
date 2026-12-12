@@ -5,6 +5,7 @@ import { reminderRulesFor, type RecordView, type TypeDefinition } from '@omniva/
 import { CalendarDays } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { useKeyDateWords } from '@/components/key-dates/use-key-date-words';
 import { SectionCard } from '@/components/ui/section-card';
 import { StatusPill } from '@/components/ui/status-pill';
@@ -25,9 +26,18 @@ export const IMPORTANT_DATES_ID = 'record-important-dates';
 export function RecordImportantDates({
   record,
   type,
+  heading,
+  labels,
+  extraTiles,
 }: {
   readonly record: RecordView;
   readonly type: TypeDefinition | undefined;
+  /** The card's title and Jump to chip where the Type words them itself (a Trip's "Dates"). */
+  readonly heading?: string;
+  /** The tiles' labels where the Type words them itself, by field. */
+  readonly labels?: Readonly<Record<string, string>>;
+  /** Tiles of the Type's own after the Key dates (a Trip's "Documents valid until"). */
+  readonly extraTiles?: ReactNode;
 }) {
   const t = useTranslations('keyDates.page');
   const fields = type?.keyDateFields ?? [];
@@ -36,16 +46,44 @@ export function RecordImportantDates({
   return (
     <SectionCard
       id={IMPORTANT_DATES_ID}
-      title={t('heading')}
+      title={heading ?? t('heading')}
       icon={CalendarDays}
       className="scroll-mt-6"
     >
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-3">
         {fields.map((field) => (
-          <DateTile key={field} record={record} field={field} />
+          <DateTile
+            key={field}
+            record={record}
+            field={field}
+            {...(labels?.[field] !== undefined && { label: labels[field] })}
+          />
         ))}
+        {extraTiles}
       </ul>
     </SectionCard>
+  );
+}
+
+/** A tile of a card of dates: what it is, the day, a line under it and a pill. */
+export function InfoTile({
+  label,
+  value,
+  note,
+  pill,
+}: {
+  readonly label: string;
+  readonly value: string;
+  readonly note: string;
+  readonly pill: ReactNode;
+}) {
+  return (
+    <li className="bg-paper-raised border-border flex flex-col items-start gap-1.5 rounded-2xl border-2 p-4">
+      <span className="text-eyebrow text-faint-foreground uppercase">{label}</span>
+      <span className="font-display text-card-title">{value}</span>
+      <span className="text-secondary text-muted-foreground">{note}</span>
+      {pill}
+    </li>
   );
 }
 
@@ -58,7 +96,15 @@ function knowledgeOf(value: string | undefined): Knowledge {
   return precision === 'month' ? 'monthOnly' : 'known';
 }
 
-function DateTile({ record, field }: { readonly record: RecordView; readonly field: string }) {
+function DateTile({
+  record,
+  field,
+  label: givenLabel,
+}: {
+  readonly record: RecordView;
+  readonly field: string;
+  readonly label?: string;
+}) {
   const t = useTranslations('keyDates.page');
   const wording = useTypeWording();
   const dateText = useRecordDateText();
@@ -66,7 +112,7 @@ function DateTile({ record, field }: { readonly record: RecordView; readonly fie
   const raw = record.fields[field];
   const value = typeof raw === 'string' ? raw : undefined;
   const knowledge = knowledgeOf(value);
-  const label = wording.fieldLabel(record.typeKey, field);
+  const label = givenLabel ?? wording.fieldLabel(record.typeKey, field);
 
   return (
     <li className="bg-paper-raised border-border flex flex-col items-start gap-1.5 rounded-2xl border-2 p-4">
