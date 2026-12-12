@@ -4,6 +4,7 @@ import { signUpAndEnterApp } from './support/session';
 import { openAppLink } from './support/app-nav';
 import { addInArea } from './support/area';
 import { dayFromToday } from './support/days';
+import { keepScreenshot } from './support/screenshot';
 
 const DAYS_FROM_NOW_EXPIRING_SOON = 30;
 const DAYS_FROM_NOW_FAR_OFF = 1500;
@@ -23,13 +24,15 @@ async function addDocument(
 test.describe('documents', () => {
   test('a user finds documents through smart views and downloads a record’s files as one pack', async ({
     page,
-  }) => {
+  }, testInfo) => {
     await signUpAndEnterApp(page);
     await addDocument(page, {
       link: 'Add a passport',
       name: 'My passport',
       expiresOn: dayFromToday(DAYS_FROM_NOW_EXPIRING_SOON),
     });
+    await expect(page.locator('[data-slot="record-header"] [data-slot="type-art"]')).toBeVisible();
+    await keepScreenshot(page, 'record-header-passport', testInfo.project.name);
     await page.getByLabel('Add file').setInputFiles({
       name: 'passport-scan.png',
       mimeType: 'image/png',
