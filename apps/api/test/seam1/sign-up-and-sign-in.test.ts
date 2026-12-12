@@ -1,7 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { MAIL_ARRIVAL_TIMEOUT_MS } from './support/mail-catcher.js';
 import { OmnivaHarness } from './support/omniva-harness.js';
 import { TEST_WEB_ORIGIN } from './support/test-environment.js';
 import { PASSWORD, newEmail, verificationTokenFor, verifiedUser } from './support/users.js';
+import { untilNextSecond } from './support/until-next-second.js';
 
 /** Workspace and record identifiers are random UUIDs (CODING_STANDARDS §6). */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -33,6 +35,7 @@ describe('sign-up, email verification and sign-in', () => {
     const visitor = omniva.visitor();
     await visitor.api.POST('/v1/auth/sign-up', { body: { email, password: PASSWORD } });
     await omniva.mail.waitForMessageTo(email);
+    await untilNextSecond();
 
     const { error, response } = await visitor.api.POST('/v1/auth/sign-in', {
       body: { email, password: PASSWORD },
@@ -41,7 +44,11 @@ describe('sign-up, email verification and sign-in', () => {
     expect(response.status).toBe(403);
     expect(error).toMatchObject({ code: 'EMAIL_NOT_VERIFIED' });
     expect(visitor.hasCookies).toBe(false);
-    await expect.poll(async () => (await omniva.mail.messagesTo(email)).length).toBe(2);
+    await expect
+      .poll(async () => (await omniva.mail.messagesTo(email)).length, {
+        timeout: MAIL_ARRIVAL_TIMEOUT_MS,
+      })
+      .toBe(2);
   });
 
   it('signs a user in once they verify, into their own personal workspace as its Owner, with a Me record', async () => {

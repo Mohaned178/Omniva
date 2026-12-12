@@ -30,7 +30,7 @@ export function TwoFactorPanel({ security }: { readonly security: SecurityOvervi
 
   return (
     <section aria-labelledby={headingId} className="space-y-3">
-      <h3 id={headingId} className="text-lg font-semibold">
+      <h3 id={headingId} className="text-body font-extrabold">
         {t('heading')}
       </h3>
       {setup ? (
@@ -134,7 +134,7 @@ function TwoFactorConfirmation({
     <div className="space-y-4">
       <p>{t('setupIntro')}</p>
       <p>
-        <a href={setup.setupUri} className="underline">
+        <a href={setup.setupUri} className="text-primary-text underline underline-offset-2">
           {t('openInApp')}
         </a>
       </p>

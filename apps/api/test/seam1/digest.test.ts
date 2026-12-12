@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { CaughtMessageWithBody } from './support/mail-catcher.js';
+import { MAIL_ARRIVAL_TIMEOUT_MS, type CaughtMessageWithBody } from './support/mail-catcher.js';
 import { OmnivaHarness } from './support/omniva-harness.js';
 import { currentSessionOf, signedInUser } from './support/users.js';
 import type { Visitor } from './support/visitor.js';
@@ -8,8 +8,6 @@ import type { Visitor } from './support/visitor.js';
 const SIGN_UP = new Date('2027-03-01T09:00:00.000Z');
 const FIRST_DIGEST_MORNING = '2027-03-08T08:00:00.000Z';
 const DIGEST_SUBJECT = 'Your Omniva digest';
-/** How long a sent digest may take to show in the mail catcher. */
-const MAIL_ARRIVAL_TIMEOUT_MS = 10_000;
 
 interface DigestUser {
   readonly visitor: Visitor;
@@ -224,10 +222,14 @@ describe('the digest', () => {
       await itIs(`${monday}T09:00:00.000Z`);
     }
 
-    // The mail catcher can take a moment to show the newest message when the machine is busy.
+    // The mail catcher can take a moment to show the newest message when the machine is busy,
+    // for either user.
     await expect
       .poll(async () => (await digestsTo(fortnightly)).length, { timeout: MAIL_ARRIVAL_TIMEOUT_MS })
       .toBe(3); // of five Mondays, every other one
+    await expect
+      .poll(async () => (await digestsTo(monthly)).length, { timeout: MAIL_ARRIVAL_TIMEOUT_MS })
+      .toBe(1);
     expect(await digestsTo(monthly)).toHaveLength(1);
     // Five sweeps and a mail wait add up on a busy CI machine, so this test gets twice the usual time.
   }, 60_000);

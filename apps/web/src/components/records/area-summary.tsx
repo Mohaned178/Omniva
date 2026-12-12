@@ -44,7 +44,7 @@ export function AreaSummary({
       : nextUpRow(rows.filter(({ record }) => record.id !== decisionHere?.recordId));
   if (next === undefined && decisionHere === undefined) return null;
   return (
-    <div className="grid gap-5 md:grid-cols-2" data-slot="area-summary">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2" data-slot="area-summary">
       {next === undefined ? null : <NextCard module={module} facts={next} today={today} />}
       {decisionHere === undefined ? null : <DecideCard module={module} decision={decisionHere} />}
     </div>

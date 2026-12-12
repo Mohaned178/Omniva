@@ -1,10 +1,13 @@
 'use client';
 
 import type { AddedFromChecklist, AddFromChecklistRequest } from '@omniva/schemas';
+import { Wallet } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { FormAlert } from '@/components/ui/form-alert';
+import { SectionCard } from '@/components/ui/section-card';
+import { cn } from '@/lib/utils';
 import { useAddFromChecklist, useChecklist } from './recurring-queries';
 
 /** One service the user ticked, with the category it was offered under. */
@@ -13,15 +16,14 @@ type Pick = AddFromChecklistRequest['services'][number];
 const isSamePick = (a: Pick, b: Pick) => a.categoryKey === b.categoryKey && a.name === b.name;
 
 /**
- * "What are you paying for?": names of common services to tick, each added as a subscription
- * with no price (GLOSSARY.md, Checklist). Omniva says what it added and what the user already had.
+ * "What are you paying for?" (Figma): names of common services to tick as chips, each added as a
+ * subscription with no price (GLOSSARY.md, Checklist). Omniva says what it added and what the
+ * user already had. The categories only group the names, so the chips run on as one list.
  */
 export function SubscriptionChecklist() {
   const t = useTranslations('recurring.checklist');
-  const headingId = useId();
   const checklist = useChecklist();
   const add = useAddFromChecklist();
-  const [isOpen, setIsOpen] = useState(false);
   const [picked, setPicked] = useState<readonly Pick[]>([]);
   const [result, setResult] = useState<AddedFromChecklist | undefined>(undefined);
 
@@ -44,76 +46,65 @@ export function SubscriptionChecklist() {
   }
 
   return (
-    <section aria-labelledby={headingId} className="space-y-3">
-      <h2 id={headingId} className="text-xl font-semibold">
-        {t('heading')}
-      </h2>
-      <p className="text-muted-foreground">{t('intro')}</p>
-      <details
-        open={isOpen}
-        onToggle={(event) => {
-          setIsOpen(event.currentTarget.open);
-        }}
-        className="space-y-4"
-      >
-        <summary className="cursor-pointer font-medium">{t('toggle')}</summary>
-        {checklist.isError ? <FormAlert>{t('unavailable')}</FormAlert> : null}
-        <div className="space-y-4 pt-3">
-          {(checklist.data?.categories ?? []).map(({ key, services }) => (
-            <ChecklistCategory
-              key={key}
-              categoryKey={key}
-              services={services}
-              picked={picked}
-              onToggle={toggle}
+    <SectionCard title={t('heading')} icon={Wallet} description={t('intro')}>
+      {checklist.isError ? <FormAlert>{t('unavailable')}</FormAlert> : null}
+      {/* Dozens of names: the list scrolls inside the card, so the card stays the height Figma draws. */}
+      <ul className="-m-1 flex max-h-72 flex-wrap content-start gap-2 overflow-y-auto p-1">
+        {(checklist.data?.categories ?? []).flatMap(({ key, services }) =>
+          services.map((name) => (
+            <ServiceChip
+              key={`${key}/${name}`}
+              name={name}
+              isChecked={picked.some((pick) => isSamePick(pick, { categoryKey: key, name }))}
+              onChange={(isChosen) => {
+                toggle({ categoryKey: key, name }, isChosen);
+              }}
             />
-          ))}
-          <Button onClick={addPicked} disabled={picked.length === 0 || add.isPending}>
-            {add.isPending ? t('adding') : t('add')}
-          </Button>
-        </div>
-      </details>
+          )),
+        )}
+      </ul>
+      <div>
+        <Button onClick={addPicked} disabled={picked.length === 0 || add.isPending}>
+          {add.isPending ? t('adding') : t('add')}
+        </Button>
+      </div>
       {add.isError ? <FormAlert>{t('failed')}</FormAlert> : null}
       {result === undefined ? null : <ChecklistResult result={result} />}
-    </section>
+    </SectionCard>
   );
 }
 
-function ChecklistCategory({
-  categoryKey,
-  services,
-  picked,
-  onToggle,
+/** One name to tick: a bordered chip around a real checkbox, teal when ticked. */
+function ServiceChip({
+  name,
+  isChecked,
+  onChange,
 }: {
-  readonly categoryKey: string;
-  readonly services: readonly string[];
-  readonly picked: readonly Pick[];
-  readonly onToggle: (pick: Pick, isChosen: boolean) => void;
+  readonly name: string;
+  readonly isChecked: boolean;
+  readonly onChange: (isChosen: boolean) => void;
 }) {
-  const t = useTranslations('recurring.checklist.categories');
-  // Category keys are data from the API, so a key without words shows as it is.
-  const label = t.has(categoryKey as never) ? t(categoryKey as never) : categoryKey;
-
   return (
-    <fieldset className="space-y-1">
-      <legend className="font-medium">{label}</legend>
-      <ul className="flex flex-wrap gap-x-6 gap-y-1">
-        {services.map((name) => (
-          <li key={name}>
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={picked.some((pick) => isSamePick(pick, { categoryKey, name }))}
-                onChange={(event) => {
-                  onToggle({ categoryKey, name }, event.target.checked);
-                }}
-              />
-              <span>{name}</span>
-            </label>
-          </li>
-        ))}
-      </ul>
-    </fieldset>
+    <li>
+      <label
+        className={cn(
+          'text-label flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[10px] border-2 px-3 py-2',
+          isChecked
+            ? 'bg-primary-tint text-primary-deep border-outline'
+            : 'bg-card text-foreground border-border',
+        )}
+      >
+        <input
+          type="checkbox"
+          checked={isChecked}
+          onChange={(event) => {
+            onChange(event.target.checked);
+          }}
+          className="accent-primary size-4"
+        />
+        <span>{name}</span>
+      </label>
+    </li>
   );
 }
 
@@ -124,7 +115,7 @@ function ChecklistResult({ result }: { readonly result: AddedFromChecklist }) {
   const names = (list: readonly string[]) => format.list([...list]);
 
   return (
-    <div role="status" className="space-y-1">
+    <div role="status" className="text-secondary grid gap-1">
       {result.added.length > 0 ? (
         <p>{t('added', { names: names(result.added.map(({ title }) => title)) })}</p>
       ) : null}

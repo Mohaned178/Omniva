@@ -9,11 +9,12 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { FocusedHeading } from '@/components/ui/focused-heading';
 import { areaInk } from '@/lib/modules';
-import { archivedPath, newRecordPath } from '@/lib/routes';
+import { archivedPath, newRecordPath, newTypePath } from '@/lib/routes';
 import { useTypeWording } from './use-type-wording';
 
 const HEADING_CLASS =
@@ -98,6 +99,10 @@ export function AreaHeader({
               <Link href={newRecordPath(key)}>{wording.addType(key)}</Link>
             </DropdownMenuItem>
           ))}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem asChild>
+            <Link href={newTypePath(module)}>{t('makeOwnType')}</Link>
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </header>

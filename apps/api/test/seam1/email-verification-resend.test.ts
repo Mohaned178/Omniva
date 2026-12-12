@@ -1,7 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { MAIL_ARRIVAL_TIMEOUT_MS } from './support/mail-catcher.js';
 import { OmnivaHarness } from './support/omniva-harness.js';
 import { subjectsTo } from './support/sign-in-security.js';
 import { PASSWORD, newEmail, verifiedUser, verificationTokenFor } from './support/users.js';
+import { untilNextSecond } from './support/until-next-second.js';
 
 const VERIFY_SUBJECT = 'Verify your email address for Omniva';
 
@@ -19,6 +21,7 @@ describe('asking for the verification link again', () => {
     const visitor = omniva.visitor();
     await visitor.api.POST('/v1/auth/sign-up', { body: { email, password: PASSWORD } });
     await omniva.mail.waitForMessageTo(email, { subject: VERIFY_SUBJECT });
+    await untilNextSecond();
 
     const asked = await visitor.api.POST('/v1/auth/email-verification/resend', {
       body: { email },
@@ -26,7 +29,9 @@ describe('asking for the verification link again', () => {
 
     expect(asked.response.status).toBe(202);
     await expect
-      .poll(async () => (await subjectsTo(omniva, email)).filter((s) => s === VERIFY_SUBJECT))
+      .poll(async () => (await subjectsTo(omniva, email)).filter((s) => s === VERIFY_SUBJECT), {
+        timeout: MAIL_ARRIVAL_TIMEOUT_MS,
+      })
       .toHaveLength(2);
     const token = await verificationTokenFor(omniva, email);
     const verified = await visitor.api.POST('/v1/auth/email-verification', { body: { token } });

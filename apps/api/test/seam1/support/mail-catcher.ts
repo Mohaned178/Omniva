@@ -33,8 +33,11 @@ export interface WaitOptions {
   readonly timeoutMs?: number;
 }
 
-/** Email goes out from the worker, so a test waits for it in wall-clock time. */
-const DEFAULT_WAIT_MS = 15_000;
+/**
+ * Email goes out from the worker, so a test waits for it in wall-clock time. A busy CI machine
+ * can take far longer than a quiet one, so every test that waits for mail uses this limit.
+ */
+export const MAIL_ARRIVAL_TIMEOUT_MS = 15_000;
 const POLL_INTERVAL_MS = 200;
 
 /** Reads the email Omniva sent, as captured by Mailpit. */
@@ -75,7 +78,7 @@ export class MailCatcher {
    */
   async waitForMessageTo(
     address: string,
-    { subject, timeoutMs = DEFAULT_WAIT_MS }: WaitOptions = {},
+    { subject, timeoutMs = MAIL_ARRIVAL_TIMEOUT_MS }: WaitOptions = {},
   ): Promise<CaughtMessageWithBody> {
     const query = new URLSearchParams({ query: `to:"${address}"` });
     const deadline = Date.now() + timeoutMs;

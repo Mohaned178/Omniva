@@ -17,8 +17,8 @@ export function newCustomTypeKey(): string {
 /**
  * The definition of the custom Type the user asked for, in the one shape every Type uses
  * (ADR 0011). The user names fields by label; Omniva keys them by position, so a label in any
- * script stays free of the key rules. The definition sets no default reminders: each record
- * chooses its own.
+ * script stays free of the key rules. A Key date field the user gave a reminder gets it as a
+ * default rule; each record may still choose its own.
  */
 export function customTypeDefinitionOf(request: CustomTypeRequest, key: string): TypeDefinition {
   const fields: readonly FieldDefinition[] = request.fields.map(({ label, kind }, index) => ({
@@ -33,7 +33,10 @@ export function customTypeDefinitionOf(request: CustomTypeRequest, key: string):
     homeModule: request.homeModule,
     fields,
     keyDateFields: fields.filter((_, index) => request.fields[index]?.isKeyDate).map((f) => f.key),
-    defaultReminderRules: [],
+    defaultReminderRules: fields.flatMap(({ key }, index) => {
+      const daysBefore = request.fields[index]?.reminderDaysBefore;
+      return daysBefore === undefined ? [] : [{ keyDateField: key, daysBefore }];
+    }),
     dateOrder: [],
   });
 }

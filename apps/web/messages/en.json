@@ -362,11 +362,16 @@
   "capture": {
     "heading": "Quick add",
     "intro": "Put something down now and sort it later. It waits in your Inbox and sets no reminders until you sort it.",
+    "introShort": "Put something down now and sort it later.",
     "text": "What do you want to remember?",
     "photo": "Take a photo",
     "file": "Add a file",
     "uploading": "Uploading…",
     "filesLabel": "Added files",
+    "fileUploaded": "{size} · uploaded",
+    "hint": "Add a hint (optional)",
+    "phoneTitle": "On your phone",
+    "phoneBody": "Add Omniva to your home screen and it opens right here, so a photo of a letter is one tap away.",
     "linkTo": "Link to… (optional)",
     "linkToNothing": "Nothing yet",
     "date": "Is there a date? (optional)",
@@ -386,6 +391,9 @@
     "heading": "Inbox",
     "intro": "Things you captured that aren’t sorted yet. They set no reminders, calendar entries or totals until you sort them.",
     "add": "Quick add",
+    "waiting": "{count} waiting",
+    "tagHere": "Added here",
+    "tagEmail": "Forwarded email",
     "empty": "Your Inbox is clear.",
     "listLabel": "Captures waiting to be sorted",
     "filesLabel": "Files in this capture",
@@ -394,12 +402,19 @@
     "sortInto": "Sort into",
     "chooseType": "Choose a kind of record",
     "sort": "Sort",
+    "chooseTypeFirst": "Choose a kind of record first.",
     "alreadySorted": "This capture is no longer in your Inbox; it may already be sorted.",
     "backToInbox": "Back to the Inbox",
     "suggestions": {
       "label": "Suggestions",
       "why": "Why Omniva asks: {reason}",
       "dismiss": "No thanks",
+      "merge": {
+        "title": "Merge these two captures?",
+        "description": "This capture goes away. Its files, and its likely record and date where the other has none, move to the other capture, which stays in your Inbox. This can’t be undone.",
+        "confirm": "Merge them",
+        "cancel": "Keep both"
+      },
       "failed": "That didn’t work. Try again.",
       "matches_record": {
         "question": "Does this belong with {record}?",
@@ -459,6 +474,7 @@
     "quickAdd": "Quick add",
     "quickAddHint": "Put it in your Inbox and sort it later",
     "newRecord": "New record",
+    "makeOwnType": "Make your own type…",
     "loading": "Loading…",
     "unavailable": "The record types can’t be shown right now. Try again in a moment."
   },
@@ -749,6 +765,61 @@
       "handled": "Handled",
       "snooze": "Snooze for a week",
       "actionFailed": "That didn’t work. Try again in a moment."
+    }
+  },
+  "customType": {
+    "add": "Add {name}",
+    "new": "New {name}",
+    "menuItem": "Make your own type…",
+    "title": "Make your own type",
+    "intro": "Name it, say where it lives and what kind of thing it is, and list the details you want to keep. Everything else can wait.",
+    "crumb": "Make your own type",
+    "basics": "The basics",
+    "name": "Name",
+    "nameHint": "What you call it, such as “Bicycle”.",
+    "area": "Where should it live?",
+    "general": "General (none of these fit)",
+    "chooseArea": "Choose where it lives",
+    "block": "What kind of thing is it?",
+    "blocks": {
+      "item": "Something you own",
+      "document": "A document",
+      "money_record": "An amount of money",
+      "obligation": "Something you pay for regularly",
+      "event": "Something that happens at a set time",
+      "task": "Something to do",
+      "person": "A person",
+      "note": "A note",
+      "plan": "A plan that groups other records"
+    },
+    "details": "Details to keep",
+    "detailsIntro": "Add the details each one should have. Only the name is required, so you can add none.",
+    "group": "Detail {number}",
+    "detailName": "Detail name",
+    "detailKind": "Kind of detail",
+    "kinds": {
+      "text": "Text",
+      "number": "Number",
+      "date": "Date",
+      "datetime": "Date and time"
+    },
+    "important": "This is an important date",
+    "importantHint": "Omniva shows it in Coming up and the Calendar, and reminds you before it.",
+    "remove": "Remove detail {number}",
+    "addDetail": "Add a detail",
+    "tooManyDetails": "A type can have up to {count} details.",
+    "save": "Make this type",
+    "saving": "Making it…",
+    "cancel": "Cancel",
+    "ready": "{name} is ready. Add the first one.",
+    "errors": {
+      "nameRequired": "Give it a name.",
+      "nameTooLong": "Use 60 characters or fewer.",
+      "areaRequired": "Choose where this type lives.",
+      "detailNameRequired": "Give this detail a name.",
+      "detailNameTooLong": "Use 60 characters or fewer.",
+      "detailNameTwice": "Two details can’t have the same name.",
+      "saveFailed": "Your type wasn’t made. Check the details and try again."
     }
   },
   "types": {
@@ -1121,7 +1192,9 @@
       "mainCurrencyNotChosen": "Not chosen yet"
     },
     "email": {
-      "heading": "Email",
+      "heading": "Email delivery",
+      "working": "Emails are getting through",
+      "notWorking": "Emails aren’t getting through",
       "goesTo": "Reminders are emailed to {address}.",
       "send": "Send a test notification",
       "sending": "Sending…",
@@ -1139,6 +1212,69 @@
       "refused": "Emails to {address} aren’t reaching you: the mail server refused the address. Your reminders still show here.",
       "bounced": "Emails to {address} aren’t reaching you: they came back undelivered. Your reminders still show here.",
       "link": "Check your email settings"
+    },
+    "description": "How and when Omniva gets in touch, and who is signed in.",
+    "menu": {
+      "label": "Settings sections",
+      "notifications": "Notifications",
+      "digest": "Your digest",
+      "timeAndMoney": "Time zone and money",
+      "emailDelivery": "Email delivery",
+      "emailForwarding": "Email forwarding",
+      "security": "Security",
+      "signIn": "Your sign-in"
+    },
+    "notifications": {
+      "heading": "Notifications",
+      "intro": "Calm by default. Urgent reminders come on their day; everything else waits for your digest."
+    },
+    "timeAndMoney": {
+      "heading": "Time zone and money"
+    },
+    "signIn": {
+      "heading": "Your sign-in",
+      "signedInAs": "{email} · verified",
+      "signOut": "Sign out"
+    },
+    "forwarding": {
+      "heading": "Email forwarding",
+      "intro": "Forward bills, bookings and letters to your private address. They land in your Inbox.",
+      "copy": "Copy",
+      "copied": "Address copied.",
+      "copyFailed": "The address couldn’t be copied. Select it and copy it yourself.",
+      "newAddress": "Make a new address",
+      "newAddressTitle": "Make a new address?",
+      "newAddressBody": "Your current address stops working at once. Mail sent to it after that won’t reach your Inbox, so change anything that forwards to it.",
+      "newAddressConfirm": "Yes, make a new address",
+      "newAddressKeep": "Keep this address",
+      "newAddressFailed": "A new address couldn’t be made just now. Try again in a moment.",
+      "sendersLabel": "Verified senders",
+      "sendersIntro": "Omniva accepts forwarded mail only from these addresses.",
+      "status": {
+        "sign-in": "Your sign-in address",
+        "verified": "Verified",
+        "pending": "Waiting for confirmation"
+      },
+      "removeLabel": "Remove {address}",
+      "remove": "Remove",
+      "removeFailed": "That sender couldn’t be removed just now. Try again in a moment.",
+      "addLabel": "Add a sender",
+      "addHint": "We email the address a link to confirm it. Open the link while you’re signed in.",
+      "add": "Add sender",
+      "adding": "Adding…",
+      "added": "We sent a link to {address}. Open it to confirm the sender.",
+      "addFailed": "That sender couldn’t be added just now. Try again in a moment.",
+      "tooMany": "Too many confirmation emails have been sent lately. Try again in a little while.",
+      "invalidAddress": "Enter an email address, like name@example.com."
+    },
+    "verifySender": {
+      "title": "Verify a sender",
+      "verifying": "Confirming the sender…",
+      "successHeading": "Sender verified",
+      "successBody": "That address is now a verified sender. Mail you forward from it lands in your Inbox.",
+      "failedHeading": "That link didn’t work",
+      "failedBody": "It may have expired, been used already, or been sent for another account. Add the sender again in Settings to get a new link.",
+      "back": "Back to Settings"
     }
   },
   "digest": {
@@ -1170,6 +1306,7 @@
         "monthly": "Every month"
       },
       "suggestsConnections": "Suggest records to connect",
+      "suggestsConnectionsHint": "At most two in each digest.",
       "saysWhenQuiet": "Say so in a week with nothing for me",
       "saved": "Saved.",
       "failed": "That didn’t work. Try again in a moment."
@@ -1332,15 +1469,13 @@
     "empty": "Nothing has changed yet.",
     "loading": "Loading activity…",
     "unavailable": "Activity can’t be shown right now.",
-    "by": {
-      "omniva": "by Omniva",
-      "you": "by you",
-      "member": "by another member"
-    },
-    "undo": "Undo",
-    "undoLabel": "Undo the change to {title}",
     "importedCount": "{count, plural, one {# record} other {# records}}",
     "undoFailed": "That change can’t be undone any more. The record was changed after it.",
+    "footer": "Activity records changes, never who looked at what.",
+    "day": {
+      "today": "Today",
+      "yesterday": "Yesterday"
+    },
     "action": {
       "created": "Added",
       "updated": "Changed",
@@ -1685,7 +1820,8 @@
       "words": "{frequency, select, daily {{interval, plural, one {every day} other {every # days}}} weekly {{interval, plural, one {every week} other {every # weeks}}} monthly {{interval, plural, one {every month} other {every # months}}} yearly {{interval, plural, one {every year} other {every # years}}} other {every cycle}}"
     },
     "totals": {
-      "heading": "Totals",
+      "heading": "At a glance",
+      "expected": "{cycle} · expected",
       "monthly": "Every month",
       "yearly": "Every year",
       "counting": "Counting {count, plural, one {# commitment} other {# commitments}}.",
@@ -1700,38 +1836,37 @@
     },
     "byArea": {
       "heading": "By area",
-      "line": "{area}: {monthly} every month, {yearly} every year"
+      "line": "{area}: {monthly} a month"
     },
     "timeline": {
       "heading": "Renewals",
+      "sorted": "Sorted by date.",
       "noDate": "No renewal date yet",
-      "noPrice": "No price yet",
+      "noPriceNotCounted": "No price yet. Not counted yet.",
+      "noCycleNotCounted": "{amount}. Not counted yet.",
       "amountPerCycle": "{amount} {cycle}",
+      "priceAndState": "{price} · {state}",
+      "secondLine": "{area} · {details}",
       "renews": "Renews {date}",
+      "cancellationStarted": "cancellation started",
+      "ends": "ends {date}",
       "ending": "Ending",
-      "notCounted": "Not counted yet: add a price and how often it renews."
+      "status": {
+        "soon": "Soon",
+        "later": "Later",
+        "passed": "Passed"
+      }
     },
     "checklist": {
       "heading": "What are you paying for?",
       "intro": "Tick what you pay for. Omniva adds each one as a subscription with just a name; you add the price later.",
-      "toggle": "Choose from the checklist",
       "unavailable": "The checklist can’t be shown right now. Try again in a moment.",
       "add": "Add selected",
       "adding": "Adding…",
       "added": "Added: {names}.",
       "alreadyThere": "You already had: {names}.",
       "nothingAdded": "Nothing new was added.",
-      "failed": "Those could not be added. Try again in a moment.",
-      "categories": {
-        "streaming": "Streaming",
-        "music": "Music",
-        "cloud_storage": "Cloud storage",
-        "software": "Software",
-        "gaming": "Gaming",
-        "news_and_reading": "News and reading",
-        "fitness_and_wellbeing": "Fitness and wellbeing",
-        "shopping_and_delivery": "Shopping and delivery"
-      }
+      "failed": "Those could not be added. Try again in a moment."
     },
     "price": {
       "heading": "Price history",
@@ -2390,6 +2525,7 @@
     "newMenu": "New…",
     "newMenuLoading": "Loading…",
     "newMenuUnavailable": "The list of types can’t be shown right now.",
+    "makeOwnType": "Make your own type…",
     "archivedLink": "Archived ({count})",
     "summaryLabel": "At a glance",
     "sortedBy": "Sorted by next date",

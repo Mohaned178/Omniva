@@ -6,6 +6,33 @@ export const APP_HOME_PATH = '/app';
 /** Where anyone without a session is sent. */
 export const SIGN_IN_PATH = '/sign-in';
 
+/** The search parameter that says which page to open once signed in. */
+const SIGN_IN_RETURN_PARAM = 'next';
+
+/** A host no real address uses, only there so a relative path can be parsed and compared. */
+const PLACEHOLDER_ORIGIN = 'http://omniva.invalid';
+
+/** Sign-in that brings the user back to `path` (a path of this site) once they are signed in. */
+export function signInPathReturningTo(path: string): string {
+  return `${SIGN_IN_PATH}?${SIGN_IN_RETURN_PARAM}=${encodeURIComponent(path)}`;
+}
+
+/**
+ * The page sign-in was asked to return to, from the page's search string. Only a path of this
+ * site counts: anything that could leave it ("//host", "/\\host", an absolute URL) is ignored, so
+ * the parameter cannot send someone to another site.
+ */
+export function returnPathFrom(search: string): string | undefined {
+  const value = new URLSearchParams(search).get(SIGN_IN_RETURN_PARAM);
+  if (value === null || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) {
+    return undefined;
+  }
+  const target = new URL(value, PLACEHOLDER_ORIGIN);
+  return target.origin === PLACEHOLDER_ORIGIN
+    ? `${target.pathname}${target.search}${target.hash}`
+    : undefined;
+}
+
 /** The calendar of Events and Key dates. */
 export const CALENDAR_PATH = '/app/calendar';
 
@@ -43,6 +70,16 @@ export const SETTINGS_PATH = '/app/settings';
 
 /** Where a visitor signs up. */
 export const SIGN_UP_PATH = '/sign-up';
+
+/** The search parameter that preselects the area of a new custom Type. */
+export const NEW_TYPE_AREA_PARAM = 'area';
+
+/** Making a custom Type of the user's own, in an area when one is given. */
+export function newTypePath(area?: LifeModule): string {
+  return area === undefined
+    ? '/app/types/new'
+    : `/app/types/new?${NEW_TYPE_AREA_PARAM}=${encodeURIComponent(area)}`;
+}
 
 /** A module's list: the records whose home it is. */
 export function modulePath(module: LifeModule): string {

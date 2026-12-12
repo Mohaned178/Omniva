@@ -21,10 +21,13 @@ const SEGMENT_HEIGHT = { default: 'min-h-11', compact: 'min-h-10' } as const;
 const GRID_BELOW = {
   narrow: {
     group: '@container',
+    // The rounding on the ends of a single row. In the grid the group's own clipped corners are the only ones.
+    ends: '@[380px]:first:rounded-s-[10px] @[380px]:last-of-type:rounded-e-[10px]',
     root: 'grid w-full grid-cols-2 gap-0.5 overflow-hidden bg-border @[380px]:inline-flex @[380px]:w-fit @[380px]:gap-0 @[380px]:overflow-visible @[380px]:bg-card',
   },
   wide: {
     group: '@container',
+    ends: '@[620px]:first:rounded-s-[10px] @[620px]:last-of-type:rounded-e-[10px]',
     root: 'grid w-full grid-cols-2 gap-0.5 overflow-hidden bg-border @[620px]:inline-flex @[620px]:w-fit @[620px]:gap-0 @[620px]:overflow-visible @[620px]:bg-card',
   },
 } as const;
@@ -67,8 +70,12 @@ export function SegmentedControl({
           value={value}
           data-slot="segmented-option"
           className={cn(
-            'text-label text-foreground bg-card relative inline-flex items-center justify-center px-4 text-center first:rounded-s-[10px] last:rounded-e-[10px] focus-visible:z-10',
-            gridBelow !== undefined && '[&:last-child:nth-child(odd)]:col-span-2',
+            // last-of-type, not last-child: inside a form Radix adds a hidden input after each item.
+            'text-label text-foreground bg-card relative inline-flex items-center justify-center px-4 text-center focus-visible:z-10',
+            gridBelow === undefined
+              ? 'first:rounded-s-[10px] last-of-type:rounded-e-[10px]'
+              : GRID_BELOW[gridBelow].ends,
+            gridBelow !== undefined && '[&:last-of-type:nth-of-type(odd)]:col-span-2',
             'data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=unchecked]:hover:bg-muted',
             SEGMENT_HEIGHT[size],
           )}

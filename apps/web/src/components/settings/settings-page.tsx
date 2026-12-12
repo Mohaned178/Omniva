@@ -1,37 +1,96 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useId } from 'react';
+import { useState } from 'react';
 import { DigestSettingsSection } from '@/components/digest/digest-settings-section';
-import { QueryStatus } from '@/components/ui/query-status';
 import { SecuritySection } from '@/components/security/security-section';
-import { FocusedHeading } from '@/components/ui/focused-heading';
+import { PageHeader } from '@/components/ui/page-header';
+import { QueryStatus } from '@/components/ui/query-status';
+import { cn } from '@/lib/utils';
 import { EmailDeliverySection } from './email-delivery-section';
-import { NotificationTimesForm } from './notification-times-form';
+import { EmailForwardingCard } from './email-forwarding-card';
+import { NotificationsCard } from './notifications-card';
+import { SettingsForm } from './settings-form';
 import { useWorkspaceSettings } from './settings-queries';
+import { SignInCard } from './sign-in-card';
+import { TimeAndMoneyCard } from './time-and-money-card';
 
-/** When Omniva notifies the user, whether its emails reach them, and how they sign in. */
+/** Each section the menu jumps to, in the order the cards come: the card's id and its words. */
+const SECTIONS = [
+  { id: 'notifications', label: 'notifications' },
+  { id: 'digest', label: 'digest' },
+  { id: 'time-zone-and-money', label: 'timeAndMoney' },
+  { id: 'email-delivery', label: 'emailDelivery' },
+  { id: 'email-forwarding', label: 'emailForwarding' },
+  { id: 'security', label: 'security' },
+  { id: 'sign-in', label: 'signIn' },
+] as const;
+
+/**
+ * When and how Omniva gets in touch, whether its emails reach the user, how they sign in and who
+ * is signed in. On a computer a menu jumps to each card; on a phone or tablet the cards stack.
+ */
 export function SettingsPage() {
   const t = useTranslations('settings');
-  const whenHeadingId = useId();
   const settings = useWorkspaceSettings();
 
   return (
-    <div className="space-y-10">
-      <FocusedHeading>{t('heading')}</FocusedHeading>
-      <section aria-labelledby={whenHeadingId} className="space-y-4">
-        <h2 id={whenHeadingId} className="text-xl font-semibold">
-          {t('when.heading')}
-        </h2>
-        {settings.data === undefined ? (
-          <QueryStatus isError={settings.isError} />
-        ) : (
-          <NotificationTimesForm settings={settings.data} />
-        )}
-      </section>
-      <DigestSettingsSection />
-      <EmailDeliverySection />
-      <SecuritySection />
+    <div className="space-y-7">
+      <PageHeader title={t('heading')} description={t('description')} />
+      <div className="flex items-start gap-6">
+        <SectionMenu />
+        <div className="flex min-w-0 flex-1 flex-col gap-6">
+          {settings.data === undefined ? (
+            <QueryStatus isError={settings.isError} />
+          ) : (
+            <SettingsForm settings={settings.data}>
+              <NotificationsCard />
+              <DigestSettingsSection />
+              <TimeAndMoneyCard settings={settings.data} />
+            </SettingsForm>
+          )}
+          <EmailDeliverySection />
+          <EmailForwardingCard />
+          <SecuritySection />
+          <SignInCard />
+        </div>
+      </div>
     </div>
+  );
+}
+
+/**
+ * Links that jump to each card, on a computer only (Figma "Section menu"). It is a list, not a
+ * second navigation: the app's own navigation stays the page's one.
+ */
+function SectionMenu() {
+  const t = useTranslations('settings.menu');
+  const [active, setActive] = useState<string>(SECTIONS[0].id);
+
+  return (
+    <ul
+      aria-label={t('label')}
+      className="sticky top-6 hidden w-[220px] shrink-0 flex-col gap-1 lg:flex"
+    >
+      {SECTIONS.map(({ id, label }) => (
+        <li key={id}>
+          <a
+            href={`#${id}`}
+            aria-current={active === id ? 'location' : undefined}
+            onClick={() => {
+              setActive(id);
+            }}
+            className={cn(
+              'text-label flex min-h-9 items-center rounded-[10px] px-3',
+              active === id
+                ? 'bg-primary-tint text-primary-deep'
+                : 'text-foreground hover:bg-muted',
+            )}
+          >
+            {t(label)}
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }

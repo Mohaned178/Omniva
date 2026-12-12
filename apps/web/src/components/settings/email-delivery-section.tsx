@@ -1,40 +1,60 @@
 'use client';
 
 import type { TestNotificationResult } from '@omniva/schemas';
+import { Check, TriangleAlert, Mail } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useId } from 'react';
 import { Button } from '@/components/ui/button';
+import { QueryStatus } from '@/components/ui/query-status';
+import { SectionCard } from '@/components/ui/section-card';
+import { StatusPill } from '@/components/ui/status-pill';
 import { useEmailDelivery, useSendTestNotification } from './settings-queries';
 
 /**
- * Where reminders are emailed, and a test notification so the user knows they arrive (spec
- * D51; GLOSSARY.md, Test notification).
+ * Whether emails reach the user, where reminders are emailed, and a test notification so the user
+ * knows they arrive (spec D51, D53; GLOSSARY.md, Test notification, Delivery problem).
  */
 export function EmailDeliverySection() {
   const t = useTranslations('settings.email');
-  const headingId = useId();
   const delivery = useEmailDelivery();
   const test = useSendTestNotification();
 
   return (
-    <section aria-labelledby={headingId} className="space-y-3">
-      <h2 id={headingId} className="text-xl font-semibold">
-        {t('heading')}
-      </h2>
-      {delivery.data ? <p>{t('goesTo', { address: delivery.data.address })}</p> : null}
-      <Button
-        variant="outline"
-        onClick={() => {
-          test.mutate();
-        }}
-        disabled={test.isPending}
-      >
-        {test.isPending ? t('sending') : t('send')}
-      </Button>
-      <p role="status" className="text-sm">
-        {test.data ? <TestOutcome result={test.data} /> : test.isError ? t('failed') : ''}
-      </p>
-    </section>
+    <SectionCard id="email-delivery" icon={Mail} title={t('heading')} className="scroll-mt-6">
+      {delivery.data === undefined ? (
+        <QueryStatus isError={delivery.isError} shape="lines" />
+      ) : (
+        <>
+          <div>
+            {delivery.data.problem == null ? (
+              <StatusPill tone="success" icon={Check}>
+                {t('working')}
+              </StatusPill>
+            ) : (
+              <StatusPill tone="warning" icon={TriangleAlert}>
+                {t('notWorking')}
+              </StatusPill>
+            )}
+          </div>
+          <p className="text-body text-muted-foreground">
+            {t('goesTo', { address: delivery.data.address })}
+          </p>
+        </>
+      )}
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
+          variant="outline"
+          onClick={() => {
+            test.mutate();
+          }}
+          disabled={test.isPending}
+        >
+          {test.isPending ? t('sending') : t('send')}
+        </Button>
+        <p role="status" className="text-secondary text-muted-foreground">
+          {test.data ? <TestOutcome result={test.data} /> : test.isError ? t('failed') : ''}
+        </p>
+      </div>
+    </SectionCard>
   );
 }
 

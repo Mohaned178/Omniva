@@ -20,7 +20,7 @@ import { MonthGrid } from '@/components/ui/month-grid';
 import { QueryStatus } from '@/components/ui/query-status';
 import { useDayWording } from '@/components/ui/use-day-wording';
 import { useMediaQuery } from '@/components/ui/use-media-query';
-import { APP_MODULES } from '@/lib/modules';
+import { shownAreasOf, useAreaRecordCounts } from '@/components/app/nav-counts';
 import { CalendarDayPanel } from './calendar-day-panel';
 import { CalendarKey } from './calendar-key';
 import { CalendarAreaPills, CalendarPhoneList, CalendarWeekStrip } from './calendar-phone';
@@ -104,6 +104,7 @@ export function CalendarPage({ initialDay }: { readonly initialDay?: string | un
     setTypeKey(ALL);
   }
 
+  const shownAreas = shownAreasOf(useAreaRecordCounts());
   const words = useCalendarWords();
   const stripEntries = entries.map((entry) => ({
     date: entry.date,
@@ -128,7 +129,7 @@ export function CalendarPage({ initialDay }: { readonly initialDay?: string | un
       }}
       options={[
         { value: ALL, label: t('allAreas') },
-        ...APP_MODULES.map((choice) => ({ value: choice, label: modules(choice) })),
+        ...shownAreas.map((choice) => ({ value: choice, label: modules(choice) })),
       ]}
     />
   );

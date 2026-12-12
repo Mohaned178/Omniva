@@ -9,7 +9,6 @@ import { dayFromToday } from './support/days';
 /** A monthly subscription with a price, renewing in `days` days: what the decision card asks about. */
 async function addRenewal(page: Page, name: string, days: number): Promise<void> {
   await openAppLink(page, 'Recurring', { exact: true });
-  await page.getByText('Choose from the checklist').click();
   await page.getByRole('checkbox', { name, exact: true }).check();
   await page.getByRole('button', { name: 'Add selected' }).click();
   await page.getByRole('region', { name: 'Renewals' }).getByRole('link', { name }).click();

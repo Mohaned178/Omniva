@@ -3,6 +3,8 @@ import { expectNoAccessibilityViolations } from './support/accessibility';
 import { addInArea } from './support/area';
 import { openAppLink } from './support/app-nav';
 import { dayFromToday } from './support/days';
+import { expectItemsWithin, expectNoSidewaysScroll } from './support/layout';
+import { createRecordViaApi } from './support/records-api';
 import { signUpAndEnterApp } from './support/session';
 
 const AREA = 'Subscriptions & Services';
@@ -99,6 +101,51 @@ test.describe('an area list', () => {
     await expectNoAccessibilityViolations(page);
     await page.getByRole('link', { name: `Back to ${AREA}` }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(AREA);
+  });
+
+  test('keeps an area page inside the screen when titles are long', async ({ page }) => {
+    test.setTimeout(90_000);
+    await signUpAndEnterApp(page);
+    const titles = [
+      'Annual household contents and personal possessions insurance with the extended cover',
+      'Streaming service family plan with every extra channel and the sports package',
+      'Gym membership with the pool, the classes and the personal training sessions',
+    ];
+    for (const [index, title] of titles.entries()) {
+      await createRecordViaApi(page, {
+        typeKey: 'subscription',
+        title,
+        fields: { cost: 1099, currency: 'EUR', renewsOn: dayFromToday(3 + index * 20) },
+        recurrence: { rule: 'FREQ=MONTHLY', isAutoRenewing: true },
+      });
+    }
+    await openAppLink(page, AREA);
+    const list = allSubscriptions(page);
+    await expect(list.getByRole('listitem')).toHaveCount(3);
+    await expectNoSidewaysScroll(page);
+    await expectItemsWithin(page.locator('[data-slot="section-card"]'), page.getByRole('main'));
+    await expectItemsWithin(list.getByRole('link'), list);
+  });
+
+  test('keeps the other area pages inside the screen when titles are long', async ({ page }) => {
+    test.setTimeout(120_000);
+    await signUpAndEnterApp(page);
+    const long =
+      'A very long name that goes on and on past what a tablet screen can hold in one line';
+    const made = [
+      { area: 'assets', typeKey: 'vehicle', fields: { serviceDueOn: dayFromToday(5) } },
+      { area: 'productivity', typeKey: 'task', fields: { dueOn: dayFromToday(5) } },
+      { area: 'documents', typeKey: 'contract', fields: { endsOn: dayFromToday(30) } },
+    ];
+    for (const { typeKey, fields } of made) {
+      await createRecordViaApi(page, { typeKey, title: `${long} (${typeKey})`, fields });
+    }
+    for (const { area } of made) {
+      await page.goto(`/app/${area}`);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(page.getByRole('link', { name: new RegExp(long) })).toBeVisible();
+      await expectNoSidewaysScroll(page);
+    }
   });
 
   test('a subscription being cancelled shows as ending, with the day it ends', async ({ page }) => {

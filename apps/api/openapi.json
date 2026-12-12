@@ -8897,6 +8897,11 @@
           },
           "isKeyDate": {
             "type": "boolean"
+          },
+          "reminderDaysBefore": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 730
           }
         },
         "required": [

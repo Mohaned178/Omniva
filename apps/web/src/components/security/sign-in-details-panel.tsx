@@ -26,14 +26,14 @@ export function SignInDetailsPanel({ isTwoFactorOn }: { readonly isTwoFactorOn: 
 
   return (
     <section aria-labelledby={headingId} className="space-y-3">
-      <h3 id={headingId} className="text-lg font-semibold">
+      <h3 id={headingId} className="text-body font-extrabold">
         {t('heading')}
       </h3>
       <div className="flex flex-wrap items-start gap-3">
         <ChangePassword isTwoFactorOn={isTwoFactorOn} onChanged={setNotice} />
         <ChangeEmail isTwoFactorOn={isTwoFactorOn} onChanged={setNotice} />
       </div>
-      <p role="status" className="text-sm">
+      <p role="status" className="text-secondary">
         {notice ?? ''}
       </p>
     </section>

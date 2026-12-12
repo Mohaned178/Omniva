@@ -3,23 +3,14 @@
 import { History } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import {
-  UndoRefusedError,
-  useActivityTimeline,
-  useUndoAutomaticChange,
-} from '@/components/activity/activity-queries';
+import { useActivityTimeline } from '@/components/activity/activity-queries';
+import { useHistoryEntries } from '@/components/activity/use-history-entries';
 import { useCurrentSession } from '@/components/app/use-current-session';
 import { QueryStatus } from '@/components/ui/query-status';
 import { SectionCard } from '@/components/ui/section-card';
-import {
-  HistoryTimeline,
-  type HistoryActor,
-  type HistoryEntry,
-} from '@/components/ui/history-timeline';
+import { HistoryTimeline } from '@/components/ui/history-timeline';
 import { useWhenWords } from '@/components/ui/use-when-words';
-import { toast } from '@/lib/toast';
-import { ACTIVITY_PATH, recordPath } from '@/lib/routes';
-import type { TimelineEntry } from '@omniva/schemas';
+import { ACTIVITY_PATH } from '@/lib/routes';
 import { useWorkspaceToday } from './use-workspace-today';
 
 /** How many of the latest changes the Overview shows (frontend plan §4); Activity has the rest. */
@@ -33,7 +24,9 @@ export function WhatChanged() {
   const t = useTranslations('overview.recent');
   const timeline = useActivityTimeline({ limit: CHANGES_SHOWN });
   const { data: session } = useCurrentSession();
-  const entries = useWhatChangedEntries(timeline.data ?? [], session?.user.id);
+  const { now, timeZone } = useWorkspaceToday();
+  const whenWords = useWhenWords(now, timeZone);
+  const entries = useHistoryEntries(timeline.data ?? [], whenWords);
   return (
     <SectionCard
       title={t('heading')}
@@ -56,62 +49,4 @@ export function WhatChanged() {
       )}
     </SectionCard>
   );
-}
-
-function useWhatChangedEntries(
-  timeline: readonly TimelineEntry[],
-  currentUserId: string | undefined,
-): readonly HistoryEntry[] {
-  const t = useTranslations('activity');
-  const recent = useTranslations('overview.recent');
-  const { now, timeZone } = useWorkspaceToday();
-  const whenWords = useWhenWords(now, timeZone);
-  const undo = useUndoAutomaticChange();
-
-  function undoing(entry: TimelineEntry, change: string): (() => void) | undefined {
-    const { automaticChangeId } = entry;
-    if (!entry.isUndoable || automaticChangeId === null) return undefined;
-    return () => {
-      void undo.mutateAsync(automaticChangeId).then(
-        () => {
-          toast(recent('undone', { change }));
-        },
-        (error: unknown) => {
-          toast(error instanceof UndoRefusedError ? t('undoFailed') : recent('undoError'));
-        },
-      );
-    };
-  }
-
-  /** What the change was made to: the record, an import's size, or nothing for a deleted record. */
-  function subjectOf(entry: TimelineEntry): string | undefined {
-    if (entry.recordId !== null) return entry.recordTitle ?? undefined;
-    if (entry.importBatchId !== null)
-      return t('importedCount', { count: entry.importedCount ?? 0 });
-    return undefined;
-  }
-
-  return timeline.map((entry) => {
-    const subject = subjectOf(entry);
-    const action = t(`action.${entry.action}`);
-    const change = subject === undefined ? action : `${action} ${subject}`;
-    const onUndo = undoing(entry, change);
-    return {
-      id: entry.id,
-      actor: actorOf(entry.actorUserId, currentUserId),
-      action,
-      ...(subject !== undefined && { subject }),
-      ...(entry.recordId !== null &&
-        entry.recordTitle !== null && {
-          subjectHref: recordPath(entry.recordId),
-        }),
-      time: whenWords(entry.occurredAt),
-      ...(onUndo !== undefined && { onUndo }),
-    };
-  });
-}
-
-function actorOf(actorUserId: string | null, currentUserId: string | undefined): HistoryActor {
-  if (actorUserId === null) return 'omniva';
-  return actorUserId === currentUserId ? 'you' : 'member';
 }

@@ -1,9 +1,12 @@
+import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import { openAppLink } from './support/app-nav';
 import { addInArea } from './support/area';
 import { dayFromToday } from './support/days';
 import { createRecordViaApi, linkViaApi } from './support/records-api';
+import { linkIn } from './support/mail';
 import { keepScreenshot } from './support/screenshot';
+import { openHints } from './support/capture';
 import { signUpAndEnterApp } from './support/session';
 
 /** A real one-pixel PNG. */
@@ -101,5 +104,177 @@ test.describe('review pictures', () => {
     await first.getByLabel('Label').fill('Account email');
     await first.getByLabel('Value').fill('sam@example.com');
     await keepScreenshot(page, 'new-subscription-extras', testInfo.project.name);
+  });
+
+  test('Settings, and the page that verifies a sender', async ({ page }, testInfo) => {
+    await signUpAndEnterApp(page);
+    await openAppLink(page, 'Settings');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings');
+    const sender = `${randomUUID()}@example.test`;
+    await page.getByLabel('Add a sender').fill(sender);
+    await page.getByRole('button', { name: 'Add sender' }).click();
+    await expect(page.getByRole('status').filter({ hasText: `to ${sender}` })).toBeVisible();
+    await keepScreenshot(page, 'settings', testInfo.project.name);
+
+    await page.goto(
+      await linkIn(sender, 'Confirm this address for forwarding to Omniva', '/verify-sender'),
+    );
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sender verified');
+    await keepScreenshot(page, 'verify-sender', testInfo.project.name);
+    await page.goto('/verify-sender?token=not-a-link-omniva-sent-at-all');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('That link didn’t work');
+    await keepScreenshot(page, 'verify-sender-failed', testInfo.project.name);
+  });
+
+  test('Quick add empty, with a file and the hints open, and after saving', async ({
+    page,
+  }, testInfo) => {
+    await signUpAndEnterApp(page);
+    await createRecordViaApi(page, { typeKey: 'vehicle', title: 'Family car', fields: {} });
+    await page.goto('/app/capture');
+    await expect(page.getByRole('heading', { level: 1, name: 'Quick add' })).toBeVisible();
+    await keepScreenshot(page, 'quick-add-empty', testInfo.project.name);
+
+    await page
+      .getByLabel('What do you want to remember?')
+      .fill('Renewal letter for home insurance came today, check the new price');
+    await page.getByLabel('Add a file').setInputFiles({
+      name: 'insurance-letter.png',
+      mimeType: 'image/png',
+      buffer: PNG_BYTES,
+    });
+    await expect(page.getByRole('list', { name: 'Added files' })).toContainText('uploaded');
+    await openHints(page);
+    await keepScreenshot(page, 'quick-add-file', testInfo.project.name);
+
+    await page.getByRole('button', { name: 'Add to Inbox' }).click();
+    await expect(page.getByText('Added to your Inbox.')).toBeVisible();
+    await keepScreenshot(page, 'quick-add-saved', testInfo.project.name);
+  });
+
+  test('the Inbox with captures and a suggestion', async ({ page }, testInfo) => {
+    test.setTimeout(120_000);
+    await signUpAndEnterApp(page);
+    await createRecordViaApi(page, { typeKey: 'vehicle', title: 'Family car', fields: {} });
+    for (const [text, withFile] of [
+      ['Garage quote for new brakes', true],
+      ['Gym membership 30 a month, renews yearly', false],
+      ['Gym membership 30 a month, renews yearly', false],
+    ] as const) {
+      await page.goto('/app/capture');
+      await page.getByLabel('What do you want to remember?').fill(text);
+      if (withFile) {
+        await page.getByLabel('Add a file').setInputFiles({
+          name: 'quote.png',
+          mimeType: 'image/png',
+          buffer: PNG_BYTES,
+        });
+        await expect(page.getByRole('list', { name: 'Added files' })).toContainText('quote.png');
+      }
+      if (withFile) {
+        await openHints(page);
+        await page.getByLabel('Link to… (optional)').selectOption({ label: 'Family car' });
+        await page.getByLabel('Is there a date? (optional)').fill('2027-05-23');
+      }
+      await page.getByRole('button', { name: 'Add to Inbox' }).click();
+      await expect(page.getByText('Added to your Inbox.')).toBeVisible();
+    }
+    await page.getByRole('link', { name: 'Open the Inbox' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Inbox' })).toBeVisible();
+    await expect(async () => {
+      await page.reload();
+      await expect(page.getByText('Is this a duplicate').first()).toBeVisible({ timeout: 2000 });
+    }).toPass({ timeout: 30_000 });
+    await keepScreenshot(page, 'inbox', testInfo.project.name);
+  });
+
+  test('the empty Inbox', async ({ page }, testInfo) => {
+    await signUpAndEnterApp(page);
+    await page.getByRole('link', { name: 'Inbox' }).first().click();
+    await expect(page.getByRole('heading', { name: 'Your Inbox is clear.' })).toBeVisible();
+    // The time zone notice is shown first; the picture is taken with it accepted, as in Figma.
+    await expect(page.getByRole('button', { name: /^Use / })).toBeVisible();
+    await keepScreenshot(page, 'inbox-empty', testInfo.project.name);
+  });
+
+  test('making a custom type and the General area', async ({ page }, testInfo) => {
+    await signUpAndEnterApp(page);
+    await page.goto('/app/types/new?area=assets');
+    await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Bicycle');
+    await page.getByRole('button', { name: 'Add a detail' }).click();
+    const detail = page.getByRole('group', { name: 'Detail 1' });
+    await detail.getByLabel('Detail name').fill('Bought on');
+    await detail.getByLabel('Kind of detail').selectOption('date');
+    await detail.getByRole('switch', { name: 'This is an important date' }).click();
+    await page.getByRole('button', { name: 'Add a detail' }).click();
+    await page
+      .getByRole('group', { name: 'Detail 2' })
+      .getByLabel('Detail name')
+      .fill('Frame size');
+    await keepScreenshot(page, 'type-builder', testInfo.project.name);
+
+    await page.getByLabel('Where should it live?').selectOption('general');
+    await page.getByRole('button', { name: 'Make this type' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Add Bicycle');
+    await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Commuter bike');
+    await page.getByLabel('Bought on').fill('2027-09-01');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Commuter bike');
+    await page.goto('/app/general');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('General');
+    await keepScreenshot(page, 'area-general', testInfo.project.name);
+  });
+
+  test('Activity over several days, with an Undo on what Omniva did', async ({
+    page,
+  }, testInfo) => {
+    await signUpAndEnterApp(page);
+    await createRecordViaApi(page, { typeKey: 'vehicle', title: 'Toyota Corolla', fields: {} });
+    // Omniva's changes and older days cannot be made in a browser journey, so the API's answer is
+    // told what to hold; the page is the real one.
+    // Clock times are the viewer's own (the workspace zone is the browser's), as Figma's are.
+    const at = (daysAgo: number, time: string): string => {
+      const [hours = 0, minutes = 0] = time.split(':').map(Number);
+      const day = new Date();
+      day.setDate(day.getDate() - daysAgo);
+      day.setHours(hours, minutes, 0, 0);
+      return day.toISOString();
+    };
+    await page.route(/\/v1\/workspaces\/[^/]+\/activity$/, async (route) => {
+      const response = await route.fetch();
+      const body = (await response.json()) as { entries: Record<string, unknown>[] };
+      const real = body.entries[0] ?? {};
+      const entry = (
+        id: string,
+        action: string,
+        title: string | null,
+        occurredAt: string,
+        omniva = false,
+      ) => ({
+        ...real,
+        id,
+        action,
+        recordId: title === null ? null : `record-${id}`,
+        recordTitle: title,
+        importBatchId: title === null ? 'batch-1' : null,
+        importedCount: title === null ? 12 : null,
+        actorUserId: omniva ? null : real['actorUserId'],
+        occurredAt,
+        automaticChangeId: omniva ? `automatic-${id}` : null,
+        isUndoable: omniva,
+      });
+      body.entries = [
+        entry('a', 'rolled_forward', 'Spotify', at(0, '09:12'), true),
+        entry('b', 'updated', 'Car insurance', at(0, '08:40')),
+        entry('c', 'created', 'Toyota Corolla', at(1, '18:03')),
+        entry('d', 'file_attached', 'Passport', at(1, '17:55')),
+        entry('e', 'expired', 'Old driving licence', at(3, '00:05'), true),
+        entry('f', 'imported', null, at(3, '14:20')),
+      ];
+      await route.fulfill({ response, json: body });
+    });
+    await openAppLink(page, 'Activity');
+    await expect(page.getByRole('button', { name: /Undo/ })).toHaveCount(2);
+    await keepScreenshot(page, 'activity', testInfo.project.name);
   });
 });

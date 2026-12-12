@@ -1,105 +1,96 @@
 'use client';
 
-import type { TimelineEntry } from '@omniva/schemas';
-import { useFormatter, useTranslations } from 'next-intl';
-import Link from 'next/link';
-import { useId } from 'react';
-import { useCurrentSession } from '@/components/app/use-current-session';
-import { Button } from '@/components/ui/button';
+import type { CalendarDate, TimelineEntry } from '@omniva/schemas';
+import { useTranslations } from 'next-intl';
+import { useWorkspaceToday } from '@/components/overview/use-workspace-today';
+import { HistoryTimeline, type HistoryEntry } from '@/components/ui/history-timeline';
+import { PageHeader } from '@/components/ui/page-header';
 import { QueryStatus } from '@/components/ui/query-status';
-import { recordPath } from '@/lib/routes';
-import { useActivityTimeline, useUndoAutomaticChange } from './activity-queries';
+import { SectionCard } from '@/components/ui/section-card';
+import { useDayWording } from '@/components/ui/use-day-wording';
+import { useActivityTimeline } from './activity-queries';
+import { groupByDay, relativeDay, type DayOfChanges } from './group-by-day';
+import { useHistoryEntries } from './use-history-entries';
 
 /** The Activity Timeline (spec K132–K135): what changed, by whom, with Omniva's changes undoable. */
 export function ActivityPage() {
   const t = useTranslations('activity');
-  const headingId = useId();
   const timeline = useActivityTimeline();
+  const workspaceToday = useWorkspaceToday();
+  const entries = timeline.data;
 
   return (
-    <section aria-labelledby={headingId} className="space-y-4">
-      <h1 id={headingId} className="text-3xl font-semibold">
-        {t('heading')}
-      </h1>
-      <p className="text-muted-foreground">{t('intro')}</p>
-      {timeline.data === undefined ? (
-        <TimelineStatus isError={timeline.isError} />
-      ) : timeline.data.length === 0 ? (
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-7">
+      <PageHeader title={t('heading')} description={t('intro')} />
+      {entries === undefined || !workspaceToday.isReady ? (
+        <QueryStatus
+          isError={timeline.isError}
+          shape="rows"
+          loadingLabel={t('loading')}
+          errorMessage={t('unavailable')}
+        />
+      ) : entries.length === 0 ? (
         <p className="text-muted-foreground">{t('empty')}</p>
       ) : (
-        <ul aria-labelledby={headingId} className="space-y-2">
-          {timeline.data.map((entry) => (
-            <TimelineRow key={entry.id} entry={entry} />
-          ))}
-        </ul>
+        <Days entries={entries} timeZone={workspaceToday.timeZone} today={workspaceToday.today} />
       )}
-    </section>
+      <p className="bg-paper-raised border-outline text-secondary text-muted-foreground shadow-card rounded-[22px] border-2 p-[18px]">
+        {t('footer')}
+      </p>
+    </div>
   );
 }
 
-function TimelineStatus({ isError }: { readonly isError: boolean }) {
-  const t = useTranslations('activity');
+/** Every day with changes, newest first, each its own card. */
+function Days({
+  entries,
+  timeZone,
+  today,
+}: {
+  readonly entries: readonly TimelineEntry[];
+  readonly timeZone: string;
+  readonly today: CalendarDate;
+}) {
+  const days = groupByDay(entries, timeZone);
+  const dayWording = useDayWording(today);
+  const timeOf = (instant: string): string => dayWording.time(instant, timeZone);
+  const history = useHistoryEntries(entries, timeOf);
   return (
-    <QueryStatus
-      isError={isError}
-      shape="rows"
-      loadingLabel={t('loading')}
-      errorMessage={t('unavailable')}
-    />
+    <>
+      {days.map((day) => (
+        <DayCard
+          key={day.day}
+          day={day}
+          today={today}
+          timeZone={timeZone}
+          history={history.filter((entry) => day.entries.some(({ id }) => id === entry.id))}
+        />
+      ))}
+    </>
   );
 }
 
-function TimelineRow({ entry }: { readonly entry: TimelineEntry }) {
-  const t = useTranslations('activity');
-  const format = useFormatter();
-  const { data: session } = useCurrentSession();
-  const undo = useUndoAutomaticChange();
-  const { automaticChangeId } = entry;
-
+function DayCard({
+  day,
+  today,
+  timeZone,
+  history,
+}: {
+  readonly day: DayOfChanges;
+  readonly today: CalendarDate;
+  readonly timeZone: string;
+  readonly history: readonly HistoryEntry[];
+}) {
+  const t = useTranslations('activity.day');
+  const dayWording = useDayWording(today);
+  const kind = relativeDay(day.day, today);
+  const title =
+    kind === 'date'
+      ? dayWording.dateLine(new Date(day.entries[0]?.occurredAt ?? day.day), timeZone)
+      : t(kind);
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <span>
-        {t(`action.${entry.action}`)} <EntrySubject entry={entry} />{' '}
-        {t(`by.${actorOf(entry.actorUserId, session?.user.id)}`)}
-      </span>
-      <span className="text-muted-foreground text-sm">
-        {format.dateTime(new Date(entry.occurredAt), { dateStyle: 'medium', timeStyle: 'short' })}
-      </span>
-      {entry.isUndoable && automaticChangeId !== null ? (
-        <Button
-          variant="outline"
-          aria-label={t('undoLabel', { title: entry.recordTitle ?? '' })}
-          disabled={undo.isPending}
-          onClick={() => {
-            undo.mutate(automaticChangeId);
-          }}
-        >
-          {t('undo')}
-        </Button>
-      ) : null}
-      {undo.isError ? <span role="alert">{t('undoFailed')}</span> : null}
-    </li>
+    <SectionCard title={title}>
+      <HistoryTimeline entries={history} label={title} className="-my-2.5" />
+    </SectionCard>
   );
-}
-
-/** What the entry is of: a record to open, an import's size, or, for a Deletion, nothing. */
-function EntrySubject({ entry }: { readonly entry: TimelineEntry }) {
-  const t = useTranslations('activity');
-  if (entry.recordId !== null) {
-    return (
-      <Link href={recordPath(entry.recordId)} className="underline">
-        {entry.recordTitle}
-      </Link>
-    );
-  }
-  if (entry.importBatchId !== null) {
-    return t('importedCount', { count: entry.importedCount ?? 0 });
-  }
-  // A deleted record leaves nothing to name or open (ADR 0004).
-  return null;
-}
-
-function actorOf(actorUserId: string | null, currentUserId: string | undefined) {
-  if (actorUserId === null) return 'omniva';
-  return actorUserId === currentUserId ? 'you' : 'member';
 }

@@ -33,7 +33,7 @@ export function SecondFactorResetNotice({ session }: { readonly session: Current
   return (
     <div
       role="alert"
-      className="border-destructive text-destructive flex flex-wrap items-center gap-3 rounded-md border p-3 text-sm"
+      className="border-destructive text-destructive flex flex-wrap items-center gap-3 rounded-md border-2 p-3 text-secondary"
     >
       <p className="flex-1">{t('body', { completesAt })}</p>
       <Button variant="outline" disabled={isCancelling} onClick={() => void cancel()}>

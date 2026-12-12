@@ -40,7 +40,7 @@ test.describe('Settings', () => {
 
     await openAppLink(page, 'Settings');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings');
-    await expect(page.getByLabel('Time zone')).toHaveValue('Europe/Berlin');
+    await expect(page.getByLabel('Time zone', { exact: true })).toHaveValue('Europe/Berlin');
     await expect(page.getByLabel('Keep quiet hours')).toBeChecked();
     await expect(page.getByLabel('From')).toHaveValue('22:00');
     await page.getByLabel('From').fill('23:30');
@@ -70,5 +70,28 @@ test.describe('Settings', () => {
     await expectNoAccessibilityViolations(page);
     await notice.getByRole('link', { name: 'Check your email settings' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings');
+  });
+
+  test('settings says who is signed in under "Your sign-in" and says so when email delivery cannot load', async ({
+    page,
+  }) => {
+    // Set before sign-up: the app shell asks for email delivery as soon as it opens, and Settings
+    // would otherwise show that answer from the cache.
+    await page.route('**/v1/email-delivery', (route) => route.abort());
+    const email = await signUpAndEnterApp(page);
+
+    await openAppLink(page, 'Settings');
+    const signIn = page.getByRole('region', { name: 'Your sign-in' });
+    await expect(signIn).toContainText(`${email} · verified`);
+    await expect(signIn.getByRole('button', { name: 'Sign out' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Account', exact: true })).toHaveCount(0);
+
+    const delivery = page.getByRole('region', { name: 'Email delivery' });
+    // The failed request is retried a few times before the card gives up.
+    await expect(delivery.getByRole('alert')).toContainText('can’t be shown right now', {
+      timeout: 20_000,
+    });
+    await expect(delivery.getByRole('button', { name: 'Try again' })).toBeVisible();
+    await expectNoAccessibilityViolations(page);
   });
 });

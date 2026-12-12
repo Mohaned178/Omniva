@@ -99,7 +99,7 @@ export function ProtectedAction({
       noValidate
       aria-label={label}
       onSubmit={(event) => void submit(event)}
-      className="max-w-md space-y-4 rounded-md border p-4"
+      className="max-w-md space-y-4 border-border rounded-md border-2 p-4"
     >
       {failure ? <FormAlert>{failure}</FormAlert> : null}
       {children}

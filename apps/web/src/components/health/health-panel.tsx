@@ -3,7 +3,8 @@
 import { useFormatter, useTranslations } from 'next-intl';
 import { CircleHelp, Check, Hourglass, TriangleAlert } from 'lucide-react';
 import { StatusPill, type PillTone } from '@/components/ui/status-pill';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { LogoMark } from '@/components/app/app-logo';
+import { SectionCard } from '@/components/ui/section-card';
 import { type HealthReport, useHealthReport } from './use-health-report';
 
 type DisplayedStatus = HealthReport['components']['api'] | 'unknown' | 'checking';
@@ -21,6 +22,7 @@ const PILL_FOR_STATUS: Readonly<Record<DisplayedStatus, { tone: PillTone; icon: 
 
 export function HealthPanel() {
   const t = useTranslations('health');
+  const app = useTranslations('app');
   const format = useFormatter();
   const { data: report, isError, isPending } = useHealthReport();
 
@@ -34,16 +36,26 @@ export function HealthPanel() {
   const overall: OverallMessage = report?.status ?? (isError ? 'unreachable' : 'checking');
 
   return (
-    <Card className="w-full">
-      <CardHeader>
-        <CardTitle>{t('title')}</CardTitle>
-        <CardDescription>{t('description')}</CardDescription>
-      </CardHeader>
-      <CardContent className="grid gap-4">
+    <div className="flex w-full flex-col gap-6">
+      <div className="flex flex-col gap-3">
+        <p
+          data-testid="health-logo"
+          className="font-display text-card-title flex items-center gap-2.5"
+        >
+          <LogoMark />
+          {app('name')}
+        </p>
+        <h1 className="font-display text-page-title">{t('title')}</h1>
+        <p className="text-body text-muted-foreground">{t('description')}</p>
+      </div>
+      <SectionCard title={t('componentsLabel')} className="gap-4">
         <p role="status" aria-live="polite" className="font-medium">
           {t(`overall.${overall}`)}
         </p>
-        <ul aria-label={t('componentsLabel')} className="divide-y rounded-md border">
+        <ul
+          aria-label={t('componentsLabel')}
+          className="divide-outline/20 border-outline/20 divide-y rounded-md border"
+        >
           {COMPONENT_ORDER.map((name) => {
             const status = statusOf(name);
             return (
@@ -61,7 +73,7 @@ export function HealthPanel() {
             })}
           </p>
         )}
-      </CardContent>
-    </Card>
+      </SectionCard>
+    </div>
   );
 }

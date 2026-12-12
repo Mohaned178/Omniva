@@ -55,7 +55,7 @@ export function RecordRows({
   const showsType = new Set(rows.map(({ record }) => record.typeKey)).size > 1;
   if (rows.length === 0) return <p className="text-muted-foreground">{t('empty')}</p>;
   return (
-    <ul className="grid gap-3">
+    <ul className="grid grid-cols-[minmax(0,1fr)] gap-3">
       {rows.map((facts) => (
         <li key={facts.record.id}>
           <AreaRecordRow facts={facts} module={module} today={today} showsType={showsType} />
