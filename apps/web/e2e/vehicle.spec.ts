@@ -113,9 +113,9 @@ test.describe('a vehicle in Assets & Possessions', () => {
       'scanned, safe',
     );
     // Only an image can be the header picture.
-    await expect(page.getByRole('button', { name: 'Use as header picture' })).toHaveCount(1);
+    await expect(page.getByRole('button', { name: /^Use as header picture/ })).toHaveCount(1);
 
-    await front.getByRole('button', { name: 'Use as header picture' }).click();
+    await front.getByRole('button', { name: 'Use as header picture: front.png' }).click();
 
     await expect(cover).toBeVisible();
     await expect
@@ -128,7 +128,7 @@ test.describe('a vehicle in Assets & Possessions', () => {
     expect(coverBox).toEqual(tileBox);
     expect(tileBox?.width).toBe(tileBox?.height);
     expect([56, 72]).toContain(tileBox?.width);
-    await expect(front.getByRole('button', { name: 'Remove header picture' })).toBeVisible();
+    await expect(front.getByRole('button', { name: 'Remove header picture: front.png' })).toBeVisible();
     await expect(page.getByRole('list', { name: 'History' })).toContainText(
       'Header picture: nothing → a photo',
     );
@@ -141,14 +141,14 @@ test.describe('a vehicle in Assets & Possessions', () => {
       .poll(() => cover.evaluate((image: HTMLImageElement) => image.naturalWidth))
       .toBe(CAR_PHOTO_WIDTH);
 
-    await front.getByRole('button', { name: 'Remove header picture' }).click();
+    await front.getByRole('button', { name: 'Remove header picture: front.png' }).click();
 
     await expect(cover).toHaveCount(0);
     await expect(art).toBeVisible();
     await expect(tile).toHaveText('');
     // Removing it only restores the drawing: the file stays attached.
     await expect(front.getByText('front.png')).toBeVisible();
-    await expect(front.getByRole('button', { name: 'Use as header picture' })).toBeVisible();
+    await expect(front.getByRole('button', { name: 'Use as header picture: front.png' })).toBeVisible();
     await expect(page.getByRole('list', { name: 'History' })).toContainText(
       'Header picture: a photo → nothing',
     );

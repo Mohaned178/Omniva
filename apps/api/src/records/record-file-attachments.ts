@@ -1,10 +1,11 @@
 import { Injectable } from '@nestjs/common';
+import { COVER_FILE_CHANGE } from '@omniva/schemas';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { Clock } from '../platform/clock/clock.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
 import { ProductEvents } from '../platform/measurement/product-events.js';
 import { RecordChangeLog } from './record-change-log.js';
-import { COVER_FILE_CHANGE } from './record-field-changes.js';
+import type { CoverFileChoice } from './cover-photo-files.js';
 import { TypeCatalog } from './type-catalog.js';
 import { storedRecordOf } from './stored-record.js';
 
@@ -38,7 +39,7 @@ export class RecordFileAttachments {
   async noteFileAttached(
     transaction: DatabaseTransaction,
     access: WorkspaceAccess,
-    { recordId, fileId }: { readonly recordId: string; readonly fileId: string },
+    { recordId, fileId }: Pick<CoverFileChoice, 'recordId' | 'fileId'>,
   ): Promise<void> {
     const { typeKey } = await storedRecordOf(transaction, access, recordId);
     await this.changeLog.note(transaction, {

@@ -1,10 +1,8 @@
 import { isDeepStrictEqual } from 'node:util';
+import { COVER_FILE_CHANGE } from '@omniva/schemas';
 import type { ChangedValue, FieldChange, RecordView } from '@omniva/schemas';
 
 const FIELDS_PREFIX = 'fields.';
-
-/** What a record's history calls its Cover photo, which it names by the file's id alone (ADR 0004). */
-export const COVER_FILE_CHANGE = 'coverFile';
 
 /** What of a record its history shows before and after. */
 export type ShownRecord = Pick<

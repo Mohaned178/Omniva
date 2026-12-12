@@ -45,6 +45,7 @@ export {
 export { FileIdSchema } from './files/file-id.js';
 export { FileLinkSchema, type FileLink } from './files/file-link.js';
 export {
+  canBeCoverPhoto,
   FILE_STATUSES,
   PreviewTypeSchema,
   FileStatusSchema,
@@ -79,6 +80,7 @@ export {
 } from './history/activity-timeline.js';
 export {
   ACTIVITY_ACTIONS,
+  COVER_FILE_CHANGE,
   FieldChangeSchema,
   RecordHistorySchema,
   type ActivityAction,

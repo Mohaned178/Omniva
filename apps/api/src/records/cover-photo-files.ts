@@ -14,7 +14,7 @@ export interface CoverFileChoice {
  * image attached to that record. The rule holds the file's row until the caller commits, so it
  * cannot be moved to another record in between.
  */
-export type CoverFileRule = (
+export type CoverFileCheck = (
   transaction: DatabaseTransaction,
   choice: CoverFileChoice,
 ) => Promise<boolean>;
@@ -26,9 +26,9 @@ export type CoverFileRule = (
  */
 @Injectable()
 export class CoverPhotoFiles {
-  private rule: CoverFileRule | undefined;
+  private rule: CoverFileCheck | undefined;
 
-  register(rule: CoverFileRule): void {
+  register(rule: CoverFileCheck): void {
     this.rule = rule;
   }
 

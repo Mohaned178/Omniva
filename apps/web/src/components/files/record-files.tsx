@@ -1,6 +1,6 @@
 'use client';
 
-import type { StoredFile } from '@omniva/schemas';
+import { canBeCoverPhoto, type StoredFile } from '@omniva/schemas';
 import { Download, Eye, EyeOff, File as FileIcon } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -29,9 +29,6 @@ export function useFilesZipUrl(recordId: string): string {
   const workspaceId = useWorkspaceId();
   return `${API_URL}/v1/workspaces/${workspaceId}/records/${recordId}/files.zip`;
 }
-
-/** What the scan found in the bytes of a file that is a picture. */
-const IMAGE_PREVIEW_PREFIX = 'image/';
 
 const TEXT_ACTION =
   'text-primary-text text-label underline underline-offset-2 inline-flex min-h-11 items-center';
@@ -164,8 +161,11 @@ function FileList({
             isPreviewed={previewed === file.id}
             isCover={coverFileId === file.id}
             isChangingCover={changeCover.isPending}
-            onChangeCover={(isCover) => {
-              changeCover.mutate(isCover ? file.id : null);
+            onChooseCover={() => {
+              changeCover.mutate(file.id);
+            }}
+            onRemoveCover={() => {
+              changeCover.mutate(null);
             }}
             onPreview={() => {
               setPreviewed(previewed === file.id ? null : file.id);
@@ -194,7 +194,8 @@ function FileRow({
   isPreviewed,
   isCover,
   isChangingCover,
-  onChangeCover,
+  onChooseCover,
+  onRemoveCover,
   onPreview,
   onDownload,
 }: {
@@ -203,8 +204,10 @@ function FileRow({
   /** The file is the record's header picture now. */
   readonly isCover: boolean;
   readonly isChangingCover: boolean;
-  /** Makes the file the record's header picture, or takes it away. */
-  readonly onChangeCover: (isCover: boolean) => void;
+  /** Makes the file the record's header picture. */
+  readonly onChooseCover: () => void;
+  /** Takes the header picture away; the file stays attached. */
+  readonly onRemoveCover: () => void;
   readonly onPreview: () => void;
   readonly onDownload: () => void;
 }) {
@@ -252,15 +255,17 @@ function FileRow({
           ) : undefined
         }
       />
-      {file.status === 'available' &&
-      file.previewType?.startsWith(IMAGE_PREVIEW_PREFIX) === true ? (
+      {canBeCoverPhoto(file) ? (
         <button
           type="button"
+          aria-label={
+            isCover
+              ? t('removeCoverOf', { name: file.name })
+              : t('useAsCoverOf', { name: file.name })
+          }
           className={`${TEXT_ACTION} self-start justify-self-start`}
           disabled={isChangingCover}
-          onClick={() => {
-            onChangeCover(!isCover);
-          }}
+          onClick={isCover ? onRemoveCover : onChooseCover}
         >
           {isCover ? t('removeCover') : t('useAsCover')}
         </button>
