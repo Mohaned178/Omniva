@@ -1,17 +1,7 @@
 import type { LifeModule } from '@omniva/schemas';
-import type { ReactNode } from 'react';
+import { OVERPRINT, OverprintSvg, ink, type Shapes } from './overprint';
 
-/**
- * Overprint shapes, one per area: two or three riso inks laid over each other with multiply
- * blending, and an ink outline nudged off-register. Decorative, so hidden from screen readers.
- * Inks are the area tokens; no colour is written here.
- */
-const OVERPRINT = { mixBlendMode: 'multiply' } as const;
-const INK = 'var(--outline)';
-const ink = (area: LifeModule | 'primary') =>
-  `var(--${area === 'primary' ? 'primary' : `area-${area}`})`;
-
-type Shapes = { readonly fills: ReactNode; readonly outline: ReactNode };
+/** Overprint shapes, one per area (overprint.tsx says how they are made). */
 
 /** Passport: a booklet with a round emblem. */
 const documents: Shapes = {
@@ -163,7 +153,25 @@ const social: Shapes = {
   ),
 };
 
-const SHAPES: Readonly<Partial<Record<LifeModule, Shapes>>> = {
+/** Stacked boxes: the neutral drawing for a record that belongs to no particular area. */
+const general: Shapes = {
+  fills: (
+    <>
+      <rect x="10" y="44" width="42" height="40" rx="6" fill={ink('general')} style={OVERPRINT} />
+      <rect x="34" y="14" width="44" height="42" rx="6" fill={ink('primary')} style={OVERPRINT} />
+    </>
+  ),
+  outline: (
+    <>
+      <rect x="13" y="47" width="42" height="40" rx="6" />
+      <rect x="37" y="17" width="44" height="42" rx="6" />
+      <path d="M22 62h20M46 32h24" />
+    </>
+  ),
+};
+
+/** The drawings by area; an area without one (health, career, …) shows the neutral boxes. */
+export const AREA_SHAPES = {
   documents,
   assets,
   subscriptions,
@@ -172,9 +180,10 @@ const SHAPES: Readonly<Partial<Record<LifeModule, Shapes>>> = {
   productivity,
   travel,
   social,
-};
+  general,
+} as const satisfies Readonly<Partial<Record<LifeModule, Shapes>>>;
 
-/** The overprint illustration for an area, or nothing for an area the app does not show yet. */
+/** The overprint illustration for an area. */
 export function AreaArt({
   module,
   size = 96,
@@ -184,22 +193,12 @@ export function AreaArt({
   readonly size?: number;
   readonly className?: string;
 }) {
-  const shapes = SHAPES[module];
-  if (shapes === undefined) return null;
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 96 96"
-      aria-hidden="true"
-      focusable="false"
-      data-slot="area-art"
-      className={className}
-    >
-      <g>{shapes.fills}</g>
-      <g fill="none" stroke={INK} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-        {shapes.outline}
-      </g>
-    </svg>
+    <OverprintSvg shapes={areaShapes(module)} size={size} className={className} slot="area-art" />
   );
+}
+
+/** The drawing for an area; the neutral boxes for one without its own. */
+export function areaShapes(module: LifeModule): Shapes {
+  return (AREA_SHAPES as Readonly<Partial<Record<LifeModule, Shapes>>>)[module] ?? general;
 }

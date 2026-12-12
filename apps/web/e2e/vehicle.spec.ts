@@ -83,11 +83,16 @@ test.describe('a vehicle in Assets & Possessions', () => {
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Family car');
     const header = page.locator('[data-slot="record-header"]');
-    const tile = header.locator('[data-slot="area-tile"]');
+    const tile = header.locator('[data-slot="record-tile"]');
+    const art = header.locator('[data-slot="type-art"]');
     const cover = header.locator('[data-slot="record-cover"]');
-    // Until a picture is chosen the header shows the letter.
-    await expect(tile).toHaveText('F');
+    // Until a picture is chosen the header shows the drawing for its Type, not a letter.
+    await expect(art).toHaveCount(1);
+    await expect(art).toHaveAttribute('aria-hidden', 'true');
+    await expect(art).not.toHaveAttribute('role', /./);
+    await expect(tile).toHaveText('');
     await expect(cover).toHaveCount(0);
+    await keepScreenshot(page, 'record-header-vehicle', testInfo.project.name);
 
     await page.getByLabel('Add file').setInputFiles({
       name: 'front.png',
@@ -139,7 +144,8 @@ test.describe('a vehicle in Assets & Possessions', () => {
     await front.getByRole('button', { name: 'Remove header picture' }).click();
 
     await expect(cover).toHaveCount(0);
-    await expect(tile).toHaveText('F');
+    await expect(art).toBeVisible();
+    await expect(tile).toHaveText('');
     // Removing it only restores the drawing: the file stays attached.
     await expect(front.getByText('front.png')).toBeVisible();
     await expect(front.getByRole('button', { name: 'Use as header picture' })).toBeVisible();

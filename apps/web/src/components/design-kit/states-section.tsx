@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { AreaArt, LostPageArt, Mascot, OmnivaMark } from '@/components/art';
+import { AreaArt, LostPageArt, Mascot, OmnivaMark, TYPE_ART, TypeArt } from '@/components/art';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
@@ -44,6 +44,7 @@ export function StatesSection() {
 
 export function ArtSection() {
   const t = useTranslations('designKit.art');
+  const typeNames = useTranslations('types');
   return (
     <KitSection name="art">
       <KitDemo title={t('mascot')}>
@@ -52,6 +53,26 @@ export function ArtSection() {
       <KitDemo title={t('areaArt')}>
         {AREAS.map((module) => (
           <AreaArt key={module} module={module} />
+        ))}
+      </KitDemo>
+      <KitDemo
+        title={t('typeArt')}
+        note={t('typeArtNote')}
+        className="grid grid-cols-2 gap-6 sm:grid-cols-4 md:grid-cols-6"
+      >
+        {Object.keys(TYPE_ART).map((typeKey) => (
+          <figure
+            key={typeKey}
+            className="grid justify-items-center gap-2"
+            data-slot="kit-type-art"
+          >
+            <span className="border-outline bg-paper-raised shadow-row rounded-[18px] border-2 p-1.5">
+              <TypeArt typeKey={typeKey} homeModule="general" size={72} />
+            </span>
+            <figcaption className="text-secondary text-center">
+              {typeNames(`${typeKey}.name` as never)}
+            </figcaption>
+          </figure>
         ))}
       </KitDemo>
       <KitDemo title={t('mark')}>

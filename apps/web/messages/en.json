@@ -2587,6 +2587,8 @@
     "art": {
       "mascot": "Mascot",
       "areaArt": "One shape per area",
+      "typeArt": "Type drawings",
+      "typeArtNote": "One drawing for each built-in Type. The record header shows it until a Cover photo is chosen.",
       "mark": "Omniva mark",
       "lost": "404 art"
     },

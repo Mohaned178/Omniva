@@ -230,6 +230,7 @@ test.describe('the trip page', () => {
 
     // The header says where the trip is, when it runs and who is going.
     const header = page.locator('[data-slot="record-header"]');
+    await expect(header.locator('[data-slot="type-art"]')).toBeVisible();
     await expect(header).toContainText('Trip · Portugal');
     await expect(header).toContainText('Upcoming · starts in 8 weeks');
     await expect(header).toContainText('1 traveller');
