@@ -598,8 +598,10 @@
       "field": {
         "title": "Name",
         "tags": "Tags",
-        "lifecycleState": "State"
+        "lifecycleState": "State",
+        "coverFile": "Header picture"
       },
+      "coverPhoto": "a photo",
       "action": "{action, select, created {Created} updated {Edited} archived {Archived} unarchived {Unarchived} rolled_forward {Renewal date moved on} expired {Marked expired} undone {Change undone} file_attached {File attached} linked {Linked} unlinked {Link removed} other {Changed}}",
       "today": "today {time}",
       "yesterday": "yesterday",
@@ -742,7 +744,10 @@
     "download": "Download",
     "downloadOf": "Download {name}",
     "downloadAll": "Download all files as a ZIP",
+    "useAsCover": "Use as header picture",
+    "removeCover": "Remove header picture",
     "errors": {
+      "coverFailed": "The header picture couldn’t be changed. Try again.",
       "tooLarge": "That file is too large to upload.",
       "uploadFailed": "The file couldn’t be uploaded. Try again.",
       "linkFailed": "The file can’t be opened right now. Try again in a moment."

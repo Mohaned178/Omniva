@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { FileIdSchema } from '../files/file-id.js';
 import { CustomFieldsSchema } from './custom-field.js';
 import { LifeModuleSchema } from './life-module.js';
 import { LifecycleStateSchema } from './lifecycle-state.js';
@@ -29,6 +30,11 @@ export const RecordSchema = z
     reminderRules: z.array(ReminderRuleSchema),
     /** How its Type's repeating Key date repeats; null when it does not. */
     recurrence: RecordRecurrenceSchema.nullable(),
+    /**
+     * The Cover photo (GLOSSARY.md): the record's own image file shown as its header picture
+     * instead of the drawing for its Type; null when it has none.
+     */
+    coverFileId: FileIdSchema.nullable(),
     createdAt: z.iso.datetime(),
     updatedAt: z.iso.datetime(),
   })

@@ -284,6 +284,51 @@ describe('PostgreSQL row-level security, with the application gate bypassed', ()
     await expect(intrusion).rejects.toThrow(/row-level security/);
   });
 
+  it('refuses a cover photo that is another workspace’s file, and keeps a deleted file from taking the record’s workspace with it', async () => {
+    const stored = (workspaceId: string, objectKey: string) => ({
+      workspaceId,
+      uploadedBy: workspaceId === mine.id ? myUserId : theirUserId,
+      name: 'car.png',
+      mediaType: 'image/png',
+      sizeBytes: 1,
+      status: 'available' as const,
+      objectKey,
+      uploadedAt: new Date(),
+    });
+    const [myFile, theirFile] = await Promise.all([
+      scoped.$scopedTransaction({ workspaceId: mine.id }, (tx) =>
+        tx.storedFile.create({ data: stored(mine.id, `cover/${mine.id}`), select: { id: true } }),
+      ),
+      scoped.$scopedTransaction({ workspaceId: theirs.id }, (tx) =>
+        tx.storedFile.create({
+          data: stored(theirs.id, `cover/${theirs.id}`),
+          select: { id: true },
+        }),
+      ),
+    ]);
+
+    const theirFileOnMyCar = (): Promise<unknown> =>
+      scoped.$scopedTransaction({ workspaceId: mine.id }, (tx) =>
+        tx.record.updateMany({ where: { id: myCarId }, data: { coverFileId: theirFile.id } }),
+      );
+    await scoped.$scopedTransaction({ workspaceId: mine.id }, (tx) =>
+      tx.record.updateMany({ where: { id: myCarId }, data: { coverFileId: myFile.id } }),
+    );
+    await scoped.$scopedTransaction({ workspaceId: mine.id }, (tx) =>
+      tx.storedFile.deleteMany({ where: { id: myFile.id } }),
+    );
+    const car = await scoped.$scopedTransaction({ workspaceId: mine.id }, (tx) =>
+      tx.record.findUnique({
+        where: { id: myCarId },
+        select: { workspaceId: true, coverFileId: true },
+      }),
+    );
+
+    await expect(theirFileOnMyCar()).rejects.toThrow(/Foreign key constraint/);
+    // Deleting the file clears the cover photo alone: the record stays in its workspace.
+    expect(car).toEqual({ workspaceId: mine.id, coverFileId: null });
+  });
+
   it('shows a transaction only its own workspace’s import batches, and refuses to plant one in another’s', async () => {
     const batch = (workspaceId: string, idempotencyKey: string) => ({
       workspaceId,

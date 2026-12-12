@@ -7,7 +7,6 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { WARRANTY_END_FIELD } from '@/components/assets/item-warranty';
 import { useWarranty } from '@/components/assets/assets-queries';
-import { AreaTile } from '@/components/ui/area-mark';
 import { Button } from '@/components/ui/button';
 import { ButtonLink } from '@/components/ui/button-link';
 import { FocusedHeading } from '@/components/ui/focused-heading';
@@ -16,6 +15,7 @@ import { LifecyclePill } from '@/components/ui/lifecycle-pill';
 import { StatusPill } from '@/components/ui/status-pill';
 import { areaInk } from '@/lib/modules';
 import { editRecordPath, modulePath } from '@/lib/routes';
+import { RecordTile } from './record-tile';
 import { useTypeWording } from './use-type-wording';
 
 const TITLE_CLASS = 'text-[30px] leading-[1.05] tracking-[-0.03em] md:text-[44px]';
@@ -37,7 +37,7 @@ export interface RecordHeaderProps {
 }
 
 /**
- * A record's head (Figma "Record header"): the area it is in as a path, its letter tile, what it
+ * A record's head (Figma "Record header"): the area it is in as a path, its picture (the letter tile, or the Cover photo), what it
  * is and where it stands, its title, and Edit and Archive.
  */
 export function RecordHeader({
@@ -66,12 +66,7 @@ export function RecordHeader({
         className="border-outline shadow-card flex flex-wrap items-center gap-x-5 gap-y-4 rounded-[22px] border-2 p-5 md:p-7"
         style={{ background: areaInk(record.homeModule, 'tint') }}
       >
-        <AreaTile
-          module={record.homeModule}
-          letter={record.title}
-          tone="fill"
-          className="shadow-row size-14 rounded-[14px] text-[32px] md:size-[72px] md:rounded-[18px] md:text-[44px]"
-        />
+        <RecordTile record={record} />
         <div className="grid min-w-0 flex-1 basis-48 gap-2">
           <p
             className="text-eyebrow font-extrabold tracking-[0.1em] uppercase"

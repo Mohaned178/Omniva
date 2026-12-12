@@ -26,7 +26,10 @@ export function useChangeWording(record: RecordView) {
     if (field.startsWith(CUSTOM_FIELD_CHANGE_PREFIX)) {
       return field.slice(CUSTOM_FIELD_CHANGE_PREFIX.length);
     }
-    return t(`history.field.${field === 'tags' || field === 'title' ? field : 'lifecycleState'}`);
+    if (field === 'tags' || field === 'title' || field === 'coverFile') {
+      return t(`history.field.${field}`);
+    }
+    return t('history.field.lifecycleState');
   }
 
   function fieldValueOf(key: string, value: string | number): string {
@@ -43,6 +46,8 @@ export function useChangeWording(record: RecordView) {
     if (value === null) return t('history.nothing');
     if (Array.isArray(value)) return value.join(', ');
     if (field === 'lifecycleState') return t(`lifecycle.${value as LifecycleState}`);
+    // The history names the file by its id alone, which says nothing to the user.
+    if (field === 'coverFile') return t('history.coverPhoto');
     if (field.startsWith(FIELD_CHANGE_PREFIX)) {
       return fieldValueOf(field.slice(FIELD_CHANGE_PREFIX.length), value);
     }

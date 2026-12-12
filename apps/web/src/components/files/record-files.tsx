@@ -5,12 +5,19 @@ import { Download, Eye, EyeOff, File as FileIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useWorkspaceId } from '@/components/app/use-workspace-id';
+import { useRecord } from '@/components/records/record-queries';
 import { FileTile } from '@/components/ui/file-tile';
 import { FormAlert } from '@/components/ui/form-alert';
 import { QueryStatus } from '@/components/ui/query-status';
 import { SectionCard } from '@/components/ui/section-card';
 import { API_URL } from '@/lib/api';
-import { UploadRefused, useDownloadLink, useRecordFiles, useUploadFile } from './file-queries';
+import {
+  UploadRefused,
+  useChangeCoverPhoto,
+  useDownloadLink,
+  useRecordFiles,
+  useUploadFile,
+} from './file-queries';
 import { FilePreview } from './file-preview';
 import { useFileSizeText } from './use-file-size-text';
 
@@ -23,10 +30,16 @@ export function useFilesZipUrl(recordId: string): string {
   return `${API_URL}/v1/workspaces/${workspaceId}/records/${recordId}/files.zip`;
 }
 
+/** What the scan found in the bytes of a file that is a picture. */
+const IMAGE_PREVIEW_PREFIX = 'image/';
+
 const TEXT_ACTION =
   'text-primary-text text-label underline underline-offset-2 inline-flex min-h-11 items-center';
 
-/** A record's files (Figma "Card: Files"): add one, see where its scan stands, preview, download. */
+/**
+ * A record's files (Figma "Card: Files"): add one, see where its scan stands, preview, download,
+ * and choose an image as the record's header picture (GLOSSARY.md, Cover photo).
+ */
 export function RecordFiles({
   recordId,
   isTrip = false,
@@ -68,7 +81,7 @@ export function RecordFiles({
       {files.data === undefined ? (
         <QueryStatus isError={files.isError} />
       ) : (
-        <FileList files={files.data} />
+        <FileList recordId={recordId} files={files.data} />
       )}
       <DocumentPackLink recordId={recordId} isTrip={isTrip} />
     </SectionCard>
@@ -127,10 +140,18 @@ function AddFile({
   );
 }
 
-function FileList({ files }: { readonly files: readonly StoredFile[] }) {
+function FileList({
+  recordId,
+  files,
+}: {
+  readonly recordId: string;
+  readonly files: readonly StoredFile[];
+}) {
   const t = useTranslations('files');
   const [previewed, setPreviewed] = useState<string | null>(null);
   const link = useDownloadLink();
+  const coverFileId = useRecord(recordId).data?.coverFileId ?? null;
+  const changeCover = useChangeCoverPhoto(recordId);
 
   if (files.length === 0) return <p className="text-muted-foreground">{t('empty')}</p>;
   return (
@@ -141,6 +162,11 @@ function FileList({ files }: { readonly files: readonly StoredFile[] }) {
             key={file.id}
             file={file}
             isPreviewed={previewed === file.id}
+            isCover={coverFileId === file.id}
+            isChangingCover={changeCover.isPending}
+            onChangeCover={(isCover) => {
+              changeCover.mutate(isCover ? file.id : null);
+            }}
             onPreview={() => {
               setPreviewed(previewed === file.id ? null : file.id);
             }}
@@ -155,6 +181,7 @@ function FileList({ files }: { readonly files: readonly StoredFile[] }) {
         ))}
       </ul>
       {link.isError ? <FormAlert>{t('errors.linkFailed')}</FormAlert> : null}
+      {changeCover.isError ? <FormAlert>{t('errors.coverFailed')}</FormAlert> : null}
     </>
   );
 }
@@ -165,11 +192,19 @@ const ICON_BUTTON =
 function FileRow({
   file,
   isPreviewed,
+  isCover,
+  isChangingCover,
+  onChangeCover,
   onPreview,
   onDownload,
 }: {
   readonly file: StoredFile;
   readonly isPreviewed: boolean;
+  /** The file is the record's header picture now. */
+  readonly isCover: boolean;
+  readonly isChangingCover: boolean;
+  /** Makes the file the record's header picture, or takes it away. */
+  readonly onChangeCover: (isCover: boolean) => void;
   readonly onPreview: () => void;
   readonly onDownload: () => void;
 }) {
@@ -217,6 +252,19 @@ function FileRow({
           ) : undefined
         }
       />
+      {file.status === 'available' &&
+      file.previewType?.startsWith(IMAGE_PREVIEW_PREFIX) === true ? (
+        <button
+          type="button"
+          className={`${TEXT_ACTION} self-start justify-self-start`}
+          disabled={isChangingCover}
+          onClick={() => {
+            onChangeCover(!isCover);
+          }}
+        >
+          {isCover ? t('removeCover') : t('useAsCover')}
+        </button>
+      ) : null}
       {isPreviewed ? <FilePreview file={file} /> : null}
     </li>
   );

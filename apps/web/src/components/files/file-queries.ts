@@ -9,6 +9,8 @@ const SCAN_POLL_MS = 1500;
 const PAYLOAD_TOO_LARGE = 413;
 
 export const fileKeys = {
+  coverLink: (workspaceId: string, fileId: string) =>
+    ['files', workspaceId, 'cover-link', fileId] as const,
   ofRecord: (workspaceId: string, recordId: string) =>
     ['files', workspaceId, 'record', recordId] as const,
 };
@@ -89,5 +91,49 @@ export function useDownloadLink() {
       if (!data) throw new Error('The link could not be made');
       return data;
     },
+  });
+}
+
+/**
+ * The address of a record's Cover photo, made from a fresh short-lived preview link: null while
+ * it is being asked for, or when the record has no Cover photo or the link could not be made, so
+ * the page shows the drawing instead. A link outlives the page that asked, so none is kept.
+ */
+export function useCoverPhotoUrl(fileId: string | null): string | null {
+  const workspaceId = useWorkspaceId();
+  const link = useQuery({
+    queryKey: fileKeys.coverLink(workspaceId, fileId ?? ''),
+    queryFn: async (): Promise<string> => {
+      const { data } = await api.GET('/v1/workspaces/{workspaceId}/files/{fileId}/preview-link', {
+        params: { path: { workspaceId, fileId: fileId ?? '' } },
+      });
+      if (!data) throw new Error('The cover photo link could not be made');
+      return data.url;
+    },
+    enabled: fileId !== null,
+    gcTime: 0,
+    staleTime: 0,
+    retry: false,
+    // A new address would reload the picture the page already shows.
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+  return fileId === null ? null : (link.data ?? null);
+}
+
+/** Chooses one of the record's image files as its Cover photo, or with null takes it away. */
+export function useChangeCoverPhoto(recordId: string) {
+  const workspaceId = useWorkspaceId();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (coverFileId: string | null): Promise<void> => {
+      const { data } = await api.PATCH('/v1/workspaces/{workspaceId}/records/{recordId}', {
+        params: { path: { workspaceId, recordId } },
+        body: { coverFileId },
+      });
+      if (!data) throw new Error('The header picture could not be changed');
+    },
+    // The record shows it, and its history notes the change.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: recordKeys.all(workspaceId) }),
   });
 }

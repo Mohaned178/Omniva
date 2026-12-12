@@ -15,7 +15,7 @@ export class FileAttachments {
 
   /**
    * Attaches the file to the record in place of any it was attached to, and notes it on the
-   * record's timeline in the same transaction. Attaching it where it already is changes nothing.
+   * record's timeline in the same transaction; the record it leaves loses it as its Cover photo. Attaching it where it already is changes nothing.
    */
   async attach(access: WorkspaceAccess, fileId: string, recordId: string): Promise<StoredFile> {
     return this.database.$scopedTransaction(access, async (transaction) => {
@@ -27,6 +27,13 @@ export class FileAttachments {
         data: { recordId, captureId: null },
         select: STORED_FILE_SELECT,
       });
+      // A file that was a record's Cover photo is no longer that record's to show.
+      if (file.recordId !== null) {
+        await this.records.clearCoverPhotoIf(transaction, access, {
+          recordId: file.recordId,
+          fileId,
+        });
+      }
       return toStoredFile(attached);
     });
   }
