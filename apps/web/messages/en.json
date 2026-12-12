@@ -2074,6 +2074,7 @@
   },
   "firstSession": {
     "title": "Get started",
+    "step": "Get started · step {step} of {total}",
     "promise": {
       "heading": "Before you add anything",
       "intro": "Here is how Omniva treats what you put in it.",
@@ -2088,7 +2089,7 @@
       "skip": "Skip setup"
     },
     "startingPoint": {
-      "heading": "What brought you here?",
+      "heading": "Step {step} · What brought you here?",
       "hint": "Choose one, or skip. It only decides which questions come first.",
       "choices": {
         "payingFor": "What am I paying for?",
@@ -2209,6 +2210,14 @@
     "check": "Check the file",
     "checking": "Checking…",
     "needsName": "Choose which column holds each record’s name.",
+    "steps": {
+      "choose": "1. Choose the file"
+    },
+    "ready": {
+      "eyebrow": "Ready",
+      "eyebrowNone": "Nothing to import",
+      "undoHint": "Changed your mind later? You can undo the whole import on the Activity page."
+    },
     "summary": "{ready} of {total} rows are ready to import.",
     "import": "{count, plural, one {Import # row} other {Import # rows}}",
     "importing": "Importing…",
@@ -2219,7 +2228,7 @@
       "failed": "That didn’t work. Try again."
     },
     "columns": {
-      "heading": "What each column fills in",
+      "heading": "2. What each column fills in",
       "hint": "Omniva matched the headings it recognised. Change any of them.",
       "title": "Name",
       "leaveOut": "Leave this column out",
@@ -2240,6 +2249,7 @@
       }
     },
     "done": {
+      "eyebrow": "Done",
       "heading": "Import done",
       "imported": "{count, plural, one {Imported # record} other {Imported # records}}",
       "skipped": "{count, plural, one {# row was skipped.} other {# rows were skipped.}}",
