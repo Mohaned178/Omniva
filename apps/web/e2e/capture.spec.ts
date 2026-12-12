@@ -4,6 +4,7 @@ import { signUpAndEnterApp } from './support/session';
 import { openAppLink, openQuickAdd } from './support/app-nav';
 import { addInArea } from './support/area';
 import { openHints } from './support/capture';
+import { keepScreenshot } from './support/screenshot';
 
 /** A real one-pixel PNG. */
 const PNG_BYTES = Buffer.from(
@@ -192,6 +193,127 @@ test.describe('Quick add on every size', () => {
     await expect(saved).toBeVisible();
     await expect(saved.getByRole('link', { name: 'Open the Inbox' })).toBeVisible();
     await expect(files).toHaveCount(0);
+    await expectNoAccessibilityViolations(page);
+  });
+
+  test('a date typed in the text is offered, and only a press on "Use this date" puts it in the date field', async ({
+    page,
+  }, testInfo) => {
+    await signUpAndEnterApp(page);
+    await openQuickAdd(page);
+    await expect(page.getByRole('status').filter({ hasText: 'Looks like a date' })).toHaveCount(0);
+
+    await page.getByLabel('What do you want to remember?').fill('Broadband renews 14 Dec 2027');
+    const offer = page.getByRole('status').filter({ hasText: 'Looks like a date: 14 Dec 2027' });
+    await expect(offer).toBeVisible();
+    // Nothing is set by itself: the hints fold stays shut and its date empty until it is pressed.
+    await expect(page.getByLabel('Is there a date? (optional)')).toBeHidden();
+    await expect(page.getByLabel('Is there a date? (optional)')).toHaveValue('');
+    await expectNoAccessibilityViolations(page);
+    await keepScreenshot(page, 'quick-add-date-offer', testInfo.project.name);
+
+    await offer.getByRole('button', { name: 'Use this date' }).click();
+    await expect(offer).toHaveCount(0);
+    const dateField = page.getByLabel('Is there a date? (optional)');
+    await expect(dateField).toBeVisible();
+    await expect(dateField).toHaveValue('2027-12-14');
+    await expect(dateField).toBeFocused();
+    await expectNoAccessibilityViolations(page);
+
+    await page.getByRole('button', { name: 'Add to Inbox' }).click();
+    await expect(page.getByText('Added to your Inbox.')).toBeVisible();
+    await page.getByRole('link', { name: 'Open the Inbox' }).click();
+    const capture = page
+      .getByRole('list', { name: 'Captures waiting to be sorted' })
+      .getByRole('listitem')
+      .filter({ hasText: 'Broadband renews 14 Dec 2027' });
+    await expect(capture).toContainText('Likely date: 14 Dec 2027');
+  });
+
+  test('"Not this" sends the offer away and the capture is saved without a date', async ({
+    page,
+  }) => {
+    await signUpAndEnterApp(page);
+    await openQuickAdd(page);
+    const text = page.getByLabel('What do you want to remember?');
+    await text.fill('Gym fees go up 3 Jan 2028');
+    const offer = page.getByRole('status').filter({ hasText: 'Looks like a date: 3 Jan 2028' });
+    await offer.getByRole('button', { name: 'Not this' }).click();
+    await expect(offer).toHaveCount(0);
+    await expect(text).toBeFocused();
+
+    // It stays away while the text still holds that date, and a different date is offered.
+    await text.fill('Gym fees go up 3 Jan 2028, I think');
+    await expect(page.getByRole('status').filter({ hasText: 'Looks like a date' })).toHaveCount(0);
+    await text.fill('Gym fees go up 4 Jan 2028');
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Looks like a date: 4 Jan 2028' }),
+    ).toBeVisible();
+    // Once the text has held a different date, the first one is a fresh offer again.
+    await text.fill('Gym fees go up 3 Jan 2028');
+    await offer.getByRole('button', { name: 'Not this' }).click();
+    await expect(offer).toHaveCount(0);
+
+    await openHints(page);
+    await expect(page.getByLabel('Is there a date? (optional)')).toHaveValue('');
+    await page.getByRole('button', { name: 'Add to Inbox' }).click();
+    await expect(page.getByText('Added to your Inbox.')).toBeVisible();
+    await page.getByRole('link', { name: 'Open the Inbox' }).click();
+    const capture = page
+      .getByRole('list', { name: 'Captures waiting to be sorted' })
+      .getByRole('listitem')
+      .filter({ hasText: 'Gym fees go up 3 Jan 2028' });
+    await expect(capture).toBeVisible();
+    await expect(capture).not.toContainText('Likely date');
+  });
+
+  test('saving without pressing the offer saves no date, and the next capture starts clean', async ({
+    page,
+  }) => {
+    await signUpAndEnterApp(page);
+    await openQuickAdd(page);
+    await page.getByLabel('What do you want to remember?').fill('Passport expires 9 Mar 2031');
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Looks like a date: 9 Mar 2031' }),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Add to Inbox' }).click();
+    await expect(page.getByText('Added to your Inbox.')).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'Looks like a date' })).toHaveCount(0);
+
+    await page.getByRole('link', { name: 'Open the Inbox' }).click();
+    const capture = page
+      .getByRole('list', { name: 'Captures waiting to be sorted' })
+      .getByRole('listitem')
+      .filter({ hasText: 'Passport expires 9 Mar 2031' });
+    await expect(capture).toBeVisible();
+    await expect(capture).not.toContainText('Likely date');
+  });
+
+  test('a date the user chose wins: no offer while the date field holds one', async ({ page }) => {
+    await signUpAndEnterApp(page);
+    await openQuickAdd(page);
+    const text = page.getByLabel('What do you want to remember?');
+    const offers = page.getByRole('status').filter({ hasText: 'Looks like a date' });
+
+    // The date first, then the text.
+    await openHints(page);
+    const dateField = page.getByLabel('Is there a date? (optional)');
+    await dateField.fill('2027-05-23');
+    await text.fill('Renews 14 Dec 2027');
+    await expect(offers).toHaveCount(0);
+
+    // Emptying the field lets the text offer its date again, and filling it takes the offer back.
+    await dateField.fill('');
+    await expect(offers).toContainText('14 Dec 2027');
+    await dateField.fill('2027-06-01');
+    await expect(offers).toHaveCount(0);
+
+    // The text first, then the date.
+    await dateField.fill('');
+    await text.fill('Visa runs out 1 Feb 2028');
+    await expect(offers).toContainText('1 Feb 2028');
+    await dateField.fill('2027-05-23');
+    await expect(offers).toHaveCount(0);
     await expectNoAccessibilityViolations(page);
   });
 
