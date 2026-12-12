@@ -28,8 +28,8 @@ Effort high · spec C3 (added in D09) · Figma: [Record](https://www.figma.com/d
 ### D30 Print styles
 Effort low · plan §8 "Print" · Figma: none · specs it touches: none
 
-- [ ] Record page (claim pack), Recurring and Trip print on white paper, with no grain or navigation, ink outlines, and links written out in full
-- [ ] T29's recovery codes print cleanly
+- [x] Record page (claim pack), Recurring and Trip print on white paper, with no grain or navigation, ink outlines, and links written out in full
+- [x] T29's recovery codes print cleanly
 
 ### D31 Later: riso icon set, illustration per type, dark mode
 Effort low · plan §3 group F notes · Figma: none · specs it touches: none
