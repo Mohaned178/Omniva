@@ -85,6 +85,24 @@ test.describe('Print', () => {
     await expectNoAccessibilityViolations(page);
     await keepPrintPicture(page, `recovery-codes-screen-${test.info().project.name}`);
 
+    // The button marks the page as printing only the codes, calls print, and clears the mark
+    // once the browser says printing is over.
+    await page.evaluate(() => {
+      const printedWith: (string | null)[] = [];
+      Object.assign(window, { printedWith });
+      window.print = () => {
+        printedWith.push(document.documentElement.getAttribute('data-printing'));
+      };
+    });
+    await security.getByRole('button', { name: 'Print codes' }).click();
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { printedWith: unknown }).printedWith))
+      .toEqual(['recovery-codes']);
+    await page.evaluate(() => {
+      window.dispatchEvent(new Event('afterprint'));
+    });
+    await expect(page.locator('html')).not.toHaveAttribute('data-printing', /.*/);
+
     await page.emulateMedia({ media: 'print' });
     await page.evaluate(() => {
       document.documentElement.setAttribute('data-printing', 'recovery-codes');

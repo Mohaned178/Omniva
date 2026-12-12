@@ -15,6 +15,10 @@ export type RisoIcon = FunctionComponent<RisoIconProps>;
 
 /** How far the fill sits from the outline, on the 24px grid (a string: it goes into a transform). */
 const MISREGISTRATION = '1.5';
+/** The thickness of the ink outline, on the 24px grid. */
+const DEFAULT_STROKE_WIDTH = 2.25;
+/** How much of the fill's colour shows: a flat wash that the outline's ink prints over. */
+const FILL_OPACITY = 0.22;
 
 type Parts = {
   /** The outline: paths, circles and rects, drawn with the svg's stroke. Not empty. */
@@ -24,8 +28,8 @@ type Parts = {
 };
 
 export function createRisoIcon(name: string, { outline, fill }: Parts): RisoIcon {
-  function Icon({ size = 24, strokeWidth = 2.25, ...rest }: RisoIconProps) {
-    const labelled = rest['aria-label'] !== undefined || rest['aria-labelledby'] !== undefined;
+  function Icon({ size = 24, strokeWidth = DEFAULT_STROKE_WIDTH, ...rest }: RisoIconProps) {
+    const isLabelled = rest['aria-label'] !== undefined || rest['aria-labelledby'] !== undefined;
     return (
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -37,7 +41,7 @@ export function createRisoIcon(name: string, { outline, fill }: Parts): RisoIcon
         strokeWidth={strokeWidth}
         strokeLinecap="round"
         strokeLinejoin="round"
-        aria-hidden={labelled ? undefined : true}
+        aria-hidden={isLabelled ? undefined : true}
         focusable="false"
         {...rest}
       >
@@ -45,7 +49,7 @@ export function createRisoIcon(name: string, { outline, fill }: Parts): RisoIcon
           <g
             transform={`translate(${MISREGISTRATION} ${MISREGISTRATION})`}
             fill="var(--icon-fill, currentColor)"
-            fillOpacity={0.22}
+            fillOpacity={FILL_OPACITY}
             stroke="none"
             style={{ mixBlendMode: 'multiply' }}
           >

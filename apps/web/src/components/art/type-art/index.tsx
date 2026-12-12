@@ -11,13 +11,13 @@ import { PRODUCTIVITY_ART } from './productivity';
 import { SUBSCRIPTION_ART } from './subscriptions';
 import { TRAVEL_ART } from './travel';
 
+/** The keys of the built-in Types: the ones the messages name, so a new Type must get a drawing. */
+export type BuiltInTypeKey = keyof (typeof messages)['types'];
+
 /**
  * One drawing for each built-in Type, by its key. A family of Types adds its file here; nothing
  * else changes (CODING_STANDARDS.md, open/closed).
  */
-/** The keys of the built-in Types: the ones the messages name, so a new Type must get a drawing. */
-type BuiltInTypeKey = keyof (typeof messages)['types'];
-
 export const TYPE_ART: Readonly<Record<BuiltInTypeKey, Shapes>> = {
   ...DOCUMENT_ART,
   ...ASSET_ART,

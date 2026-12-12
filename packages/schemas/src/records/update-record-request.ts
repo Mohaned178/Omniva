@@ -12,8 +12,8 @@ import { RecordTitleSchema } from './record-title.js';
  * A change to a record. `fields`, when given, replaces all of the record's fields, so a field
  * left out is cleared; `reminderRules` likewise replaces all of its reminder rules, and
  * `recurrence` its recurrence, which null clears. `coverFileId` chooses one of the record's own
- * image files as its Cover photo, which null takes away (the file stays attached). Given `tags` and `customFields` replace the
- * record's own as a whole too.
+ * image files as its Cover photo, which null takes away (the file stays attached). Given `tags`
+ * and `customFields` replace the record's own as a whole too.
  */
 export const UpdateRecordRequestSchema = z
   .object({

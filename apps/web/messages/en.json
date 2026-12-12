@@ -745,7 +745,9 @@
     "downloadOf": "Download {name}",
     "downloadAll": "Download all files as a ZIP",
     "useAsCover": "Use as header picture",
+    "useAsCoverOf": "Use as header picture: {name}",
     "removeCover": "Remove header picture",
+    "removeCoverOf": "Remove header picture: {name}",
     "errors": {
       "coverFailed": "The header picture couldn’t be changed. Try again.",
       "tooLarge": "That file is too large to upload.",

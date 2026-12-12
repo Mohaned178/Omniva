@@ -1,3 +1,4 @@
+import { COVER_FILE_CHANGE } from '@omniva/schemas';
 import type { ChangedValue, LifecycleState, RecordView } from '@omniva/schemas';
 import { useTranslations } from 'next-intl';
 import { useAmountText } from '@/components/costs/use-amount-text';
@@ -26,7 +27,7 @@ export function useChangeWording(record: RecordView) {
     if (field.startsWith(CUSTOM_FIELD_CHANGE_PREFIX)) {
       return field.slice(CUSTOM_FIELD_CHANGE_PREFIX.length);
     }
-    if (field === 'tags' || field === 'title' || field === 'coverFile') {
+    if (field === 'tags' || field === 'title' || field === COVER_FILE_CHANGE) {
       return t(`history.field.${field}`);
     }
     return t('history.field.lifecycleState');
@@ -47,7 +48,7 @@ export function useChangeWording(record: RecordView) {
     if (Array.isArray(value)) return value.join(', ');
     if (field === 'lifecycleState') return t(`lifecycle.${value as LifecycleState}`);
     // The history names the file by its id alone, which says nothing to the user.
-    if (field === 'coverFile') return t('history.coverPhoto');
+    if (field === COVER_FILE_CHANGE) return t('history.coverPhoto');
     if (field.startsWith(FIELD_CHANGE_PREFIX)) {
       return fieldValueOf(field.slice(FIELD_CHANGE_PREFIX.length), value);
     }

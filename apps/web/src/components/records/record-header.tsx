@@ -28,7 +28,10 @@ export interface RecordHeaderProps {
   readonly onToggleArchive: () => void;
   readonly isArchiving: boolean;
   readonly hasArchiveFailed: boolean;
-  /** Says what the record is where its Type has more to say than the name and state (a Trip's destination). */
+  /**
+   * Says what the record is where its Type has more to say than the name and state (a Trip's
+   * destination).
+   */
   readonly eyebrow?: string;
   /** Set under the title, in place of the pills, where the Type has a status and dates to give. */
   readonly summary?: ReactNode;
@@ -37,8 +40,8 @@ export interface RecordHeaderProps {
 }
 
 /**
- * A record's head (Figma "Record header"): the area it is in as a path, its picture (the letter tile, or the Cover photo), what it
- * is and where it stands, its title, and Edit and Archive.
+ * A record's head (Figma "Record header"): the area it is in as a path, its picture (the letter
+ * tile, or the Cover photo), what it is and where it stands, its title, and Edit and Archive.
  */
 export function RecordHeader({
   record,
