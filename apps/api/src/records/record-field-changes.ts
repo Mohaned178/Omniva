@@ -18,9 +18,9 @@ export interface Withholding {
 
 /**
  * What the change altered, for the record's history: its title, each field, its tags, each
- * custom field (by its label), its lifecycle state and its Cover photo, in that order, then any Sensitive field,
- * named without what it held. What it did to its reminder rules and recurrence is on the
- * timeline as the change alone.
+ * custom field (by its label), its lifecycle state and its Cover photo, in that order, then any
+ * Sensitive field, named without what it held. What it did to its reminder rules and recurrence
+ * is on the timeline as the change alone.
  */
 export function fieldChangesOf(
   before: ShownRecord,

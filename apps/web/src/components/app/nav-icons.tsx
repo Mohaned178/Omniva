@@ -41,7 +41,8 @@ const ICONS: Readonly<Record<NavIconName, ComponentType<RisoIconProps>>> = {
 };
 
 /**
- * One icon, 20px as in the sidebar, with the set's stroke scaled to the size. The phone bar's 22px icons come from `className` (`size-5.5 md:size-5`).
+ * One icon, 20px as in the sidebar, with the set's stroke scaled to the size. The phone bar's
+ * 22px icons come from `className` (`size-5.5 md:size-5`).
  */
 export function NavIcon({
   name,
