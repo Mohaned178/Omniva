@@ -1,7 +1,8 @@
+import type { LifeModule } from '@omniva/schemas';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { AppScreenshot } from '@/components/site/app-screenshot';
-import { FeatureCard, type FeatureArea } from '@/components/site/feature-card';
+import { FeatureCard } from '@/components/site/feature-card';
 import { PageIntro } from '@/components/site/page-intro';
 import { SitePage } from '@/components/site/site-page';
 
@@ -17,7 +18,7 @@ const ITEMS = [
   { id: 'capture', area: 'home' },
   { id: 'private', area: 'social' },
   { id: 'export', area: 'finance' },
-] as const satisfies readonly { readonly id: string; readonly area: FeatureArea }[];
+] as const satisfies readonly { readonly id: string; readonly area: LifeModule }[];
 
 export default async function FeaturesPage() {
   const t = await getTranslations('features');
@@ -34,12 +35,7 @@ export default async function FeaturesPage() {
           />
         ))}
       </ul>
-      <AppScreenshot
-        src="/screenshots/overview.png"
-        alt={t('screenshot.alt')}
-        width={1440}
-        height={900}
-      />
+      <AppScreenshot src="/screenshots/overview.png" alt={t('screenshot.alt')} />
     </SitePage>
   );
 }

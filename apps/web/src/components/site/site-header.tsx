@@ -3,16 +3,8 @@ import Link from 'next/link';
 import { LogoMark } from '@/components/art/logo-mark';
 import { ButtonLink } from '@/components/ui/button-link';
 import { SIGN_IN_PATH, SIGN_UP_PATH } from '@/lib/routes';
+import { SITE_PAGES } from './site-pages';
 import { SiteNav } from './site-nav';
-
-/** The pages the navigation reaches, in the order Figma draws them. */
-export const SITE_PAGES = [
-  { href: '/features', key: 'features' },
-  { href: '/how-it-works', key: 'howItWorks' },
-  { href: '/pricing', key: 'pricing' },
-  { href: '/faq', key: 'faq' },
-  { href: '/privacy', key: 'privacy' },
-] as const;
 
 /**
  * The public site's header (Figma "Site header"): the logo, the Main navigation, Sign in and Get
@@ -24,7 +16,7 @@ export function SiteHeader() {
   const app = useTranslations('app');
   const items = SITE_PAGES.map(({ href, key }) => ({ href, label: t(`nav.${key}`) }));
   return (
-    <header className="flex flex-wrap items-center gap-x-7 gap-y-1 px-4 py-3 sm:px-8 xl:px-16 xl:py-4.5">
+    <header className="mx-auto flex w-full max-w-360 flex-wrap items-center gap-x-7 gap-y-1 px-4 py-3 sm:px-8 xl:px-16 xl:py-4.5">
       <Link
         href="/"
         className="font-display text-card-title order-1 flex min-h-11 items-center gap-2.5 rounded-md"

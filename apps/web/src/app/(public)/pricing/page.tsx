@@ -4,6 +4,7 @@ import { CheckRow } from '@/components/site/check-row';
 import { PageIntro } from '@/components/site/page-intro';
 import { SitePage } from '@/components/site/site-page';
 import { ButtonLink } from '@/components/ui/button-link';
+import { SIGN_UP_PATH } from '@/lib/routes';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('pricing');
@@ -25,7 +26,7 @@ export default async function PricingPage() {
           <CheckRow key={id}>{t(`promise.items.${id}`)}</CheckRow>
         ))}
       </ul>
-      <ButtonLink href="/sign-up" className="self-start">
+      <ButtonLink href={SIGN_UP_PATH} className="self-start">
         {t('cta')}
       </ButtonLink>
     </SitePage>
