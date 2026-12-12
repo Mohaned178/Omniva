@@ -49,6 +49,39 @@ async function seedInventedWorkspace(page: Page): Promise<void> {
   });
 }
 
+/** More days of the month filled in, so the Calendar reads as lived in. Seeded after the Overview is taken. */
+async function seedBusyMonth(page: Page): Promise<void> {
+  const appointments = [
+    { title: 'Dentist appointment', days: 5, time: '09:30' },
+    { title: "Parents' evening", days: 9, time: '18:00' },
+    { title: 'Flight to Lisbon', days: 13, time: '07:45' },
+  ];
+  for (const { title, days, time } of appointments) {
+    await createRecordViaApi(page, {
+      typeKey: 'booking',
+      title,
+      fields: { startsAt: `${dayFromToday(days)}T${time}+00:00[UTC]` },
+    });
+  }
+  await createRecordViaApi(page, {
+    typeKey: 'subscription',
+    title: 'Phone plan',
+    fields: { cost: 1500, currency: 'EUR', renewsOn: dayFromToday(7) },
+    recurrence: { rule: 'FREQ=MONTHLY', isAutoRenewing: true },
+  });
+  await createRecordViaApi(page, {
+    typeKey: 'insurance_policy',
+    title: 'Home insurance',
+    fields: { cost: 28000, currency: 'EUR', renewsOn: dayFromToday(16) },
+    recurrence: { rule: 'FREQ=YEARLY', isAutoRenewing: true },
+  });
+  await createRecordViaApi(page, {
+    typeKey: 'contract',
+    title: 'Flat rental agreement',
+    fields: { endsOn: dayFromToday(18) },
+  });
+}
+
 async function settle(page: Page): Promise<void> {
   const useTimeZone = page.getByRole('button', { name: /^Use / });
   if (await useTimeZone.isVisible()) await useTimeZone.click();
@@ -83,9 +116,13 @@ test.describe('Pictures of the app for the public website', () => {
     await settle(page);
     await takePicture(page, 'overview');
 
+    await seedBusyMonth(page);
     await openAppLink(page, 'Calendar', { exact: true });
     await expect(page.getByText('Loading')).toHaveCount(0);
     await expect(page.getByText('Netflix').first()).toBeVisible();
+    // Open a day with two entries, so the side panel lists them.
+    await page.locator(`button[data-day="${dayFromToday(9)}"]`).click();
+    await expect(page.getByText("Parents' evening").last()).toBeVisible();
     await settle(page);
     await takePicture(page, 'calendar');
   });

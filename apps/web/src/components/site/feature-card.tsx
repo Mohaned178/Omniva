@@ -59,7 +59,7 @@ export function FeatureCard({
       {area === undefined ? null : (
         <span
           aria-hidden="true"
-          className={`${style.tile} border-outline size-10 rounded-xl border-2`}
+          className={`${style.tile} border-outline size-10 rounded-[12px] border-2`}
         />
       )}
       <h2 className={`${style.title} text-card-title`}>{title}</h2>
