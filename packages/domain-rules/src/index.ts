@@ -158,6 +158,7 @@ export { MAX_SEARCH_TERMS, prefixQueryOf, searchTermsOf } from './search/search-
 export {
   bookingStartOf,
   compareBookingStarts,
+  timeZonePlaceOf,
   type BookingStart,
 } from './travel/booking-start.js';
 export {

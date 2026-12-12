@@ -32,3 +32,9 @@ export function compareBookingStarts(a: BookingStart, b: BookingStart): number {
   if (first === second) return 0;
   return first < second ? -1 : 1;
 }
+
+/** The city a time zone is named for ("London" for `Europe/London`); a zone with no city is itself. */
+export function timeZonePlaceOf(timeZone: string): string {
+  const place = timeZone.split('/').at(-1) ?? timeZone;
+  return place.replaceAll('_', ' ');
+}
