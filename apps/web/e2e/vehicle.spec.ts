@@ -128,7 +128,9 @@ test.describe('a vehicle in Assets & Possessions', () => {
     expect(coverBox).toEqual(tileBox);
     expect(tileBox?.width).toBe(tileBox?.height);
     expect([56, 72]).toContain(tileBox?.width);
-    await expect(front.getByRole('button', { name: 'Remove header picture: front.png' })).toBeVisible();
+    await expect(
+      front.getByRole('button', { name: 'Remove header picture: front.png' }),
+    ).toBeVisible();
     await expect(page.getByRole('list', { name: 'History' })).toContainText(
       'Header picture: nothing → a photo',
     );
@@ -148,7 +150,9 @@ test.describe('a vehicle in Assets & Possessions', () => {
     await expect(tile).toHaveText('');
     // Removing it only restores the drawing: the file stays attached.
     await expect(front.getByText('front.png')).toBeVisible();
-    await expect(front.getByRole('button', { name: 'Use as header picture: front.png' })).toBeVisible();
+    await expect(
+      front.getByRole('button', { name: 'Use as header picture: front.png' }),
+    ).toBeVisible();
     await expect(page.getByRole('list', { name: 'History' })).toContainText(
       'Header picture: a photo → nothing',
     );
