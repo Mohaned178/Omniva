@@ -3,7 +3,7 @@
 import { useFormatter, useTranslations } from 'next-intl';
 import { CircleHelp, Check, Hourglass, TriangleAlert } from 'lucide-react';
 import { StatusPill, type PillTone } from '@/components/ui/status-pill';
-import { LogoMark } from '@/components/app/app-logo';
+import { LogoMark } from '@/components/art/logo-mark';
 import { SectionCard } from '@/components/ui/section-card';
 import { type HealthReport, useHealthReport } from './use-health-report';
 

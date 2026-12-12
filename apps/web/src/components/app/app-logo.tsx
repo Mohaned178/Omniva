@@ -1,20 +1,7 @@
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { APP_HOME_PATH } from '@/lib/routes';
-import { cn } from '@/lib/utils';
-
-/** The logo's teal circle with its ink outline (Figma "Logo"): 26px on a phone, 28px from md. */
-export function LogoMark({ className }: { readonly className?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        'bg-primary border-outline size-6.5 shrink-0 rounded-full border-2 md:size-7',
-        className,
-      )}
-    />
-  );
-}
+import { LogoMark } from '@/components/art/logo-mark';
 
 /** The Omniva logo, a link home: in the phone's top bar and at the top of the sidebar. */
 export function AppLogo() {

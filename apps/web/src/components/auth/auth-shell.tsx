@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { LogoMark } from '@/components/app/app-logo';
+import { LogoMark } from '@/components/art/logo-mark';
 import { OverprintCircles } from '@/components/art';
 import { cn } from '@/lib/utils';
 import { AUTH_TITLE_CLASS_NAME } from './auth-styles';
