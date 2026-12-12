@@ -1,7 +1,7 @@
 'use client';
 
 import type { Capture } from '@omniva/schemas';
-import { Inbox } from 'lucide-react';
+import { Inbox } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { useFileSizeText } from '@/components/files/use-file-size-text';
 import { isoDayOf, parseDateValue } from '@omniva/domain-rules';

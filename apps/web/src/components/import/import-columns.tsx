@@ -1,7 +1,7 @@
 'use client';
 
 import { TITLE_TARGET, type ImportColumn, type TypeDefinition } from '@omniva/schemas';
-import { Upload } from 'lucide-react';
+import { Upload } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { useTypeWording } from '@/components/records/use-type-wording';
 import { Label } from '@/components/ui/label';

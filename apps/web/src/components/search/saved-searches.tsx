@@ -1,7 +1,7 @@
 'use client';
 
 import type { SmartView } from '@omniva/schemas';
-import { Search } from 'lucide-react';
+import { Search } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { SectionCard } from '@/components/ui/section-card';

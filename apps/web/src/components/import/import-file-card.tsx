@@ -1,7 +1,7 @@
 'use client';
 
 import type { TypeDefinition } from '@omniva/schemas';
-import { File as FileIcon } from 'lucide-react';
+import { File as FileIcon } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { useId, type SyntheticEvent } from 'react';
 import { useTypeWording } from '@/components/records/use-type-wording';

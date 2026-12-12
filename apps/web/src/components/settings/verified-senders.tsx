@@ -6,7 +6,7 @@ import {
   type AddForwardingSenderRequest,
   type ForwardingSender,
 } from '@omniva/schemas';
-import { Check, Clock, UserRound } from 'lucide-react';
+import { Check, Clock, UserRound } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 import { useForm } from 'react-hook-form';

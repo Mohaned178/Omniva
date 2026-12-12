@@ -1,59 +1,11 @@
-import {
-  Activity,
-  Archive,
-  Bell,
-  Calendar,
-  Check,
-  Circle,
-  Clock,
-  Diamond,
-  File,
-  History,
-  House,
-  Inbox,
-  LayoutGrid,
-  Link,
-  Loader,
-  Mail,
-  Menu,
-  Plus,
-  RefreshCw,
-  Search,
-  ShieldCheck,
-  TriangleAlert,
-  Wallet,
-  X,
-  type LucideIcon,
-} from 'lucide-react';
+import * as icons from '@/components/icons';
+import type { RisoIcon } from '@/components/icons';
 import { KitSection } from './kit-parts';
 
-/** Lucide's own names: identifiers a developer searches for, so not copy. */
-const ICONS: readonly (readonly [string, LucideIcon])[] = [
-  ['Calendar', Calendar],
-  ['Clock', Clock],
-  ['History', History],
-  ['LayoutGrid', LayoutGrid],
-  ['Wallet', Wallet],
-  ['File', File],
-  ['Link', Link],
-  ['Inbox', Inbox],
-  ['RefreshCw', RefreshCw],
-  ['Mail', Mail],
-  ['Search', Search],
-  ['Bell', Bell],
-  ['House', House],
-  ['Activity', Activity],
-  ['Menu', Menu],
-  ['Plus', Plus],
-  ['Check', Check],
-  ['X', X],
-  ['TriangleAlert', TriangleAlert],
-  ['ShieldCheck', ShieldCheck],
-  ['Loader', Loader],
-  ['Archive', Archive],
-  ['Circle', Circle],
-  ['Diamond', Diamond],
-];
+/** The whole set, by lucide's names: identifiers a developer searches for, so not copy. */
+const ICONS = Object.entries(icons).filter(
+  (entry): entry is [string, RisoIcon] => typeof entry[1] === 'function',
+);
 
 export function IconsSection() {
   return (
@@ -62,9 +14,10 @@ export function IconsSection() {
         {ICONS.map(([name, Icon]) => (
           <li
             key={name}
+            data-icon={name}
             className="bg-card border-divider-soft flex items-center gap-3 rounded-xl border-2 px-3 py-3"
           >
-            <Icon aria-hidden="true" focusable="false" size={22} strokeWidth={1.8} />
+            <Icon aria-hidden="true" focusable="false" size={22} />
             <code className="text-secondary">{name}</code>
           </li>
         ))}

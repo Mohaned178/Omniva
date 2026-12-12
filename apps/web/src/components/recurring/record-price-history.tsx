@@ -8,7 +8,7 @@ import {
   type PriceHistory,
   type RecordView,
 } from '@omniva/schemas';
-import { TrendingUp } from 'lucide-react';
+import { TrendingUp } from '@/components/icons';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';

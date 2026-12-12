@@ -1,7 +1,7 @@
 'use client';
 
 import type { LinkView } from '@omniva/schemas';
-import { Boxes } from 'lucide-react';
+import { Boxes } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRecordLinks } from '@/components/links/link-queries';

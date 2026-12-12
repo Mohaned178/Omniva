@@ -1,7 +1,7 @@
 'use client';
 
 import type { TestNotificationResult } from '@omniva/schemas';
-import { Check, TriangleAlert, Mail } from 'lucide-react';
+import { Check, TriangleAlert, Mail } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { QueryStatus } from '@/components/ui/query-status';

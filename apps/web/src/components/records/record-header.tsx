@@ -1,7 +1,7 @@
 'use client';
 
 import type { RecordView, TypeDefinition } from '@omniva/schemas';
-import { Check } from 'lucide-react';
+import { Check } from '@/components/icons';
 import { useFormatter, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode } from 'react';

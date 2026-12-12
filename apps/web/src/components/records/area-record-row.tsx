@@ -2,7 +2,7 @@
 
 import { isoDayOf } from '@omniva/domain-rules';
 import type { CalendarDate, LifeModule } from '@omniva/schemas';
-import { Calendar, Clock, TriangleAlert, type LucideIcon } from 'lucide-react';
+import { Calendar, Clock, TriangleAlert, type RisoIcon } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { useTidyMoneyFormat } from '@/components/costs/use-money-format';
 import { useUpcomingWords } from '@/components/key-dates/upcoming-words';
@@ -27,7 +27,7 @@ const RENEWAL_AREAS: readonly LifeModule[] = ['subscriptions', 'finance', 'home'
 
 interface Timing {
   readonly tone: PillTone;
-  readonly icon: LucideIcon;
+  readonly icon: RisoIcon;
   readonly label: 'soon' | 'later' | 'passed' | 'overdue';
 }
 

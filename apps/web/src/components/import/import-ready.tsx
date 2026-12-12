@@ -1,6 +1,6 @@
 'use client';
 
-import { TriangleAlert, Upload } from 'lucide-react';
+import { TriangleAlert, Upload } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { Button } from '@/components/ui/button';

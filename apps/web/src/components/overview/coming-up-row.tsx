@@ -1,6 +1,6 @@
 'use client';
 
-import { Calendar, Clock, Ellipsis, TriangleAlert, type LucideIcon } from 'lucide-react';
+import { Calendar, Clock, Ellipsis, TriangleAlert, type RisoIcon } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { Fragment, type ReactNode } from 'react';
 import { useTidyMoneyFormat } from '@/components/costs/use-money-format';
@@ -33,7 +33,7 @@ const MENU_ROOM_CLASS = 'pe-[54px] max-md:pe-12';
 
 interface Status {
   readonly tone: PillTone;
-  readonly icon: LucideIcon;
+  readonly icon: RisoIcon;
   readonly label: 'soon' | 'later' | 'overdue' | 'passed';
 }
 

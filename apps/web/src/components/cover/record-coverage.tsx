@@ -1,7 +1,7 @@
 'use client';
 
 import type { Coverage } from '@omniva/schemas';
-import { ShieldAlert, ShieldQuestion } from 'lucide-react';
+import { ShieldAlert, ShieldQuestion } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { type ReactNode } from 'react';

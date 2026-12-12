@@ -1,7 +1,7 @@
 'use client';
 
 import type { TripChecks } from '@omniva/schemas';
-import { Check, CircleAlert, Clock, Globe, Plane, type LucideIcon } from 'lucide-react';
+import { Check, CircleAlert, Clock, Globe, Plane, type RisoIcon } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -110,7 +110,7 @@ function CheckLine({
   children,
 }: {
   readonly tone: PillTone;
-  readonly icon: LucideIcon;
+  readonly icon: RisoIcon;
   readonly label: string;
   readonly children: ReactNode;
 }) {

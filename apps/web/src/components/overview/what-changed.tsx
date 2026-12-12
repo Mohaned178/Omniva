@@ -1,6 +1,6 @@
 'use client';
 
-import { History } from 'lucide-react';
+import { History } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useActivityTimeline } from '@/components/activity/activity-queries';

@@ -1,7 +1,7 @@
 'use client';
 
 import type { AddedFromChecklist, AddFromChecklistRequest } from '@omniva/schemas';
-import { Wallet } from 'lucide-react';
+import { Wallet } from '@/components/icons';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';

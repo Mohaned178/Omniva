@@ -10,7 +10,7 @@ import {
   type RecordView,
 } from '@omniva/schemas';
 import { CALENDAR_DAY } from './calendar-day';
-import { Wrench } from 'lucide-react';
+import { Wrench } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useId } from 'react';

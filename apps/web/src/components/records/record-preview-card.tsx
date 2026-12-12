@@ -2,7 +2,7 @@
 
 import { daysUntil, isoDayOf } from '@omniva/domain-rules';
 import type { CalendarDate, TypeDefinition } from '@omniva/schemas';
-import { Clock, Eye } from 'lucide-react';
+import { Clock, Eye } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useFormContext, useWatch } from 'react-hook-form';
