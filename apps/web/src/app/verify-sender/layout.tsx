@@ -9,5 +9,5 @@ export const viewport: Viewport = { viewportFit: 'cover' };
  * session like every page of the app, so it sits in the same frame. Without one it sends the user to sign in and back here, token intact.
  */
 export default function VerifySenderLayout({ children }: { readonly children: ReactNode }) {
-  return <AppShell returnsAfterSignIn>{children}</AppShell>;
+  return <AppShell isReturningAfterSignIn>{children}</AppShell>;
 }

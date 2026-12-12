@@ -44,7 +44,7 @@ export function CaptureCard({
   function dateHintText(hint: string): string {
     const value = parseDateValue(hint);
     if (value?.precision === 'exact') return days.dated(isoDayOf(value.date));
-    if (value?.precision === 'month') return days.month(`${hint}-01`);
+    if (value?.precision === 'month') return days.monthAndYear(value.year, value.month);
     return hint;
   }
 

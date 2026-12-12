@@ -26,10 +26,10 @@ import { CURRENT_SESSION_QUERY_KEY, useCurrentSession } from './use-current-sess
  */
 export function AppShell({
   children,
-  returnsAfterSignIn = false,
+  isReturningAfterSignIn = false,
 }: {
   readonly children: ReactNode;
-  readonly returnsAfterSignIn?: boolean;
+  readonly isReturningAfterSignIn?: boolean;
 }) {
   const t = useTranslations('appShell');
   const router = useRouter();
@@ -44,11 +44,11 @@ export function AppShell({
     // Opening a page that needs a session, not signing out: the sign-in card says so (A4).
     if (!isSigningOut) rememberSignInRequired();
     router.replace(
-      returnsAfterSignIn
+      isReturningAfterSignIn
         ? signInPathReturningTo(`${window.location.pathname}${window.location.search}`)
         : SIGN_IN_PATH,
     );
-  }, [hasNoSession, isSigningOut, returnsAfterSignIn, router]);
+  }, [hasNoSession, isSigningOut, isReturningAfterSignIn, router]);
 
   async function signOut(): Promise<void> {
     setIsSigningOut(true);

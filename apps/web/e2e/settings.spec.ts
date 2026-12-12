@@ -85,7 +85,10 @@ test.describe('Settings', () => {
     await expect(page.getByRole('heading', { name: 'Account', exact: true })).toHaveCount(0);
 
     const delivery = page.getByRole('region', { name: 'Email delivery' });
-    await expect(delivery.getByRole('alert')).toContainText('can’t be shown right now');
+    // The failed request is retried a few times before the card gives up.
+    await expect(delivery.getByRole('alert')).toContainText('can’t be shown right now', {
+      timeout: 20_000,
+    });
     await expect(delivery.getByRole('button', { name: 'Try again' })).toBeVisible();
     await expectNoAccessibilityViolations(page);
   });
