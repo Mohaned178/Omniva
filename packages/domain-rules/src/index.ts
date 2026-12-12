@@ -96,6 +96,7 @@ export {
 } from './timed/timed-value.js';
 export { convertMoney, type ConvertedMoney, type ExchangeRate } from './money/convert-money.js';
 export {
+  biggestCost,
   costOfOwnership,
   type CostOfOwnership,
   type CostOfOwnershipInput,
@@ -158,6 +159,7 @@ export {
   DEFAULT_TRIP_DOCUMENT_MARGIN_MONTHS,
   tripDocumentCheck,
   tripDocumentMarginMonths,
+  tripDocumentsRequiredThrough,
   type TravellerDocument,
   type TripDocumentCheck,
   type TripDocumentOutcome,
