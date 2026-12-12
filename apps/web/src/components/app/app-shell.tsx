@@ -11,7 +11,7 @@ import { ErrorState } from '@/components/ui/error-state';
 import { LoadingState } from '@/components/ui/loading-state';
 import { api } from '@/lib/api';
 import { rememberSignInRequired } from '@/components/auth/sign-in-notice';
-import { SIGN_IN_PATH } from '@/lib/routes';
+import { SIGN_IN_PATH, signInPathReturningTo } from '@/lib/routes';
 import { AccountBlock } from './account-block';
 import { AppLogo, LogoMark } from './app-logo';
 import { AppNav } from './app-nav';
@@ -21,9 +21,16 @@ import { CURRENT_SESSION_QUERY_KEY, useCurrentSession } from './use-current-sess
 
 /**
  * The frame around every app page. It renders nothing of the app until the API confirms a
- * session, and sends anyone without one to sign in (spec, D3; ADR 0019).
+ * session, and sends anyone without one to sign in (spec, D3; ADR 0019). A page opened from a link
+ * (an emailed one) asks to be returned to after sign-in, so the link is not lost.
  */
-export function AppShell({ children }: { readonly children: ReactNode }) {
+export function AppShell({
+  children,
+  returnsAfterSignIn = false,
+}: {
+  readonly children: ReactNode;
+  readonly returnsAfterSignIn?: boolean;
+}) {
   const t = useTranslations('appShell');
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -36,8 +43,12 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
     if (!hasNoSession) return;
     // Opening a page that needs a session, not signing out: the sign-in card says so (A4).
     if (!isSigningOut) rememberSignInRequired();
-    router.replace(SIGN_IN_PATH);
-  }, [hasNoSession, isSigningOut, router]);
+    router.replace(
+      returnsAfterSignIn
+        ? signInPathReturningTo(`${window.location.pathname}${window.location.search}`)
+        : SIGN_IN_PATH,
+    );
+  }, [hasNoSession, isSigningOut, returnsAfterSignIn, router]);
 
   async function signOut(): Promise<void> {
     setIsSigningOut(true);

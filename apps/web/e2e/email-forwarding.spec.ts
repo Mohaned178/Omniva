@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { linkIn } from './support/mail';
-import { signUpAndEnterApp } from './support/session';
+import { PASSWORD, signUpAndEnterApp } from './support/session';
 import { openAppLink } from './support/app-nav';
 
 const VERIFICATION_SUBJECT = 'Confirm this address for forwarding to Omniva';
@@ -73,5 +73,28 @@ test.describe('Email forwarding', () => {
     await verified.getByRole('button', { name: `Remove ${sender}` }).click();
     await expect(verified).toHaveCount(0);
     await expectNoAccessibilityViolations(page);
+  });
+
+  test('a sender link opened while signed out asks for sign-in and then confirms the sender', async ({
+    page,
+  }) => {
+    const email = await signUpAndEnterApp(page);
+    await openAppLink(page, 'Settings');
+    const sender = `${randomUUID()}@example.test`;
+    const card = page.getByRole('region', { name: 'Email forwarding' });
+    await card.getByLabel('Add a sender').fill(sender);
+    await card.getByRole('button', { name: 'Add sender' }).click();
+    await expect(card.getByRole('status').filter({ hasText: `to ${sender}` })).toBeVisible();
+    const link = await linkIn(sender, VERIFICATION_SUBJECT, '/verify-sender');
+
+    // The link is opened in a browser that is not signed in.
+    await page.context().clearCookies();
+    await page.goto(link);
+    await expect(page).toHaveURL(/\/sign-in\?next=/);
+    await page.getByLabel('Email address').fill(email);
+    await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sender verified');
   });
 });
