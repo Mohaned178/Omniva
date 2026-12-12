@@ -98,6 +98,23 @@ describe('spotDate', () => {
       expect(spotDate('14 Dec 3 more', TODAY)).toBeUndefined();
     });
 
+    it('spots a day followed by a time, as the number is not a year', () => {
+      expect(dateSpottedIn('renews 14 Dec 9:00')).toEqual(date(2026, 12, 14));
+      expect(dateSpottedIn('14 Dec at 10am')).toEqual(date(2026, 12, 14));
+      expect(dateSpottedIn('14 Dec 10 am')).toEqual(date(2026, 12, 14));
+      expect(dateSpottedIn('14 Dec 10 PM')).toEqual(date(2026, 12, 14));
+      expect(dateSpottedIn('14 Dec 9.30')).toEqual(date(2026, 12, 14));
+      expect(dateSpottedIn('14 Dec 18h')).toEqual(date(2026, 12, 14));
+      expect(dateSpottedIn('Dec 14 9:00')).toEqual(date(2026, 12, 14));
+    });
+
+    it('still declines a cut-short year that only looks a little like a time', () => {
+      expect(spotDate('14 Dec 10 amazing things', TODAY)).toBeUndefined();
+      expect(spotDate('14 Dec 27', TODAY)).toBeUndefined();
+      expect(spotDate('Dec 14, 27', TODAY)).toBeUndefined();
+      expect(spotDate('14 Dec 3 more', TODAY)).toBeUndefined();
+    });
+
     it('does not spot a month alone, even with a year', () => {
       expect(spotDate('renews in Dec', TODAY)).toBeUndefined();
       expect(spotDate('renews Dec 2027', TODAY)).toBeUndefined();
@@ -123,10 +140,15 @@ describe('spotDate', () => {
       expect(spotDate('12/14/2027', TODAY)).toBeUndefined();
     });
 
-    it('spots a day and month with a slash and no year, and not with a dash or a dot', () => {
-      expect(dateSpottedIn('renews 14/12')).toEqual(date(2026, 12, 14));
+    it('a fraction such as 1/2 is not a date', () => {
+      expect(spotDate('1/2 price', TODAY)).toBeUndefined();
+      expect(spotDate('renews 14/12', TODAY)).toBeUndefined();
+    });
+
+    it('a day and month in numbers need a year', () => {
       expect(spotDate('renews 14-12', TODAY)).toBeUndefined();
       expect(spotDate('renews 14.12', TODAY)).toBeUndefined();
+      expect(dateSpottedIn('renews 14/12/2027')).toEqual(date(2027, 12, 14));
     });
 
     it('does not spot a two-digit year, a month alone or loose numbers', () => {
