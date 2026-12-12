@@ -5,6 +5,7 @@ import {
   isoDayOf,
   tripDocumentCheck,
   tripDocumentMarginMonths,
+  tripDocumentsRequiredThrough,
   tripInsuranceCheck,
   tripStatusOf,
   type TripDates,
@@ -39,6 +40,11 @@ function numberOf(neighbour: TripNeighbour, field: string): number | undefined {
   return typeof value === 'number' ? value : undefined;
 }
 
+function documentsValidUntilOf(endsOn: string | undefined, marginMonths: number): string | null {
+  const day = tripDocumentsRequiredThrough(endsOn, marginMonths);
+  return day === undefined ? null : isoDayOf(day);
+}
+
 /** A member seeing the checks of a Trip: Inferred connections, computed when asked, never stored. */
 @Injectable()
 export class TripChecksLibrary {
@@ -66,6 +72,7 @@ export class TripChecksLibrary {
       status: tripStatusOf(calendarDateIn(this.clock.now(), timeZone), dates),
       destination: textOf(trip, 'destination') ?? null,
       marginMonths,
+      documentsValidUntil: documentsValidUntilOf(dates.endsOn, marginMonths),
       travellers: travellers.map((traveller) => this.checksOf(traveller, dates, marginMonths)),
     };
   }

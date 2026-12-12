@@ -54,6 +54,8 @@ export const TripChecksSchema = z
     destination: z.string().nullable(),
     /** How many months after the Trip an Identity document must still be valid. */
     marginMonths: z.number().int().nonnegative(),
+    /** The day documents must be valid through: the end of the Trip plus the margin; null while it has no end day. */
+    documentsValidUntil: z.iso.date().nullable(),
     travellers: z.array(TravellerChecksSchema),
   })
   .meta({ id: 'TripChecks' });
