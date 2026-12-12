@@ -149,12 +149,13 @@ function spotsOf(
  *   Numbers are always day first.
  * - No relative words ("tomorrow", "next Monday") and no month alone ("Dec 2027"): the hint
  *   holds a whole day, and Omniva never guesses what the user did not write.
- * - A date with a year is offered as written, even in the past. One written with a month name and no year means its
- *   next occurrence counting from `today` (today itself counts); `today` is the day in the
- *   workspace's time zone, never the device's.
- * - A date written with a month name and followed straight away by a number that is not a four-digit
- *   year ("14 Dec 27") is declined: the number may be a year cut short, and no year may be
- *   assumed. A number with a time marker ("14 Dec 9:00", "14 Dec 10am") is a time, not a year.
+ * - A date with a year is offered as written, even in the past. One written with a month name
+ *   and no year means its next occurrence counting from `today` (today itself counts); `today`
+ *   is the day in the workspace's time zone, never the device's.
+ * - A date written with a month name and followed straight away by a number that is not a
+ *   four-digit year ("14 Dec 27") is declined: the number may be a year cut short, and no year
+ *   may be assumed. A number with a time marker ("14 Dec 9:00", "14 Dec 10am") is a time, not a
+ *   year.
  * - Numbers need a year: "14/12" or "1/2 price" is not a date.
  * - A day the calendar does not have (31 Feb) is not offered; the next real date in the text is.
  *   With several dates, the one written first is offered.
