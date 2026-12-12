@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { costOfOwnership, type CostPart } from './cost-of-ownership.js';
+import { biggestCost, costOfOwnership, type CostPart } from './cost-of-ownership.js';
 import type { ExchangeRate } from './convert-money.js';
 
 const day = { year: 2027, month: 3, day: 15 };
@@ -51,8 +51,29 @@ describe('the cost of ownership of a record', () => {
     });
 
     expect(cost.included).toEqual([
-      { recordId: 'purchase', kind: 'recorded', parts: 1 },
-      { recordId: 'loan', kind: 'projected', parts: 2 },
+      expect.objectContaining({ recordId: 'purchase', kind: 'recorded', parts: 1 }),
+      expect.objectContaining({ recordId: 'loan', kind: 'projected', parts: 2 }),
+    ]);
+  });
+
+  it('says what each record adds, in the main currency, so the biggest can be told', () => {
+    const cost = costOfOwnership({
+      mainCurrency: 'EUR',
+      rates: [USD_TO_EUR],
+      parts: [
+        recorded('flights', 320_00),
+        recorded('hotel', 100_00, 'USD'),
+        projected('train', 20_00),
+        projected('train', 20_00),
+        recorded('visa', 40_00, 'GBP'),
+      ],
+    });
+
+    expect(cost.included.map(({ recordId, total }) => [recordId, total])).toEqual([
+      ['flights', { converted: money(320_00), unconverted: [] }],
+      ['hotel', { converted: money(90_00), unconverted: [] }],
+      ['train', { converted: money(40_00), unconverted: [] }],
+      ['visa', { converted: money(0), unconverted: [money(40_00, 'GBP')] }],
     ]);
   });
 
@@ -128,5 +149,43 @@ describe('the cost of ownership of a record', () => {
         expect(backwards.total).toEqual(forwards.total);
       }),
     );
+  });
+});
+
+describe('the biggest cost of a record', () => {
+  const costOf = (parts: readonly CostPart[], mainCurrency: string | null = 'EUR') =>
+    costOfOwnership({ mainCurrency, rates: [USD_TO_EUR], parts });
+
+  it('is the record that adds the most in the main currency', () => {
+    const cost = costOf([
+      recorded('flights', 320_00),
+      recorded('hotel', 690_00),
+      recorded('taxi', 30_00),
+    ]);
+
+    expect(biggestCost(cost.included)?.recordId).toBe('hotel');
+  });
+
+  it('compares what each record adds after conversion, not its figure in its own currency', () => {
+    const cost = costOf([recorded('tickets', 500_00, 'USD'), recorded('hotel', 460_00)]);
+
+    expect(biggestCost(cost.included)?.recordId).toBe('hotel');
+  });
+
+  it('is the first of those that add the same', () => {
+    const cost = costOf([recorded('a', 100_00), recorded('b', 100_00)]);
+
+    expect(biggestCost(cost.included)?.recordId).toBe('a');
+  });
+
+  it('leaves out what cannot be compared: there is no main currency, or no rate', () => {
+    const noMainCurrency = costOf([recorded('a', 100_00), recorded('b', 50_00)], null);
+    expect(biggestCost(noMainCurrency.included)).toBeUndefined();
+    const noRate = costOf([recorded('a', 100_00, 'GBP'), recorded('b', 50_00)]);
+    expect(biggestCost(noRate.included)?.recordId).toBe('b');
+  });
+
+  it('is nothing when nothing costs the record', () => {
+    expect(biggestCost(costOf([]).included)).toBeUndefined();
   });
 });

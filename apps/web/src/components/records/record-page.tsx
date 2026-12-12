@@ -13,7 +13,8 @@ import { FILES_ID, RecordFiles } from '@/components/files/record-files';
 import { CONNECTED_ID, RecordLinksSection } from '@/components/links/record-links-section';
 import { HolderSection } from '@/components/people/holder-section';
 import { RecordRecurring } from '@/components/recurring/record-recurring';
-import { RecordTrip } from '@/components/trips/record-trip';
+import { TripBody } from '@/components/trips/trip-record-page';
+import { TripHeader } from '@/components/trips/trip-header';
 import { QueryStatus } from '@/components/ui/query-status';
 import { api } from '@/lib/api';
 import { DETAILS_ID, RecordDetails } from './record-details';
@@ -29,7 +30,7 @@ interface RecordPageProps {
   readonly hasUnmadeLinks: boolean;
 }
 
-/** The Type whose page shows the trip checks. */
+/** The Type whose page is the trip's own (Figma "Trip option A"). */
 const TRIP_TYPE_KEY = 'trip';
 
 /** A record's own page: what it is, where it stands, its dates, details, costs, links and history. */
@@ -56,10 +57,12 @@ function RecordPageContent({
   const hasHolder = type?.hasHolder === true;
   const isItem = type?.block === 'item';
   const jumpSections = useJumpSections(record, (type?.keyDateFields.length ?? 0) > 0);
+  const isTrip = record.typeKey === TRIP_TYPE_KEY;
+  const Header = isTrip ? TripHeader : RecordHeader;
 
   return (
     <article className="grid gap-6 lg:gap-7">
-      <RecordHeader
+      <Header
         record={record}
         type={type}
         isMe={isMe}
@@ -69,47 +72,50 @@ function RecordPageContent({
         isArchiving={archive.isPending}
         hasArchiveFailed={archive.isError}
       />
-      <RecordJumpLinks sections={jumpSections} />
-      {/*
+      {isTrip ? (
+        <TripBody record={record} type={type} hasUnmadeLinks={hasUnmadeLinks} />
+      ) : (
+        <>
+          <RecordJumpLinks sections={jumpSections} />
+          {/*
         Two columns from a wide screen. Below it the columns dissolve and the cards follow the
         phone's order (plan §4): dates, Connected, Files, then the rest. Each card sits in a slot
         that is hidden while the card has nothing to show, so no gap is left behind.
       */}
-      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
-        <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
-          <Slot order="first">
-            <RecordImportantDates record={record} type={type} />
-          </Slot>
-          <Slot>
-            <RecordDetails record={record} type={type} />
-          </Slot>
-          <Slot>
-            <RecordCosts recordId={record.id} />
-          </Slot>
-          <Slot>
-            {record.typeKey === TRIP_TYPE_KEY ? <RecordTrip recordId={record.id} /> : null}
-          </Slot>
-          <Slot>
-            <RecordRecurring record={record} />
-          </Slot>
-          <Slot>{isItem ? <RecordItem record={record} /> : null}</Slot>
-          <Slot>
-            <RecordHistory record={record} />
-          </Slot>
-        </div>
-        <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
-          <Slot order="second">
-            <RecordLinksSection recordId={record.id} hasUnmadeLinks={hasUnmadeLinks} />
-          </Slot>
-          <Slot order="third">
-            <RecordFiles recordId={record.id} />
-          </Slot>
-          <Slot>
-            <RecordCoverage recordId={record.id} />
-          </Slot>
-          <Slot>{hasHolder ? <HolderSection recordId={record.id} /> : null}</Slot>
-        </div>
-      </div>
+          <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+            <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
+              <Slot order="first">
+                <RecordImportantDates record={record} type={type} />
+              </Slot>
+              <Slot>
+                <RecordDetails record={record} type={type} />
+              </Slot>
+              <Slot>
+                <RecordCosts recordId={record.id} />
+              </Slot>
+              <Slot>
+                <RecordRecurring record={record} />
+              </Slot>
+              <Slot>{isItem ? <RecordItem record={record} /> : null}</Slot>
+              <Slot>
+                <RecordHistory record={record} />
+              </Slot>
+            </div>
+            <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
+              <Slot order="second">
+                <RecordLinksSection recordId={record.id} hasUnmadeLinks={hasUnmadeLinks} />
+              </Slot>
+              <Slot order="third">
+                <RecordFiles recordId={record.id} />
+              </Slot>
+              <Slot>
+                <RecordCoverage recordId={record.id} />
+              </Slot>
+              <Slot>{hasHolder ? <HolderSection recordId={record.id} /> : null}</Slot>
+            </div>
+          </div>
+        </>
+      )}
     </article>
   );
 }

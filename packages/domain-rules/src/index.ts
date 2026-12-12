@@ -96,6 +96,7 @@ export {
 } from './timed/timed-value.js';
 export { convertMoney, type ConvertedMoney, type ExchangeRate } from './money/convert-money.js';
 export {
+  biggestCost,
   costOfOwnership,
   type CostOfOwnership,
   type CostOfOwnershipInput,
@@ -155,9 +156,16 @@ export { suggestForCapture } from './capture/suggest-for-capture.js';
 export { MAX_SEARCH_TERMS, prefixQueryOf, searchTermsOf } from './search/search-terms-of.js';
 
 export {
+  bookingStartOf,
+  compareBookingStarts,
+  timeZonePlaceOf,
+  type BookingStart,
+} from './travel/booking-start.js';
+export {
   DEFAULT_TRIP_DOCUMENT_MARGIN_MONTHS,
   tripDocumentCheck,
   tripDocumentMarginMonths,
+  tripDocumentsRequiredThrough,
   type TravellerDocument,
   type TripDocumentCheck,
   type TripDocumentOutcome,

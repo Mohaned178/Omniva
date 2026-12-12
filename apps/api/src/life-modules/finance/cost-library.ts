@@ -78,6 +78,7 @@ export class CostLibrary {
       total: unconvertedCopy(cost.total),
       included: cost.included.map((source) => ({
         ...source,
+        total: unconvertedCopy(source.total),
         title: titles.get(source.recordId) ?? '',
       })),
       projectedFrom: isoDayOf(window.from),

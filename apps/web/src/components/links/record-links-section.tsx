@@ -44,7 +44,17 @@ interface RecordLinksSectionProps {
   readonly recordId: string;
   /** A link the user confirmed while creating the record could not be made. */
   readonly hasUnmadeLinks: boolean;
+  /** The record is a Trip: its card says who is travelling and has "Link a traveller". */
+  readonly isTrip?: boolean;
+  /** Links the page shows in a card of their own, which this one leaves out. */
+  readonly isShownElsewhere?: (link: LinkView) => boolean;
 }
+
+/** The Type of a Person, whom a Trip involves. */
+const PERSON_TYPE_KEY = 'person';
+
+/** What the add form starts with: any record by "related to", or a Traveller by "involves". */
+type Connecting = 'nothing' | 'anything' | 'traveller';
 
 /** The id the Jump to chips lead to. */
 export const CONNECTED_ID = 'record-connected';
@@ -53,12 +63,25 @@ export const CONNECTED_ID = 'record-connected';
  * Everything linked to the record, in both directions, each said in words (Figma "Card:
  * Connected"), with a way to connect something and to remove a connection (spec G79).
  */
-export function RecordLinksSection({ recordId, hasUnmadeLinks }: RecordLinksSectionProps) {
+export function RecordLinksSection({
+  recordId,
+  hasUnmadeLinks,
+  isTrip = false,
+  isShownElsewhere,
+}: RecordLinksSectionProps) {
   const t = useTranslations('links');
+  const tTrip = useTranslations('trips.connected');
   const wording = useTypeWording();
   const record = useRecord(recordId).data;
-  const links = useRecordLinks(recordId);
-  const [isConnecting, setIsConnecting] = useState(false);
+  const allLinks = useRecordLinks(recordId);
+  const links = {
+    ...allLinks,
+    data:
+      allLinks.data === undefined || isShownElsewhere === undefined
+        ? allLinks.data
+        : allLinks.data.filter((link) => !isShownElsewhere(link)),
+  };
+  const [connecting, setConnecting] = useState<Connecting>('nothing');
   const [isRemoving, setIsRemoving] = useState(false);
   const typeName = wording.typeName(record?.typeKey ?? '').toLocaleLowerCase();
   const hasLinks = links.data !== undefined && links.data.length > 0;
@@ -68,7 +91,7 @@ export function RecordLinksSection({ recordId, hasUnmadeLinks }: RecordLinksSect
       id={CONNECTED_ID}
       title={t('heading')}
       icon={Link2}
-      description={t('description', { type: typeName })}
+      description={isTrip ? tTrip('description') : t('description', { type: typeName })}
       className="scroll-mt-6 gap-2.5"
     >
       {hasUnmadeLinks ? <FormAlert>{t('unmade')}</FormAlert> : null}
@@ -83,10 +106,20 @@ export function RecordLinksSection({ recordId, hasUnmadeLinks }: RecordLinksSect
         />
       )}
       <div className="flex flex-wrap items-center gap-x-4">
+        {isTrip ? (
+          <LinkButton
+            aria-expanded={connecting === 'traveller'}
+            onClick={() => {
+              setConnecting(connecting === 'traveller' ? 'nothing' : 'traveller');
+            }}
+          >
+            {tTrip('linkTraveller')}
+          </LinkButton>
+        ) : null}
         <LinkButton
-          aria-expanded={isConnecting}
+          aria-expanded={connecting === 'anything'}
           onClick={() => {
-            setIsConnecting(!isConnecting);
+            setConnecting(connecting === 'anything' ? 'nothing' : 'anything');
           }}
         >
           {t('connect')}
@@ -102,7 +135,14 @@ export function RecordLinksSection({ recordId, hasUnmadeLinks }: RecordLinksSect
           </LinkButton>
         ) : null}
       </div>
-      {isConnecting ? <AddLinkForm recordId={recordId} /> : null}
+      {connecting === 'nothing' ? null : (
+        <AddLinkForm
+          // A fresh form when the user switches between the two ways in.
+          key={connecting}
+          recordId={recordId}
+          isForTraveller={connecting === 'traveller'}
+        />
+      )}
     </SectionCard>
   );
 }
@@ -287,7 +327,14 @@ function RemoveLink({
 }
 
 /** Links this record to another one the user picks, by a Relationship they choose. */
-function AddLinkForm({ recordId }: { readonly recordId: string }) {
+function AddLinkForm({
+  recordId,
+  isForTraveller,
+}: {
+  readonly recordId: string;
+  /** Starts at "involves", offering the Persons: someone travelling on this Trip. */
+  readonly isForTraveller: boolean;
+}) {
   const t = useTranslations('links.add');
   const wording = useTypeWording();
   const words = useRelationshipWords();
@@ -295,9 +342,13 @@ function AddLinkForm({ recordId }: { readonly recordId: string }) {
   const recordSelectId = useId();
   const records = useLinkableRecords();
   const { add } = useLinkChanges(recordId);
-  const [relationship, setRelationship] = useState<Relationship>('related_to');
+  const [relationship, setRelationship] = useState<Relationship>(
+    isForTraveller ? 'involves' : 'related_to',
+  );
   const [toRecordId, setToRecordId] = useState('');
-  const others = (records.data ?? []).filter(({ id }) => id !== recordId);
+  const others = (records.data ?? []).filter(
+    ({ id, typeKey }) => id !== recordId && (!isForTraveller || typeKey === PERSON_TYPE_KEY),
+  );
 
   function submit(event: SyntheticEvent): void {
     event.preventDefault();

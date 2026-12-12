@@ -1,5 +1,5 @@
 import type { LifeModule, RecordHistory, RecordView, TypeDefinition } from '@omniva/schemas';
-import { useQuery } from '@tanstack/react-query';
+import { queryOptions, useQuery } from '@tanstack/react-query';
 import { useWorkspaceId } from '@/components/app/use-workspace-id';
 import { api } from '@/lib/api';
 
@@ -32,10 +32,9 @@ export function useModuleRecords(module: LifeModule, archived: boolean) {
   });
 }
 
-/** One record; `null` when it doesn't exist in the workspace. */
-export function useRecord(recordId: string) {
-  const workspaceId = useWorkspaceId();
-  return useQuery({
+/** How one record is asked for, so a page can ask for several at once under the same keys. */
+export function recordQuery(workspaceId: string, recordId: string) {
+  return queryOptions({
     queryKey: recordKeys.one(workspaceId, recordId),
     queryFn: async (): Promise<RecordView | null> => {
       const { data, response } = await api.GET('/v1/workspaces/{workspaceId}/records/{recordId}', {
@@ -46,6 +45,11 @@ export function useRecord(recordId: string) {
       return data;
     },
   });
+}
+
+/** One record; `null` when it doesn't exist in the workspace. */
+export function useRecord(recordId: string) {
+  return useQuery(recordQuery(useWorkspaceId(), recordId));
 }
 
 /** A record's own changes, oldest first. */

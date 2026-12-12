@@ -25,6 +25,20 @@ export interface TripDocumentCheck {
   readonly document: { readonly id: string; readonly title: string } | undefined;
 }
 
+/**
+ * The day an Identity document must be valid through: the end of the Trip plus the margin. Not
+ * known while the Trip has no exact end day.
+ */
+export function tripDocumentsRequiredThrough(
+  tripEndsOn: string | undefined,
+  marginMonths: number | undefined,
+): CalendarDate | undefined {
+  const end = exactDayOf(tripEndsOn);
+  return end === undefined
+    ? undefined
+    : addCalendarMonths(end, tripDocumentMarginMonths(marginMonths));
+}
+
 type DocumentVerdict = 'valid' | 'expires_too_soon' | 'cannot_tell';
 
 /** Better answers first: one document that lasts settles it; one unreadable keeps it open. */
@@ -67,9 +81,7 @@ export function tripDocumentCheck({
   readonly marginMonths: number | undefined;
   readonly documents: readonly TravellerDocument[];
 }): TripDocumentCheck {
-  const end = exactDayOf(tripEndsOn);
-  const requiredThrough =
-    end === undefined ? undefined : addCalendarMonths(end, tripDocumentMarginMonths(marginMonths));
+  const requiredThrough = tripDocumentsRequiredThrough(tripEndsOn, marginMonths);
   if (documents.length === 0)
     return { outcome: 'no_document', requiredThrough, document: undefined };
   const judged = documents.map((document) => ({
