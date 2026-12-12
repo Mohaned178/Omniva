@@ -76,7 +76,7 @@ function TripSummary({
         });
 
   return (
-    <div className="grid gap-2">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
       {statusText === undefined ? null : (
         <div className="flex">
           <StatusPill tone="quiet" icon={CalendarDays}>

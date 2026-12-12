@@ -15,7 +15,8 @@ export type BookingStart =
 export function bookingStartOf(text: string | undefined): BookingStart {
   if (text === undefined) return { kind: 'unknown' };
   const timed = parseTimedValue(text);
-  if (timed !== undefined) return { kind: 'timed', instant: timed.instant, timeZone: timed.timeZone };
+  if (timed !== undefined)
+    return { kind: 'timed', instant: timed.instant, timeZone: timed.timeZone };
   const value = parseDateValue(text);
   return value?.precision === 'exact' ? { kind: 'day', day: text } : { kind: 'unknown' };
 }
@@ -26,7 +27,9 @@ export function compareBookingStarts(a: BookingStart, b: BookingStart): number {
     if (start.kind === 'timed') return start.instant.getTime();
     if (start.kind === 'unknown') return Number.POSITIVE_INFINITY;
     const value = parseDateValue(start.day);
-    return value?.precision === 'exact' ? dayNumberOf(value.date) * MILLISECONDS_PER_DAY : Number.POSITIVE_INFINITY;
+    return value?.precision === 'exact'
+      ? dayNumberOf(value.date) * MILLISECONDS_PER_DAY
+      : Number.POSITIVE_INFINITY;
   };
   const [first, second] = [at(a), at(b)];
   if (first === second) return 0;

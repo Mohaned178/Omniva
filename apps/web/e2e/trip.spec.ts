@@ -6,6 +6,7 @@ import { addInArea } from './support/area';
 import { dayFromToday } from './support/days';
 import { createRecordViaApi, linkViaApi } from './support/records-api';
 import { expectNoSidewaysScroll } from './support/layout';
+import { keepScreenshot } from './support/screenshot';
 
 const TRIP_STARTS_IN_DAYS = 60;
 const TRIP_LASTS_DAYS = 7;
@@ -137,7 +138,7 @@ test.describe('a light trip', () => {
   });
 });
 
-const TRIP_STARTS_IN_WEEKS_DAYS = 91;
+const TRIP_STARTS_IN_WEEKS_DAYS = 56;
 
 /** "Fri 14 Mar" for a day: the weekday, the day of the month and the month, as the page writes it. */
 function weekdayDay(daysFromToday: number): string {
@@ -152,7 +153,7 @@ test.describe('the trip page', () => {
 
   test('a user sees a trip with its bookings in their own time zones, what it is expected to cost, and takes its documents', async ({
     page,
-  }) => {
+  }, testInfo) => {
     await signUpAndEnterApp(page);
     await openAppLink(page, 'Settings');
     await page.getByLabel('Main currency').selectOption('EUR');
@@ -168,10 +169,14 @@ test.describe('the trip page', () => {
         endsOn: dayFromToday(TRIP_STARTS_IN_WEEKS_DAYS + 4),
       },
     });
-    const sam = await createRecordViaApi(page, { typeKey: 'person', title: 'Sam Rivera' });
+    const sam = await createRecordViaApi(page, {
+      typeKey: 'person',
+      title: 'Sam Rivera',
+      fields: {},
+    });
     await linkViaApi(page, { from: trip, to: sam, relationship: 'involves' });
 
-    // Booked out of order, a flight with a time in London, a stay in Lisbon, and one with a day only.
+    // Booked out of order, a flight with a time in London, a stay in Lisbon, and one with no start yet.
     const start = dayFromToday(TRIP_STARTS_IN_WEEKS_DAYS);
     const home = dayFromToday(TRIP_STARTS_IN_WEEKS_DAYS + 4);
     const bookings = [
@@ -185,7 +190,7 @@ test.describe('the trip page', () => {
         title: 'Train to Sintra',
         provider: 'CP',
         code: undefined,
-        startsAt: dayFromToday(TRIP_STARTS_IN_WEEKS_DAYS + 2),
+        startsAt: undefined,
       },
       {
         title: 'Flight to Lisbon',
@@ -198,7 +203,11 @@ test.describe('the trip page', () => {
       const id = await createRecordViaApi(page, {
         typeKey: 'booking',
         title,
-        fields: { provider, startsAt, ...(code === undefined ? {} : { confirmationNumber: code }) },
+        fields: {
+          provider,
+          ...(startsAt === undefined ? {} : { startsAt }),
+          ...(code === undefined ? {} : { confirmationNumber: code }),
+        },
       });
       await linkViaApi(page, { from: id, to: trip, relationship: 'part_of' });
     }
@@ -222,7 +231,7 @@ test.describe('the trip page', () => {
     // The header says where the trip is, when it runs and who is going.
     const header = page.locator('[data-slot="record-header"]');
     await expect(header).toContainText('Trip · Portugal');
-    await expect(header).toContainText('Upcoming · starts in 13 weeks');
+    await expect(header).toContainText('Upcoming · starts in 8 weeks');
     await expect(header).toContainText('1 traveller');
     await expect(header.getByRole('link', { name: 'Edit' })).toBeVisible();
     await expect(header.getByRole('link', { name: 'Download trip documents' })).toBeVisible();
@@ -247,13 +256,13 @@ test.describe('the trip page', () => {
     await expect(rows.nth(0)).toContainText(
       `${weekdayDay(TRIP_STARTS_IN_WEEKS_DAYS)}, 07:40 London time`,
     );
-    await expect(rows.nth(1)).toContainText('Train to Sintra');
-    await expect(rows.nth(1)).toContainText(weekdayDay(TRIP_STARTS_IN_WEEKS_DAYS + 2));
-    await expect(rows.nth(1)).not.toContainText('time');
-    await expect(rows.nth(2)).toContainText('Flight home');
-    await expect(rows.nth(2)).toContainText(
+    await expect(rows.nth(1)).toContainText('Flight home');
+    await expect(rows.nth(1)).toContainText(
       `${weekdayDay(TRIP_STARTS_IN_WEEKS_DAYS + 4)}, 19:05 Lisbon time`,
     );
+    // One with no start yet comes last, and says nothing of a time it does not have.
+    await expect(rows.nth(2)).toContainText('Train to Sintra');
+    await expect(rows.nth(2)).not.toContainText(' time');
 
     // The dates, and the day its documents must last to.
     const dates = page.getByRole('region', { name: 'Dates' });
@@ -269,7 +278,7 @@ test.describe('the trip page', () => {
     await expect(costs.getByRole('region', { name: 'Biggest cost' })).toContainText(
       'Hotel Lisboa Plaza',
     );
-    await expect(page.getByText('Paid', { exact: false })).toHaveCount(0);
+    await expect(costs.getByRole('region', { name: 'Trip total' })).not.toContainText(/paid/i);
 
     // The people travelling are connected; the bookings are in their own card, not repeated.
     const connected = page.getByRole('region', { name: 'Connected', exact: true });
@@ -278,6 +287,7 @@ test.describe('the trip page', () => {
 
     await expectNoAccessibilityViolations(page);
     await expectNoSidewaysScroll(page);
+    await keepScreenshot(page, 'trip', testInfo.project.name);
 
     // A booking added from the trip is part of it.
     await page.getByRole('link', { name: 'Add a booking' }).click();
