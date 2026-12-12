@@ -1,6 +1,7 @@
 'use client';
 
 import type { Capture, TypeDefinition } from '@omniva/schemas';
+import { isoDayOf, parseDateValue } from '@omniva/domain-rules';
 import { useFormatter, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useId, useRef, useState } from 'react';
@@ -8,8 +9,10 @@ import { useTypeWording } from '@/components/records/use-type-wording';
 import { useWorkspaceToday } from '@/components/overview/use-workspace-today';
 import { Button } from '@/components/ui/button';
 import { ButtonLink } from '@/components/ui/button-link';
+import { fileTag } from '@/components/ui/file-tile';
 import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
+import { useDayWording } from '@/components/ui/use-day-wording';
 import { useWhenWords } from '@/components/ui/use-when-words';
 import { cn } from '@/lib/utils';
 import { newRecordFromCapturePath, recordPath } from '@/lib/routes';
@@ -32,9 +35,18 @@ export function CaptureCard({
   const [typeKey, setTypeKey] = useState('');
   const [isKindMissing, setIsKindMissing] = useState(false);
   const { now, timeZone } = useWorkspaceToday();
+  const days = useDayWording();
   const whenWords = useWhenWords(now, timeZone, { capitalise: false });
   const capturedAt = new Date(capture.capturedAt);
   const isForwarded = capture.email !== null;
+
+  /** The day or month the Capture likely concerns, with its year: "1 Jan 2027", "Jan 2027". */
+  function dateHintText(hint: string): string {
+    const value = parseDateValue(hint);
+    if (value?.precision === 'exact') return days.dated(isoDayOf(value.date));
+    if (value?.precision === 'month') return days.month(`${hint}-01`);
+    return hint;
+  }
 
   return (
     <li className="bg-card border-outline shadow-card grid gap-3.5 rounded-[22px] border-2 p-6">
@@ -69,8 +81,10 @@ export function CaptureCard({
             >
               <span
                 aria-hidden="true"
-                className="border-outline bg-muted h-7 w-[22px] shrink-0 rounded-[4px] border"
-              />
+                className="bg-area-home-tint border-outline text-eyebrow flex h-9 w-7 shrink-0 items-end justify-center rounded-[5px] border-[1.5px] pb-0.5 font-extrabold"
+              >
+                {fileTag(name)}
+              </span>
               <span className="text-secondary break-all">{name}</span>
             </li>
           ))}
@@ -90,7 +104,7 @@ export function CaptureCard({
             </span>
           )}
           {capture.dateHint === null ? null : (
-            <span>{t('likelyDate', { date: dateHintText(capture.dateHint, format) })}</span>
+            <span>{t('likelyDate', { date: dateHintText(capture.dateHint) })}</span>
           )}
         </p>
       )}
@@ -142,15 +156,4 @@ export function CaptureCard({
       </div>
     </li>
   );
-}
-
-/** A day or a month as the user reads it. */
-function dateHintText(dateHint: string, format: ReturnType<typeof useFormatter>): string {
-  const [year = 0, month = 1, day] = dateHint.split('-').map(Number);
-  return format.dateTime(new Date(Date.UTC(year, month - 1, day ?? 1)), {
-    timeZone: 'UTC',
-    year: 'numeric',
-    month: 'long',
-    ...(day !== undefined && { day: 'numeric' }),
-  });
 }
