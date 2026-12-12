@@ -25,7 +25,7 @@ Work in the existing Figma file through the Figma MCP (`/figma-use` first). The 
 
 The owner picks from the Figma frames.
 
-- [ ] The owner has picked, or their changes are made
+- [x] The owner has picked, or their changes are made (12 Dec): Trip **option A**; all 13 phone frames approved as they are; D27b builds the three Trip additions the frames show (Bookings with times and time zones, the trip cost total marked "expected" from story 122, and "Download trip documents"), each additive with a Seam 1 test
 
 ### D27b Build the picked screens
 Effort high · plan §4 "New screens from upcoming tickets" · Figma: the frames picked in review G · specs it touches: search, trip, import, first-session (whichever exist in `apps/web/e2e/`)
