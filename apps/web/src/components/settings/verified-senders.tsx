@@ -104,7 +104,11 @@ function AddSender() {
 
   const error = add.error;
   return (
-    <form noValidate className="flex flex-col gap-3" onSubmit={(event) => void handleSubmit(submit)(event)}>
+    <form
+      noValidate
+      className="flex flex-col gap-3"
+      onSubmit={(event) => void handleSubmit(submit)(event)}
+    >
       <div className="flex flex-col items-start gap-3">
         <div className="w-full">
           <FormField

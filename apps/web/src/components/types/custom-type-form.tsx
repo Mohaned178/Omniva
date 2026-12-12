@@ -88,7 +88,10 @@ export function CustomTypeForm({ area }: { readonly area: LifeModule | undefined
             <Button type="submit" disabled={make.isPending}>
               {make.isPending ? t('saving') : t('save')}
             </Button>
-            <ButtonLink href={area === undefined ? APP_HOME_PATH : modulePath(area)} variant="outline">
+            <ButtonLink
+              href={area === undefined ? APP_HOME_PATH : modulePath(area)}
+              variant="outline"
+            >
               {t('cancel')}
             </ButtonLink>
           </div>

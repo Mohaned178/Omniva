@@ -67,7 +67,11 @@ test.describe('capture and the Inbox on a phone', () => {
     await expect(capture).toContainText('Likely for: Family car');
     await expect(capture).toContainText('Likely date: 23 May 2027');
     // Each file has its type tag, as in Quick add.
-    await expect(capture.getByRole('list', { name: 'Files in this capture' }).getByText('PNG', { exact: true })).toBeVisible();
+    await expect(
+      capture
+        .getByRole('list', { name: 'Files in this capture' })
+        .getByText('PNG', { exact: true }),
+    ).toBeVisible();
     await expectNoAccessibilityViolations(page);
 
     // A capture is not a record, so no module lists it.

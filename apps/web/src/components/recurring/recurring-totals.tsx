@@ -137,7 +137,10 @@ function Conversions({
       {t('conversion', {
         from,
         to,
-        rate: format.number(rate, { minimumFractionDigits: RATE_DECIMALS, maximumFractionDigits: RATE_DECIMALS }),
+        rate: format.number(rate, {
+          minimumFractionDigits: RATE_DECIMALS,
+          maximumFractionDigits: RATE_DECIMALS,
+        }),
         date: dates.short(publishedOn),
         source,
       })}
