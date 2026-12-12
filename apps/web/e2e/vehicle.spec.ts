@@ -4,6 +4,12 @@ import { signUpAndEnterApp } from './support/session';
 import { openAppLink } from './support/app-nav';
 import { addInArea } from './support/area';
 
+/** A real one-pixel PNG. */
+const PNG_BYTES = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==',
+  'base64',
+);
+
 /** The record page's history, as the user reads it. */
 function historyOf(page: Page) {
   return page.getByRole('list', { name: 'History' }).getByRole('listitem');
@@ -58,6 +64,79 @@ test.describe('a vehicle in Assets & Possessions', () => {
     await expect(page.getByText('Nothing here yet.')).toBeVisible();
     await page.getByRole('link', { name: 'Show archived' }).click();
     await expect(page.getByRole('link', { name: 'Family car' })).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+  });
+
+  test('a user shows one of their car’s photos as its header picture, changes it and takes it away', async ({
+    page,
+  }) => {
+    await signUpAndEnterApp(page);
+    await openAppLink(page, 'Assets & Possessions');
+    await addInArea(page, 'Add a vehicle');
+    await page.getByLabel('Name').fill('Family car');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Family car');
+    const header = page.locator('[data-slot="record-header"]');
+    const tile = header.locator('[data-slot="area-tile"]');
+    const cover = header.locator('[data-slot="record-cover"]');
+    // Until a picture is chosen the header shows the letter.
+    await expect(tile).toHaveText('F');
+    await expect(cover).toHaveCount(0);
+
+    await page.getByLabel('Add file').setInputFiles({
+      name: 'front.png',
+      mimeType: 'image/png',
+      buffer: PNG_BYTES,
+    });
+    await page.getByLabel('Add file').setInputFiles({
+      name: 'registration.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF\n'),
+    });
+    const files = page.getByRole('list', { name: 'Files on this record' });
+    const front = files.getByRole('listitem').filter({ hasText: 'front.png' });
+    await expect(front.getByText('scanned, safe')).toBeVisible();
+    await expect(files.getByRole('listitem').filter({ hasText: 'registration.pdf' })).toContainText(
+      'scanned, safe',
+    );
+    // Only an image can be the header picture.
+    await expect(page.getByRole('button', { name: 'Use as header picture' })).toHaveCount(1);
+
+    await front.getByRole('button', { name: 'Use as header picture' }).click();
+
+    await expect(cover).toBeVisible();
+    await expect
+      .poll(() => cover.evaluate((image: HTMLImageElement) => image.naturalWidth))
+      .toBe(1);
+    // The picture takes the tile's place and size, cropped to fill it.
+    await expect(cover).toHaveAttribute('alt', '');
+    await expect(cover).toHaveCSS('object-fit', 'cover');
+    const [tileBox, coverBox] = [await tile.boundingBox(), await cover.boundingBox()];
+    expect(coverBox).toEqual(tileBox);
+    expect(tileBox?.width).toBe(tileBox?.height);
+    expect([56, 72]).toContain(tileBox?.width);
+    await expect(front.getByRole('button', { name: 'Remove header picture' })).toBeVisible();
+    await expect(page.getByRole('list', { name: 'History' })).toContainText(
+      'Header picture: nothing → a photo',
+    );
+    await expectNoAccessibilityViolations(page);
+
+    await page.reload();
+    await expect(cover).toBeVisible();
+    await expect
+      .poll(() => cover.evaluate((image: HTMLImageElement) => image.naturalWidth))
+      .toBe(1);
+
+    await front.getByRole('button', { name: 'Remove header picture' }).click();
+
+    await expect(cover).toHaveCount(0);
+    await expect(tile).toHaveText('F');
+    // Removing it only restores the drawing: the file stays attached.
+    await expect(front.getByText('front.png')).toBeVisible();
+    await expect(front.getByRole('button', { name: 'Use as header picture' })).toBeVisible();
+    await expect(page.getByRole('list', { name: 'History' })).toContainText(
+      'Header picture: a photo → nothing',
+    );
     await expectNoAccessibilityViolations(page);
   });
 
