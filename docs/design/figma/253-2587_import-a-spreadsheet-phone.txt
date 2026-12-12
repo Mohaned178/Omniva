@@ -1,0 +1,69 @@
+Frame "Import a spreadsheet — phone" 390x1566 fill=paper/background layout=VERTICAL gap0 pad0,0,0,0
+  Rectangle "Paper grain" 390x1566 fill=paper/background
+  Frame "Top bar" 390x54 layout=HORIZONTAL gap10 pad18,20,10,20
+    Ellipse "Ellipse" 26x26 fill=primary/default stroke=ink/outline/2
+    Text "Omniva" 282x25 fill=ink/foreground text="Omniva" Display/Card title Bricolage ExtraBold 22px
+    Frame "Frame" 22x22 icon
+  Frame "Content" 390x1422 layout=VERTICAL gap20 pad8,16,24,16
+    Frame "Page header" 358x108 layout=HORIZONTAL gap24 pad0,0,0,0
+      Frame "Titles" 358x108 layout=VERTICAL gap8 pad0,0,0,0
+        Text "Import a spreadsheet" 358x31 fill=ink/foreground text="Import a spreadsheet"  Bricolage ExtraBold 30px
+        Text "Bring in what you already keep in a spreadsheet. You see what would happen befor" 358x69 fill=ink/muted text="Bring in what you already keep in a spreadsheet. You see what would happen before anything is saved, and you can undo the import as a whole." Body/Default Plus Regular 15px
+    Frame "Columns" 358x1262 layout=VERTICAL gap24 pad0,0,0,0
+      Frame "Column" 358x1011 layout=VERTICAL gap24 pad0,0,0,0
+        Frame "Card: 1. Choose the file" 358x355 fill=paper/card stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=VERTICAL gap14 pad20,20,20,20
+          Frame "Card head" 314x25 layout=HORIZONTAL gap12 pad0,0,0,0
+            Frame "Card title" 314x25 layout=HORIZONTAL gap10 pad0,0,0,0
+              Frame "Icon/file" 22x22 icon
+              Text "1. Choose the file" 282x25 fill=ink/foreground text="1. Choose the file" Display/Card title Bricolage ExtraBold 22px
+          Instance "Text field" 314x73 layout=VERTICAL gap6 pad0,0,0,0 instance
+            Text "Label" 84x18 fill=ink/foreground text="What is in it?" Body/Label Plus Bold 14px
+            Frame "Input" 314x49 fill=paper/card stroke=ink/outline/2 r=12 layout=HORIZONTAL gap0 pad11,14,11,14
+              Text "Value" 99x23 fill=ink/faint text="Subscriptions" Body/Default Plus Regular 15px
+          Instance "Text field" 314x73 layout=VERTICAL gap6 pad0,0,0,0 instance
+            Text "Label" 112x18 fill=ink/foreground text="Spreadsheet file" Body/Label Plus Bold 14px
+            Frame "Input" 314x49 fill=paper/card stroke=ink/outline/2 r=12 layout=HORIZONTAL gap0 pad11,14,11,14
+              Text "Value" 127x23 fill=ink/faint text="subscriptions.xlsx" Body/Default Plus Regular 15px
+          Text "A CSV or Excel (.xlsx) file, with the headings in its first row." 314x38 fill=ink/muted text="A CSV or Excel (.xlsx) file, with the headings in its first row." Body/Secondary Plus Regular 13px
+          Instance "Button" 145x46 fill=paper/card stroke=ink/outline/2 r=12 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,20,12,20 instance
+            Text "Label" 101x18 fill=ink/foreground text="Check the file" Body/Button Plus ExtraBold 15px
+        Frame "Card: 2. What each column fills in" 358x441 fill=paper/card stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=VERTICAL gap10 pad20,20,20,20
+          Frame "Card head" 314x25 layout=HORIZONTAL gap12 pad0,0,0,0
+            Frame "Card title" 314x25 layout=HORIZONTAL gap10 pad0,0,0,0
+              Frame "Icon/upload" 22x22 icon
+              Text "2. What each column fills in" 282x25 fill=ink/foreground text="2. What each column fills in" Display/Card title Bricolage ExtraBold 22px
+          Text "Omniva matched the headings it recognised. Change any of them." 314x38 fill=ink/muted text="Omniva matched the headings it recognised. Change any of them." Body/Secondary Plus Regular 13px
+          Frame "Frame" 314x71 layout=VERTICAL gap6 pad0,0,0,0
+            Text "Column “Service” fills" 314x18 fill=ink/foreground text="Column “Service” fills" Body/Label Plus Bold 14px
+            Frame "Frame" 314x47 fill=paper/card stroke=ink/outline/2 r=12 layout=HORIZONTAL gap0 pad10,14,10,14
+              Text "Name ▾" 282x23 fill=ink/foreground text="Name  ▾" Body/Default Plus Regular 15px
+          Frame "Frame" 314x71 layout=VERTICAL gap6 pad0,0,0,0
+            Text "Column “Monthly price” fills" 314x18 fill=ink/foreground text="Column “Monthly price” fills" Body/Label Plus Bold 14px
+            Frame "Frame" 314x47 fill=paper/card stroke=ink/outline/2 r=12 layout=HORIZONTAL gap0 pad10,14,10,14
+              Text "Cost ▾" 282x23 fill=ink/foreground text="Cost  ▾" Body/Default Plus Regular 15px
+          Frame "Frame" 314x71 layout=VERTICAL gap6 pad0,0,0,0
+            Text "Column “Renews on” fills" 314x18 fill=ink/foreground text="Column “Renews on” fills" Body/Label Plus Bold 14px
+            Frame "Frame" 314x47 fill=paper/card stroke=ink/outline/2 r=12 layout=HORIZONTAL gap0 pad10,14,10,14
+              Text "Next renewal ▾" 282x23 fill=ink/foreground text="Next renewal  ▾" Body/Default Plus Regular 15px
+          Frame "Frame" 314x71 layout=VERTICAL gap6 pad0,0,0,0
+            Text "Column “Notes” fills" 314x18 fill=ink/foreground text="Column “Notes” fills" Body/Label Plus Bold 14px
+            Frame "Frame" 314x47 fill=paper/card stroke=ink/outline/2 r=12 layout=HORIZONTAL gap0 pad10,14,10,14
+              Text "Leave this column out ▾" 282x23 fill=ink/faint text="Leave this column out  ▾" Body/Default Plus Regular 15px
+        Frame "Card: Rows that will be skipped" 358x167 fill=area/assets-tint stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=VERTICAL gap8 pad20,20,20,20
+          Frame "Card head" 314x25 layout=HORIZONTAL gap12 pad0,0,0,0
+            Frame "Card title" 314x25 layout=HORIZONTAL gap10 pad0,0,0,0
+              Frame "Icon/alert" 22x22 icon
+              Text "Rows that will be skipped" 282x25 fill=ink/foreground text="Rows that will be skipped" Display/Card title Bricolage ExtraBold 22px
+          Text "Fix these in your spreadsheet and check it again, or import the rest." 314x38 fill=ink/muted text="Fix these in your spreadsheet and check it again, or import the rest." Body/Secondary Plus Regular 13px
+          Text "Row 7: Renews on is not a date" 314x18 fill=area/assets-deep text="Row 7: Renews on is not a date" Body/Label Plus Bold 14px
+          Text "Row 12: Name is missing" 314x18 fill=area/assets-deep text="Row 12: Name is missing" Body/Label Plus Bold 14px
+      Frame "Column" 358x227 layout=VERTICAL gap24 pad0,0,0,0
+        Frame "Card: " 358x227 fill=primary/tint stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=VERTICAL gap12 pad20,20,20,20
+          Text "Ready" 314x13 fill=primary/deep text="Ready" Body/Eyebrow Plus ExtraBold 11px
+          Frame "Card title" 314x50 layout=HORIZONTAL gap10 pad0,0,0,0
+            Frame "Icon/upload" 22x22 icon
+            Text "12 of 14 rows are ready to import." 282x50 fill=ink/foreground text="12 of 14 rows are ready to import." Display/Card title Bricolage ExtraBold 22px
+          Instance "Button" 314x46 fill=primary/default stroke=ink/outline/2 r=12 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,20,12,20 instance
+            Text "Label" 108x18 fill=primary/foreground text="Import 12 rows" Body/Button Plus ExtraBold 15px
+          Text "Changed your mind later? You can undo the whole import on the Activity page." 314x38 fill=ink/muted text="Changed your mind later? You can undo the whole import on the Activity page." Body/Secondary Plus Regular 13px
+  Instance "Phone bottom bar" 390x90 fill=paper/raised stroke=ink/outline/mix layout=HORIZONTAL gap0 pad8,8,20,8 instance (shared, see 25-1418_phone-bottom-bar.txt)
