@@ -137,6 +137,15 @@
   --text-site-hero--line-height: 1;
   --text-site-hero--letter-spacing: -0.03em;
   --text-site-hero--font-weight: 800;
+  /* Public site page titles (Figma Features, Pricing and the like): 56px, 40px on a phone. */
+  --text-site-title: 56px;
+  --text-site-title--line-height: 1.05;
+  --text-site-title--letter-spacing: -0.03em;
+  --text-site-title--font-weight: 800;
+  --text-site-title-compact: 40px;
+  --text-site-title-compact--line-height: 1.05;
+  --text-site-title-compact--letter-spacing: -0.03em;
+  --text-site-title-compact--font-weight: 800;
   --text-page-title: 44px;
   --text-page-title--line-height: 1.05;
   --text-page-title--letter-spacing: -0.03em;

@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
+import { CheckRow } from '@/components/site/check-row';
 import { PageIntro } from '@/components/site/page-intro';
+import { SitePage } from '@/components/site/site-page';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('privacy');
@@ -12,17 +14,17 @@ const COMMITMENTS = ['sell', 'ai', 'export', 'delete', 'share', 'readOnly'] as c
 export default async function PrivacyPage() {
   const t = await getTranslations('privacy');
   return (
-    <>
+    <SitePage>
       <PageIntro heading={t('heading')} intro={t('intro')} />
-      <ul className="list-disc space-y-3 ps-5 text-lg">
+      <ul aria-label={t('commitmentsLabel')} className="flex flex-col gap-8">
         {COMMITMENTS.map((id) => (
-          <li key={id}>{t(`commitments.${id}`)}</li>
+          <CheckRow key={id}>{t(`commitments.${id}`)}</CheckRow>
         ))}
       </ul>
-      <section className="mt-10">
-        <h2 className="text-xl font-semibold">{t('analytics.heading')}</h2>
-        <p className="text-muted-foreground mt-2">{t('analytics.body')}</p>
+      <section className="bg-primary-tint border-outline shadow-card flex flex-col gap-2 rounded-[22px] border-2 p-6">
+        <h2 className="text-card-title text-primary-deep">{t('analytics.heading')}</h2>
+        <p className="text-body">{t('analytics.body')}</p>
       </section>
-    </>
+    </SitePage>
   );
 }
