@@ -44,15 +44,38 @@
       "tagline": "A calm, private home for the important parts of your life.",
       "copyright": "© Omniva"
     },
-    "screenshot": "Placeholder screenshot: {name}"
+    "screenshot": "Placeholder screenshot: {name}",
+    "footerNav": "Footer"
   },
   "home": {
     "title": "Omniva: keep track of what matters",
     "hero": {
-      "heading": "Keep track of what matters, and know what is coming",
+      "eyebrow": "Personal life management",
+      "heading": "Keep track of what matters, and know <accent>what is coming</accent>",
       "body": "Omniva keeps your documents, subscriptions, insurance, vehicles and more in one place, connects them, and reminds you before a date slips. You stay in control of your data.",
       "secondary": "See how it works",
-      "screenshotName": "your records and what is coming"
+      "picture": {
+        "label": "Example: a Coming up list and a decision card",
+        "comingUp": "Coming up",
+        "passport": {
+          "title": "Passport",
+          "meta": "Documents · expires 14 Dec",
+          "when": "in 8 days",
+          "status": "Soon"
+        },
+        "insurance": {
+          "title": "Car insurance",
+          "meta": "Finance · renews 18 Dec",
+          "when": "in 12 days",
+          "status": "Later"
+        },
+        "decision": {
+          "eyebrow": "Needs your decision",
+          "title": "Netflix renews in 3 days. Keep it?",
+          "keep": "Keep it",
+          "cancel": "Cancel it"
+        }
+      }
     },
     "pillars": {
       "heading": "Made for people who organize life by hand",
@@ -75,6 +98,10 @@
       "heading": "Start with the one date that matters",
       "body": "Add a car, a passport or a subscription and see what is coming in your first session.",
       "button": "Create your account"
+    },
+    "areas": {
+      "heading": "One home for every part of life",
+      "label": "Areas of life"
     }
   },
   "features": {

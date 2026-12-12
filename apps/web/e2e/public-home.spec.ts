@@ -71,19 +71,15 @@ test.describe('the public home page', () => {
     ).toHaveCount(0);
   });
 
-  test('has the site header and footer as shared pieces on every public page', async ({
-    page,
-  }) => {
+  test('has the site header and footer as shared pieces on every public page', async ({ page }) => {
     await page.goto('/');
     const header = page.getByRole('banner');
     await expect(header.getByRole('link', { name: 'Omniva' })).toHaveAttribute('href', '/');
-    await expect(header.getByRole('link', { name: 'Sign in' })).toHaveAttribute(
-      'href',
-      /sign-in/,
-    );
+    await expect(header.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', /sign-in/);
     const footer = page.getByRole('contentinfo');
-    await expect(footer.getByText('A calm, private home for the important parts of your life.'))
-      .toBeVisible();
+    await expect(
+      footer.getByText('A calm, private home for the important parts of your life.'),
+    ).toBeVisible();
     await expect(footer.getByText('© Omniva')).toBeVisible();
 
     await page
