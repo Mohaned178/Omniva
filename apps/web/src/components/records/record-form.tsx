@@ -47,6 +47,12 @@ import { useSaveRecord } from './use-save-record';
 const TITLE_CLASS =
   'text-[30px] leading-[1.05] tracking-[-0.03em] sm:text-[30px] md:text-[44px] md:leading-[1.05]';
 
+/** The Plan a new record is to be part of, chosen by the user from the Plan's own page. */
+export interface PartOf {
+  readonly id: string;
+  readonly title: string;
+}
+
 interface RecordFormProps {
   readonly type: TypeDefinition;
   readonly heading: string;
@@ -58,6 +64,8 @@ interface RecordFormProps {
   readonly cancelPath: string;
   /** The Capture the new record sorts, which then leaves the Inbox; a new record only. */
   readonly capture?: Capture;
+  /** The Plan the new record is part of, which the link is made to once it is saved; a new record only. */
+  readonly partOf?: PartOf;
 }
 
 /**
@@ -72,6 +80,7 @@ export function RecordForm({
   breadcrumbs,
   cancelPath,
   capture,
+  partOf,
 }: RecordFormProps) {
   const t = useTranslations('records.form');
   const save = useSaveRecord(type, record, capture?.id);
@@ -80,7 +89,9 @@ export function RecordForm({
   const [hasFailed, setHasFailed] = useState(false);
   const [implausible, setImplausible] = useState<readonly ImplausibleDate[]>([]);
   // The links the user confirmed from Omniva's suggestions; a new record only.
-  const [confirmedLinks, setConfirmedLinks] = useState<readonly ConfirmedLink[]>([]);
+  const [confirmedLinks, setConfirmedLinks] = useState<readonly ConfirmedLink[]>(
+    partOf === undefined ? [] : [partOfLinkTo(partOf)],
+  );
   const [files, setFiles] = useState<readonly File[]>([]);
   const methods = useForm<RecordFormValues, unknown, RecordFormOutput>({
     resolver: zodResolver(recordFormSchemaFor(type, record)),
@@ -145,6 +156,9 @@ export function RecordForm({
             className="grid gap-6 lg:col-start-1 lg:row-start-1"
           >
             {hasFailed ? <FormAlert>{t('errors.saveFailed')}</FormAlert> : null}
+            {partOf === undefined ? null : (
+              <p className="text-muted-foreground">{t('partOf', { plan: partOf.title })}</p>
+            )}
             <BasicsSection type={type} groups={groups} onCycleChange={fitReminderTo} />
             {groups.dates.length === 0 ? null : <DatesSection type={type} groups={groups} />}
             <SectionCard title={t('extras')} icon={List} className="gap-4">
@@ -201,6 +215,11 @@ export function RecordForm({
       </div>
     </FormProvider>
   );
+}
+
+/** The link the user asked for by adding the record from its Plan: it is part of the Plan. */
+function partOfLinkTo({ id }: PartOf): ConfirmedLink {
+  return { key: `part-of:${id}`, relationship: 'part_of', newRecordIs: 'from', candidateId: id };
 }
 
 /** A new record starts empty, or with what the Capture being sorted already says. */

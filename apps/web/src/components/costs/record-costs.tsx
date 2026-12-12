@@ -60,7 +60,7 @@ export function RecordCosts({ recordId }: { readonly recordId: string }) {
 }
 
 /** A finance-tint tile: a small label, a large figure and what it is made of. */
-function CostTile({
+export function CostTile({
   label,
   headingId,
   figure,
@@ -112,7 +112,7 @@ function WorkedOut({ children }: { readonly children: ReactNode }) {
   );
 }
 
-function Meta({ children }: { readonly children: ReactNode }) {
+export function Meta({ children }: { readonly children: ReactNode }) {
   return <p className="text-secondary text-muted-foreground">{children}</p>;
 }
 
@@ -200,6 +200,19 @@ function CostOfOwnership({ cost }: { readonly cost: CostOfOwnership }) {
       <Meta>
         <MadeOf cost={cost} />
       </Meta>
+      <TotalNotes cost={cost} />
+    </CostTile>
+  );
+}
+
+/** What a total must own up to: no main currency, amounts it leaves out, or a conversion. */
+export function TotalNotes({ cost }: { readonly cost: CostOfOwnership }) {
+  const t = useTranslations('costs.ownership');
+  const money = useTidyMoneyFormat();
+  const text = (amount: MoneyAmount) => money(amount.minorUnits, amount.currency);
+  const { total } = cost;
+  return (
+    <>
       {total.converted === null ? (
         <Meta>{t('noMainCurrency')}</Meta>
       ) : total.unconverted.length > 0 ? (
@@ -216,7 +229,7 @@ function CostOfOwnership({ cost }: { readonly cost: CostOfOwnership }) {
       {total.converted === null && total.unconverted.length > 0 ? (
         <Meta>{t('unconverted', { amounts: total.unconverted.map(text).join(', ') })}</Meta>
       ) : null}
-    </CostTile>
+    </>
   );
 }
 
@@ -234,7 +247,7 @@ function MadeOf({ cost }: { readonly cost: CostOfOwnership }) {
 const MADE_OF_NAMES = 3;
 
 /** What the total is made of, so it never has to be taken on trust. */
-function Inclusions({ cost }: { readonly cost: CostOfOwnership }) {
+export function Inclusions({ cost }: { readonly cost: CostOfOwnership }) {
   const t = useTranslations('costs.ownership');
   const dayText = useDayText();
   const listId = useId();

@@ -2516,6 +2516,7 @@ export interface components {
             /** @enum {string} */
             kind: "recorded" | "projected";
             parts: number;
+            total: components["schemas"]["MoneySubtotal"];
         };
         CostOfOwnership: {
             mainCurrency: components["schemas"]["CurrencyCode"] | null;
@@ -2897,6 +2898,8 @@ export interface components {
             status: components["schemas"]["TripStatus"];
             destination: string | null;
             marginMonths: number;
+            /** Format: date */
+            documentsValidUntil: string | null;
             travellers: components["schemas"]["TravellerChecks"][];
         };
         /**

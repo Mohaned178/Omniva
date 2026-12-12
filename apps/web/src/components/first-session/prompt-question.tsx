@@ -25,6 +25,12 @@ import { Button } from '@/components/ui/button';
 import { FocusedHeading } from '@/components/ui/focused-heading';
 import { FormAlert } from '@/components/ui/form-alert';
 import { FormField } from '@/components/ui/form-field';
+import {
+  FIRST_SESSION_STEPS,
+  FirstSessionCard,
+  SCREEN_TITLE_CLASS,
+  StepEyebrow,
+} from './first-session-card';
 import type { PromptDefinition } from './first-session-prompts';
 import { KeyDateAnswer } from './key-date-answer';
 import { useSavePromptRecord } from './use-save-prompt-record';
@@ -124,27 +130,27 @@ function PromptForm({
 
   if (hasUnmadeLinks) {
     return (
-      <section className="space-y-4">
-        <FocusedHeading>{wordsOf('question')}</FocusedHeading>
+      <FirstSessionCard>
+        <StepEyebrow step={FIRST_SESSION_STEPS.questions} />
+        <FocusedHeading className={SCREEN_TITLE_CLASS}>{wordsOf('question')}</FocusedHeading>
         <FormAlert>{t('unmadeLinks')}</FormAlert>
-        <Button onClick={onDone}>{t('continue')}</Button>
-      </section>
+        <Button className="w-full" onClick={onDone}>
+          {t('continue')}
+        </Button>
+      </FirstSessionCard>
     );
   }
 
   const dateLabel = wording.fieldLabel(type.key, prompt.keyDateField);
   return (
-    <section className="space-y-6">
-      <div className="space-y-2">
-        <p className="text-muted-foreground text-sm">{t('progress', { number, count })}</p>
-        <FocusedHeading>{wordsOf('question')}</FocusedHeading>
-        <p className="text-muted-foreground">{wordsOf('hint')}</p>
+    <FirstSessionCard>
+      <StepEyebrow step={FIRST_SESSION_STEPS.questions} />
+      <div className="grid gap-3">
+        <p className="text-muted-foreground text-secondary">{t('progress', { number, count })}</p>
+        <FocusedHeading className={SCREEN_TITLE_CLASS}>{wordsOf('question')}</FocusedHeading>
+        <p className="text-muted-foreground text-body">{wordsOf('hint')}</p>
       </div>
-      <form
-        noValidate
-        onSubmit={(event) => void handleSubmit(submit)(event)}
-        className="max-w-xl space-y-5"
-      >
+      <form noValidate onSubmit={(event) => void handleSubmit(submit)(event)} className="space-y-5">
         {hasFailed ? <FormAlert>{form('errors.saveFailed')}</FormAlert> : null}
         <FormField
           label={form('name')}
@@ -171,14 +177,19 @@ function PromptForm({
           />
         ) : null}
         <div className="flex flex-wrap items-center gap-4">
-          <Button type="submit" disabled={isSubmitting}>
+          <Button type="submit" className="max-sm:w-full" disabled={isSubmitting}>
             {isSubmitting ? form('saving') : t('save')}
           </Button>
-          <Button variant="outline" onClick={onDone} disabled={isSubmitting}>
+          <Button
+            variant="outline"
+            className="max-sm:w-full"
+            onClick={onDone}
+            disabled={isSubmitting}
+          >
             {t('skip')}
           </Button>
         </div>
       </form>
-    </section>
+    </FirstSessionCard>
   );
 }

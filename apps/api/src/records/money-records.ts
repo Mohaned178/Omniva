@@ -25,6 +25,8 @@ export interface MoneyRecord {
 }
 
 const MONEY_BLOCKS = ['money_record', 'obligation'] as const;
+const COSTING_RELATIONSHIPS = ['costs'] as const;
+const COSTING_PLAN_RELATIONSHIPS = ['costs', 'part_of'] as const;
 
 /**
  * Records core's interface for the records that carry money, for Finance, inside the caller's
@@ -77,27 +79,35 @@ export class MoneyRecords {
 
   /**
    * The records in use that cost the record: those with a *costs* link to it, the cost being
-   * the end linked from (a purchase *costs* the car, not the other way round). A record put
-   * away in the archive no longer counts.
+   * the end linked from (a purchase *costs* the car, not the other way round). What is *part
+   * of* a Plan costs it too, as what is sorted into a Trip is linked (spec H7 118, 122). A
+   * record put away in the archive no longer counts, and one linked both ways counts once.
    */
   async costing(
     transaction: DatabaseTransaction,
     workspaceId: string,
     recordId: string,
   ): Promise<readonly MoneyRecord[]> {
-    await this.one(transaction, workspaceId, recordId);
+    const target = await transaction.record.findFirst({
+      where: { id: recordId, workspaceId },
+      select: { block: true },
+    });
+    if (target === null) throw new RecordNotFound('No such record.');
+    const relationships =
+      target.block === 'plan' ? COSTING_PLAN_RELATIONSHIPS : COSTING_RELATIONSHIPS;
     const links = await transaction.link.findMany({
       where: {
         workspaceId,
         toRecordId: recordId,
-        relationship: 'costs',
+        relationship: { in: [...relationships] },
         from: { isArchived: false, block: { in: [...MONEY_BLOCKS] } },
       },
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       select: { from: { select: MONEY_RECORD_SELECT } },
     });
+    const once = [...new Map(links.map(({ from }) => [from.id, from])).values()];
     const records = await Promise.all(
-      links.map(({ from }) => this.carryingMoney(transaction, workspaceId, from)),
+      once.map((from) => this.carryingMoney(transaction, workspaceId, from)),
     );
     return records.filter((record) => record !== undefined);
   }

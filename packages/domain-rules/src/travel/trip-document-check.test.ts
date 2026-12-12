@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_TRIP_DOCUMENT_MARGIN_MONTHS, tripDocumentCheck } from './trip-document-check.js';
+import {
+  DEFAULT_TRIP_DOCUMENT_MARGIN_MONTHS,
+  tripDocumentCheck,
+  tripDocumentsRequiredThrough,
+} from './trip-document-check.js';
 
 const passport = (expiresOn: string | undefined) => ({
   id: 'passport-1',
@@ -73,5 +77,25 @@ describe('an identity document for a trip', () => {
     expect(check([passport('2027-09-16')], { marginMonths: -3 }).outcome).toBe('expires_too_soon');
     expect(check([passport('2027-09-16')], { marginMonths: 2.5 }).outcome).toBe('expires_too_soon');
     expect(check([passport('2027-03-17')], { marginMonths: 0 }).outcome).toBe('valid');
+  });
+});
+
+describe('the day documents must be valid through', () => {
+  it('is the end of the trip plus the margin, whoever travels', () => {
+    expect(tripDocumentsRequiredThrough('2027-03-18', undefined)).toEqual({
+      year: 2027,
+      month: 9,
+      day: 18,
+    });
+    expect(tripDocumentsRequiredThrough('2027-03-18', 3)).toEqual({
+      year: 2027,
+      month: 6,
+      day: 18,
+    });
+  });
+
+  it('is not known while the trip has no end day', () => {
+    expect(tripDocumentsRequiredThrough(undefined, 6)).toBeUndefined();
+    expect(tripDocumentsRequiredThrough('2027-03', 6)).toBeUndefined();
   });
 });

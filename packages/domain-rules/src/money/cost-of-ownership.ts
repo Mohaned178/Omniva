@@ -21,11 +21,13 @@ export type CostPart =
       readonly money: Money;
     };
 
-/** A record that adds to the cost, and how many of its amounts do. */
+/** A record that adds to the cost, how many of its amounts do, and what they come to. */
 export interface IncludedSource {
   readonly recordId: string;
   readonly kind: CostPart['kind'];
   readonly parts: number;
+  /** What this record adds, in the main currency where it can be put there. */
+  readonly total: Subtotal;
 }
 
 /** An Insight (GLOSSARY.md, Cost of ownership): the total, and everything it says it includes. */
@@ -81,15 +83,44 @@ export function costOfOwnership({
     },
     isApproximate: used.size > 0,
     conversions: [...used.values()].sort((a, b) => a.from.localeCompare(b.from)),
-    included: includedSources(parts),
+    included: includedSources(parts, mainCurrency, rates),
   };
 }
 
-function includedSources(parts: readonly CostPart[]): readonly IncludedSource[] {
-  const sources = new Map<string, IncludedSource>();
-  for (const { kind, recordId } of parts) {
+function includedSources(
+  parts: readonly CostPart[],
+  mainCurrency: string | null,
+  rates: readonly ExchangeRate[],
+): readonly IncludedSource[] {
+  const grouped = new Map<string, { recordId: string; kind: CostPart['kind']; money: Money[] }>();
+  for (const { kind, recordId, money } of parts) {
     const key = `${kind}:${recordId}`;
-    sources.set(key, { recordId, kind, parts: (sources.get(key)?.parts ?? 0) + 1 });
+    const source = grouped.get(key) ?? { recordId, kind, money: [] };
+    source.money.push(money);
+    grouped.set(key, source);
   }
-  return [...sources.values()];
+  return [...grouped.values()].map(({ recordId, kind, money }) => ({
+    recordId,
+    kind,
+    parts: money.length,
+    // The rates a record's own total used are already named by the whole's conversions.
+    total: subtotalInMainCurrency(mainCurrency, rates, money, new Map()),
+  }));
+}
+
+/**
+ * The record that adds the most, by what each adds in the main currency; the first of equals.
+ * What cannot be put into the main currency cannot be compared, so it is left out.
+ */
+export function biggestCost(included: readonly IncludedSource[]): IncludedSource | undefined {
+  let biggest: IncludedSource | undefined;
+  let biggestMinorUnits = 0;
+  for (const source of included) {
+    const minorUnits = source.total.converted?.minorUnits ?? 0;
+    if (minorUnits > biggestMinorUnits) {
+      biggest = source;
+      biggestMinorUnits = minorUnits;
+    }
+  }
+  return biggest;
 }

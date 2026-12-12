@@ -29,13 +29,14 @@ export const MoneySubtotalSchema = z
   })
   .meta({ id: 'MoneySubtotal' });
 
-/** A record that adds to the cost, and how many of its amounts do. */
+/** A record that adds to the cost, how many of its amounts do, and what they come to. */
 export const IncludedCostSchema = z
   .object({
     recordId: RecordIdSchema,
     title: RecordTitleSchema,
     kind: z.enum(['recorded', 'projected']),
     parts: z.int().positive(),
+    total: MoneySubtotalSchema,
   })
   .meta({ id: 'IncludedCost' });
 

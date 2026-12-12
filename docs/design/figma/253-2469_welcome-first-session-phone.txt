@@ -1,0 +1,48 @@
+Frame "Welcome — first session — phone" 390x1192 fill=paper/background layout=VERTICAL gap0 pad0,0,0,0
+  Rectangle "Paper grain" 390x1192 fill=paper/background
+  Frame "Top bar" 390x54 layout=HORIZONTAL gap10 pad18,20,10,20
+    Ellipse "Ellipse" 26x26 fill=primary/default stroke=ink/outline/2
+    Text "Omniva" 282x25 fill=ink/foreground text="Omniva" Display/Card title Bricolage ExtraBold 22px
+    Frame "Frame" 22x22 icon
+  Frame "Content" 390x1048 layout=VERTICAL gap20 pad8,16,24,16
+    Frame "Promise card" 358x622 fill=paper/card stroke=ink/outline/2 r=24 shadow(0,4,r0) layout=VERTICAL gap18 pad20,20,20,20
+      Text "Get started · step 1 of 3" 314x13 fill=primary/text text="Get started · step 1 of 3" Body/Eyebrow Plus ExtraBold 11px
+      Text "Before you add anything" 314x62 fill=ink/foreground text="Before you add anything"  Bricolage ExtraBold 30px
+      Text "Here is how Omniva treats what you put in it." 314x23 fill=ink/muted text="Here is how Omniva treats what you put in it." Body/Default Plus Regular 15px
+      Frame "Frame" 314x68 fill=area/documents-tint stroke=paper/border/2 r=14 layout=HORIZONTAL gap14 pad14,14,14,14
+        Frame "Frame" 28x28 fill=area/documents stroke=ink/outline/2 r=999 shadow(5,5,r0) layout=HORIZONTAL gap0 pad0,0,0,0
+          Text "✓" 12x18 fill=ink/foreground text="✓" Body/Label Plus Bold 14px
+        Text "Your records are yours. We never sell your data or show you ads." 240x36 fill=ink/foreground text="Your records are yours. We never sell your data or show you ads." Body/Label Plus Bold 14px
+      Frame "Frame" 314x68 fill=area/finance-tint stroke=paper/border/2 r=14 layout=HORIZONTAL gap14 pad14,14,14,14
+        Frame "Frame" 28x28 fill=area/finance stroke=ink/outline/2 r=999 shadow(5,5,r0) layout=HORIZONTAL gap0 pad0,0,0,0
+          Text "✓" 12x18 fill=ink/foreground text="✓" Body/Label Plus Bold 14px
+        Text "We never use your data to train AI models." 240x36 fill=ink/foreground text="We never use your data to train AI models." Body/Label Plus Bold 14px
+      Frame "Frame" 314x68 fill=area/social-tint stroke=paper/border/2 r=14 layout=HORIZONTAL gap14 pad14,14,14,14
+        Frame "Frame" 28x28 fill=area/social stroke=ink/outline/2 r=999 shadow(5,5,r0) layout=HORIZONTAL gap0 pad0,0,0,0
+          Text "✓" 12x18 fill=ink/foreground text="✓" Body/Label Plus Bold 14px
+        Text "Nothing is shared unless you share it." 240x36 fill=ink/foreground text="Nothing is shared unless you share it." Body/Label Plus Bold 14px
+      Frame "Frame" 314x68 fill=area/travel-tint stroke=paper/border/2 r=14 layout=HORIZONTAL gap14 pad14,14,14,14
+        Frame "Frame" 28x28 fill=area/travel stroke=ink/outline/2 r=999 shadow(5,5,r0) layout=HORIZONTAL gap0 pad0,0,0,0
+          Text "✓" 12x18 fill=ink/foreground text="✓" Body/Label Plus Bold 14px
+        Text "You can export everything, anytime." 240x36 fill=ink/foreground text="You can export everything, anytime." Body/Label Plus Bold 14px
+      Instance "Button" 314x46 fill=primary/default stroke=ink/outline/2 r=12 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,20,12,20 instance
+        Text "Label" 68x18 fill=primary/foreground text="Continue" Body/Button Plus ExtraBold 15px
+      Frame "Frame" 314x18 layout=HORIZONTAL gap20 pad0,0,0,0
+        Text "I already have a spreadsheet" 193x18 fill=primary/text text="I already have a spreadsheet" Body/Label Plus Bold 14px underline
+        Text "Skip setup" 72x18 fill=primary/text text="Skip setup" Body/Label Plus Bold 14px underline
+      Instance "Mascot" 120x120 instance icon
+    Frame "Next: starting point" 358x374 fill=paper/raised stroke=paper/border/2 r=24 layout=VERTICAL gap14 pad20,20,20,20
+      Frame "Card title" 314x50 layout=HORIZONTAL gap10 pad0,0,0,0
+        Frame "Icon/compass" 22x22 icon
+        Text "Step 2 · What brought you here?" 282x50 fill=ink/foreground text="Step 2 · What brought you here?" Display/Card title Bricolage ExtraBold 22px
+      Text "Choose one, or skip. It only decides which questions come first." 314x38 fill=ink/muted text="Choose one, or skip. It only decides which questions come first." Body/Secondary Plus Regular 13px
+      Frame "Frame" 314x214 layout=VERTICAL gap10 pad0,0,0,0
+        Frame "Frame" 314x46 fill=area/subscriptions-tint stroke=ink/outline/2 r=14 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,16,12,16
+          Text "What am I paying for?" 278x18 fill=area/subscriptions-deep text="What am I paying for?" Body/Label Plus Bold 14px
+        Frame "Frame" 314x46 fill=area/assets-tint stroke=ink/outline/2 r=14 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,16,12,16
+          Text "My car / my things" 278x18 fill=area/assets-deep text="My car / my things" Body/Label Plus Bold 14px
+        Frame "Frame" 314x46 fill=area/productivity-tint stroke=ink/outline/2 r=14 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,16,12,16
+          Text "Getting organized" 278x18 fill=area/productivity-deep text="Getting organized" Body/Label Plus Bold 14px
+        Frame "Frame" 314x46 fill=area/travel-tint stroke=ink/outline/2 r=14 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,16,12,16
+          Text "Upcoming trip" 278x18 fill=area/travel-deep text="Upcoming trip" Body/Label Plus Bold 14px
+  Instance "Phone bottom bar" 390x90 fill=paper/raised stroke=ink/outline/mix layout=HORIZONTAL gap0 pad8,8,20,8 instance (shared, see 25-1418_phone-bottom-bar.txt)

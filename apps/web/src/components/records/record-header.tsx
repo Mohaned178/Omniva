@@ -4,6 +4,7 @@ import type { RecordView, TypeDefinition } from '@omniva/schemas';
 import { Check } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { WARRANTY_END_FIELD } from '@/components/assets/item-warranty';
 import { useWarranty } from '@/components/assets/assets-queries';
 import { AreaTile } from '@/components/ui/area-mark';
@@ -19,7 +20,7 @@ import { useTypeWording } from './use-type-wording';
 
 const TITLE_CLASS = 'text-[30px] leading-[1.05] tracking-[-0.03em] md:text-[44px]';
 
-interface RecordHeaderProps {
+export interface RecordHeaderProps {
   readonly record: RecordView;
   readonly type: TypeDefinition | undefined;
   /** The record is the user's own "Me" Person, which cannot be archived. */
@@ -27,6 +28,12 @@ interface RecordHeaderProps {
   readonly onToggleArchive: () => void;
   readonly isArchiving: boolean;
   readonly hasArchiveFailed: boolean;
+  /** Says what the record is where its Type has more to say than the name and state (a Trip's destination). */
+  readonly eyebrow?: string;
+  /** Set under the title, in place of the pills, where the Type has a status and dates to give. */
+  readonly summary?: ReactNode;
+  /** Actions of the Type's own, before Archive. */
+  readonly actions?: ReactNode;
 }
 
 /**
@@ -40,6 +47,9 @@ export function RecordHeader({
   onToggleArchive,
   isArchiving,
   hasArchiveFailed,
+  eyebrow,
+  summary,
+  actions,
 }: RecordHeaderProps) {
   const t = useTranslations('records');
   const tPeople = useTranslations('people');
@@ -67,21 +77,26 @@ export function RecordHeader({
             className="text-eyebrow font-extrabold tracking-[0.1em] uppercase"
             style={{ color: areaInk(record.homeModule, 'deep') }}
           >
-            {state === null ? typeName : t('page.typeAndState', { type: typeName, state })}
+            {eyebrow ??
+              (state === null ? typeName : t('page.typeAndState', { type: typeName, state }))}
           </p>
           <FocusedHeading className={TITLE_CLASS}>{record.title}</FocusedHeading>
-          <div className="flex flex-wrap items-center gap-2">
-            {record.isArchived ? (
-              <LifecyclePill state="archived">{t('page.archived')}</LifecyclePill>
-            ) : null}
-            {type?.block === 'item' ? <WarrantyPill record={record} type={type} /> : null}
-          </div>
+          {summary !== undefined && !record.isArchived ? null : (
+            <div className="flex flex-wrap items-center gap-2">
+              {record.isArchived ? (
+                <LifecyclePill state="archived">{t('page.archived')}</LifecyclePill>
+              ) : null}
+              {type?.block === 'item' ? <WarrantyPill record={record} type={type} /> : null}
+            </div>
+          )}
+          {summary}
           {isMe ? <p className="text-muted-foreground text-body">{tPeople('meNote')}</p> : null}
         </div>
         <div className="flex flex-wrap gap-2.5">
           <ButtonLink href={editRecordPath(record.id)} variant="outline">
             {t('page.edit')}
           </ButtonLink>
+          {actions}
           {isMe ? null : (
             <Button variant="outline" onClick={onToggleArchive} disabled={isArchiving}>
               {record.isArchived ? t('page.unarchive') : t('page.archive')}

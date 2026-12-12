@@ -1,0 +1,77 @@
+Frame "Search — phone" 390x1106 fill=paper/background layout=VERTICAL gap0 pad0,0,0,0
+  Rectangle "Paper grain" 390x1106 fill=paper/background
+  Frame "Top bar" 390x54 layout=HORIZONTAL gap10 pad18,20,10,20
+    Ellipse "Ellipse" 26x26 fill=primary/default stroke=ink/outline/2
+    Text "Omniva" 282x25 fill=ink/foreground text="Omniva" Display/Card title Bricolage ExtraBold 22px
+    Frame "Frame" 22x22 icon
+  Frame "Content" 390x962 layout=VERTICAL gap20 pad8,16,24,16
+    Frame "Page header" 358x108 layout=HORIZONTAL gap24 pad0,0,0,0
+      Frame "Titles" 358x108 layout=VERTICAL gap8 pad0,0,0,0
+        Text "Search" 358x31 fill=ink/foreground text="Search"  Bricolage ExtraBold 30px
+        Text "Find anything: records by title, kind, tag or detail, records through what they " 358x69 fill=ink/muted text="Find anything: records by title, kind, tag or detail, records through what they are linked to, and things waiting in your Inbox." Body/Default Plus Regular 15px
+    Frame "Frame" 358x73 layout=HORIZONTAL gap12 pad0,0,0,0
+      Instance "Text field" 250x73 layout=VERTICAL gap6 pad0,0,0,0 instance
+        Text "Label" 173x18 fill=ink/foreground text="What are you looking for?" Body/Label Plus Bold 14px
+        Frame "Input" 250x49 fill=paper/card stroke=ink/outline/2 r=12 layout=HORIZONTAL gap0 pad11,14,11,14
+          Text "Value" 23x23 fill=ink/faint text="car" Body/Default Plus Regular 15px
+      Instance "Button" 96x46 fill=primary/default stroke=ink/outline/2 r=12 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,20,12,20 instance
+        Text "Label" 52x18 fill=primary/foreground text="Search" Body/Button Plus ExtraBold 15px
+    Frame "Columns" 358x709 layout=VERTICAL gap24 pad0,0,0,0
+      Frame "Column" 358x529 layout=VERTICAL gap24 pad0,0,0,0
+        Frame "Card: 4 results for “car”" 358x357 fill=paper/card stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=VERTICAL gap12 pad20,20,20,20
+          Frame "Card head" 314x25 layout=HORIZONTAL gap12 pad0,0,0,0
+            Frame "Card title" 314x25 layout=HORIZONTAL gap10 pad0,0,0,0
+              Frame "Icon/search" 22x22 icon
+              Text "4 results for “car”" 282x25 fill=ink/foreground text="4 results for “car”" Display/Card title Bricolage ExtraBold 22px
+          Instance "Record row" 314x60 fill=paper/card stroke=ink/outline/2 r=14 shadow(3,3,r0) layout=HORIZONTAL gap14 pad12,16,12,16 instance
+            Frame "Area tile" 40x40 fill=area/assets-tint stroke=ink/outline/2 r=10 layout=HORIZONTAL gap0 pad0,0,0,0
+              Text "Initial" 11x21 fill=area/assets-deep text="T"  Bricolage ExtraBold 18px
+            Frame "Text" 224x40 layout=VERTICAL gap2 pad0,0,0,0
+              Text "Title" 106x19 fill=ink/foreground text="Toyota Corolla"  Plus Bold 15px
+              Text "Meta" 174x19 fill=ink/muted text="Assets · Car · 3 files attached" Body/Secondary Plus Regular 13px
+          Instance "Record row" 314x60 fill=paper/card stroke=ink/outline/2 r=14 shadow(3,3,r0) layout=HORIZONTAL gap14 pad12,16,12,16 instance
+            Frame "Area tile" 40x40 fill=area/finance-tint stroke=ink/outline/2 r=10 layout=HORIZONTAL gap0 pad0,0,0,0
+              Text "Initial" 13x21 fill=area/finance-deep text="C"  Bricolage ExtraBold 18px
+            Frame "Text" 138x40 layout=VERTICAL gap2 pad0,0,0,0
+              Text "Title" 100x19 fill=ink/foreground text="Car insurance"  Plus Bold 15px
+              Text "Meta" 201x19 fill=ink/muted text="Finance · linked to Toyota Corolla" Body/Secondary Plus Regular 13px
+            Instance "Status" 72x27 fill=status/warning-tint stroke=ink/outline/1.5 r=999 layout=HORIZONTAL gap5 pad4,11,4,9 instance
+              Frame "icon/clock" 13x13 icon
+              Text "Label" 31x16 fill=status/warning text="Soon"  Plus Bold 12px
+          Instance "Record row" 314x60 fill=paper/card stroke=ink/outline/2 r=14 shadow(3,3,r0) layout=HORIZONTAL gap14 pad12,16,12,16 instance
+            Frame "Area tile" 40x40 fill=area/documents-tint stroke=ink/outline/2 r=10 layout=HORIZONTAL gap0 pad0,0,0,0
+              Text "Initial" 13x21 fill=area/documents-deep text="D"  Bricolage ExtraBold 18px
+            Frame "Text" 224x40 layout=VERTICAL gap2 pad0,0,0,0
+              Text "Title" 108x19 fill=ink/foreground text="Driving licence"  Plus Bold 15px
+              Text "Meta" 225x19 fill=ink/muted text="Documents · linked to Toyota Corolla" Body/Secondary Plus Regular 13px
+          Instance "Record row" 314x60 fill=paper/card stroke=ink/outline/2 r=14 shadow(3,3,r0) layout=HORIZONTAL gap14 pad12,16,12,16 instance
+            Frame "Area tile" 40x40 fill=area/home-tint stroke=ink/outline/2 r=10 layout=HORIZONTAL gap0 pad0,0,0,0
+              Text "Initial" 13x21 fill=area/home-deep text="C"  Bricolage ExtraBold 18px
+            Frame "Text" 224x40 layout=VERTICAL gap2 pad0,0,0,0
+              Text "Title" 123x19 fill=ink/foreground text="Car wash receipt"  Plus Bold 15px
+              Text "Meta" 129x19 fill=ink/muted text="Waiting in your Inbox." Body/Secondary Plus Regular 13px
+        Frame "Card: " 358x148 fill=paper/raised stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=VERTICAL gap12 pad20,20,20,20
+          Frame "Frame" 314x73 layout=HORIZONTAL gap12 pad0,0,0,0
+            Instance "Text field" 169x73 layout=VERTICAL gap6 pad0,0,0,0 instance
+              Text "Label" 127x18 fill=ink/foreground text="Save this search as" Body/Label Plus Bold 14px
+              Frame "Input" 169x49 fill=paper/card stroke=ink/outline/2 r=12 layout=HORIZONTAL gap0 pad11,14,11,14
+                Text "Value" 101x23 fill=ink/faint text="Everything car" Body/Default Plus Regular 15px
+            Instance "Button" 133x46 fill=paper/card stroke=ink/outline/2 r=12 shadow(3,3,r0) layout=HORIZONTAL gap8 pad12,20,12,20 instance
+              Text "Label" 89x18 fill=ink/foreground text="Save search" Body/Button Plus ExtraBold 15px
+          Text "Run it again later by name." 314x19 fill=ink/muted text="Run it again later by name." Body/Secondary Plus Regular 13px
+      Frame "Column" 358x156 layout=VERTICAL gap24 pad0,0,0,0
+        Frame "Card: Saved searches" 358x156 fill=paper/card stroke=ink/outline/2 r=22 shadow(5,5,r0) layout=VERTICAL gap10 pad20,20,20,20
+          Frame "Card head" 314x25 layout=HORIZONTAL gap12 pad0,0,0,0
+            Frame "Card title" 314x25 layout=HORIZONTAL gap10 pad0,0,0,0
+              Frame "Icon/search" 22x22 icon
+              Text "Saved searches" 282x25 fill=ink/foreground text="Saved searches" Display/Card title Bricolage ExtraBold 22px
+          Frame "Frame" 314x19 layout=HORIZONTAL gap0 pad0,0,0,0
+            Text "Everything car" 272x18 fill=primary/text text="Everything car" Body/Label Plus Bold 14px underline
+            Text "Delete" 42x19 fill=ink/muted text="Delete" Body/Secondary Plus Regular 13px
+          Frame "Frame" 314x19 layout=HORIZONTAL gap0 pad0,0,0,0
+            Text "Renewals this month" 272x18 fill=primary/text text="Renewals this month" Body/Label Plus Bold 14px underline
+            Text "Delete" 42x19 fill=ink/muted text="Delete" Body/Secondary Plus Regular 13px
+          Frame "Frame" 314x19 layout=HORIZONTAL gap0 pad0,0,0,0
+            Text "Without a link" 272x18 fill=primary/text text="Without a link" Body/Label Plus Bold 14px underline
+            Text "Delete" 42x19 fill=ink/muted text="Delete" Body/Secondary Plus Regular 13px
+  Instance "Phone bottom bar" 390x90 fill=paper/raised stroke=ink/outline/mix layout=HORIZONTAL gap0 pad8,8,20,8 instance (shared, see 25-1418_phone-bottom-bar.txt)

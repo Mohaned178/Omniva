@@ -18,20 +18,20 @@ Effort medium · plan §7 Q7 · Figma: [Search](https://www.figma.com/design/HIF
 
 Work in the existing Figma file through the Figma MCP (`/figma-use` first). The starter plan caps the file at three pages: add frames to the existing pages.
 
-- [ ] Trip page designed in Figma
-- [ ] Phone versions of the remaining app screens designed
+- [x] Trip page designed in Figma: two options to pick from, desktop and phone ([option A](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=254-2226), [option B](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=255-2376); phone [A](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=256-2778), [B](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=256-3092))
+- [x] Phone versions of the remaining app screens designed: Inbox, Inbox empty, Recurring, Activity, Area, Record, New record, Settings, Search, Digest, Welcome, Import and 404, on the App page at y=4300 beside the existing three
 
 ## Review G
 
 The owner picks from the Figma frames.
 
-- [ ] The owner has picked, or their changes are made
+- [x] The owner has picked, or their changes are made (12 Dec): Trip **option A**; all 13 phone frames approved as they are; D27b builds the three Trip additions the frames show (Bookings with times and time zones, the trip cost total marked "expected" from story 122, and "Download trip documents"), each additive with a Seam 1 test
 
 ### D27b Build the picked screens
 Effort high · plan §4 "New screens from upcoming tickets" · Figma: the frames picked in review G · specs it touches: search, trip, import, first-session (whichever exist in `apps/web/e2e/`)
 
-- [ ] Search results, Trip, Import and the first session match their picked frames on desktop and phone
-- [ ] Nothing these pages did before is lost
+- [x] Search results, Trip, Import and the first session match their picked frames on desktop and phone
+- [x] Nothing these pages did before is lost
 
 ## Milestone done
 

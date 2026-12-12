@@ -278,6 +278,21 @@ describe('a trip', () => {
       ]);
     });
 
+    it('names the day documents must last to even when nobody travels yet, and not before the trip has an end', async () => {
+      const user = await newForwarder(omniva);
+      const { trip } = await tripWithAna(user);
+      const alone = await newRecord(user, 'trip', 'Porto', { startsOn: '2027-05-01' });
+      expect((await checksOf(user, trip)).documentsValidUntil).toBe('2027-09-17');
+      expect((await checksOf(user, alone)).documentsValidUntil).toBeNull();
+
+      await user.visitor.api.PATCH('/v1/workspaces/{workspaceId}/records/{recordId}', {
+        params: { path: { workspaceId: user.workspaceId, recordId: trip } },
+        body: { fields: { ...TRIP_DATES, validityMarginMonths: 3 } },
+      });
+
+      expect((await checksOf(user, trip)).documentsValidUntil).toBe('2027-06-17');
+    });
+
     it('warns when the passport runs out before the margin does, and follows the margin the trip sets', async () => {
       const user = await newForwarder(omniva);
       const { trip, ana } = await tripWithAna(user);
@@ -374,6 +389,22 @@ describe('a trip', () => {
   });
 
   describe('its cost', () => {
+    async function costOf(user: Forwarder, recordId: string) {
+      const { data } = await user.visitor.api.GET(
+        '/v1/workspaces/{workspaceId}/records/{recordId}/cost-of-ownership',
+        { params: { path: { workspaceId: user.workspaceId, recordId } } },
+      );
+      if (!data) throw new Error('The cost was refused');
+      return data;
+    }
+
+    async function inEuros(user: Forwarder): Promise<void> {
+      await user.visitor.api.PUT('/v1/workspaces/{workspaceId}/settings', {
+        params: { path: { workspaceId: user.workspaceId } },
+        body: { timeZone: 'UTC', quietHours: null, mainCurrency: 'EUR' },
+      });
+    }
+
     it('adds the costs of the trip, and says what it includes', async () => {
       const user = await newForwarder(omniva);
       const { trip } = await tripWithAna(user);
@@ -393,6 +424,52 @@ describe('a trip', () => {
 
       expect(data?.total.converted).toEqual({ minorUnits: 730_50, currency: 'EUR' });
       expect(data?.included.map(({ title }) => title).sort()).toEqual(['Flights', 'Hotel']);
+    });
+
+    it('says what each cost adds, so the biggest can be shown', async () => {
+      const user = await newForwarder(omniva);
+      const { trip } = await tripWithAna(user);
+      await inEuros(user);
+      const flights = await newRecord(user, 'cost', 'Flights', { amount: 320_00, currency: 'EUR' });
+      const hotel = await newRecord(user, 'cost', 'Hotel', { amount: 690_00, currency: 'EUR' });
+      await link(user, flights, 'costs', trip);
+      await link(user, hotel, 'costs', trip);
+
+      const cost = await costOf(user, trip);
+
+      expect(cost.included.map(({ title, total }) => [title, total.converted])).toEqual([
+        ['Flights', { minorUnits: 320_00, currency: 'EUR' }],
+        ['Hotel', { minorUnits: 690_00, currency: 'EUR' }],
+      ]);
+    });
+
+    it('also counts a cost that is part of the trip, as a cost sorted into a trip is, once', async () => {
+      const user = await newForwarder(omniva);
+      const { trip } = await tripWithAna(user);
+      await inEuros(user);
+      const taxi = await newRecord(user, 'cost', 'Taxi', { amount: 30_00, currency: 'EUR' });
+      const hotel = await newRecord(user, 'cost', 'Hotel', { amount: 410_50, currency: 'EUR' });
+      await link(user, taxi, 'part_of', trip);
+      await link(user, hotel, 'part_of', trip);
+      await link(user, hotel, 'costs', trip);
+
+      const cost = await costOf(user, trip);
+
+      expect(cost.total.converted).toEqual({ minorUnits: 440_50, currency: 'EUR' });
+      expect(cost.included.map(({ title }) => title).sort()).toEqual(['Hotel', 'Taxi']);
+    });
+
+    it('does not count a cost that is part of anything but a plan, so other records add up as before', async () => {
+      const user = await newForwarder(omniva);
+      await inEuros(user);
+      const car = await newRecord(user, 'vehicle', 'Corolla');
+      const fuel = await newRecord(user, 'cost', 'Fuel', { amount: 60_00, currency: 'EUR' });
+      await link(user, fuel, 'part_of', car);
+
+      const cost = await costOf(user, car);
+
+      expect(cost.included).toEqual([]);
+      expect(cost.total.converted).toEqual({ minorUnits: 0, currency: 'EUR' });
     });
   });
 });

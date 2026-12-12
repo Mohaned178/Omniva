@@ -4,6 +4,9 @@ import { signUpAndEnterApp } from './support/session';
 import { openAppLink } from './support/app-nav';
 import { addInArea } from './support/area';
 import { dayFromToday } from './support/days';
+import { createRecordViaApi, linkViaApi } from './support/records-api';
+import { expectNoSidewaysScroll } from './support/layout';
+import { keepScreenshot } from './support/screenshot';
 
 const TRIP_STARTS_IN_DAYS = 60;
 const TRIP_LASTS_DAYS = 7;
@@ -127,7 +130,177 @@ test.describe('a light trip', () => {
 
     // The trip's bookings and documents download together.
     const pack = page.waitForEvent('download');
-    await page.getByRole('link', { name: 'Download all files as a ZIP' }).click();
+    await page
+      .getByRole('region', { name: 'Files' })
+      .getByRole('link', { name: 'Download trip documents' })
+      .click();
     expect((await pack).suggestedFilename()).toBe('documents.zip');
+  });
+});
+
+const TRIP_STARTS_IN_WEEKS_DAYS = 56;
+
+/** "Fri 14 Mar" for a day: the weekday, the day of the month and the month, as the page writes it. */
+function weekdayDay(daysFromToday: number): string {
+  const day = new Date(`${dayFromToday(daysFromToday)}T00:00:00Z`);
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat('en-GB', { ...options, timeZone: 'UTC' }).format(day);
+  return `${part({ weekday: 'short' })} ${part({ day: 'numeric' })} ${part({ month: 'short' })}`;
+}
+
+test.describe('the trip page', () => {
+  test.setTimeout(120_000);
+
+  test('a user sees a trip with its bookings in their own time zones, what it is expected to cost, and takes its documents', async ({
+    page,
+  }, testInfo) => {
+    await signUpAndEnterApp(page);
+    await openAppLink(page, 'Settings');
+    await page.getByLabel('Main currency').selectOption('EUR');
+    await page.getByRole('button', { name: 'Save settings' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Settings saved' })).toBeVisible();
+
+    const trip = await createRecordViaApi(page, {
+      typeKey: 'trip',
+      title: 'Lisbon, March 2027',
+      fields: {
+        destination: 'Portugal',
+        startsOn: dayFromToday(TRIP_STARTS_IN_WEEKS_DAYS),
+        endsOn: dayFromToday(TRIP_STARTS_IN_WEEKS_DAYS + 4),
+      },
+    });
+    const sam = await createRecordViaApi(page, {
+      typeKey: 'person',
+      title: 'Sam Rivera',
+      fields: {},
+    });
+    await linkViaApi(page, { from: trip, to: sam, relationship: 'involves' });
+
+    // Booked out of order, a flight with a time in London, a stay in Lisbon, and one with no start yet.
+    const start = dayFromToday(TRIP_STARTS_IN_WEEKS_DAYS);
+    const home = dayFromToday(TRIP_STARTS_IN_WEEKS_DAYS + 4);
+    const bookings = [
+      {
+        title: 'Flight home',
+        provider: 'TAP TP1350',
+        code: 'K7QX2P',
+        startsAt: `${home}T19:05+00:00[Europe/Lisbon]`,
+      },
+      {
+        title: 'Train to Sintra',
+        provider: 'CP',
+        code: undefined,
+        startsAt: undefined,
+      },
+      {
+        title: 'Flight to Lisbon',
+        provider: 'TAP TP1351',
+        code: 'K7QX2P',
+        startsAt: `${start}T07:40+00:00[Europe/London]`,
+      },
+    ];
+    for (const { title, provider, code, startsAt } of bookings) {
+      const id = await createRecordViaApi(page, {
+        typeKey: 'booking',
+        title,
+        fields: {
+          provider,
+          ...(startsAt === undefined ? {} : { startsAt }),
+          ...(code === undefined ? {} : { confirmationNumber: code }),
+        },
+      });
+      await linkViaApi(page, { from: id, to: trip, relationship: 'part_of' });
+    }
+    // What is part of the trip is what it is expected to cost.
+    for (const { title, amount } of [
+      { title: 'Flights', amount: 55_000 },
+      { title: 'Hotel Lisboa Plaza', amount: 69_000 },
+    ]) {
+      const id = await createRecordViaApi(page, {
+        typeKey: 'cost',
+        title,
+        fields: { amount, currency: 'EUR' },
+      });
+      await linkViaApi(page, { from: id, to: trip, relationship: 'part_of' });
+    }
+
+    await openAppLink(page, 'Travel & Experiences');
+    await page.getByRole('link', { name: /^Lisbon, March 2027/ }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lisbon, March 2027');
+
+    // The header says where the trip is, when it runs and who is going.
+    const header = page.locator('[data-slot="record-header"]');
+    await expect(header).toContainText('Trip · Portugal');
+    await expect(header).toContainText('Upcoming · starts in 8 weeks');
+    await expect(header).toContainText('1 traveller');
+    await expect(header.getByRole('link', { name: 'Edit' })).toBeVisible();
+    await expect(header.getByRole('link', { name: 'Download trip documents' })).toBeVisible();
+
+    // One jump to each of the trip's sections.
+    await expect(page.getByRole('list', { name: 'Jump to' }).getByRole('listitem')).toHaveText([
+      'Before you go',
+      'Bookings',
+      'Dates',
+      'Costs',
+      'Connected',
+      'Files',
+      'History',
+    ]);
+
+    // Each booking keeps its own time, in the zone it was booked in, the earliest first.
+    const list = page.getByRole('region', { name: 'Bookings' }).getByRole('list');
+    const rows = list.getByRole('listitem');
+    await expect(rows).toHaveCount(3);
+    await expect(rows.nth(0)).toContainText('Flight to Lisbon');
+    await expect(rows.nth(0)).toContainText('TAP TP1351 · confirmation K7QX2P');
+    await expect(rows.nth(0)).toContainText(
+      `${weekdayDay(TRIP_STARTS_IN_WEEKS_DAYS)}, 07:40 London time`,
+    );
+    await expect(rows.nth(1)).toContainText('Flight home');
+    await expect(rows.nth(1)).toContainText(
+      `${weekdayDay(TRIP_STARTS_IN_WEEKS_DAYS + 4)}, 19:05 Lisbon time`,
+    );
+    // One with no start yet comes last, and says nothing of a time it does not have.
+    await expect(rows.nth(2)).toContainText('Train to Sintra');
+    await expect(rows.nth(2)).not.toContainText(' time');
+
+    // The dates, and the day its documents must last to.
+    const dates = page.getByRole('region', { name: 'Dates' });
+    await expect(dates).toContainText('Documents valid until');
+    await expect(dates).toContainText('The end of the trip plus 6 months');
+
+    // What it is expected to cost: the total and the biggest cost, never marked as paid.
+    const costs = page.getByRole('region', { name: 'Costs' });
+    await expect(costs).toContainText('Expected costs are never marked as paid.');
+    await expect(costs.getByRole('region', { name: 'Trip total' })).toContainText('€1,240');
+    await expect(costs.getByRole('region', { name: 'Trip total' })).toContainText('expected');
+    await expect(costs.getByRole('region', { name: 'Biggest cost' })).toContainText('€690');
+    await expect(costs.getByRole('region', { name: 'Biggest cost' })).toContainText(
+      'Hotel Lisboa Plaza',
+    );
+    await expect(costs.getByRole('region', { name: 'Trip total' })).not.toContainText(/paid/i);
+
+    // The people travelling are connected; the bookings are in their own card, not repeated.
+    const connected = page.getByRole('region', { name: 'Connected', exact: true });
+    await expect(connected).toContainText('Sam Rivera');
+    await expect(connected).not.toContainText('Flight to Lisbon');
+
+    await expectNoAccessibilityViolations(page);
+    await expectNoSidewaysScroll(page);
+    await keepScreenshot(page, 'trip', testInfo.project.name);
+
+    // A booking added from the trip is part of it.
+    await page.getByRole('link', { name: 'Add a booking' }).click();
+    await expect(page.getByText('This will be part of Lisbon, March 2027.')).toBeVisible();
+    await page.getByLabel('Name').fill('Hotel Lisboa Plaza');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hotel Lisboa Plaza');
+    await page
+      .getByRole('region', { name: 'Connected', exact: true })
+      .getByRole('link', { name: /Lisbon, March 2027/ })
+      .click();
+    await expect(page.getByRole('region', { name: 'Bookings' }).getByRole('listitem')).toHaveCount(
+      4,
+    );
   });
 });
