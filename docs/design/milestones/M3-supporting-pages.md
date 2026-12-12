@@ -23,6 +23,8 @@ Every remaining app page in the riso look, and support access by the user's own 
 | D23 Make your own type, General | Merged and ticked (builder page in the record-form card style, from the Add menu and each area's New… menu; each key-date field gets a default reminder through an additive API change, with Seam 1 and isolation tests; General has a neutral ink, sits last among areas, and shows in the sidebar, Overview and Calendar area filter once it has records; custom type edit and delete not built, as neither the API nor the plan has them) |
 | D24 Health page | Merged and ticked (Omniva logo and "System health" heading over a white riso card; status pills with icons, status words unchanged; paper grain; no navigation, no personal data; new health.spec) |
 | S139 Support access | Deferred (owner, 9 Dec) |
+| Code review | 18 findings fixed (Your sign-in rename, add-sender form, verify-sender return after sign-in, Passed in ink, Inbox file tags and dated hints, Add-menu custom type asks for an area, and more); verification found 3 more in the new tests, fixed |
+| Milestone | PR #113; merges on green CI (owner, 11 Dec) |
 
 ## Owner decisions (9 Dec)
 
@@ -94,6 +96,6 @@ A phone walk-through of every app page, in the running app.
 
 ## Milestone done
 
-- [ ] Every item above is ticked, with the shared boxes from the README
-- [ ] `/code-review` shows no hard violations; `graphify update .` run
-- [ ] PR open with screenshots and the owner's review answers
+- [x] Every item above is ticked, with the shared boxes from the README (S139 deferred by the owner, 9 Dec)
+- [x] `/code-review` shows no hard violations; `graphify update .` run (18 findings fixed and verified, 12 Dec)
+- [x] PR open with screenshots and the owner's review answers (#113)
