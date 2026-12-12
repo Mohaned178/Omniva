@@ -52,4 +52,20 @@ export const customTypeFormSchema = CustomTypeFormInputSchema.transform(
       return field;
     }),
   }),
-).pipe(CustomTypeRequestSchema);
+).transform((request, context) => {
+  // A missing area must not hide the other problems: the request's own refinements are skipped
+  // when its area is invalid, so they run with the general area and the area is reported apart.
+  const isAreaMissing = request.homeModule === '';
+  const parsed = CustomTypeRequestSchema.safeParse(
+    isAreaMissing ? { ...request, homeModule: 'general' } : request,
+  );
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues) {
+      context.addIssue({ code: 'custom', path: issue.path, message: issue.message });
+    }
+  }
+  if (isAreaMissing) {
+    context.addIssue({ code: 'custom', path: ['homeModule'], message: 'Choose an area' });
+  }
+  return parsed.success && !isAreaMissing ? parsed.data : z.NEVER;
+});
