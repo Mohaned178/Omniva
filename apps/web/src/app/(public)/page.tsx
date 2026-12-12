@@ -59,7 +59,7 @@ export default async function HomePage() {
             >
               <span
                 aria-hidden="true"
-                className="border-outline size-11 rounded-xl border-2"
+                className="border-outline size-11 rounded-[12px] border-2"
                 style={{ background: areaInk(area, 'fill') }}
               />
               <h3 className="text-card-title" style={{ color: areaInk(area, 'deep') }}>
@@ -77,7 +77,7 @@ export default async function HomePage() {
           {APP_MODULES.map((area) => (
             <li
               key={area}
-              className="text-label border-outline shadow-row inline-flex items-center gap-2.5 rounded-2xl border-2 px-4.5 py-3.5"
+              className="text-label border-outline shadow-row inline-flex items-center gap-2.5 rounded-[16px] border-2 px-4.5 py-3.5"
               style={{ background: areaInk(area, 'tint'), color: areaInk(area, 'deep') }}
             >
               <AreaMark module={area} className="size-4 border-[1.5px]" />
