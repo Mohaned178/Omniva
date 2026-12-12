@@ -156,6 +156,11 @@ export { suggestForCapture } from './capture/suggest-for-capture.js';
 export { MAX_SEARCH_TERMS, prefixQueryOf, searchTermsOf } from './search/search-terms-of.js';
 
 export {
+  bookingStartOf,
+  compareBookingStarts,
+  type BookingStart,
+} from './travel/booking-start.js';
+export {
   DEFAULT_TRIP_DOCUMENT_MARGIN_MONTHS,
   tripDocumentCheck,
   tripDocumentMarginMonths,

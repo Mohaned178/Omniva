@@ -198,6 +198,10 @@ _Avoid_: Project, collection, folder
 A Plan for time away from home, with a start and an end day, whose bookings (Events) and Documents are part of it. Its home module is Travel. It is upcoming before its start day, in progress from its start day through its end day, and past after, by date alone and never stored; one missing a date has no status. What it cost is its Cost of ownership.
 _Avoid_: Journey, holiday, itinerary
 
+**Booking**:
+A flight, stay or ticket: a Timed Event that is part of a Trip. It starts at a time in its own time zone, which the Trip page shows as local time ("07:40 London time"). One with only a day shows that day, and one with no start shows none.
+_Avoid_: Reservation, itinerary item
+
 **Traveller**:
 A Person a Trip involves. The Trip checks are made for each Traveller.
 _Avoid_: Passenger, guest
