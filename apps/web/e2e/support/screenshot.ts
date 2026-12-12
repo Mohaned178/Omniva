@@ -8,7 +8,7 @@ import { expect, type Page } from '@playwright/test';
 export async function keepScreenshot(page: Page, name: string, device: string): Promise<void> {
   const dir = process.env['SCREENSHOT_DIR'];
   if (dir === undefined) return;
-  const useTimeZone = page.getByRole('button', { name: /^Use / });
+  const useTimeZone = page.getByRole('button', { name: /^Use (?!this date$)/ });
   if (await useTimeZone.isVisible()) {
     await useTimeZone.click();
     await expect(useTimeZone).toBeHidden();

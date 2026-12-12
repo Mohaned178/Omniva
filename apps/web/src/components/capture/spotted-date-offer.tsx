@@ -24,7 +24,7 @@ export function SpottedDateOffer({
   return (
     <div role="status">
       {day === undefined ? null : (
-        <div className="bg-paper-raised border-outline shadow-row mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1 rounded-[14px] border-2 py-1.5 ps-3.5 pe-2.5">
+        <div className="bg-paper-raised border-outline shadow-row mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1 rounded-[14px] border-2 py-2 ps-3.5 pe-2.5">
           <p className="text-label flex items-center gap-2 font-bold">
             <CalendarDays aria-hidden="true" focusable="false" size={18} className="shrink-0" />
             {t('spottedDate', { date: days.dated(day) })}
