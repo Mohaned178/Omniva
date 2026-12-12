@@ -16,8 +16,8 @@ The ideas the owner approved into the spec in D09, print styles, and the parked 
 ### D28 Date spotting in Quick add (L9)
 Effort high · spec L9 (added in D09) · Figma: [Quick add](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=7-130) · specs it touches: capture
 
-- [ ] Rule in the domain-rules package with Seam 2 tests
-- [ ] Quick add offers the spotted date; the user confirms it, nothing is set by itself
+- [x] Rule in the domain-rules package with Seam 2 tests
+- [x] Quick add offers the spotted date; the user confirms it, nothing is set by itself
 
 ### D29 Photo as record header (C3)
 Effort high · spec C3 (added in D09) · Figma: [Record](https://www.figma.com/design/HIFFQ5TbvWK6ZVQDgYDIym/?node-id=11-719) · specs it touches: vehicle
