@@ -11,6 +11,38 @@ The ideas the owner approved into the spec in D09, print styles, and the parked 
 | 1 | D28, D29, D30 | each needs only earlier milestones |
 | 2 | D31 | parked: build it only once the owner says yes at the start of M6 |
 
+## Progress (13 Dec 2026)
+
+- **Owner's answers (12 Dec):**
+  - **D31:** build the riso icon set and one illustration per Type now. Dark mode is left out by the owner's choice.
+  - **D28:** spot dates written with names or numbers: "14 Dec", "14 December 2027", "Dec 14", day-first "14/12/2027", and "2027-12-14". Relative words ("tomorrow") are not spotted.
+  - **D28 offer:** a chip under the text with "Use this date" and "Not this". A date the user typed in the field always wins.
+  - **D29:** the photo replaces the letter tile at the same size. The user chooses it with "Use as header picture" in the Files card.
+- **Ambiguity choices (for the PR):**
+  - **D28:**
+    - A date with no year means its next occurrence from today, in the workspace's time zone.
+    - When the text holds several dates, the first one is offered.
+    - A month alone is not offered.
+    - A date followed by a short number ("14 Dec 27") is not offered.
+  - **D29:**
+    - The cover is an additive `coverFileId` on `PATCH /records/{id}`, and a refused choice returns 400 `COVER_FILE_REFUSED`.
+    - The cover is cleared when its file moves to another record.
+    - Every change is noted in History.
+  - **D30:**
+    - The recovery codes get a "Print codes" button, which the plan's T29 row lists.
+    - Copy and download for the codes are not built.
+- **Merged and ticked:**
+  - D28 date spotting in Quick add.
+  - D29 photo as record header.
+  - D30 print styles.
+  - D31 riso icon set: 63 icons under lucide's names in `components/icons/`, and `lucide-react` is removed.
+- **Building:** D31 one illustration per Type: 30 overprint drawings in the record header tile. A Cover photo still replaces the drawing. Custom Types fall back to their home area's drawing.
+- **Still to do:**
+  - Merge the Type drawings.
+  - Run full verification.
+  - Run `/code-review`.
+  - Open the PR.
+
 ## Items
 
 ### D28 Date spotting in Quick add (L9)
@@ -38,7 +70,7 @@ Ask the owner at the start of M6 which of these to build now; leave the rest unt
 
 - [x] Custom riso icon set
 - [ ] One illustration per Type
-- [ ] Dark mode ("riso at night"), changing only `globals.css`
+- [ ] Dark mode ("riso at night"), changing only `globals.css`: left out by the owner's choice (12 Dec)
 
 ## Milestone done
 
