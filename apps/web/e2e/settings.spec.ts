@@ -75,8 +75,10 @@ test.describe('Settings', () => {
   test('settings says who is signed in under "Your sign-in" and says so when email delivery cannot load', async ({
     page,
   }) => {
-    const email = await signUpAndEnterApp(page);
+    // Set before sign-up: the app shell asks for email delivery as soon as it opens, and Settings
+    // would otherwise show that answer from the cache.
     await page.route('**/v1/email-delivery', (route) => route.abort());
+    const email = await signUpAndEnterApp(page);
 
     await openAppLink(page, 'Settings');
     const signIn = page.getByRole('region', { name: 'Your sign-in' });

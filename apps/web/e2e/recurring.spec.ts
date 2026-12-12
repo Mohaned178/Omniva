@@ -132,12 +132,37 @@ test.describe('Recurring', () => {
 
   test('a renewal date already gone reads Passed in ink, never as a warning', async ({ page }) => {
     await signUpAndEnterApp(page);
-    await createRecordViaApi(page, {
-      typeKey: 'subscription',
-      title: 'Old magazine',
-      fields: { cost: 500, currency: 'EUR', renewsOn: dayFromToday(-3) },
-      recurrence: { rule: 'FREQ=MONTHLY', isAutoRenewing: false },
-    });
+    // A renewal that has passed does not last: the worker expires it or rolls it forward within
+    // seconds. So the view is given one still waiting to be settled, and the page is what is tested.
+    const money = { minorUnits: 500, currency: 'EUR' };
+    const total = { converted: money, unconverted: [] };
+    await page.route('**/v1/workspaces/*/recurring', (route) =>
+      route.fulfill({
+        json: {
+          mainCurrency: 'EUR',
+          items: [
+            {
+              recordId: '00000000-0000-4000-8000-000000000001',
+              title: 'Old magazine',
+              typeKey: 'subscription',
+              homeModule: 'subscriptions',
+              lifecycleState: 'active',
+              price: money,
+              cycle: { frequency: 'monthly', interval: 1 },
+              nextRenewalOn: dayFromToday(-3),
+              monthly: money,
+              yearly: { minorUnits: 6000, currency: 'EUR' },
+              isCounted: true,
+            },
+          ],
+          monthly: total,
+          yearly: { converted: { minorUnits: 6000, currency: 'EUR' }, unconverted: [] },
+          byArea: [{ homeModule: 'subscriptions', monthly: total, yearly: total }],
+          isApproximate: false,
+          conversions: [],
+        },
+      }),
+    );
     await openAppLink(page, 'Recurring', { exact: true });
     const row = page
       .getByRole('region', { name: 'Renewals' })
