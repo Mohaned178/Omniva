@@ -2,7 +2,7 @@
 name: implement-milestone
 description: Build the next riso-redesign milestone (or the one named, e.g. "M3") end to end, from its plan file to a green PR.
 disable-model-invocation: true
-argument-hint: "[1–6]"
+argument-hint: "[1–7]"
 ---
 
 # Implement a redesign milestone
