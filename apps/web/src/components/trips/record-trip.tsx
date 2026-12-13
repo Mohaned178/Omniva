@@ -1,7 +1,7 @@
 'use client';
 
 import type { TripChecks } from '@omniva/schemas';
-import { Check, CircleAlert, Clock, Globe, Plane, type LucideIcon } from 'lucide-react';
+import { Check, CircleAlert, Clock, Globe, Plane, type RisoIcon } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -53,7 +53,7 @@ export function RecordTrip({ recordId }: { readonly recordId: string }) {
         {t('margin.text', { months: checks.marginMonths })}
         <Link
           href={editRecordPath(recordId)}
-          className="text-primary-text text-label inline-flex min-h-11 items-center underline underline-offset-2"
+          className="text-primary-text text-label inline-flex min-h-11 items-center underline underline-offset-2 print:hidden"
         >
           {t('margin.change')}
         </Link>
@@ -110,7 +110,7 @@ function CheckLine({
   children,
 }: {
   readonly tone: PillTone;
-  readonly icon: LucideIcon;
+  readonly icon: RisoIcon;
   readonly label: string;
   readonly children: ReactNode;
 }) {

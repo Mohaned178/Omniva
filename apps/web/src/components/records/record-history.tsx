@@ -1,7 +1,7 @@
 'use client';
 
 import type { ActivityEntry, RecordView } from '@omniva/schemas';
-import { History } from 'lucide-react';
+import { History } from '@/components/icons';
 import { useFormatter, useTranslations } from 'next-intl';
 import { UndoRefusedError, useUndoAutomaticChange } from '@/components/activity/activity-queries';
 import { useCurrentSession } from '@/components/app/use-current-session';

@@ -40,6 +40,21 @@ export const StoredFileSchema = z
   .meta({ id: 'StoredFile' });
 export type StoredFile = z.infer<typeof StoredFileSchema>;
 
+/** The preview types that are pictures: a PDF has a preview but is no header picture. */
+const IMAGE_PREVIEW_PREFIX = 'image/';
+
+/**
+ * Whether the file can be a record's Cover photo (GLOSSARY.md): it has passed its scan and is an
+ * image by what the scan found in its bytes. Whether it is attached to the record is the
+ * caller's to check.
+ */
+export function canBeCoverPhoto(file: {
+  readonly status: string;
+  readonly previewType: string | null;
+}): boolean {
+  return file.status === 'available' && file.previewType?.startsWith(IMAGE_PREVIEW_PREFIX) === true;
+}
+
 /** The files attached to one record, newest first. */
 export const RecordFilesSchema = z
   .object({ files: z.array(StoredFileSchema) })

@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
+import { COVER_FILE_CHANGE } from '@omniva/schemas';
 import type { ChangedValue, FieldChange, RecordView } from '@omniva/schemas';
 
 const FIELDS_PREFIX = 'fields.';
@@ -6,7 +7,7 @@ const FIELDS_PREFIX = 'fields.';
 /** What of a record its history shows before and after. */
 export type ShownRecord = Pick<
   RecordView,
-  'title' | 'fields' | 'tags' | 'customFields' | 'lifecycleState'
+  'title' | 'fields' | 'tags' | 'customFields' | 'lifecycleState' | 'coverFileId'
 >;
 
 /** What of a change a record's history names without its values. */
@@ -17,9 +18,9 @@ export interface Withholding {
 
 /**
  * What the change altered, for the record's history: its title, each field, its tags, each
- * custom field (by its label) and its lifecycle state, in that order, then any Sensitive field,
- * named without what it held. What it did to its reminder rules and recurrence is on the
- * timeline as the change alone.
+ * custom field (by its label), its lifecycle state and its Cover photo, in that order, then any
+ * Sensitive field, named without what it held. What it did to its reminder rules and recurrence
+ * is on the timeline as the change alone.
  */
 export function fieldChangesOf(
   before: ShownRecord,
@@ -34,6 +35,7 @@ export function fieldChangesOf(
     { field: 'tags', before: [...before.tags], after: [...after.tags] },
     ...valueChangesOf('customFields.', customValuesOf(before), customValuesOf(after)),
     { field: 'lifecycleState', before: before.lifecycleState, after: after.lifecycleState },
+    { field: COVER_FILE_CHANGE, before: before.coverFileId, after: after.coverFileId },
   ];
   const withheldChanges = fieldChanges
     .filter(isWithheld)

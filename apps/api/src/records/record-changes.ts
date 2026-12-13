@@ -16,6 +16,7 @@ import type { DatabaseTransaction } from '../platform/database/database-transact
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
 import { ProductEvents } from '../platform/measurement/product-events.js';
 import { changedRecordOf, isUnchanged } from './changed-record.js';
+import { CoverPhotoFiles } from './cover-photo-files.js';
 import { fieldChangesOf } from './record-field-changes.js';
 import { LifecycleChangeRefused } from './errors/lifecycle-change-refused.js';
 import { MeCannotBeArchived } from './errors/me-cannot-be-archived.js';
@@ -58,6 +59,7 @@ export class RecordChanges {
     private readonly views: RecordViews,
     private readonly clock: Clock,
     private readonly productEvents: ProductEvents,
+    private readonly coverFiles: CoverPhotoFiles,
   ) {}
 
   /** Creates a record of a Type; it lives in the Type's home module from the start. */
@@ -205,7 +207,8 @@ export class RecordChanges {
   }
 
   /**
-   * Changes a record's title, fields, reminder rules or recurrence (`changedRecordOf`). An edit
+   * Changes a record's title, fields, reminder rules, recurrence or Cover photo
+   * (`changedRecordOf`), which must be one of its own available images. An edit
    * that leaves everything as it was is not a change, so nothing is noted.
    */
   async update(
@@ -230,6 +233,13 @@ export class RecordChanges {
     const type = await this.typeCalled(transaction, access, current.typeKey);
     const changed = changedRecordOf(type, stored, current, request);
     if (isUnchanged(current, stored, changed)) return current;
+    if (changed.coverFileId !== null && changed.coverFileId !== current.coverFileId) {
+      await this.coverFiles.require(transaction, {
+        workspaceId: access.workspaceId,
+        recordId,
+        fileId: changed.coverFileId,
+      });
+    }
     const now = this.clock.now();
     if (request.acknowledgeImplausibleDates !== true) {
       assertPlausibleDates({

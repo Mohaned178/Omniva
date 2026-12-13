@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from '@/components/icons';
 import { RecordTitleSchema, type RecordView } from '@omniva/schemas';
 import { CALENDAR_DAY } from './calendar-day';
 import { useTranslations } from 'next-intl';

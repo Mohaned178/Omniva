@@ -1,6 +1,6 @@
 'use client';
 
-import { X } from 'lucide-react';
+import { X } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { Toast as ToastPrimitive } from 'radix-ui';
@@ -75,7 +75,7 @@ export function Toaster() {
         hotkey={[TOAST_HOTKEY]}
         label={t('viewport', { hotkey: TOAST_HOTKEY })}
         // Above the phone's bottom bar; in the lower corner of a larger screen.
-        className="fixed inset-x-4 bottom-24 z-[60] m-0 flex list-none flex-col gap-3 p-0 md:inset-x-auto md:end-6 md:bottom-6 md:w-[28rem]"
+        className="fixed inset-x-4 bottom-24 z-[60] m-0 flex print:hidden list-none flex-col gap-3 p-0 md:inset-x-auto md:end-6 md:bottom-6 md:w-[28rem]"
       />
     </ToastPrimitive.Provider>
   );

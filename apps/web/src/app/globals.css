@@ -74,6 +74,10 @@
   /* Paper grain: a faint fractal noise, kept light enough that text contrast is unchanged */
   --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.17 0 0 0 0 0.15 0 0 0 0 0.125 0 0 0 0.9 -0.35'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.13'/%3E%3C/svg%3E");
 
+  /* Print: white paper, and the origin that makes printed links absolute (set from the app layout) */
+  --print-paper: #ffffff;
+  --print-origin: '';
+
   --radius: 0.875rem;
 }
 
@@ -283,4 +287,80 @@
       transform: translateX(-100%);
     }
   }
+}
+
+/* Print (plan section 8): white paper, no grain, no navigation, ink outlines, links written out. */
+@media print {
+  html,
+  body {
+    background: var(--print-paper) !important;
+    background-image: none !important;
+    color: var(--foreground) !important;
+  }
+  * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    background-image: none !important;
+    background-color: transparent !important;
+    border-color: var(--foreground) !important;
+    color: var(--foreground) !important;
+  }
+  aside,
+  nav,
+  button,
+  input,
+  select,
+  textarea,
+  dialog,
+  [role='dialog'],
+  a[href='#content'] {
+    display: none !important;
+  }
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  main section,
+  main article,
+  main li {
+    break-inside: avoid;
+  }
+  a[href^='/']::after {
+    content: ' (' var(--print-origin) attr(href) ')';
+  }
+  a[href^='http']::after,
+  a[href^='mailto:']::after {
+    content: ' (' attr(href) ')';
+  }
+  a[href^='/']::after,
+  a[href^='http']::after,
+  a[href^='mailto:']::after {
+    font-size: 0.8em;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Printing only the recovery codes: everything that is not the list or holds it is dropped. */
+html[data-printing='recovery-codes']
+  body
+  *:not(:has([data-print-area])):not([data-print-area], [data-print-area] *) {
+  display: none !important;
+}
+html[data-printing='recovery-codes'] [data-print-area] {
+  border: 0 !important;
+  padding: 0 !important;
+}
+html[data-printing='recovery-codes'] [data-print-area] [data-print-hide] {
+  display: none !important;
+}
+html[data-printing='recovery-codes'] [data-print-area] ul {
+  font-family: var(--font-mono, monospace);
+  font-size: 1.125rem;
+  column-gap: 3rem;
+}
+html[data-printing='recovery-codes'] body *:has([data-print-area]) {
+  border: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
 }

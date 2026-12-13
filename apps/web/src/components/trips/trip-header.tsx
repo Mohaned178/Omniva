@@ -1,7 +1,7 @@
 'use client';
 
 import { parseDateValue } from '@omniva/domain-rules';
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { useKeyDateWords } from '@/components/key-dates/use-key-date-words';
 import { RecordHeader, type RecordHeaderProps } from '@/components/records/record-header';
@@ -28,7 +28,7 @@ export function TripHeader(props: RecordHeaderProps) {
       eyebrow={destination === null ? typeName : t('eyebrow', { type: typeName, destination })}
       summary={checks === undefined ? undefined : <TripSummary record={record} checks={checks} />}
       actions={
-        <a href={zipUrl} className={buttonClassName('outline')}>
+        <a href={zipUrl} className={buttonClassName('outline', 'print:hidden')}>
           {t('download')}
         </a>
       }

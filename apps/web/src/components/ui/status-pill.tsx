@@ -1,5 +1,5 @@
 import { cva, type VariantProps } from 'class-variance-authority';
-import type { LucideIcon } from 'lucide-react';
+import type { RisoIcon } from '@/components/icons';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
@@ -35,7 +35,7 @@ export function StatusPill({
   className,
 }: {
   readonly tone?: PillTone;
-  readonly icon: LucideIcon;
+  readonly icon: RisoIcon;
   /** Fills the icon with its own colour, for a solid dot. */
   readonly iconFill?: boolean;
   readonly children: ReactNode;

@@ -2,7 +2,7 @@
 
 import { datedWeeksAhead } from '@omniva/domain-rules';
 import type { AreaCard, CalendarEntry } from '@omniva/schemas';
-import { LayoutGrid } from 'lucide-react';
+import { LayoutGrid } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';

@@ -1,5 +1,5 @@
 import type { LifeModule } from '@omniva/schemas';
-import { Bell } from 'lucide-react';
+import { Bell } from '@/components/icons';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';

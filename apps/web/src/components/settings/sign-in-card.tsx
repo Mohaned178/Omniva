@@ -1,6 +1,6 @@
 'use client';
 
-import { UserRound } from 'lucide-react';
+import { UserRound } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { useSignOut } from '@/components/app/sign-out-context';
 import { useCurrentSession } from '@/components/app/use-current-session';

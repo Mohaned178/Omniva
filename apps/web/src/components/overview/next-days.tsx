@@ -2,7 +2,7 @@
 
 import { addCalendarDays, isoDayOf } from '@omniva/domain-rules';
 import type { CalendarEntry, OverviewKeyDateItem } from '@omniva/schemas';
-import { Calendar } from 'lucide-react';
+import { Calendar } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useTidyMoneyFormat } from '@/components/costs/use-money-format';

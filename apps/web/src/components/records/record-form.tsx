@@ -13,7 +13,7 @@ import {
   type RecordView,
   type TypeDefinition,
 } from '@omniva/schemas';
-import { List } from 'lucide-react';
+import { List } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';

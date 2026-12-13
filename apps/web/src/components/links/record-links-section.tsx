@@ -7,7 +7,7 @@ import {
   type Relationship,
 } from '@omniva/schemas';
 import { useTranslations } from 'next-intl';
-import { Link2 } from 'lucide-react';
+import { Link2 } from '@/components/icons';
 import { useId, useState, type SyntheticEvent } from 'react';
 import { QueryStatus } from '@/components/ui/query-status';
 import { useRecord, useTypes } from '@/components/records/record-queries';

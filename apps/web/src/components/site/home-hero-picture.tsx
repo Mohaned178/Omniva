@@ -1,5 +1,5 @@
 import type { LifeModule } from '@omniva/schemas';
-import { Calendar, Clock } from 'lucide-react';
+import { Calendar, Clock } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { HeroCircles } from '@/components/art';
 import { AreaTile } from '@/components/ui/area-mark';

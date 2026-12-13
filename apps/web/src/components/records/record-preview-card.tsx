@@ -2,7 +2,7 @@
 
 import { daysUntil, isoDayOf } from '@omniva/domain-rules';
 import type { CalendarDate, TypeDefinition } from '@omniva/schemas';
-import { Clock, Eye } from 'lucide-react';
+import { Clock, Eye } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useFormContext, useWatch } from 'react-hook-form';
@@ -108,7 +108,7 @@ export function HurryCard() {
       <p className="text-secondary text-muted-foreground">{t('body')}</p>
       <Link
         href={CAPTURE_PATH}
-        className="text-primary-text text-label self-start font-bold underline underline-offset-2"
+        className="text-primary-text text-label self-start font-bold underline underline-offset-2 print:hidden"
       >
         {t('link')}
       </Link>

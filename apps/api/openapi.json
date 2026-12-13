@@ -9351,6 +9351,14 @@
               }
             ]
           },
+          "coverFileId": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FileId"
+              }
+            ]
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time",
@@ -9374,6 +9382,7 @@
           "customFields",
           "reminderRules",
           "recurrence",
+          "coverFileId",
           "createdAt",
           "updatedAt"
         ],
@@ -9435,6 +9444,14 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/RecordRecurrence"
+              }
+            ]
+          },
+          "coverFileId": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FileId"
               }
             ]
           },

@@ -2,7 +2,7 @@
 
 import { parseDateValue } from '@omniva/domain-rules';
 import { reminderRulesFor, type RecordView, type TypeDefinition } from '@omniva/schemas';
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays } from '@/components/icons';
 import { useFormatter, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -137,7 +137,7 @@ function DateTile({
         <Link
           href={editRecordPath(record.id)}
           aria-label={t(knowledge === 'monthOnly' ? 'addDayFor' : 'addDateFor', { field: label })}
-          className="rounded-full"
+          className="rounded-full print:hidden"
         >
           <StatusPill tone="quiet" icon={CalendarDays}>
             {t(knowledge === 'monthOnly' ? 'addDay' : 'addDate')}

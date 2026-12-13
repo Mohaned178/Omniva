@@ -4,11 +4,12 @@ import type { StoredFile } from '@omniva/schemas';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useId, useState, type ReactNode } from 'react';
-import { useForm } from 'react-hook-form';
+import { flushSync } from 'react-dom';
+import { useForm, useWatch } from 'react-hook-form';
 import { useWorkspaceId } from '@/components/app/use-workspace-id';
 import { UploadRefused, uploadFile } from '@/components/files/file-queries';
 import { useLinkableRecords } from '@/components/links/link-queries';
-import { Smartphone } from 'lucide-react';
+import { Smartphone } from '@/components/icons';
 import { useFileSizeText } from '@/components/files/use-file-size-text';
 import { Button } from '@/components/ui/button';
 import { buttonClassName } from '@/components/ui/button-styles';
@@ -23,6 +24,8 @@ import { fileTag } from '@/components/ui/file-tile';
 import { INBOX_PATH } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 import { useCreateCapture } from './capture-queries';
+import { SpottedDateOffer } from './spotted-date-offer';
+import { useSpottedDate } from './use-spotted-date';
 
 interface CaptureFormValues {
   text: string;
@@ -49,12 +52,18 @@ export function CapturePage() {
   const [wasCaptured, setWasCaptured] = useState(false);
   const sizeText = useFileSizeText();
   const isUploading = uploading !== undefined;
-  const { register, handleSubmit, reset } = useForm<CaptureFormValues>({
-    defaultValues: EMPTY_FORM,
-  });
+  const { register, handleSubmit, reset, control, setValue, setFocus } = useForm<CaptureFormValues>(
+    {
+      defaultValues: EMPTY_FORM,
+    },
+  );
   const textId = useId();
   const linkId = useId();
   const dateId = useId();
+  const { offeredDay, turnDown } = useSpottedDate(
+    useWatch({ control, name: 'text' }),
+    useWatch({ control, name: 'dateHint' }) !== '',
+  );
 
   async function addFiles(chosen: FileList | null): Promise<void> {
     setUploadError(undefined);
@@ -85,6 +94,21 @@ export function CapturePage() {
     setFiles([]);
     setIsHintOpen(false);
     setWasCaptured(true);
+  }
+
+  /** Only the user's press fills the date in; the fold opens so they see it there. */
+  function fillInOfferedDay(): void {
+    if (offeredDay === undefined) return;
+    setValue('dateHint', offeredDay);
+    flushSync(() => {
+      setIsHintOpen(true);
+    });
+    setFocus('dateHint');
+  }
+
+  function turnDownOfferedDay(): void {
+    turnDown();
+    setFocus('text');
   }
 
   const fileRows = [
@@ -120,14 +144,21 @@ export function CapturePage() {
           }}
         >
           {create.isError ? <FormAlert>{t('errors.saveFailed')}</FormAlert> : null}
-          <div className="order-2 grid gap-1.5 md:order-1">
-            <Label htmlFor={textId}>{t('text')}</Label>
-            <Textarea
-              id={textId}
-              rows={4}
-              autoComplete="off"
-              className="min-h-35 md:min-h-40"
-              {...register('text')}
+          <div className="order-2 md:order-1">
+            <div className="grid gap-1.5">
+              <Label htmlFor={textId}>{t('text')}</Label>
+              <Textarea
+                id={textId}
+                rows={4}
+                autoComplete="off"
+                className="min-h-35 md:min-h-40"
+                {...register('text')}
+              />
+            </div>
+            <SpottedDateOffer
+              day={offeredDay}
+              onUse={fillInOfferedDay}
+              onTurnDown={turnDownOfferedDay}
             />
           </div>
           <div className="order-1 grid gap-4 md:order-2 md:flex md:gap-2.5">

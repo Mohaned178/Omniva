@@ -8,7 +8,7 @@ import {
   MAX_CUSTOM_TYPE_FIELDS,
   type LifeModule,
 } from '@omniva/schemas';
-import { List, Plus, X } from 'lucide-react';
+import { List, Plus, X } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 import {

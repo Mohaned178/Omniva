@@ -1,9 +1,11 @@
 import { Injectable } from '@nestjs/common';
+import { COVER_FILE_CHANGE } from '@omniva/schemas';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { Clock } from '../platform/clock/clock.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
 import { ProductEvents } from '../platform/measurement/product-events.js';
 import { RecordChangeLog } from './record-change-log.js';
+import type { CoverFileChoice } from './cover-photo-files.js';
 import { TypeCatalog } from './type-catalog.js';
 import { storedRecordOf } from './stored-record.js';
 
@@ -37,7 +39,7 @@ export class RecordFileAttachments {
   async noteFileAttached(
     transaction: DatabaseTransaction,
     access: WorkspaceAccess,
-    { recordId, fileId }: { readonly recordId: string; readonly fileId: string },
+    { recordId, fileId }: Pick<CoverFileChoice, 'recordId' | 'fileId'>,
   ): Promise<void> {
     const { typeKey } = await storedRecordOf(transaction, access, recordId);
     await this.changeLog.note(transaction, {
@@ -54,6 +56,32 @@ export class RecordFileAttachments {
       userId: access.userId,
       fileId,
       once: [fileId],
+    });
+  }
+
+  /**
+   * Takes the file away as the record's Cover photo, if it is, once it is attached to another
+   * record, and notes that on the record's timeline as the change itself is made. Its picture
+   * would otherwise stay on a record that no longer holds it.
+   */
+  async clearCoverPhotoIf(
+    transaction: DatabaseTransaction,
+    access: WorkspaceAccess,
+    { recordId, fileId }: { readonly recordId: string; readonly fileId: string },
+  ): Promise<void> {
+    const now = this.clock.now();
+    const { count } = await transaction.record.updateMany({
+      where: { id: recordId, workspaceId: access.workspaceId, coverFileId: fileId },
+      data: { coverFileId: null, updatedAt: now },
+    });
+    if (count === 0) return;
+    await this.changeLog.note(transaction, {
+      workspaceId: access.workspaceId,
+      recordId,
+      action: 'updated',
+      actorUserId: access.userId,
+      occurredAt: now,
+      changes: [{ field: COVER_FILE_CHANGE, before: fileId, after: null }],
     });
   }
 

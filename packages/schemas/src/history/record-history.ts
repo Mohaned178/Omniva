@@ -26,6 +26,9 @@ export type ActivityAction = (typeof ACTIVITY_ACTIONS)[number];
 export const ChangedValueSchema = z.union([z.string(), z.number(), z.array(z.string()), z.null()]);
 export type ChangedValue = z.infer<typeof ChangedValueSchema>;
 
+/** What a record's history calls its Cover photo, which it names by the file's id alone (ADR 0004). */
+export const COVER_FILE_CHANGE = 'coverFile';
+
 /**
  * One thing a change altered, for a record's own history (spec K134). `field` is `title`,
  * `tags`, `lifecycleState`, `fields.<key>` or `customFields.<label>`. Kept on the entry, not on

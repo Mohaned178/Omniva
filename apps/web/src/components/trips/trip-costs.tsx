@@ -2,7 +2,7 @@
 
 import { biggestCost } from '@omniva/domain-rules';
 import type { CostOfOwnership, MoneyAmount } from '@omniva/schemas';
-import { Wallet } from 'lucide-react';
+import { Wallet } from '@/components/icons';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { CostTile, COSTS_ID, Inclusions, Meta, TotalNotes } from '@/components/costs/record-costs';

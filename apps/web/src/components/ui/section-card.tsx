@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react';
+import type { RisoIcon } from '@/components/icons';
 import { useId, type ComponentProps, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
@@ -20,7 +20,7 @@ export function SectionCard({
 }: Omit<ComponentProps<'section'>, 'title'> & {
   readonly title: ReactNode;
   /** A line icon before the title. Decorative: the title carries the meaning. */
-  readonly icon?: LucideIcon;
+  readonly icon?: RisoIcon;
   readonly as?: HeadingLevel;
   /** A quiet line under the title. */
   readonly description?: ReactNode;

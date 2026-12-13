@@ -410,6 +410,9 @@
     "linkToNothing": "Nothing yet",
     "date": "Is there a date? (optional)",
     "dateHelp": "Only a note for when you sort it. It sets no reminder.",
+    "spottedDate": "Looks like a date: {date}",
+    "useSpottedDate": "Use this date",
+    "turnDownSpottedDate": "Not this",
     "save": "Add to Inbox",
     "saving": "Adding…",
     "captured": "Added to your Inbox.",
@@ -595,8 +598,10 @@
       "field": {
         "title": "Name",
         "tags": "Tags",
-        "lifecycleState": "State"
+        "lifecycleState": "State",
+        "coverFile": "Header picture"
       },
+      "coverPhoto": "a photo",
       "action": "{action, select, created {Created} updated {Edited} archived {Archived} unarchived {Unarchived} rolled_forward {Renewal date moved on} expired {Marked expired} undone {Change undone} file_attached {File attached} linked {Linked} unlinked {Link removed} other {Changed}}",
       "today": "today {time}",
       "yesterday": "yesterday",
@@ -739,7 +744,12 @@
     "download": "Download",
     "downloadOf": "Download {name}",
     "downloadAll": "Download all files as a ZIP",
+    "useAsCover": "Use as header picture",
+    "useAsCoverOf": "Use as header picture: {name}",
+    "removeCover": "Remove header picture",
+    "removeCoverOf": "Remove header picture: {name}",
     "errors": {
+      "coverFailed": "The header picture couldn’t be changed. Try again.",
       "tooLarge": "That file is too large to upload.",
       "uploadFailed": "The file couldn’t be uploaded. Try again.",
       "linkFailed": "The file can’t be opened right now. Try again in a moment."
@@ -1999,7 +2009,8 @@
     },
     "recoveryCodes": {
       "heading": "Your recovery codes",
-      "keepSafe": "Save these somewhere safe now: they are shown only once. Each signs you in once if you lose your app. Older codes no longer work."
+      "keepSafe": "Save these somewhere safe now: they are shown only once. Each signs you in once if you lose your app. Older codes no longer work.",
+      "print": "Print codes"
     },
     "passkeys": {
       "heading": "Passkeys",
@@ -2404,7 +2415,7 @@
       },
       "icons": {
         "title": "Icons",
-        "intro": "Line icons from lucide-react, drawn at 22px beside card titles and 13px in pills."
+        "intro": "Riso line icons with an ink fill, drawn at 22px beside card titles and 13px in pills."
       },
       "marks": {
         "title": "Marks and labels",
@@ -2578,6 +2589,8 @@
     "art": {
       "mascot": "Mascot",
       "areaArt": "One shape per area",
+      "typeArt": "Type drawings",
+      "typeArtNote": "One drawing for each built-in Type. The record header shows it until a Cover photo is chosen.",
       "mark": "Omniva mark",
       "lost": "404 art"
     },

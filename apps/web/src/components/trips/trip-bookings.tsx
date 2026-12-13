@@ -8,7 +8,7 @@ import {
 } from '@omniva/domain-rules';
 import type { LinkView, RecordView } from '@omniva/schemas';
 import { useQueries } from '@tanstack/react-query';
-import { Ticket } from 'lucide-react';
+import { Ticket } from '@/components/icons';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useWorkspaceId } from '@/components/app/use-workspace-id';
@@ -93,7 +93,7 @@ export function TripBookings({ tripId }: { readonly tripId: string }) {
       )}
       <Link
         href={newPartOfRecordPath(BOOKING_TYPE_KEY, tripId)}
-        className={`${TEXT_ACTION} self-start`}
+        className={`${TEXT_ACTION} self-start print:hidden`}
       >
         {t('add')}
       </Link>

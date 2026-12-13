@@ -1,7 +1,7 @@
 'use client';
 
 import type { RecordView, TypeDefinition } from '@omniva/schemas';
-import { List } from 'lucide-react';
+import { List } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { useAmountText } from '@/components/costs/use-amount-text';
 import { SectionCard } from '@/components/ui/section-card';

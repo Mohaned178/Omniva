@@ -3,6 +3,7 @@ import { HistoryModule } from '../history/history.module.js';
 import { AutomaticRecordChanges } from './automatic-record-changes.js';
 import { RecordChangeAnnouncer } from './change-notifications/record-change-announcer.js';
 import { CaptureRecords } from './capture-records.js';
+import { CoverPhotoFiles } from './cover-photo-files.js';
 import { CoverRecords } from './cover-records.js';
 import { DocumentRecords } from './document-records.js';
 import { MoneyRecords } from './money-records.js';
@@ -40,6 +41,7 @@ import { WorkspaceTypes } from './workspace-types.js';
     CaptureRecords,
     ConnectionSuggestionRules,
     ConnectionSuggestions,
+    CoverPhotoFiles,
     CoverRecords,
     DocumentRecords,
     KeyDateCollection,
@@ -68,6 +70,7 @@ import { WorkspaceTypes } from './workspace-types.js';
     AutomaticRecordChanges,
     CaptureRecords,
     ConnectionSuggestionRules,
+    CoverPhotoFiles,
     CoverRecords,
     DocumentRecords,
     KeyDateReader,

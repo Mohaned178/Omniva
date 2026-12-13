@@ -2347,6 +2347,7 @@ export interface components {
             customFields: components["schemas"]["CustomFields"];
             reminderRules: components["schemas"]["ReminderRule"][];
             recurrence: components["schemas"]["RecordRecurrence"] | null;
+            coverFileId: components["schemas"]["FileId"] | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -2362,6 +2363,7 @@ export interface components {
             customFields?: components["schemas"]["CustomFields"];
             reminderRules?: components["schemas"]["RecordReminderRules"];
             recurrence?: components["schemas"]["RecordRecurrence"] | null;
+            coverFileId?: components["schemas"]["FileId"] | null;
             acknowledgeImplausibleDates?: boolean;
         };
         EmailDelivery: {

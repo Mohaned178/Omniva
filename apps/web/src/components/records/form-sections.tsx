@@ -7,7 +7,7 @@ import {
   type FieldDefinition,
   type TypeDefinition,
 } from '@omniva/schemas';
-import { Calendar, List } from 'lucide-react';
+import { Calendar, List } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
 import { CycleField } from '@/components/recurring/cycle-field';

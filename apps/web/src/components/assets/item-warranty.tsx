@@ -1,7 +1,7 @@
 'use client';
 
 import type { RecordView, WarrantyStatus } from '@omniva/schemas';
-import { BadgeCheck } from 'lucide-react';
+import { BadgeCheck } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { useTypes } from '@/components/records/record-queries';
 import { useRecordDateText } from '@/components/records/use-record-date-text';

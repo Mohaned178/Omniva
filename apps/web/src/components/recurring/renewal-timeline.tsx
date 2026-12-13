@@ -2,7 +2,7 @@
 
 import { dayNumberOf, dayOfIso, isoDayOf } from '@omniva/domain-rules';
 import type { CalendarDate, RecurringItem } from '@omniva/schemas';
-import { Calendar, Clock, Repeat } from 'lucide-react';
+import { Calendar, Clock, Repeat } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { useTidyMoneyFormat } from '@/components/costs/use-money-format';
 import { useUpcomingWords } from '@/components/key-dates/upcoming-words';

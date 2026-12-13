@@ -1,5 +1,5 @@
 import type { StoredFile } from '@omniva/schemas';
-import { Loader, ShieldCheck, ShieldX } from 'lucide-react';
+import { Loader, ShieldCheck, ShieldX } from '@/components/icons';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
