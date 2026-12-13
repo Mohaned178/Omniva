@@ -42,10 +42,7 @@ The ideas the owner approved into the spec in D09, print styles, and the parked 
   - Custom Types fall back to their home area's drawing, and General gets a stacked-boxes drawing.
   - Every Type key needs a drawing to typecheck.
 - **Follow-up, not M6:** `trip.spec.ts` "starts in 8 weeks" fails locally between midnight and 2 a.m. in UTC+2. The test helper `dayFromToday` counts days in UTC, while the page counts from the workspace's local date. CI runs in UTC and is not affected.
-- **Still to do:**
-  - Run full verification.
-  - Run `/code-review`.
-  - Open the PR.
+- **Done (13 Dec):** full verification passed on 712f3f3, `/code-review` showed no hard violations and its fixes are merged, and the PR is open.
 
 ## Items
 
@@ -78,6 +75,6 @@ Ask the owner at the start of M6 which of these to build now; leave the rest unt
 
 ## Milestone done
 
-- [ ] Every item above is ticked (or D31's parts left out by the owner's choice), with the shared boxes from the README
-- [ ] `/code-review` shows no hard violations; `graphify update .` run
-- [ ] PR open with screenshots and the owner's review answers
+- [x] Every item above is ticked (or D31's parts left out by the owner's choice), with the shared boxes from the README
+- [x] `/code-review` shows no hard violations; `graphify update .` run
+- [x] PR open with screenshots and the owner's review answers
