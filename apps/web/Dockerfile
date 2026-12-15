@@ -12,9 +12,11 @@ FROM node:24-bookworm-slim AS build
 WORKDIR /omniva
 RUN corepack enable
 COPY . .
-ENV NEXT_TELEMETRY_DISABLED=1 CI=true
+# --ignore-scripts: the root's postinstall generates the API's Prisma client, which this image
+# does not install, and no web dependency needs a build script.
+ENV NEXT_TELEMETRY_DISABLED=1 CI=true OMNIVA_STANDALONE=true
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
-    pnpm install --frozen-lockfile --filter "@omniva/web..." \
+    pnpm install --frozen-lockfile --ignore-scripts --filter "@omniva/web..." \
   && pnpm build:packages \
   && pnpm --filter @omniva/web build
 

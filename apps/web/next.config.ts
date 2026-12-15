@@ -9,10 +9,14 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  // The Docker image runs the self-contained server in .next/standalone. The workspace packages
-  // live above this folder, so tracing starts at the repository root.
-  output: 'standalone',
-  outputFileTracingRoot: fileURLToPath(new URL('../..', import.meta.url)),
+  // The Docker image (apps/web/Dockerfile) runs the self-contained server in .next/standalone.
+  // The workspace packages live above this folder, so tracing starts at the repository root.
+  // Only the image build asks for it: `next start`, which the browser tests use, does not run a
+  // standalone build.
+  ...(process.env.OMNIVA_STANDALONE === 'true' && {
+    output: 'standalone',
+    outputFileTracingRoot: fileURLToPath(new URL('../..', import.meta.url)),
+  }),
   // Staging's noindex header is added by Caddy (deploy/Caddyfile), not here: headers set in this
   // file are fixed at build time, and one image is built once and promoted from staging to
   // production.
