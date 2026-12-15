@@ -40,6 +40,8 @@ export const TimelineEntrySchema = z
     automaticChangeId: z.string().nullable(),
     /** Whether the user can undo this entry's automatic change now. */
     isUndoable: z.boolean(),
+    /** Whether the import an entry is of (or of its undoing) has been undone; false otherwise. */
+    isUndone: z.boolean(),
   })
   .meta({ id: 'TimelineEntry' });
 export type TimelineEntry = z.infer<typeof TimelineEntrySchema>;

@@ -1,13 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { isRoleAtLeast } from '@omniva/domain-rules';
-import type { TimelineEntry, WorkspaceActivity } from '@omniva/schemas';
+import type { ImportBatch, TimelineEntry, WorkspaceActivity } from '@omniva/schemas';
 import { AutomaticChangeLog } from '../automation/automatic-change-log.js';
 import { UNDO_MINIMUM_ROLE } from '../automation/undo-minimum-role.js';
 import { ActivityTimeline, type WorkspaceTimelineEntry } from '../history/activity-timeline.js';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
+import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
 import { ImportBatchLog } from '../portability/import-batch-log.js';
 import { RecordSummaries } from '../records/record-summaries.js';
+import { UntouchedRecordRemoval } from '../records/untouched-record-removal.js';
 
 /**
  * The workspace's Activity Timeline as a member reads it (spec K132): History's entries, each
@@ -21,6 +23,7 @@ export class WorkspaceActivityView {
     private readonly automaticChanges: AutomaticChangeLog,
     private readonly summaries: RecordSummaries,
     private readonly importBatches: ImportBatchLog,
+    private readonly removal: UntouchedRecordRemoval,
   ) {}
 
   async latest(access: WorkspaceAccess, limit: number): Promise<WorkspaceActivity> {
@@ -42,6 +45,9 @@ export class WorkspaceActivityView {
         changes.flatMap(({ importBatchId }) => importBatchId ?? []),
       );
       const mayUndo = isRoleAtLeast(access.role, UNDO_MINIMUM_ROLE);
+      const removable = mayUndo
+        ? await this.removableImports(transaction, access.workspaceId, changes, batches)
+        : new Set<string>();
       return {
         entries: changes.flatMap((change): TimelineEntry[] => {
           const { recordId, importBatchId, occurredAt, ...entry } = change;
@@ -56,14 +62,16 @@ export class WorkspaceActivityView {
                 importBatchId: null,
                 importedCount: null,
                 isUndoable: false,
+                isUndone: false,
               },
             ];
           }
           if (recordId === null) {
             const batch = importBatchId === null ? undefined : batches.get(importBatchId);
             if (importBatchId === null || batch === undefined) return [];
-            // An import can be undone once, as a whole.
-            const isUndoable = mayUndo && change.action === 'imported' && !batch.isUndone;
+            // An import can be undone once, as a whole, while the undo would be accepted.
+            const isUndoable =
+              change.action === 'imported' && !batch.isUndone && removable.has(importBatchId);
             return [
               {
                 ...occurred,
@@ -72,6 +80,7 @@ export class WorkspaceActivityView {
                 importBatchId,
                 importedCount: batch.recordCount,
                 isUndoable,
+                isUndone: batch.isUndone,
               },
             ];
           }
@@ -85,11 +94,42 @@ export class WorkspaceActivityView {
               importBatchId: null,
               importedCount: null,
               isUndoable: isAutomaticChangeUndoable(change, mayUndo, notUndone),
+              isUndone: false,
             },
           ];
         }),
       };
     });
+  }
+
+  /** The not-yet-undone imports among these changes whose undoing would be accepted now. */
+  private async removableImports(
+    transaction: DatabaseTransaction,
+    workspaceId: string,
+    changes: readonly WorkspaceTimelineEntry[],
+    batches: ReadonlyMap<string, ImportBatch>,
+  ): Promise<ReadonlySet<string>> {
+    const removable = new Set<string>();
+    const pending = new Set(
+      changes.flatMap(({ action, importBatchId }) =>
+        action === 'imported' &&
+        importBatchId !== null &&
+        batches.get(importBatchId)?.isUndone === false
+          ? [importBatchId]
+          : [],
+      ),
+    );
+    for (const importBatchId of pending) {
+      const recordIds = await this.importBatches.recordIdsOf(
+        transaction,
+        workspaceId,
+        importBatchId,
+      );
+      if (await this.removal.areUntouched(transaction, workspaceId, recordIds)) {
+        removable.add(importBatchId);
+      }
+    }
+    return removable;
   }
 }
 

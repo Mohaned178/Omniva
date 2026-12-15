@@ -340,6 +340,7 @@ describe('Spreadsheet import', () => {
           importBatchId: batch.id,
           importedCount: 3,
           isUndoable: true,
+          isUndone: false,
           actorUserId: expect.stringMatching(/./) as unknown,
         }),
       ]);
@@ -425,11 +426,36 @@ describe('Spreadsheet import', () => {
 
       const entries = await timeline();
       expect(
-        entries.map(({ action, importBatchId, isUndoable }) => [action, importBatchId, isUndoable]),
+        entries.map(({ action, importBatchId, isUndoable, isUndone }) => [
+          action,
+          importBatchId,
+          isUndoable,
+          isUndone,
+        ]),
       ).toEqual([
-        ['import_undone', batch.id, false],
-        ['imported', batch.id, false],
+        ['import_undone', batch.id, false, true],
+        ['imported', batch.id, false, true],
       ]);
+    });
+
+    it('stops offering the import for undoing once a record of it has been edited', async () => {
+      await newMember();
+      const batch = await importedSpreadsheet(me, workspaceId, fleetUpload());
+      const [edited] = await vehicles();
+      await me.api.PATCH('/v1/workspaces/{workspaceId}/records/{recordId}', {
+        params: { path: { workspaceId, recordId: edited?.id ?? '' } },
+        body: { title: 'Renamed since' },
+      });
+
+      const imports = (await timeline()).filter(({ action }) => action === 'imported');
+
+      expect(
+        imports.map(({ importBatchId, isUndoable, isUndone }) => [
+          importBatchId,
+          isUndoable,
+          isUndone,
+        ]),
+      ).toEqual([[batch.id, false, false]]);
     });
 
     it('refuses to undo an import twice', async () => {
