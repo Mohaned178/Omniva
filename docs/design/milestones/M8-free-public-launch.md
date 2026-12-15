@@ -41,20 +41,20 @@ M8 puts Omniva on the internet so that anybody can sign up and use it, at **$0 a
 
 ## Progress
 
-- Nothing built yet.
+- Wave 1: V01 and V03 merged 15 Dec 2026; V02 in progress. Stale branches, old worktrees and #73 cleaned up.
 
 ## Items
 
 ### V01 Record the free-hosting decision
 Effort medium · ADRs 0013, 0017 · run `/domain-modeling`
 
-- [ ] ADR 0023 "Free public hosting on one Oracle VM" supersedes ADR 0017 for now. It covers:
+- [x] ADR 0023 "Free public hosting on one Oracle VM" supersedes ADR 0017 for now. It covers:
   - the chosen providers: Oracle Frankfurt, Cloudflare R2 EU for backups, Brevo and Sentry EU;
   - the risks table above;
   - what moves Omniva back to ADR 0017's paid set-up: users, load, or money.
-- [ ] ADR 0013 notes that a deployed environment may use the local key service with a master key kept as a server secret, and states what that gives up compared with KMS.
-- [ ] The spec's Operations section matches: environments, the restore window, alerts and the $0 cost.
-- [ ] The open backup question is settled with the owner at the start of M8. Crypto-shredding does not reach backups at once (see "ADR 0013 backup gap"). Either the backups expire within N days and the ADR says so, or wrapped keys stay out of the backups.
+- [x] ADR 0013 notes that a deployed environment may use the local key service with a master key kept as a server secret, and states what that gives up compared with KMS.
+- [x] The spec's Operations section matches: environments, the restore window, alerts and the $0 cost.
+- [x] The open backup question is settled with the owner at the start of M8. Crypto-shredding does not reach backups at once (see "ADR 0013 backup gap"). Either the backups expire within N days and the ADR says so, or wrapped keys stay out of the backups.
 
 ### V02 A README that explains Omniva
 Effort medium · no app code
@@ -68,13 +68,13 @@ Effort medium · no app code
 ### V03 A project others can contribute to
 Effort low · no app code
 
-- [ ] `LICENSE` is AGPL-3.0. The `license` field is set in each `package.json`.
-- [ ] `CONTRIBUTING.md`: set-up, branches, the test seams, the coding standards, and that a PR needs green CI.
-- [ ] `SECURITY.md`: how to report a vulnerability privately (GitHub private advisories), and what is in scope.
-- [ ] Issue templates (bug, idea) and a PR template with the README's shared boxes.
-- [ ] Dependabot for npm, GitHub Actions and Docker images, weekly and grouped. CodeQL code scanning and secret scanning are on (free for public repositories).
-- [ ] Repository description, topics and website link are set.
-- [ ] Stale branches and the M1–M7 worktrees are removed (the owner approves the list first). Issue #73 is closed or updated. `F:\Omniva`'s own uncommitted work is left alone.
+- [x] `LICENSE` is AGPL-3.0. The `license` field is set in each `package.json`.
+- [x] `CONTRIBUTING.md`: set-up, branches, the test seams, the coding standards, and that a PR needs green CI.
+- [x] `SECURITY.md`: how to report a vulnerability privately (GitHub private advisories), and what is in scope.
+- [x] Issue templates (bug, idea) and a PR template with the README's shared boxes.
+- [x] Dependabot for npm, GitHub Actions and Docker images, weekly and grouped. CodeQL code scanning and secret scanning are on (free for public repositories).
+- [ ] Repository description, topics and website link are set. (Description and topics set 15 Dec; the website link waits for the live address in V10.)
+- [x] Stale branches and the M1–M7 worktrees are removed (the owner approves the list first). Issue #73 is closed or updated. `F:\Omniva`'s own uncommitted work is left alone.
 
 ### V04 Settings for a free deployment
 Effort high · ADR 0019 · API config: `apps/api/src/platform/config/app-config.ts`
