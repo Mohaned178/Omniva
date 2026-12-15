@@ -1,6 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { foldedText } from '@omniva/domain-rules';
 import {
   CUSTOM_TYPE_BLOCKS,
   FIELD_KINDS,
@@ -39,7 +40,7 @@ import {
   type CustomTypeFormOutput,
   type CustomTypeFormValues,
 } from './custom-type-form-schema';
-import { useMakeCustomType } from './use-make-custom-type';
+import { TypeNameTakenError, useMakeCustomType } from './use-make-custom-type';
 
 const TITLE_CLASS =
   'text-[30px] leading-[1.05] tracking-[-0.03em] md:text-[44px] md:leading-[1.05]';
@@ -76,13 +77,23 @@ export function CustomTypeForm({ area }: { readonly area: LifeModule | undefined
           noValidate
           onSubmit={(event) => {
             void handleSubmit((values) => {
-              make.mutate(values);
+              make.mutate(values, {
+                onError: (error) => {
+                  if (error instanceof TypeNameTakenError) methods.setFocus('name');
+                },
+              });
             })(event);
           }}
           className="grid max-w-3xl gap-6"
         >
-          {make.isError ? <FormAlert>{t('errors.saveFailed')}</FormAlert> : null}
-          <BasicsCard />
+          {make.isError && !(make.error instanceof TypeNameTakenError) ? (
+            <FormAlert>{t('errors.saveFailed')}</FormAlert>
+          ) : null}
+          <BasicsCard
+            takenName={
+              make.error instanceof TypeNameTakenError ? make.error.refusedName : undefined
+            }
+          />
           <DetailsCard />
           <div className="flex flex-wrap items-center gap-3">
             <Button type="submit" disabled={make.isPending}>
@@ -101,16 +112,21 @@ export function CustomTypeForm({ area }: { readonly area: LifeModule | undefined
   );
 }
 
-function BasicsCard() {
+/** The name field and the rest of what a type is; `takenName` is a name the API just refused. */
+function BasicsCard({ takenName }: { readonly takenName: string | undefined }) {
   const t = useTranslations('customType');
   const modules = useTranslations('modules');
   const areaId = useId();
   const blockId = useId();
   const {
     register,
+    control,
     formState: { errors },
   } = useFormContext<CustomTypeFormValues>();
   const nameError = errors.name;
+  const typedName = useWatch({ control, name: 'name' });
+  // A name that was refused stays flagged only while it is the one in the field.
+  const isNameTaken = takenName !== undefined && foldedText(typedName) === foldedText(takenName);
 
   return (
     <SectionCard title={t('basics')} icon={List} className="gap-4">
@@ -121,11 +137,13 @@ function BasicsCard() {
         autoComplete="off"
         className={FORM_INPUT_CLASS}
         error={
-          nameError === undefined
-            ? undefined
-            : nameError.type === 'too_big'
+          nameError !== undefined
+            ? nameError.type === 'too_big'
               ? t('errors.nameTooLong')
               : t('errors.nameRequired')
+            : isNameTaken
+              ? t('errors.nameTaken', { name: takenName })
+              : undefined
         }
         {...register('name')}
       />

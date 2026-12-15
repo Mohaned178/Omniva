@@ -40,7 +40,8 @@ function groupByArea(types: readonly TypeDefinition[]): readonly AreaTypes[] {
 }
 
 /**
- * The Add menu: "Quick add" (to the Inbox) and "New record", which lists the Types by area. The
+ * The Add menu: "Quick add" (to the Inbox) and "New record", which lists the Types by area,
+ * leaving out the ones Omniva makes records of itself, such as a disposal. The
  * caller supplies the button that opens it as `children` (the sidebar's teal Add button, the
  * phone bar's centre slot); it must be a single element that accepts a ref and press events.
  * The menu opens with Enter, Space or the down arrow, the arrow keys move, Esc closes it and
@@ -78,9 +79,11 @@ export function AddMenu({
         {types.isError && <MenuNote>{t('unavailable')}</MenuNote>}
         {types.isPending && <MenuNote>{t('loading')}</MenuNote>}
         {types.data !== undefined &&
-          groupByArea(types.data).map(({ module, types: areaTypes }) => (
-            <AreaGroup key={module} module={module} types={areaTypes} />
-          ))}
+          groupByArea(types.data.filter(({ isMadeByOmniva }) => isMadeByOmniva !== true)).map(
+            ({ module, types: areaTypes }) => (
+              <AreaGroup key={module} module={module} types={areaTypes} />
+            ),
+          )}
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
           <Link href={newTypePath()}>{t('makeOwnType')}</Link>

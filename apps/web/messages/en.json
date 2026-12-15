@@ -867,6 +867,7 @@
       "detailNameRequired": "Give this detail a name.",
       "detailNameTooLong": "Use 60 characters or fewer.",
       "detailNameTwice": "Two details can’t have the same name.",
+      "nameTaken": "You already have a Type called {name}. Choose another name.",
       "saveFailed": "Your type wasn’t made. Check the details and try again."
     }
   },
