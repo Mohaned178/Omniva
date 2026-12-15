@@ -1,4 +1,4 @@
-import type messages from '../../messages/en.json';
+import type { messages } from './messages';
 import type { LAUNCH_LOCALE } from './request';
 
 // Type-checks every translation key against the English messages.

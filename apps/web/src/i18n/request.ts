@@ -1,5 +1,5 @@
 import { getRequestConfig } from 'next-intl/server';
-import messages from '../../messages/en.json';
+import { messages } from './messages';
 
 /** English only at launch; every string still comes from a translation file (spec, Web app). */
 export const LAUNCH_LOCALE = 'en';

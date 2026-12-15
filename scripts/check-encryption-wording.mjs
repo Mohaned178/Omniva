@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const ROOTS = ['apps/web/messages', 'apps/web/src', 'apps/api/src'];
+const ROOTS = ['apps/web/messages', 'apps/web/src', 'apps/api/src', 'packages/schemas/src/records'];
 const SKIPPED_DIRECTORIES = new Set(['generated', 'node_modules']);
 const CHECKED_FILE = /\.(json|tsx?)$/;
 const COMMENT_LINE = /^\s*(\/\/|\/\*|\*)/;
