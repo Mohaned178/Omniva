@@ -51,9 +51,9 @@ Wave 1 has seven items. They still run at most three at a time (see the README).
 
 ## Progress
 
-- U01, U02, U03, U04, U06, U07, U11, U12 merged (15 Dec). Built-in Type wording now lives in packages/schemas/src/records/built-in-type-wording.en.json.
+- U01, U02, U03, U04, U05, U06, U07, U11, U12 merged (15 Dec). Built-in Type wording now lives in packages/schemas/src/records/built-in-type-wording.en.json.
 - U14 box 1 done on the milestone branch (spec story 47 reworded, 15 Dec).
-- In progress (15 Dec): U05, U08, U09 (built; boundary fix and Seam 3 pending), U10, U13 with U14 box 2.
+- In progress (15 Dec): U08, U09 (built; boundary fix and Seam 3 pending), U10, U13 with U14 box 2.
 
 ## Items
 
@@ -123,10 +123,10 @@ Effort high · stories 58, 115, 116, 44 · specs it touches: key-dates, overview
 - Tasks have no recurrence anywhere in the app. The spec has recurrence for Tasks and Events (RRULE).
 - After "Make a task to find it", the Overview still offers the same button, so a second click makes a duplicate.
 
-- [ ] Mark done and Reopen work on the task page, in the Productivity list, and on its Coming up row.
-- [ ] Tasks, and custom Types that are Events, have a "Repeats" choice: no, every week, every month, every year, or every N months. Marking a repeating task done moves it to its next date, and History notes it.
-- [ ] Once a find-the-date task exists, the Overview links to that task instead of offering to make another.
-- [ ] Seam 1 and Seam 3 tests for each.
+- [x] Mark done and Reopen work on the task page, in the Productivity list, and on its Coming up row.
+- [x] Tasks, and custom Types that are Events, have a "Repeats" choice: no, every week, every month, every year, or every N months. Marking a repeating task done moves it to its next date, and History notes it.
+- [x] Once a find-the-date task exists, the Overview links to that task instead of offering to make another.
+- [x] Seam 1 and Seam 3 tests for each.
 
 ### U06 Search finds identifiers
 Effort medium · story 127 · specs it touches: search
