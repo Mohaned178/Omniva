@@ -17,7 +17,7 @@ import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { useDayText } from '@/components/costs/use-day-text';
+import { useDayWording } from '@/components/ui/use-day-wording';
 import { useTidyMoneyFormat } from '@/components/costs/use-money-format';
 import { Button } from '@/components/ui/button';
 import { FormAlert } from '@/components/ui/form-alert';
@@ -190,7 +190,7 @@ function WhatWasSaid({
   readonly toAskAbout: readonly ObligationToAskAbout[];
 }) {
   const t = useTranslations('assets.disposal');
-  const dayText = useDayText();
+  const { dated: dayText } = useDayWording();
   const money = useTidyMoneyFormat();
   const askId = useId();
   const confirm = useConfirmObligationEnded(recordId);

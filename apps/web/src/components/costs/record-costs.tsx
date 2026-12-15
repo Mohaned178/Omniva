@@ -7,7 +7,7 @@ import { useId, type ReactNode } from 'react';
 import { SectionCard } from '@/components/ui/section-card';
 import { areaInk } from '@/lib/modules';
 import { useCostOfOwnership, useProjectedMoney } from './costs-queries';
-import { useDayText } from './use-day-text';
+import { useDayWording } from '@/components/ui/use-day-wording';
 import { useTidyMoneyFormat } from './use-money-format';
 
 /** The id the Jump to chips lead to. */
@@ -120,7 +120,7 @@ export function Meta({ children }: { readonly children: ReactNode }) {
 function OwnCycles({ projected }: { readonly projected: ProjectedMoney['projected'] }) {
   const t = useTranslations('costs.projected');
   const headingId = useId();
-  const dayText = useDayText();
+  const { dated: dayText } = useDayWording();
   const money = useTidyMoneyFormat();
   const [next, ...later] = projected;
   if (next === undefined) return null;
@@ -249,7 +249,7 @@ const MADE_OF_NAMES = 3;
 /** What the total is made of, so it never has to be taken on trust. */
 export function Inclusions({ cost }: { readonly cost: CostOfOwnership }) {
   const t = useTranslations('costs.ownership');
-  const dayText = useDayText();
+  const { dated: dayText } = useDayWording();
   const listId = useId();
   const hasProjected = cost.included.some(({ kind }) => kind === 'projected');
 

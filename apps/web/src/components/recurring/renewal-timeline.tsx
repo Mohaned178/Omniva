@@ -60,10 +60,17 @@ function RenewalRow({
   const daysUntil =
     renewalDay === undefined ? undefined : dayNumberOf(renewalDay) - dayNumberOf(today);
 
+  /** A month-only renewal reads as the month ("Feb 2027"), a known day as the day. */
+  function renewalText(day: CalendarDate): string {
+    return item.nextRenewalPrecision === 'month'
+      ? dates.month(isoDayOf(day))
+      : dates.short(isoDayOf(day));
+  }
+
   function renewalState(): string {
     if (isEnding) return t('cancellationStarted');
     if (renewalDay === undefined) return t('noDate');
-    return t('renews', { date: dates.short(isoDayOf(renewalDay)) });
+    return t('renews', { date: renewalText(renewalDay) });
   }
 
   function details(): string {
@@ -90,9 +97,9 @@ function RenewalRow({
         ? {}
         : {
             when: isEnding
-              ? t('ends', { date: dates.short(isoDayOf(renewalDay)) })
+              ? t('ends', { date: renewalText(renewalDay) })
               : upcomingWords(daysUntil, 'exact'),
-            ...(isEnding ? {} : { exactDate: dates.long(isoDayOf(renewalDay)) }),
+            ...(isEnding ? {} : { exactDate: renewalText(renewalDay) }),
           })}
       {...(status === undefined ? {} : { status })}
     />

@@ -1,8 +1,9 @@
 'use client';
 
 import type { Device } from '@omniva/schemas';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useId } from 'react';
+import { useWorkspaceWhen } from '@/components/overview/use-workspace-when';
 import { QueryStatus } from '@/components/ui/query-status';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
@@ -53,11 +54,8 @@ function DeviceItem({
   readonly onSignedOut: () => Promise<void>;
 }) {
   const t = useTranslations('security.devices');
-  const format = useFormatter();
-  const lastActive = format.dateTime(new Date(device.lastActiveAt), {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  });
+  const when = useWorkspaceWhen();
+  const lastActive = when.instant(device.lastActiveAt);
   return (
     <li className="flex flex-wrap items-center gap-3">
       <p className="flex-1">

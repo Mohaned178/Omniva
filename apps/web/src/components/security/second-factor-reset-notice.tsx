@@ -1,8 +1,9 @@
 'use client';
 
 import type { CurrentSession } from '@omniva/schemas';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { useWorkspaceWhen } from '@/components/overview/use-workspace-when';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { useRefreshSecurity } from './security-queries';
@@ -13,7 +14,7 @@ import { useRefreshSecurity } from './security-queries';
  */
 export function SecondFactorResetNotice({ session }: { readonly session: CurrentSession }) {
   const t = useTranslations('security.resetNotice');
-  const format = useFormatter();
+  const when = useWorkspaceWhen();
   const refresh = useRefreshSecurity();
   const [isCancelling, setIsCancelling] = useState(false);
   const reset = session.pendingSecondFactorReset;
@@ -26,10 +27,7 @@ export function SecondFactorResetNotice({ session }: { readonly session: Current
     setIsCancelling(false);
   }
 
-  const completesAt = format.dateTime(new Date(reset.completesAt), {
-    dateStyle: 'long',
-    timeStyle: 'short',
-  });
+  const completesAt = when.instant(reset.completesAt);
   return (
     <div
       role="alert"

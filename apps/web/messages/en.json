@@ -26,7 +26,7 @@
       "unreachable": "The API cannot be reached.",
       "checking": "Checking…"
     },
-    "checkedAt": "Last checked {time} (UTC)"
+    "checkedAt": "Last checked {time}"
   },
   "site": {
     "skipToContent": "Skip to content",
@@ -2040,7 +2040,9 @@
     "long": "{day} {month}",
     "withYear": "{date} {year}",
     "monthOnly": "{month} {year}",
-    "weekdayAndDay": "{weekday} {day}"
+    "weekdayAndDay": "{weekday} {day}",
+    "instant": "{date}, {time}",
+    "instantInZone": "{instant} ({zone})"
   },
   "whenWords": {
     "justNow": "Just now"
