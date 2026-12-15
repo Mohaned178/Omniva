@@ -1436,6 +1436,10 @@
           "question": "Does this document belong to one of these?",
           "reason": "receipts, invoices and warranties belong to something you own."
         },
+        "document-attached-to-commitment": {
+          "question": "Is this a receipt or invoice for one of these?",
+          "reason": "receipts and invoices are often proof of a subscription, a loan or another commitment you pay for."
+        },
         "property-covered-by-insurance": {
           "question": "Is this property covered by a policy you already have?",
           "reason": "properties are usually covered by an insurance policy."
@@ -1878,6 +1882,11 @@
       "continue": "Continue",
       "reminderNote": "{days, plural, =0 {Omniva will remind you on the day.} one {Omniva will remind you 1 day before.} other {Omniva will remind you # days before.}} You can change this.",
       "noReminder": "Omniva will not remind you about this date.",
+      "cycle": {
+        "label": "Is it charged every month or every year?",
+        "month": "Every month",
+        "year": "Every year"
+      },
       "unmadeLinks": "Your answer is saved, but a connection could not be made. You can add it later from the record’s page."
     },
     "prompts": {

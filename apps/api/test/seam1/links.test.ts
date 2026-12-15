@@ -236,6 +236,28 @@ describe('links between records', () => {
       });
     });
 
+    it('suggests a subscription or another commitment for a new receipt, as well as an item', async () => {
+      const owner = await signedInUser(omniva);
+      const ws = (await currentSessionOf(owner)).personalWorkspace.id;
+      const loan = await newRecord('loan', 'Car loan', owner, ws);
+      const trial = await newRecord('free_trial', 'Disney+ trial', owner, ws);
+      const { data } = await owner.api.GET('/v1/workspaces/{workspaceId}/connection-suggestions', {
+        params: { path: { workspaceId: ws }, query: { typeKey: 'receipt_or_invoice' } },
+      });
+
+      const commitments = data?.suggestions.find(
+        ({ ruleId }) => ruleId === 'document-attached-to-commitment',
+      );
+      expect(commitments?.relationship).toBe('attached_to');
+      expect(commitments?.newRecordIs).toBe('from');
+      expect(commitments?.candidates).toEqual(
+        expect.arrayContaining([
+          { id: loan, title: 'Car loan', typeKey: 'loan' },
+          { id: trial, title: 'Disney+ trial', typeKey: 'free_trial' },
+        ]),
+      );
+    });
+
     it('suggests a new car’s existing policy the other way round', async () => {
       const owner = await signedInUser(omniva);
       const ws = (await currentSessionOf(owner)).personalWorkspace.id;
