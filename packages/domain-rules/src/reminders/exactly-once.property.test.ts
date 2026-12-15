@@ -106,6 +106,33 @@ function runWorker(
   return { apply, deliveries, leftBehind };
 }
 
+describe('a snooze never loses a notice', () => {
+  it('holds every rule’s notice to a day on or before the date, whatever day the snooze was stored for', () => {
+    fc.assert(
+      fc.property(
+        keyDates.chain((keyDate) => fc.tuple(fc.constant(keyDate), handlings(keyDate))),
+        rules,
+        ([keyDate, handling], daysBefore) => {
+          const held = outstandingDueNotices({ keyDate, daysBefore, handling });
+          const open = outstandingDueNotices({ keyDate, daysBefore });
+
+          if (handling.status === 'handled') {
+            expect(held).toEqual([]);
+            return;
+          }
+          // The same rules are still to come, none dropped for being held too long.
+          expect(held.map(({ daysBefore: days }) => days)).toEqual(
+            open.map(({ daysBefore: days }) => days),
+          );
+          for (const { remindOn, lapsesOn } of held) {
+            expect(toTime(remindOn)).toBeLessThanOrEqual(toTime(lapsesOn));
+          }
+        },
+      ),
+    );
+  });
+});
+
 describe('each due notice is produced exactly once', () => {
   it('goes out at most once, on a day it is due and not snoozed, closer to the date each time, and no check leaves one behind', () => {
     fc.assert(
@@ -128,7 +155,9 @@ describe('each due notice is produced exactly once', () => {
               toTime(plusDays(keyDate.day, -notice.daysBefore)),
             );
             if (handling.status === 'snoozed') {
-              expect(toTime(on)).toBeGreaterThanOrEqual(toTime(handling.until));
+              // A snooze never holds a notice past the date itself.
+              const heldUntil = Math.min(toTime(handling.until), toTime(lastDayOf(keyDate)));
+              expect(toTime(on)).toBeGreaterThanOrEqual(heldUntil);
             }
             expect(toTime(on)).toBeLessThanOrEqual(toTime(lastDayOf(keyDate)));
           }

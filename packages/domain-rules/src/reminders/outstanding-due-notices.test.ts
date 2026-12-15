@@ -59,18 +59,11 @@ describe('outstandingDueNotices', () => {
     expect(notices).toEqual([]);
   });
 
-  it('holds back what falls in a snooze until the day it ends, and lets go what that is too late for', () => {
-    const keyDate = { precision: 'exact', day: date(2027, 6, 30) } as const;
-
+  it('holds back what falls in a snooze until the day it ends', () => {
     const snoozedAWeek = outstandingDueNotices({
-      keyDate,
+      keyDate: { precision: 'exact', day: date(2027, 6, 30) },
       daysBefore: [30, 7, 1],
       handling: { status: 'snoozed', until: date(2027, 6, 26) },
-    });
-    const snoozedPastTheDate = outstandingDueNotices({
-      keyDate,
-      daysBefore: [7],
-      handling: { status: 'snoozed', until: date(2027, 7, 1) },
     });
 
     expect(snoozedAWeek).toEqual([
@@ -78,6 +71,37 @@ describe('outstandingDueNotices', () => {
       { daysBefore: 7, remindOn: date(2027, 6, 26), lapsesOn: date(2027, 6, 30) },
       { daysBefore: 1, remindOn: date(2027, 6, 29), lapsesOn: date(2027, 6, 30) },
     ]);
-    expect(snoozedPastTheDate).toEqual([]);
+  });
+
+  it('sends a notice held back past its date on the date, so it is not lost', () => {
+    const keyDate = { precision: 'exact', day: date(2027, 6, 30) } as const;
+
+    const snoozedPastTheDate = outstandingDueNotices({
+      keyDate,
+      daysBefore: [7],
+      handling: { status: 'snoozed', until: date(2027, 7, 1) },
+    });
+    const snoozedToTheDate = outstandingDueNotices({
+      keyDate,
+      daysBefore: [7],
+      handling: { status: 'snoozed', until: date(2027, 6, 30) },
+    });
+
+    const onTheDate = [{ daysBefore: 7, remindOn: date(2027, 6, 30), lapsesOn: date(2027, 6, 30) }];
+    expect(snoozedPastTheDate).toEqual(onTheDate);
+    expect(snoozedToTheDate).toEqual(onTheDate);
+  });
+
+  it('sends a held month-only notice by the last day of its month', () => {
+    const notices = outstandingDueNotices({
+      keyDate: { precision: 'month', day: date(2028, 2, 1) },
+      daysBefore: [30, 7],
+      handling: { status: 'snoozed', until: date(2028, 3, 15) },
+    });
+
+    expect(notices).toEqual([
+      { daysBefore: 30, remindOn: date(2028, 2, 29), lapsesOn: date(2028, 2, 29) },
+      { daysBefore: 7, remindOn: date(2028, 2, 29), lapsesOn: date(2028, 2, 29) },
+    ]);
   });
 });
