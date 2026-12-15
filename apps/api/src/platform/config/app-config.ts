@@ -21,6 +21,8 @@ const DEFAULT_KMS_REGION = 'eu-central-1';
 const DEFAULT_TRUSTED_PROXY_HOPS = 0;
 /** Limits per internet address hold as Omniva sets them, unless an operator scales them. */
 const DEFAULT_CLIENT_RATE_LIMIT_SCALE = 1;
+/** The most accounts made in a day, all together: Brevo's free plan sends 300 emails a day (ADR 0023). */
+const DEFAULT_SITE_SIGN_UPS_PER_DAY = 50;
 /** Sentry's EU region (ADR 0017): every DSN of it ingests at a host under this one. */
 const SENTRY_EU_INGEST_HOST = '.ingest.de.sentry.io';
 /** The deployment that serves real users, which must report its errors. */
@@ -60,6 +62,16 @@ const EnvironmentSchema = z
       .int()
       .positive()
       .default(DEFAULT_CLIENT_RATE_LIMIT_SCALE),
+    /**
+     * The most accounts that can be made in one day, from every address together. It keeps a
+     * flood of sign-ups from using up the day's email quota, which sends each one a verification
+     * link (ADR 0023). It never scales: the browser tests raise it instead.
+     */
+    SITE_SIGN_UPS_PER_DAY: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(DEFAULT_SITE_SIGN_UPS_PER_DAY),
     WORKER_PROBE_TIMEOUT_MS: z.coerce
       .number()
       .int()
@@ -180,6 +192,7 @@ export abstract class AppConfig {
   abstract readonly apiPort: number;
   abstract readonly trustedProxyHops: number;
   abstract readonly clientRateLimitScale: number;
+  abstract readonly siteSignUpsPerDay: number;
   abstract readonly workerProbeTimeoutMs: number;
   abstract readonly reminderCheckIntervalMs: number;
   abstract readonly smtpUrl: string;
@@ -232,6 +245,7 @@ export function loadAppConfig(
     apiPort: parsed.API_PORT,
     trustedProxyHops: parsed.TRUSTED_PROXY_HOPS,
     clientRateLimitScale: parsed.CLIENT_RATE_LIMIT_SCALE,
+    siteSignUpsPerDay: parsed.SITE_SIGN_UPS_PER_DAY,
     workerProbeTimeoutMs: parsed.WORKER_PROBE_TIMEOUT_MS,
     reminderCheckIntervalMs: parsed.REMINDER_CHECK_INTERVAL_MS,
     smtpUrl: parsed.SMTP_URL,
