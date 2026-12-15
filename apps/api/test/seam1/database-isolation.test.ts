@@ -3,6 +3,10 @@ import type { CurrentSession } from '@omniva/schemas';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { DatabaseClient } from '../../src/platform/database/database-client.js';
 import type { ScopedDatabase } from '../../src/platform/database/scoped-database.js';
+import {
+  unprotected,
+  workspaceOwnedTables,
+} from '../../src/platform/restore-drill/isolation-policies.js';
 import { withDatabaseAdmin } from './support/database-admin.js';
 import { OmnivaHarness } from './support/omniva-harness.js';
 import { StandInTypesModule } from './support/stand-in-types.module.js';
@@ -1067,26 +1071,7 @@ describe('PostgreSQL row-level security, with the application gate bypassed', ()
   });
 
   it('protects every workspace-owned table with forced row-level security and a policy', async () => {
-    const tables = await withDatabaseAdmin(async (admin) => {
-      const { rows } = await admin.query<{
-        table: string;
-        isEnabled: boolean;
-        isForced: boolean;
-        policies: number;
-      }>(`
-        SELECT c.relname AS "table",
-               c.relrowsecurity AS "isEnabled",
-               c.relforcerowsecurity AS "isForced",
-               (SELECT count(*)::int FROM pg_policy p WHERE p.polrelid = c.oid) AS "policies"
-        FROM pg_class c
-        JOIN pg_namespace n ON n.oid = c.relnamespace
-        WHERE n.nspname = 'public' AND c.relkind = 'r'
-          AND (c.relname = 'workspace' OR EXISTS (
-            SELECT 1 FROM pg_attribute a
-            WHERE a.attrelid = c.oid AND a.attname = 'workspace_id' AND NOT a.attisdropped))
-        ORDER BY c.relname`);
-      return rows;
-    });
+    const tables = await withDatabaseAdmin((admin) => workspaceOwnedTables(admin));
 
     expect(tables.map(({ table }) => table)).toEqual(
       expect.arrayContaining([
@@ -1100,10 +1085,6 @@ describe('PostgreSQL row-level security, with the application gate bypassed', ()
         'workspace',
       ]),
     );
-    expect(
-      tables.filter(
-        ({ isEnabled, isForced, policies }) => !isEnabled || !isForced || policies === 0,
-      ),
-    ).toEqual([]);
+    expect(unprotected(tables)).toEqual([]);
   });
 });
