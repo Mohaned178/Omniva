@@ -1,6 +1,9 @@
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
 import { WorkspaceNotFound } from './errors/workspace-not-found.js';
 
+/** Days are counted in this time zone until the user chooses one, as for Omniva's own work. */
+export const TIME_ZONE_UNTIL_CHOSEN = 'UTC';
+
 /** The columns that say when a workspace's members are notified. */
 export const NOTIFICATION_TIME_COLUMNS = {
   timeZone: true,

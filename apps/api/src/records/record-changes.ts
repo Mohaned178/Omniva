@@ -1,8 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
-import { calendarDateOf, initialLifecycleState, normalizedTags } from '@omniva/domain-rules';
+import {
+  calendarDateIn,
+  calendarDateOf,
+  initialLifecycleState,
+  normalizedTags,
+} from '@omniva/domain-rules';
 import type {
   ActivityAction,
+  CalendarDate,
   CreateRecordRequest,
   FieldChange,
   LifecycleState,
@@ -26,7 +32,7 @@ import { assertPlausibleDates } from './key-dates/plausible-dates.js';
 import { KeyDateCollection } from './key-dates/key-date-collection.js';
 import { lifecycleOnSavedDates } from './key-dates/lifecycle-on-saved-dates.js';
 import { lockRecord } from './lock-record.js';
-import { workspaceTodayIn } from './workspace-today.js';
+import { WorkspaceTimeZone } from './workspace-time-zone.js';
 import { RecordChangeLog } from './record-change-log.js';
 import { keptRecurrenceOf, recurrenceColumnsOf } from './recurrence/kept-recurrence.js';
 import { recurrenceForChange } from './recurrence/recurrence-for-change.js';
@@ -62,7 +68,17 @@ export class RecordChanges {
     private readonly clock: Clock,
     private readonly productEvents: ProductEvents,
     private readonly coverFiles: CoverPhotoFiles,
+    private readonly timeZone: WorkspaceTimeZone,
   ) {}
+
+  /** Today in the workspace's own time zone, read inside the caller's transaction. */
+  private async todayIn(
+    transaction: DatabaseTransaction,
+    workspaceId: string,
+    now: Date,
+  ): Promise<CalendarDate> {
+    return calendarDateIn(now, await this.timeZone.timeZoneIn(transaction, workspaceId));
+  }
 
   /** Creates a record of a Type; it lives in the Type's home module from the start. */
   async create(access: WorkspaceAccess, request: CreateRecordRequest): Promise<RecordView> {
@@ -143,7 +159,7 @@ export class RecordChanges {
           lifecycleState: initialLifecycleState(type.block) ?? null,
           isArchived: false,
           recurrence,
-          today: await workspaceTodayIn(transaction, access.workspaceId, now),
+          today: await this.todayIn(transaction, access.workspaceId, now),
         }),
         ...stored,
         tags: [...normalizedTags(request.tags ?? [])],
@@ -272,7 +288,7 @@ export class RecordChanges {
           lifecycleState: anatomy.lifecycleState,
           isArchived: stored.isArchived,
           recurrence,
-          today: await workspaceTodayIn(transaction, access.workspaceId, now),
+          today: await this.todayIn(transaction, access.workspaceId, now),
         })
       : anatomy.lifecycleState;
     const sealed = await this.sensitiveFields.seal(

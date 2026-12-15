@@ -1,6 +1,7 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { FilesModule } from '../files/files.module.js';
 import { RecordsModule } from '../records/records.module.js';
+import { WorkspaceTimeZone } from '../records/workspace-time-zone.js';
 import { PersonalWorkspaces } from './personal-workspaces.js';
 import { WorkspaceDeletion } from './workspace-deletion.js';
 import { WorkspaceMembers } from './workspace-members.js';
@@ -11,7 +12,11 @@ import { WorkspaceSettingsStore } from './workspace-settings-store.js';
 import { WorkspaceView } from './workspace-view.js';
 import { WorkspacesController } from './workspaces.controller.js';
 
-/** Workspaces & Membership (ADR 0002, ADR 0006). */
+/**
+ * Workspaces & Membership (ADR 0002, ADR 0006). Global so that it can answer Records'
+ * `WorkspaceTimeZone` port, which Records cannot import this module for.
+ */
+@Global()
 @Module({
   imports: [FilesModule, RecordsModule],
   controllers: [WorkspacesController, WorkspaceSettingsController],
@@ -21,6 +26,7 @@ import { WorkspacesController } from './workspaces.controller.js';
     WorkspaceMainCurrency,
     WorkspaceMembers,
     WorkspaceNotificationTimes,
+    { provide: WorkspaceTimeZone, useExisting: WorkspaceNotificationTimes },
     WorkspaceSettingsStore,
     WorkspaceView,
   ],
@@ -30,6 +36,7 @@ import { WorkspacesController } from './workspaces.controller.js';
     WorkspaceMainCurrency,
     WorkspaceMembers,
     WorkspaceNotificationTimes,
+    WorkspaceTimeZone,
   ],
 })
 export class WorkspacesModule {}
