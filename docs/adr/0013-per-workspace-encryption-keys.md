@@ -6,7 +6,7 @@ On top of encryption in transit and at rest, files and designated sensitive fiel
 
 Two things change with the free public hosting of [ADR 0023](0023-free-public-hosting-on-one-oracle-vm.md).
 
-**A deployed environment may use the local key service.** Its master key is kept as a server secret in `/srv/omniva/.env` (mode 600) and in the owner's password manager, never in Git or in backups. We chose this over AWS KMS, which costs about $1 a month for a key, because the launch must cost $0. Compared with KMS it gives up three things:
+**A deployed environment may use the local key service.** Its master key is kept as a server secret in each environment's file `/srv/omniva/<environment>/.env` (mode 600) and in the owner's password manager, never in Git or in backups. We chose this over AWS KMS, which costs about $1 a month for a key, because the launch must cost $0. Compared with KMS it gives up three things:
 
 - No hardware-protected key. The master key is a value on the server's disk, not held inside a key service that never reveals it.
 - No audit log of key use. KMS records each use of the key. The local service does not.

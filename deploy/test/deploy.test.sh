@@ -13,7 +13,7 @@ failures=0
 make_sandbox() {
   SANDBOX="$(mktemp -d)"
   mkdir -p "$SANDBOX/bin" "$SANDBOX/root/staging"
-  echo 'WEB_ORIGIN=https://staging.example.test' >"$SANDBOX/root/staging/.env"
+  printf 'OMNIVA_ENVIRONMENT=staging\nWEB_ORIGIN=https://staging.example.test\n' >"$SANDBOX/root/staging/.env"
   cat >"$SANDBOX/bin/docker" <<'STUB'
 #!/usr/bin/env bash
 echo "docker $*" >>"$SANDBOX/calls.log"
@@ -74,6 +74,12 @@ make_sandbox
 BAD_TAG="" run_deploy "$OLD"
 MIGRATE_FAILS=1 BAD_TAG="" run_deploy "$NEW"; rc=$?; check "exit code is non-zero" "$((rc != 0))" 1
 check "still running the old tag" "$(cat "$SANDBOX/running")" "$OLD"
+
+echo "an env file for another environment is refused"
+make_sandbox
+printf 'OMNIVA_ENVIRONMENT=production\nWEB_ORIGIN=https://example.test\n' >"$SANDBOX/root/staging/.env"
+BAD_TAG="" run_deploy "$NEW"; rc=$?; check "exit code is non-zero" "$((rc != 0))" 1
+check "nothing was started" "$([ -f "$SANDBOX/running" ] && echo yes || echo no)" no
 
 echo "bad arguments are refused"
 make_sandbox

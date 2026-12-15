@@ -34,6 +34,9 @@ ENV_FILE="$ENV_DIR/.env"
 CURRENT_FILE="$ENV_DIR/current-tag"
 PREVIOUS_FILE="$ENV_DIR/previous-tag"
 [ -f "$ENV_FILE" ] || die "$ENV_FILE does not exist: set the environment up first"
+ENV_FILE_ENVIRONMENT="$(sed -n 's/^OMNIVA_ENVIRONMENT=//p' "$ENV_FILE" | tail -n 1 | tr -d "\"'\r")"
+[ "$ENV_FILE_ENVIRONMENT" = "$ENVIRONMENT" ] ||
+  die "$ENV_FILE says OMNIVA_ENVIRONMENT=$ENV_FILE_ENVIRONMENT, not $ENVIRONMENT: refusing to deploy into the wrong environment"
 
 if [ -z "${SITE_URL:-}" ]; then
   SITE_URL="$(sed -n 's/^WEB_ORIGIN=//p' "$ENV_FILE" | tail -n 1 | tr -d "\"'\r")"

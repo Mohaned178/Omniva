@@ -333,7 +333,7 @@ Actor: **visitor** (not signed in), **user** (signed in; Owner of their personal
 - Logs never contain user content; 30-day retention.
 - Migrations forward-only and expand–contract, run before new code starts, rehearsed on staging, including the isolation policies.
 - Alerts: any reminder more than 5 minutes late, reconciliation differences, delivery-failure spikes, failed restore drill; and a failed or missing backup, and disk, Brevo-quota and R2-quota use over 80%.
-- Secrets only in the server's secret file (`/srv/omniva/.env`, mode 600) and GitHub environment secrets; the repository is public.
+- Secrets only in the server's secret files (`/srv/omniva/<environment>/.env`, mode 600) and GitHub environment secrets; the repository is public.
 - Cost: $0 a month.
 
 ---
