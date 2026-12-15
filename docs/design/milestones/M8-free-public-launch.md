@@ -41,7 +41,7 @@ M8 puts Omniva on the internet so that anybody can sign up and use it, at **$0 a
 
 ## Progress
 
-- Wave 1: V01 and V03 merged 15 Dec 2026; V02 merged (live link added at V10). Wave 2: V05 and V06 merged (V05 proven locally on amd64; arm64, the real VM and the first real deploy come at V10). V04 merged. Wave 3: V09 merged (the owner approved the V04 and V09 screens on 16 Dec; they had no Figma frames); V07 and V08 next. Stale branches, old worktrees and #73 cleaned up.
+- Wave 1: V01 and V03 merged 15 Dec 2026; V02 merged (live link added at V10). Wave 2: V05 and V06 merged (V05 proven locally on amd64; arm64, the real VM and the first real deploy come at V10). V04 merged. Wave 3: V09 merged (the owner approved the V04 and V09 screens on 16 Dec; they had no Figma frames); V08 merged; V07 next. Stale branches, old worktrees and #73 cleaned up.
 
 ## Items
 
@@ -127,15 +127,15 @@ Effort high · spec Operations "Daily encrypted backups", ADR 0013
 ### V08 Know when something is wrong
 Effort medium · spec Operations "Alerts", "Logs never contain user content"
 
-- [ ] Sentry's free developer plan (EU region) for the API, the worker and the web app, with the content scrubbing the spec requires. A Seam 1 test shows that no record field reaches an event.
-- [ ] A free uptime monitor (UptimeRobot or Better Stack) on `/health` for production and staging, alerting the owner by email.
-- [ ] The spec's alerts go to Sentry or email:
+- [x] Sentry's free developer plan (EU region) for the API, the worker and the web app, with the content scrubbing the spec requires. A Seam 1 test shows that no record field reaches an event.
+- [ ] A free uptime monitor (UptimeRobot or Better Stack) on `/health` for production and staging, alerting the owner by email. (Documented in the runbook and the wizard; the owner creates the monitors in V10.)
+- [x] The spec's alerts go to Sentry or email:
   - a reminder more than 5 minutes late;
   - reconciliation differences;
   - delivery-failure spikes;
   - a failed backup or restore drill;
   - disk use, the Brevo quota and the R2 quota over 80%.
-- [ ] Logs rotate at 30 days on the server, with no user content (checked by the existing log tests).
+- [x] Logs rotate at 30 days on the server, with no user content (checked by the existing log tests).
 
 ### V09 What people need before they sign up
 Effort high · issue #114, stories 137, 138, M142 · specs it touches: settings, public-site
