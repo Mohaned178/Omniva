@@ -19,7 +19,7 @@ const BICYCLE = {
 
 /** A Bicycle that has not been made yet: "Bicycle" first, then "Bicycle 2" and so on, as names are unique. */
 let bicyclesMade = 0;
-function nextBicycle(): typeof BICYCLE {
+function nextBicycle(): Omit<typeof BICYCLE, 'name'> & { readonly name: string } {
   bicyclesMade += 1;
   return { ...BICYCLE, name: bicyclesMade === 1 ? 'Bicycle' : `Bicycle ${String(bicyclesMade)}` };
 }

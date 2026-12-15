@@ -3,13 +3,12 @@ import { OmnivaHarness } from './support/omniva-harness.js';
 import { currentSessionOf, signedInUser } from './support/users.js';
 import type { Visitor } from './support/visitor.js';
 
-const type = (name: string) =>
-  ({
-    name,
-    block: 'item',
-    homeModule: 'assets',
-    fields: [{ label: 'Frame size', kind: 'number' }],
-  }) as const;
+const type = (name: string) => ({
+  name,
+  block: 'item' as const,
+  homeModule: 'assets' as const,
+  fields: [{ label: 'Frame size', kind: 'number' as const }],
+});
 
 /** A Type's name is unique among the workspace's Types and the built-in ones (story 31). */
 describe('Custom Type names', () => {
