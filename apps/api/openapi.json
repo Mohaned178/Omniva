@@ -8906,6 +8906,13 @@
               "$ref": "#/components/schemas/MoneyField"
             }
           },
+          "purchasePriceField": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FieldKey"
+              }
+            ]
+          },
           "cycleCost": {
             "allOf": [
               {
@@ -10211,9 +10218,6 @@
           "projected": {
             "$ref": "#/components/schemas/MoneySubtotal"
           },
-          "total": {
-            "$ref": "#/components/schemas/MoneySubtotal"
-          },
           "isApproximate": {
             "type": "boolean"
           },
@@ -10246,7 +10250,6 @@
           "mainCurrency",
           "recorded",
           "projected",
-          "total",
           "isApproximate",
           "conversions",
           "included",

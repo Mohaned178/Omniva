@@ -42,15 +42,15 @@ export const IncludedCostSchema = z
 
 /**
  * A record's cost of ownership (GLOSSARY.md, Cost of ownership): what the Money records and
- * Obligations that cost it add up to. It says what it includes, keeps recorded and projected
- * money apart, and is approximate when any part was converted.
+ * Obligations that cost it add up to. `recorded` is "so far" (the record's own purchase
+ * price and the costs entered) and `projected` is "expected"; they are never added together. It
+ * says what it includes, and is approximate when any part was converted.
  */
 export const CostOfOwnershipSchema = z
   .object({
     mainCurrency: CurrencyCodeSchema.nullable(),
     recorded: MoneySubtotalSchema,
     projected: MoneySubtotalSchema,
-    total: MoneySubtotalSchema,
     isApproximate: z.boolean(),
     conversions: z.array(AppliedExchangeRateSchema),
     included: z.array(IncludedCostSchema),

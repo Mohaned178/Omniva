@@ -1517,28 +1517,31 @@
       "heading": "Upcoming costs",
       "note": "Worked out from how often this repeats. These are estimates, not payments, and nothing here needs confirming.",
       "expectedOn": "{date} · expected",
-      "expectedFrom": "{titles} · expected",
       "then": "Then {date}: {amount}"
     },
     "ownership": {
-      "heading": "What it has cost",
       "madeOf": "Counts {titles}",
       "madeOfMore": "Counts {titles} and {count} more",
       "approximateTotal": "About {amount} in total",
-      "recordedPart": "Entered: {amount}",
-      "projectedPart": "Upcoming, projected: {amount}",
       "unconverted": "Amounts in different currencies, shown as they are: {amounts}",
       "noMainCurrency": "Choose a main currency in Settings to see one total.",
       "includes": "Includes",
       "includedProjected": "{title}: {count, plural, one {# projected payment} other {# projected payments}}",
-      "window": "Projected payments are those from {from} up to {until}.",
       "conversion": "Converted from {from} to {to} at {rate}, published {date} by {source}.",
-      "partialTotal": "{amount}, not counting {amounts}, which can’t be converted without a published rate"
+      "partialTotal": "{amount}, not counting {amounts}, which can’t be converted without a published rate",
+      "purchasePrice": "Purchase price"
     },
     "card": {
       "heading": "Costs",
       "note": "At a glance. Expected costs are never marked as paid.",
       "workedOut": "How this is worked out"
+    },
+    "soFar": {
+      "heading": "So far"
+    },
+    "expected": {
+      "heading": "Expected",
+      "window": "Expected payments are those from {from} up to {until}."
     }
   },
   "coverage": {
@@ -1845,9 +1848,6 @@
     },
     "costs": {
       "description": "From the costs that are part of this trip. Expected costs are never marked as paid.",
-      "total": "Trip total",
-      "madeOf": "{titles} · expected",
-      "madeOfMore": "{titles} and {count} more · expected",
       "biggest": "Biggest cost"
     },
     "connected": {

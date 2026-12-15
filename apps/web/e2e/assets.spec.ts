@@ -65,7 +65,7 @@ test.describe('the car lifecycle', () => {
     await logWork.getByLabel('Currency').fill('EUR');
     await logWork.getByRole('button', { name: 'Log work' }).click();
     await expect(upkeep.getByRole('link', { name: 'Annual service' })).toBeVisible();
-    await expect(page.getByRole('region', { name: 'What it has cost' })).toContainText('€210');
+    await expect(page.getByRole('region', { name: 'So far' })).toContainText('€210');
     await expectNoAccessibilityViolations(page);
 
     // A claim, tracked with its reference number and a follow-up date.

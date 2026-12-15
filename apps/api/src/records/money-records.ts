@@ -24,6 +24,14 @@ export interface MoneyRecord {
   readonly cycle: RecurrenceRule | undefined;
 }
 
+/** A record whose own cost is asked for: what Finance needs to read the price it was bought at. */
+export interface CostSubject {
+  readonly id: string;
+  readonly title: string;
+  readonly typeKey: string;
+  readonly fields: RecordFields;
+}
+
 const MONEY_BLOCKS = ['money_record', 'obligation'] as const;
 const COSTING_RELATIONSHIPS = ['costs'] as const;
 const COSTING_PLAN_RELATIONSHIPS = ['costs', 'part_of'] as const;
@@ -51,6 +59,20 @@ export class MoneyRecords {
     });
     if (stored === null) throw new RecordNotFound('No such record.');
     return this.carryingMoney(transaction, workspaceId, stored);
+  }
+
+  /** The record whose cost is asked for, with its own fields (an Item's purchase price is one). */
+  async subject(
+    transaction: DatabaseTransaction,
+    workspaceId: string,
+    recordId: string,
+  ): Promise<CostSubject> {
+    const stored = await transaction.record.findFirst({
+      where: { id: recordId, workspaceId },
+      select: { id: true, title: true, typeKey: true, fields: true },
+    });
+    if (stored === null) throw new RecordNotFound('No such record.');
+    return { ...stored, fields: RecordFieldsSchema.parse(stored.fields) };
   }
 
   /**

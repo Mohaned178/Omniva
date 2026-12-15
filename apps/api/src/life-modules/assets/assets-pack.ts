@@ -23,6 +23,7 @@ const ELECTRONICS: TypeDefinition = {
     { key: 'warrantyExpiresOn', kind: 'date' },
   ],
   moneyFields: [PRICE_PAID],
+  purchasePriceField: PRICE_PAID.amountField,
   keyDateFields: ['warrantyExpiresOn'],
   defaultReminderRules: [
     { keyDateField: 'warrantyExpiresOn', daysBefore: ANNUAL_RENEWAL_REMINDER_DAYS },
@@ -48,6 +49,7 @@ const APPLIANCE: TypeDefinition = {
     { key: 'serviceDueOn', kind: 'date' },
   ],
   moneyFields: [PRICE_PAID],
+  purchasePriceField: PRICE_PAID.amountField,
   keyDateFields: ['warrantyExpiresOn', 'serviceDueOn'],
   defaultReminderRules: [
     { keyDateField: 'warrantyExpiresOn', daysBefore: ANNUAL_RENEWAL_REMINDER_DAYS },
@@ -72,6 +74,7 @@ const FURNITURE: TypeDefinition = {
     { key: 'warrantyExpiresOn', kind: 'date' },
   ],
   moneyFields: [PRICE_PAID],
+  purchasePriceField: PRICE_PAID.amountField,
   keyDateFields: ['warrantyExpiresOn'],
   defaultReminderRules: [
     { keyDateField: 'warrantyExpiresOn', daysBefore: ANNUAL_RENEWAL_REMINDER_DAYS },

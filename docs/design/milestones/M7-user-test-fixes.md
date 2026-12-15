@@ -51,9 +51,9 @@ Wave 1 has seven items. They still run at most three at a time (see the README).
 
 ## Progress
 
-- U01, U02, U03, U04, U05, U06, U07, U08, U11, U12 merged (15 Dec). Built-in Type wording now lives in packages/schemas/src/records/built-in-type-wording.en.json.
+- U01, U02, U03, U04, U05, U06, U07, U08, U09, U10, U11, U12 merged (15 Dec). Built-in Type wording now lives in packages/schemas/src/records/built-in-type-wording.en.json.
 - U14 box 1 done on the milestone branch (spec story 47 reworded, 15 Dec).
-- In progress (15 Dec): U09 (built; boundary fix and Seam 3 pending), U10, U13 with U14 box 2.
+- In progress (15 Dec): U13 with U14 box 2.
 
 ## Items
 
@@ -178,14 +178,14 @@ Effort medium · stories 134, 86, 34 · specs it touches: record-page, inbox, fi
 - After sorting a capture, the page asks for it again and gets a 404.
 - A reused email-verification link lands on sign-in with no word of why.
 
-- [ ] History lists every changed field, the cycle and reminders included.
-- [ ] Undo is offered only while it can still work.
-- [ ] Summaries never say "Nothing is linked" when something is.
-- [ ] The Inbox and Files show a blocked file as blocked ("It failed the safety scan"), and a file being scanned as still checking.
-- [ ] A record saved with a date already past gets its right state at once.
-- [ ] Ended or cancelled commitments show no reminder.
-- [ ] No request for a sorted capture after sorting it.
-- [ ] A used verification link says the address is verified already and offers sign-in.
+- [x] History lists every changed field, the cycle and reminders included.
+- [x] Undo is offered only while it can still work.
+- [x] Summaries never say "Nothing is linked" when something is.
+- [x] The Inbox and Files show a blocked file as blocked ("It failed the safety scan"), and a file being scanned as still checking.
+- [x] A record saved with a date already past gets its right state at once.
+- [x] Ended or cancelled commitments show no reminder.
+- [x] No request for a sorted capture after sorting it.
+- [x] A used verification link says the address is verified already and offers sign-in.
 
 ### U10 Cost of ownership: what it cost so far, and what is expected
 Effort high · story 111 · specs it touches: money, vehicle
@@ -195,11 +195,11 @@ Effort high · story 111 · specs it touches: money, vehicle
 - It left out the €18,500 purchase price.
 - The exchange rate shows as `0.017050298380221655`.
 
-- [ ] Run `/domain-modeling` first. `GLOSSARY.md` "Cost of ownership" says that the item's own purchase price counts as a recorded part.
-- [ ] Two figures: "So far" (the purchase price and entered costs) and "Expected" (projected payments, with their window). Each says what it includes.
-- [ ] It counts the purchase-price fields of every Item Type with one, including U12's.
-- [ ] The rate is shown to 4 significant figures, with its date and source.
-- [ ] Seam 2 property tests for the arithmetic, and a Seam 1 test.
+- [x] Run `/domain-modeling` first. `GLOSSARY.md` "Cost of ownership" says that the item's own purchase price counts as a recorded part.
+- [x] Two figures: "So far" (the purchase price and entered costs) and "Expected" (projected payments, with their window). Each says what it includes.
+- [x] It counts the purchase-price fields of every Item Type with one, including U12's.
+- [x] The rate is shown to 4 significant figures, with its date and source.
+- [x] Seam 2 property tests for the arithmetic, and a Seam 1 test.
 
 ### U11 A password reset ends every session and lifts the pause
 Effort medium · stories 11, 13, 16 · specs it touches: sign-in-security

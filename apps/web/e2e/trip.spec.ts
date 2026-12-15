@@ -270,16 +270,16 @@ test.describe('the trip page', () => {
     await expect(dates).toContainText('Documents valid until');
     await expect(dates).toContainText('The end of the trip plus 6 months');
 
-    // What it is expected to cost: the total and the biggest cost, never marked as paid.
+    // What it is expected to cost: what is recorded so far, what is expected and the biggest cost, never marked as paid.
     const costs = page.getByRole('region', { name: 'Costs' });
     await expect(costs).toContainText('Expected costs are never marked as paid.');
-    await expect(costs.getByRole('region', { name: 'Trip total' })).toContainText('€1,240');
-    await expect(costs.getByRole('region', { name: 'Trip total' })).toContainText('expected');
+    await expect(costs.getByRole('region', { name: 'So far' })).toContainText('€1,240');
+    await expect(costs.getByRole('region', { name: 'So far' })).toContainText('Counts');
     await expect(costs.getByRole('region', { name: 'Biggest cost' })).toContainText('€690');
     await expect(costs.getByRole('region', { name: 'Biggest cost' })).toContainText(
       'Hotel Lisboa Plaza',
     );
-    await expect(costs.getByRole('region', { name: 'Trip total' })).not.toContainText(/paid/i);
+    await expect(costs.getByRole('region', { name: 'So far' })).not.toContainText(/paid/i);
 
     // The people travelling are connected; the bookings are in their own card, not repeated.
     const connected = page.getByRole('region', { name: 'Connected', exact: true });
