@@ -2313,6 +2313,7 @@
       "heading": "2. What each column fills in",
       "hint": "Omniva matched the headings it recognised. Change any of them.",
       "title": "Name",
+      "cycle": "How often it renews",
       "leaveOut": "Leave this column out",
       "fills": "Column “{heading}” fills"
     },
@@ -2321,12 +2322,15 @@
       "hint": "Fix these in your spreadsheet and check it again, or import the rest.",
       "row": "Row {row}: {part} {problem}",
       "name": "Name",
+      "cycle": "How often it renews",
       "kinds": {
         "missing": "is missing",
         "too_long": "is too long",
         "not_a_number": "is not a number",
         "not_a_date": "is not a date",
         "looks_like_a_typo": "looks like a typo",
+        "too_many_decimals": "has more decimals than its currency allows",
+        "not_a_cycle": "is not week, month or year",
         "invalid": "is not valid"
       }
     },

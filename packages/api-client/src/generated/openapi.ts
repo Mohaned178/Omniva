@@ -2669,6 +2669,7 @@ export interface components {
         ImportBatchId: string;
         ImportMapping: {
             title: number;
+            cycle?: number;
             fields: {
                 [key: string]: number;
             };
@@ -2676,12 +2677,12 @@ export interface components {
         ImportColumn: {
             index: number;
             heading: string;
-            suggestedTarget: ("title" | components["schemas"]["FieldKey"]) | null;
+            suggestedTarget: ("title" | ".cycle" | components["schemas"]["FieldKey"]) | null;
         };
         ImportRowProblem: {
-            target: "title" | components["schemas"]["FieldKey"];
+            target: "title" | ".cycle" | components["schemas"]["FieldKey"];
             /** @enum {string} */
-            problem: "missing" | "too_long" | "not_a_number" | "not_a_date" | "looks_like_a_typo" | "invalid";
+            problem: "missing" | "too_long" | "not_a_number" | "not_a_date" | "looks_like_a_typo" | "too_many_decimals" | "not_a_cycle" | "invalid";
         };
         ImportRow: {
             rowNumber: number;

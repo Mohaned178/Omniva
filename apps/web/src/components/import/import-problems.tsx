@@ -1,6 +1,11 @@
 'use client';
 
-import { TITLE_TARGET, type ImportPreview, type TypeDefinition } from '@omniva/schemas';
+import {
+  CYCLE_TARGET,
+  TITLE_TARGET,
+  type ImportPreview,
+  type TypeDefinition,
+} from '@omniva/schemas';
 import { TriangleAlert } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { useTypeWording } from '@/components/records/use-type-wording';
@@ -20,6 +25,10 @@ export function ImportProblems({
 }) {
   const t = useTranslations('spreadsheetImport.problems');
   const wording = useTypeWording();
+  const partName = (target: string): string => {
+    if (target === TITLE_TARGET) return t('name');
+    return target === CYCLE_TARGET ? t('cycle') : wording.fieldLabel(type.key, target);
+  };
   const skipped = rows.filter(({ problems }) => problems.length > 0);
   if (skipped.length === 0) return null;
 
@@ -36,7 +45,7 @@ export function ImportProblems({
             <li key={`${String(rowNumber)}-${target}-${problem}`}>
               {t('row', {
                 row: rowNumber,
-                part: target === TITLE_TARGET ? t('name') : wording.fieldLabel(type.key, target),
+                part: partName(target),
                 problem: t(`kinds.${problem}`),
               })}
             </li>
