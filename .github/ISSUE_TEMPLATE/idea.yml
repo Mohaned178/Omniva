@@ -1,0 +1,27 @@
+name: Idea
+description: Suggest an improvement or a new feature
+labels: [needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: Please never paste personal data. Use made-up examples.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What is hard or missing today?
+    validations:
+      required: true
+  - type: textarea
+    id: who
+    attributes:
+      label: Who has it
+      description: Who runs into this, and how often?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+    validations:
+      required: true
