@@ -191,7 +191,7 @@ write_manifest() {
 # size_check NAME: alerts when NAME's size is far from the last backup's, and remembers it.
 size_check() {
   local name=$1 now=${ENCRYPTED_BYTES[$1]} last
-  last=$(sed -n "s/^$name=//p" "$STATE_DIR/last-sizes" 2>/dev/null | tail -n 1)
+  last=$(sed -n "s/^$name=//p" "$STATE_DIR/last-sizes" 2>/dev/null | tail -n 1 || true)
   [[ "$last" =~ ^[0-9]+$ ]] || return 0
   if [ "$now" -lt "$MIN_COMPARED_BYTES" ] && [ "$last" -lt "$MIN_COMPARED_BYTES" ]; then return 0; fi
   if [ $((now * 100)) -lt $((last * MIN_PERCENT_OF_LAST)) ]; then
