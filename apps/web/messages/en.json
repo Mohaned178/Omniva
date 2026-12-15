@@ -1517,7 +1517,7 @@
     },
     "expected": {
       "heading": "Expected",
-      "window": "Expected payments are those from {from} up to {until}. Nothing here is paid or needs confirming."
+      "window": "Expected payments are those from {from} up to {until}."
     }
   },
   "coverage": {

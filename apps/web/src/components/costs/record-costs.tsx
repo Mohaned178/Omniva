@@ -162,7 +162,7 @@ export function SoFarTile({
 }: {
   readonly cost: CostOfOwnership;
   /** The record the card is on, whose own purchase price is one of the parts. */
-  readonly recordId?: string;
+  readonly recordId?: string | undefined;
 }) {
   const t = useTranslations('costs.soFar');
   const headingId = useId();
@@ -176,7 +176,7 @@ export function SoFarTile({
       label={t('heading')}
       headingId={headingId}
       figure={converted === null ? undefined : money(converted.minorUnits, converted.currency)}
-      workedOut={<Inclusions cost={cost} kind="recorded" {...(recordId && { recordId })} />}
+      workedOut={<Inclusions cost={cost} kind="recorded" recordId={recordId} />}
     >
       <Meta>
         <MadeOf included={included} recordId={recordId} />
@@ -272,7 +272,7 @@ export function Inclusions({
   readonly cost: CostOfOwnership;
   readonly kind: 'recorded' | 'projected';
   /** The record the card is on: its own entry is its purchase price. */
-  readonly recordId?: string;
+  readonly recordId?: string | undefined;
 }) {
   const t = useTranslations('costs.ownership');
   const dayText = useDayText();

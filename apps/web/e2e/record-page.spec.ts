@@ -151,16 +151,20 @@ test.describe('a record’s page', () => {
 
     const costs = page.getByRole('region', { name: 'Costs', exact: true });
     await expect(costs).toContainText('Expected costs are never marked as paid.');
-    await expect(costs).toContainText('Upcoming costs');
+    await expect(costs.getByRole('region', { name: 'Expected' })).toBeVisible();
+    // The car's own purchase price is what it has cost so far, apart from what is expected.
+    await expect(costs.getByRole('region', { name: 'So far' })).toContainText('€21,400');
+    await expect(costs.getByRole('region', { name: 'So far' })).toContainText('Counts Purchase price');
     await expect(costs).toContainText('€412');
     await expect(costs).not.toContainText('€412.00');
-    await expect(costs).toContainText('Car insurance · expected');
-    await expect(costs).toContainText('Counts Car insurance');
+    await expect(costs).toContainText(/Expected payments are those from .* up to /);
+    const expected = costs.getByRole('region', { name: 'Expected' });
+    await expect(expected).toContainText('Counts Car insurance');
     // Each figure has one line; what it is made of waits behind a link.
-    await expect(costs.getByRole('heading', { name: 'Includes' })).toBeHidden();
-    await costs.getByText('How this is worked out').click();
-    await expect(costs.getByRole('heading', { name: 'Includes' })).toBeVisible();
-    await expect(costs).toContainText('Car insurance: 1 projected payment');
+    await expect(expected.getByRole('heading', { name: 'Includes' })).toBeHidden();
+    await expected.getByText('How this is worked out').click();
+    await expect(expected.getByRole('heading', { name: 'Includes' })).toBeVisible();
+    await expect(expected).toContainText('Car insurance: 1 projected payment');
     await expect(costs).not.toContainText(/\bpaid\b(?!\.)/);
     await expect(
       page.getByRole('list', { name: 'Jump to' }).getByRole('link', { name: 'Costs' }),
