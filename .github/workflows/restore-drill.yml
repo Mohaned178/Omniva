@@ -1,9 +1,23 @@
 name: Restore drill
 
-# The monthly Restore drill (spec, Operations): production's database is restored to an hour
-# ago in a temporary Neon branch, checked against production, and the branch deleted. A failed
-# drill fails this run, alerts in Sentry, and its cron monitor alerts if a month passes with
-# none. Its own GitHub environment holds the secrets, without a reviewer, so it runs unattended.
+# The monthly Restore drill (spec, Operations; ADR 0013, ADR 0023). The drill runs ON THE SERVER:
+# deploy/restore-drill.sh downloads the newest encrypted backup from the R2 bucket, decrypts it
+# with the drill's own key (which never leaves the server), restores it into a throwaway
+# PostgreSQL container with no published port, and checks it against the backup's manifest:
+# migrations, row-level security policies, row counts, and the files archive. This workflow only
+# STARTS that script over SSH, once a month, and reports whether it passed. It holds no backup, no
+# key and no user data; the only secrets here are the deploy ones.
+#
+# A failed drill fails this run (GitHub emails the repository owner) and raises
+# `restore-drill.failed` in Sentry. Sentry's free plan has one cron monitor and the nightly
+# backup holds it, so a drill that never starts is caught instead by the nightly backup, which
+# alerts when the last pass is over 40 days old. Check the Actions tab now and then too:
+# GitHub switches scheduled workflows off after 60 days with no activity in the repository.
+#
+# The `restore-drill` environment has no required reviewer, so the schedule runs unattended
+# (`production` has one, and a scheduled run would wait for it). It holds the same three secrets
+# as the deploy environments: DEPLOY_HOST, DEPLOY_SSH_KEY and DEPLOY_KNOWN_HOSTS.
+# The scripts on the server are the ones the last deploy copied to /srv/omniva.
 
 on:
   schedule:
@@ -19,27 +33,35 @@ concurrency:
 
 jobs:
   drill:
-    name: Restore and check
+    name: Restore the newest backup on the server and check it
     runs-on: ubuntu-latest
     environment: restore-drill
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .node-version
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build:packages && pnpm --filter @omniva/api build
-      - name: Run the drill
-        run: pnpm --filter @omniva/api restore-drill
+      - name: Set up SSH
         env:
-          # Read only for counts, by a role row-level security does not filter.
-          DATABASE_URL: ${{ secrets.DRILL_DATABASE_URL }}
-          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
-          NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
-          NEON_DATABASE_NAME: ${{ vars.NEON_DATABASE_NAME }}
-          NEON_ROLE_NAME: ${{ vars.NEON_ROLE_NAME }}
-          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
-          SENTRY_ENVIRONMENT: production
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # The server's host key comes from the secret: an unknown host is refused, not trusted.
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<CONFIG
+          Host deploy-target
+            HostName ${DEPLOY_HOST}
+            User omniva
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            BatchMode yes
+            StrictHostKeyChecking yes
+            ServerAliveInterval 30
+          CONFIG
+
+      - name: Run the drill on the server
+        run: |
+          # The script prints step names, sizes and counts, never a row's content. It exits
+          # non-zero, which fails this step, when anything does not match the manifest.
+          ssh deploy-target /srv/omniva/restore-drill.sh
