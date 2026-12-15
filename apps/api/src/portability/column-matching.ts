@@ -1,6 +1,7 @@
 import {
   CYCLE_TARGET,
   TITLE_TARGET,
+  builtInFieldLabelOf,
   hasImportableCycle,
   type ImportMapping,
   type TypeDefinition,
@@ -25,7 +26,7 @@ function comparable(text: string): string {
 
 /**
  * What each heading most likely fills in, or null where nothing fits: the title by its name,
- * and a field by its key or by the label its Type gives it. A target is suggested for one
+ * and a field by its key or by its label: the one its Type gives it, or the built-in Type's own wording. A target is suggested for one
  * column only, the first that names it.
  */
 export function suggestedTargets(
@@ -46,7 +47,7 @@ function targetNamedBy(type: TypeDefinition, heading: string): string | undefine
   if (TITLE_HEADINGS.has(heading)) return TITLE_TARGET;
   if (CYCLE_HEADINGS.has(heading) && hasImportableCycle(type)) return CYCLE_TARGET;
   return type.fields.find(
-    ({ key, label }) =>
+    ({ key, label = builtInFieldLabelOf(type.key, key) }) =>
       comparable(key) === heading || (label !== undefined && comparable(label) === heading),
   )?.key;
 }

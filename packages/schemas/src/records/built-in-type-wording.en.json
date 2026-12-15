@@ -131,6 +131,8 @@
       "model": "Model",
       "serialNumber": "Serial number",
       "purchasedOn": "Bought on",
+      "purchasePrice": "Price paid",
+      "currency": "Currency",
       "warrantyExpiresOn": "Warranty ends on"
     }
   },
@@ -143,7 +145,10 @@
       "model": "Model",
       "serialNumber": "Serial number",
       "purchasedOn": "Bought on",
-      "warrantyExpiresOn": "Warranty ends on"
+      "purchasePrice": "Price paid",
+      "currency": "Currency",
+      "warrantyExpiresOn": "Warranty ends on",
+      "serviceDueOn": "Next service due"
     }
   },
   "furniture": {
@@ -153,7 +158,10 @@
     "fields": {
       "description": "Description",
       "room": "Room",
-      "purchasedOn": "Bought on"
+      "purchasedOn": "Bought on",
+      "purchasePrice": "Price paid",
+      "currency": "Currency",
+      "warrantyExpiresOn": "Warranty ends on"
     }
   },
   "valuable": {
@@ -164,7 +172,8 @@
       "description": "Description",
       "estimatedValue": "Estimated value",
       "currency": "Currency",
-      "purchasedOn": "Bought on"
+      "purchasedOn": "Bought on",
+      "valuationDueOn": "Next valuation due"
     }
   },
   "subscription": {

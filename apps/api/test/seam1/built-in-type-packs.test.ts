@@ -54,7 +54,12 @@ const DEFAULT_REMINDERS: Readonly<Record<string, readonly (readonly [string, num
   warranty_document: [['expiresOn', 30]],
   document: [['expiresOn', 30]],
   electronics: [['warrantyExpiresOn', 30]],
-  appliance: [['warrantyExpiresOn', 30]],
+  appliance: [
+    ['warrantyExpiresOn', 30],
+    ['serviceDueOn', 30],
+  ],
+  furniture: [['warrantyExpiresOn', 30]],
+  valuable: [['valuationDueOn', 30]],
   loan: [
     ['nextPaymentOn', 3],
     ['endsOn', 30],
