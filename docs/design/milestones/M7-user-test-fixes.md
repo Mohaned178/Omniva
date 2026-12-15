@@ -51,7 +51,7 @@ Wave 1 has seven items. They still run at most three at a time (see the README).
 
 ## Progress
 
-- Nothing built yet.
+- U01 merged (15 Dec).
 
 ## Items
 
@@ -64,11 +64,11 @@ Effort high · stories 136, 103 · specs it touches: none yet (add `import.spec.
 - Cause: money is stored in minor units, but `valueOf` passes `Number(text)` through unchanged.
 - There is also no column that can fill the cycle, so an imported subscription never counts in Recurring.
 
-- [ ] A Seam 1 test imports `30`, `11.99` and `2.99` in EUR. It fails first, then passes with €30.00, €11.99 and €2.99.
-- [ ] Amounts are read as written, with a dot for decimals. They become minor units by the row's own currency, or by the main currency when no column gives one.
-- [ ] More decimals than the currency allows, or text, is a row problem that says which.
-- [ ] For an Obligation Type, a column can fill "How often it renews". These words are recognised: "week", "month", "year", "weekly", "monthly", "yearly". Anything else is a row problem.
-- [ ] Imported subscriptions with a price and a cycle count in Recurring.
+- [x] A Seam 1 test imports `30`, `11.99` and `2.99` in EUR. It fails first, then passes with €30.00, €11.99 and €2.99.
+- [x] Amounts are read as written, with a dot for decimals. They become minor units by the row's own currency, or by the main currency when no column gives one.
+- [x] More decimals than the currency allows, or text, is a row problem that says which.
+- [x] For an Obligation Type, a column can fill "How often it renews". These words are recognised: "week", "month", "year", "weekly", "monthly", "yearly". Anything else is a row problem.
+- [x] Imported subscriptions with a price and a cycle count in Recurring.
 
 ### U02 Undo an import from Activity
 Effort medium · story 136 · specs it touches: activity
