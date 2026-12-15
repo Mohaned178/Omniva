@@ -51,7 +51,7 @@ Wave 1 has seven items. They still run at most three at a time (see the README).
 
 ## Progress
 
-- U01 merged (15 Dec).
+- U01, U07 merged (15 Dec). Built-in Type wording now lives in packages/schemas/src/records/built-in-type-wording.en.json.
 
 ## Items
 
@@ -144,8 +144,8 @@ Effort medium · story 31 · specs it touches: custom-types, app-frame
 - The Add menu, the calendar filter and the import list each showed both.
 - The Add menu offers "New maintenance" and "New disposal". Omniva makes these itself (`isMadeByOmniva`), and Import already hides them.
 
-- [ ] A new Type's name must be unique, ignoring case, among the workspace's Types and the built-in Types. A clash returns 409 and the form says so.
-- [ ] The Add menu leaves out the Types Omniva makes itself.
+- [x] A new Type's name must be unique, ignoring case, among the workspace's Types and the built-in Types. A clash returns 409 and the form says so.
+- [x] The Add menu leaves out the Types Omniva makes itself.
 
 ### U08 Dates and times in the user's own time zone and format
 Effort medium · stories 41, 42 · specs it touches: sign-in-security, recurring, money
