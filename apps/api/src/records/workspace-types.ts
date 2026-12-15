@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { TypeDefinitionSchema, type CustomTypeRequest, type TypeDefinition } from '@omniva/schemas';
+import type { CustomTypeRequest, TypeDefinition } from '@omniva/schemas';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
-import { customTypeDefinitionOf, newCustomTypeKey } from './custom-type-definition.js';
+import { customTypeDefinitionOf, customTypeOf, newCustomTypeKey } from './custom-type-definition.js';
 import { TypeNameTaken } from './errors/type-name-taken.js';
 import { TypeCatalog } from './type-catalog.js';
 import { isTypeNameTaken } from './type-name-rule.js';
@@ -30,7 +30,7 @@ export class WorkspaceTypes {
     );
     return [
       ...this.catalog.all(),
-      ...custom.map(({ definition }) => TypeDefinitionSchema.parse(definition)),
+      ...custom.map(({ definition }) => customTypeOf(definition)),
     ];
   }
 
@@ -46,7 +46,7 @@ export class WorkspaceTypes {
       where: { workspaceId, key: typeKey },
       select: { definition: true },
     });
-    return custom ? TypeDefinitionSchema.parse(custom.definition) : undefined;
+    return custom ? customTypeOf(custom.definition) : undefined;
   }
 
   /**
@@ -64,7 +64,7 @@ export class WorkspaceTypes {
         where: { workspaceId: access.workspaceId },
         select: { definition: true },
       });
-      const custom = existing.map(({ definition: stored }) => TypeDefinitionSchema.parse(stored));
+      const custom = existing.map(({ definition: stored }) => customTypeOf(stored));
       if (isTypeNameTaken(request.name, custom)) throw new TypeNameTaken();
       await transaction.customType.create({
         data: { workspaceId: access.workspaceId, key: definition.key, definition },

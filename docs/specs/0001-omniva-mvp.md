@@ -90,7 +90,7 @@ Actor: **visitor** (not signed in), **user** (signed in; Owner of their personal
 44. As a user, I want records with a missing date surfaced gently in the attention list, with an optional task to find the date, so that gaps get filled over time.
 45. As a user, I want implausible dates (a year like 2205, an expiry before the issue date) flagged before saving, so that typos don't create wrong reminders.
 46. As a user, I want every date confirmed in plain words ("renews in 3 days", "expires in 7 months"), so that I notice mistakes immediately.
-47. As a user, I want smart default reminders per Type (a few days before a free trial ends, about 30 days before an annual renewal, months before a passport expires, none for monthly subscriptions), visible and editable, so that I get proactive support without noise.
+47. As a user, I want smart default reminders per Type (a few days before a free trial ends, about 30 days before an annual renewal, months before a passport expires, a few days before a monthly commitment renews), each suggested, visible and editable, so that I get proactive support without noise.
 48. As a user, I want urgent reminders to notify me directly and less urgent ones to go into the digest, so that I'm not interrupted needlessly.
 49. As a user, I want in-app and email notifications, so that I see reminders wherever I am.
 50. As a user, I want quiet hours, so that I am never notified at night.

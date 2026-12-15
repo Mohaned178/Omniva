@@ -4850,6 +4850,72 @@
         "x-omniva-minimum-role": "viewer"
       }
     },
+    "/v1/workspaces/{workspaceId}/key-dates/find-task": {
+      "post": {
+        "operationId": "makeFindDateTask",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceId"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FindDateTaskRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The open Task, and whether it was made now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindDateTask"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user’s role in the workspace does not allow this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record in the workspace\n\nThe workspace does not exist, or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Make the Task that finds a missing Key date and link it to the record, or return the open one made before",
+        "tags": [
+          "key-dates"
+        ],
+        "x-omniva-minimum-role": "editor"
+      }
+    },
     "/v1/workspaces/{workspaceId}/records/{recordId}/price-history": {
       "get": {
         "operationId": "getPriceHistory",
@@ -7837,6 +7903,7 @@
               "rolled_forward",
               "expired",
               "undone",
+              "done_repeating",
               "linked",
               "unlinked",
               "file_attached",
@@ -7906,6 +7973,7 @@
               "rolled_forward",
               "expired",
               "undone",
+              "done_repeating",
               "linked",
               "unlinked",
               "file_attached",
@@ -9070,6 +9138,162 @@
         ],
         "additionalProperties": false
       },
+      "LifecycleState": {
+        "type": "string",
+        "enum": [
+          "owned",
+          "disposed",
+          "active",
+          "ending",
+          "ended",
+          "valid",
+          "expired",
+          "open",
+          "done",
+          "upcoming",
+          "in_progress",
+          "past"
+        ]
+      },
+      "Record": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/RecordId"
+          },
+          "typeKey": {
+            "$ref": "#/components/schemas/TypeKey"
+          },
+          "title": {
+            "type": "string"
+          },
+          "homeModule": {
+            "$ref": "#/components/schemas/LifeModule"
+          },
+          "lifecycleState": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LifecycleState"
+              }
+            ]
+          },
+          "isArchived": {
+            "type": "boolean"
+          },
+          "fields": {
+            "$ref": "#/components/schemas/RecordFields"
+          },
+          "tags": {
+            "$ref": "#/components/schemas/RecordTags"
+          },
+          "customFields": {
+            "$ref": "#/components/schemas/CustomFields"
+          },
+          "reminderRules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReminderRule"
+            }
+          },
+          "recurrence": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecordRecurrence"
+              }
+            ]
+          },
+          "coverFileId": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FileId"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "id",
+          "typeKey",
+          "title",
+          "homeModule",
+          "lifecycleState",
+          "isArchived",
+          "fields",
+          "tags",
+          "customFields",
+          "reminderRules",
+          "recurrence",
+          "coverFileId",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "RecordList": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Record"
+            }
+          }
+        },
+        "required": [
+          "records"
+        ],
+        "additionalProperties": false
+      },
+      "FindDateTaskRequest": {
+        "type": "object",
+        "properties": {
+          "recordId": {
+            "$ref": "#/components/schemas/RecordId"
+          },
+          "fieldKey": {
+            "$ref": "#/components/schemas/FieldKey"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "recordId",
+          "fieldKey",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "FindDateTask": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "$ref": "#/components/schemas/Record"
+          },
+          "isNew": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "task",
+          "isNew"
+        ],
+        "additionalProperties": false
+      },
       "KeyDateAttentionItem": {
         "type": "object",
         "properties": {
@@ -9145,6 +9369,13 @@
           },
           "fieldKey": {
             "$ref": "#/components/schemas/FieldKey"
+          },
+          "findTaskId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecordId"
+              }
+            ]
           }
         },
         "required": [
@@ -9310,124 +9541,6 @@
         },
         "required": [
           "occurrences"
-        ],
-        "additionalProperties": false
-      },
-      "LifecycleState": {
-        "type": "string",
-        "enum": [
-          "owned",
-          "disposed",
-          "active",
-          "ending",
-          "ended",
-          "valid",
-          "expired",
-          "open",
-          "done",
-          "upcoming",
-          "in_progress",
-          "past"
-        ]
-      },
-      "Record": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "$ref": "#/components/schemas/RecordId"
-          },
-          "typeKey": {
-            "$ref": "#/components/schemas/TypeKey"
-          },
-          "title": {
-            "type": "string"
-          },
-          "homeModule": {
-            "$ref": "#/components/schemas/LifeModule"
-          },
-          "lifecycleState": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LifecycleState"
-              }
-            ]
-          },
-          "isArchived": {
-            "type": "boolean"
-          },
-          "fields": {
-            "$ref": "#/components/schemas/RecordFields"
-          },
-          "tags": {
-            "$ref": "#/components/schemas/RecordTags"
-          },
-          "customFields": {
-            "$ref": "#/components/schemas/CustomFields"
-          },
-          "reminderRules": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ReminderRule"
-            }
-          },
-          "recurrence": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/RecordRecurrence"
-              }
-            ]
-          },
-          "coverFileId": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/FileId"
-              }
-            ]
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          },
-          "updatedAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          }
-        },
-        "required": [
-          "id",
-          "typeKey",
-          "title",
-          "homeModule",
-          "lifecycleState",
-          "isArchived",
-          "fields",
-          "tags",
-          "customFields",
-          "reminderRules",
-          "recurrence",
-          "coverFileId",
-          "createdAt",
-          "updatedAt"
-        ],
-        "additionalProperties": false
-      },
-      "RecordList": {
-        "type": "object",
-        "properties": {
-          "records": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Record"
-            }
-          }
-        },
-        "required": [
-          "records"
         ],
         "additionalProperties": false
       },
@@ -10577,6 +10690,7 @@
               "rolled_forward",
               "expired",
               "undone",
+              "done_repeating",
               "linked",
               "unlinked",
               "file_attached",

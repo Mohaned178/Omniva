@@ -12,6 +12,8 @@ export const ACTIVITY_ACTIONS = [
   'rolled_forward',
   'expired',
   'undone',
+  /** The user marked a repeating Task done, and its due date moved on to the next occurrence. */
+  'done_repeating',
   'linked',
   'unlinked',
   'file_attached',
