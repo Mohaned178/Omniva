@@ -19,7 +19,7 @@ import { FrankfurterExchangeRateSource } from './rates/frankfurter-exchange-rate
 import { ClamdScanner } from './scanning/clamd-scanner.js';
 import { MalwareScanner } from './scanning/malware-scanner.js';
 import { FileStorage } from './storage/file-storage.js';
-import { S3FileStorage } from './storage/s3-file-storage.js';
+import { fileStorageFor } from './storage/file-storage-for.js';
 import { EncryptedFileStorage } from './storage/encrypted-file-storage.js';
 import { KeyHolder } from './encryption/key-holder.js';
 import { KeyService } from './encryption/key-service.js';
@@ -56,7 +56,7 @@ export class PlatformModule {
         JobQueue,
         { provide: EmailSender, useClass: SmtpEmailSender },
         { provide: OperationalAlerts, useClass: LoggedOperationalAlerts },
-        { provide: FileStorage, useClass: S3FileStorage },
+        { provide: FileStorage, useFactory: () => fileStorageFor(config.fileStorage) },
         { provide: KeyService, useFactory: () => keyServiceFor(config.keyService) },
         WorkspaceKeys,
         { provide: KeyHolder, useExisting: WorkspaceKeys },
