@@ -41,7 +41,7 @@ M8 puts Omniva on the internet so that anybody can sign up and use it, at **$0 a
 
 ## Progress
 
-- Wave 1: V01 and V03 merged 15 Dec 2026; V02 in progress. Stale branches, old worktrees and #73 cleaned up.
+- Wave 1: V01 and V03 merged 15 Dec 2026; V02 in progress. Wave 2: V06 merged (built and stub-tested; its first real run is at V10). Stale branches, old worktrees and #73 cleaned up.
 
 ## Items
 
@@ -105,13 +105,13 @@ Effort high · spec Operations
 ### V06 Deploy from GitHub Actions
 Effort medium · replaces `render.yaml` and the Render steps in `deploy.yml`
 
-- [ ] CI builds the arm64 images for the web app, the API and the worker on every merge. It pushes them to GitHub Container Registry, which is free for public repos, tagged with the commit SHA.
-- [ ] A merge to `main` deploys to staging. "Promote to production" deploys a chosen SHA that is already live on staging. Each deploy:
+- [x] CI builds the arm64 images for the web app, the API and the worker on every merge. It pushes them to GitHub Container Registry, which is free for public repos, tagged with the commit SHA.
+- [x] A merge to `main` deploys to staging. "Promote to production" deploys a chosen SHA that is already live on staging. Each deploy:
   - connects over SSH, with a deploy key held in GitHub environment secrets;
   - runs the migrations first, then restarts the services;
   - waits until `/health` reports the database, Redis and the worker as healthy.
-- [ ] A failed health check rolls back to the previous images. Migrations are expand–contract, so the old code still runs against the new schema.
-- [ ] `render.yaml`, the Render deploy hooks and the Neon-only restore-drill steps are removed. "Deploy to staging" is re-enabled.
+- [x] A failed health check rolls back to the previous images. Migrations are expand–contract, so the old code still runs against the new schema.
+- [ ] `render.yaml`, the Render deploy hooks and the Neon-only restore-drill steps are removed. "Deploy to staging" is re-enabled. (Render removed in V06; the Neon drill steps go in V07; the re-enable happens at V10, once the server and secrets exist.)
 
 ### V07 Backups and the restore drill
 Effort high · spec Operations "Daily encrypted backups", ADR 0013
