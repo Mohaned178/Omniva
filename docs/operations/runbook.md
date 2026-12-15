@@ -1,59 +1,59 @@
 # Running Omniva
 
 How Omniva is deployed, watched and recovered (spec, Operations; ADR 0017). The repository is
-public: every secret lives in a managed secrets store (Render's environment variables, GitHub's
-environment secrets), never in a file here.
+public: every secret lives in the server's environment files (`/srv/omniva/<environment>/.env`, mode
+600) or in GitHub's environment secrets, never in a file here.
 
 ## Environments
 
 | Environment | Data | Database | Deploys |
 | --- | --- | --- | --- |
 | Local | Yours, made up | Docker (`docker compose up`) | — |
-| Staging | Synthetic only, never real people's | Neon free tier, its own project | Every merge to `main` once CI passes (`deploy-staging.yml`) |
-| Production | Real users' | Neon, Frankfurt, 14-day history | By hand: **Promote to production** (`promote-production.yml`) |
+| Staging | Synthetic only, never real people's | PostgreSQL in Docker on the server, its own volume | Every merge to `main` once CI passes (`deploy-staging.yml`) |
+| Production | Real users' | PostgreSQL in Docker on the server, its own volume | By hand: **Promote to production** (`promote-production.yml`) |
 
-A deploy always runs the migrations first, then deploys that exact commit to the API, the worker
-and the web app on Render, then waits until `/v1/health` answers healthy and names that commit (`deploy.yml`).
-Migrations are forward-only and expand–contract, so the code still live during a deploy keeps
-working. Staging sends `X-Robots-Tag: noindex` on every page.
+Every merge to `main` builds the web, API and worker images for arm64 and pushes them to GitHub
+Container Registry, tagged with the commit SHA (`images.yml`). A deploy (`deploy.yml`) waits for
+that commit's images, copies `deploy/` to `/srv/omniva` on the server over SSH, and runs
+`deploy.sh <environment> <sha>` there. The script pulls the images, runs the migrations first,
+restarts the services, then waits up to 5 minutes until `/v1/health` names that commit with the
+database, Redis and the worker healthy. If it does not, the script starts the previous images
+again and the deploy fails. Migrations are forward-only and expand–contract, so the previous
+code still works against the new schema. Staging sends `X-Robots-Tag: noindex` on every page.
 
 ### Promoting to production
 
-1. Check the commit on staging.
+1. Check the commit on staging. It has to be the one staging runs now.
 2. Actions → **Promote to production** → *Run workflow* with its full SHA.
-3. The workflow checks the commit is on `main` and passed CI, then waits for the `production`
-   environment's reviewer to approve.
+3. The workflow checks the commit is on `main`, passed CI, and is the `release` that staging's
+   `/v1/health` reports, then waits for the `production` environment's reviewer to approve.
+   After that it deploys the images already built for that SHA.
 
-To roll back, promote the earlier commit. Its code works against the newer schema, because
-migrations only expand until a later release contracts them.
+A failed health check rolls back by itself, to the images production ran before. To roll back
+by hand, deploy the earlier commit to staging (re-run its **Deploy to staging** run), then
+promote it. Its code works against the newer schema, because migrations only expand until a
+later release contracts them.
+
+The deploy log is the run's log. On the server, `/srv/omniva/<environment>/current-tag` and
+`previous-tag` hold the tags that run now and before.
 
 ## Setting up the accounts
 
 Everything here is done once, by a person, in each provider's dashboard. Accounts are in the EU
-or Frankfurt region throughout. ADR 0017 asks for the plans and costs to be confirmed at this
-point; one needs a decision. (Neon's history window is settled: ADR 0023 replaces it with
-nightly backups kept 14 days.)
+or Frankfurt region throughout. (ADR 0023 replaces Neon's history window with nightly backups
+kept 14 days.)
 
-- **The staging worker.** Render has no free plan for background workers. clamd needs about
-  1 GB of memory for its signatures, so the worker needs a 2 GB plan on staging too. Either pay
-  for it, or decide staging runs without a worker.
+### The server and the GitHub registry
 
-### Neon (PostgreSQL)
-
-- Production project in AWS Frankfurt (`aws-eu-central-1`), history window set to 14 days.
-- Staging project on the free plan.
-- In each project:
-  - Use the owner role for `DATABASE_URL` (pooled address) and `MIGRATION_DATABASE_URL`
-    (direct address). The migrations create the `omniva_app` and `omniva_measurement` roles
-    and grant them to it.
-  - Make a Neon API key for the restore drill.
-
-### Render (web, API, worker, Key Value)
-
-- Apply `render.yaml` as a Blueprint, then enter every `sync: false` value in the dashboard.
-- Copy each service's deploy hook into the matching GitHub environment's secrets.
-- Keep the services' logs inside Render, which holds them for less than 30 days. Add no log
-  stream to a third party.
+- The server itself (Oracle VM, Docker, the `omniva` user, the files under `/srv/omniva`) is set
+  up as the server section of this runbook describes.
+- The images are published as `ghcr.io/mohaned178/omniva-web`, `-api` and `-worker` the first
+  time `images.yml` runs. Make each of the three packages **public** (the repository's
+  Packages → the package → Package settings → Change visibility), so the server pulls without a
+  login. The code is public anyway; the images hold no secret.
+- Deploy key: make a key pair for deploys only (`ssh-keygen -t ed25519 -f deploy_key -N ''`),
+  add the public half to `~omniva/.ssh/authorized_keys` on the server, and keep the private half
+  for the GitHub environments below. Get the host key lines with `ssh-keyscan -t ed25519 <host>`.
 
 ### Cloudflare R2 (files)
 
@@ -101,9 +101,27 @@ either fails:
 
 | Environment | Protection | Secrets | Variables |
 | --- | --- | --- | --- |
-| `staging` | `main` only | `MIGRATION_DATABASE_URL`, `RENDER_DEPLOY_HOOK_API`, `RENDER_DEPLOY_HOOK_WORKER`, `RENDER_DEPLOY_HOOK_WEB` | `API_PUBLIC_URL` |
-| `production` | `main` only, a required reviewer | as staging | `API_PUBLIC_URL` |
+| `staging` | `main` only | `DEPLOY_HOST`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS` | `SITE_URL` |
+| `production` | `main` only, a required reviewer | as staging | `SITE_URL` |
 | `restore-drill` | `main` only, no reviewer | `DRILL_DATABASE_URL`, `NEON_API_KEY`, `SENTRY_DSN` | `NEON_PROJECT_ID`, `NEON_DATABASE_NAME`, `NEON_ROLE_NAME` |
+
+- `DEPLOY_HOST` is the server's address, `DEPLOY_SSH_KEY` the private deploy key, and
+  `DEPLOY_KNOWN_HOSTS` the `ssh-keyscan` output for that address. The host key is checked on
+  every deploy; nothing is trusted on first use.
+- `SITE_URL` is the environment's public address with no trailing slash, for example
+  `https://staging.example.org`. Deploys and the promote check ask `<SITE_URL>/v1/health`.
+- Staging and production may be the same server with different keys, or two servers.
+
+### Switching deploys on (go-live)
+
+The **Deploy to staging** workflow stays disabled until the server and the secrets above exist,
+because it would fail on every merge. When both do:
+
+1. Make the three image packages public (see above) after the first `images.yml` run on `main`.
+2. Fill in the `staging` and `production` environments' secrets and variables.
+3. Actions → **Deploy to staging** → *Enable workflow*. Then merge, or re-run the latest
+   **CI** run on `main`, and watch the deploy.
+4. Once staging runs a commit, promote it with **Promote to production**.
 
 ## Alerts
 
