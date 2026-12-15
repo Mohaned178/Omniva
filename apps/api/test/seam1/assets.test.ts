@@ -210,7 +210,7 @@ describe('assets lifecycle', () => {
       );
       const cost = await costOf(member, washer);
       expect(cost.included.map(({ title }) => title)).toEqual(['New drum bearing']);
-      expect(cost.total.unconverted).toEqual([{ minorUnits: 14_500, currency: 'EUR' }]);
+      expect(cost.recorded.unconverted).toEqual([{ minorUnits: 14_500, currency: 'EUR' }]);
     });
 
     it('adds each repair to what the item has cost so far', async () => {
@@ -235,7 +235,7 @@ describe('assets lifecycle', () => {
         'Annual service',
         'New tyres',
       ]);
-      expect(cost.total.unconverted).toEqual([{ minorUnits: 61_000, currency: 'EUR' }]);
+      expect(cost.recorded.unconverted).toEqual([{ minorUnits: 61_000, currency: 'EUR' }]);
     });
 
     it('logs work that cost nothing, and work done long ago, without any reminder', async () => {

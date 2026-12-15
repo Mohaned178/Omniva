@@ -1,12 +1,7 @@
 import type { CalendarDate } from '@omniva/domain-types';
 import type { ExchangeRate } from './convert-money.js';
 import type { Money } from './money.js';
-import { sumMoney } from './sum-money.js';
-import {
-  subtotalInMainCurrency,
-  totalsByCurrency,
-  type Subtotal,
-} from './subtotal-in-main-currency.js';
+import { subtotalInMainCurrency, type Subtotal } from './subtotal-in-main-currency.js';
 
 /**
  * One amount that adds to a record's cost: a recorded Money record the user entered, or one
@@ -30,12 +25,14 @@ export interface IncludedSource {
   readonly total: Subtotal;
 }
 
-/** An Insight (GLOSSARY.md, Cost of ownership): the total, and everything it says it includes. */
+/**
+ * An Insight (GLOSSARY.md, Cost of ownership): what is recorded ("so far") and what is projected
+ * ("expected"), never added into one figure, and everything it says it includes.
+ */
 export interface CostOfOwnership {
   readonly mainCurrency: string | null;
   readonly recorded: Subtotal;
   readonly projected: Subtotal;
-  readonly total: Subtotal;
   /** Whether any amount in `converted` was converted, so it is only close to the real cost. */
   readonly isApproximate: boolean;
   /** The rates the conversions used, each once. */
@@ -52,8 +49,8 @@ export interface CostOfOwnershipInput {
 
 /**
  * Adds up what a record costs. Each currency's amounts are added first and converted once, so
- * rounding happens once per currency; the total is the recorded and projected totals added, so
- * the figures shown always add up.
+ * rounding happens once per currency. Recorded and projected money stay apart: there is no
+ * single total.
  */
 export function costOfOwnership({
   mainCurrency,
@@ -74,13 +71,6 @@ export function costOfOwnership({
     mainCurrency,
     recorded,
     projected,
-    total: {
-      converted:
-        recorded.converted === null || projected.converted === null || mainCurrency === null
-          ? null
-          : sumMoney(mainCurrency, [recorded.converted, projected.converted]),
-      unconverted: totalsByCurrency([...recorded.unconverted, ...projected.unconverted]),
-    },
     isApproximate: used.size > 0,
     conversions: [...used.values()].sort((a, b) => a.from.localeCompare(b.from)),
     included: includedSources(parts, mainCurrency, rates),

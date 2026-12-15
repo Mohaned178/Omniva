@@ -241,7 +241,7 @@ test.describe('Recurring', () => {
     await keepScreenshot(page, 'recurring', testInfo.project.name);
   });
 
-  test('says the rate behind a converted total calmly: four decimals and a short date', async ({
+  test('says the rate behind a converted total calmly: four significant figures and a short date', async ({
     page,
   }) => {
     await signUpAndEnterApp(page);
@@ -261,7 +261,7 @@ test.describe('Recurring', () => {
       view.conversions.push({
         from: 'USD',
         to: 'EUR',
-        rate: 1.25,
+        rate: 0.017050298380221655,
         publishedOn: dayFromToday(-1),
         source: 'test-provider',
       });
@@ -272,7 +272,7 @@ test.describe('Recurring', () => {
     const conversion = page
       .getByRole('region', { name: 'At a glance' })
       .getByText(/^Converted from USD to EUR/);
-    await expect(conversion).toContainText(/at \d\.\d{4}\b/);
+    await expect(conversion).toContainText(/at 0\.01705(?!\d)/);
     await expect(conversion).not.toContainText(/[A-Z][a-z]{2} \d{1,2},/);
     await expect(conversion).toContainText(/published \d{1,2} [A-Z][a-z]{2} by test-provider/);
     await page.unroute(recurringEndpoint);

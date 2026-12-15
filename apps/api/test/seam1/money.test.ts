@@ -224,8 +224,7 @@ describe('money', () => {
       expect(cost.recorded.converted).toEqual({ minorUnits: 20_350_00, currency: 'EUR' });
       // Three payments of 400.00 fall before the loan ends; the principal is not a cost.
       expect(cost.projected.converted).toEqual({ minorUnits: 1_200_00, currency: 'EUR' });
-      expect(cost.total.converted).toEqual({ minorUnits: 21_550_00, currency: 'EUR' });
-      expect(cost.isApproximate).toBe(false);
+            expect(cost.isApproximate).toBe(false);
     });
 
     it('states what it includes: each record that adds to it, and the days the projection covers', async () => {
@@ -244,12 +243,44 @@ describe('money', () => {
       expect(cost.projectedUntil).toBe('2028-04-01');
     });
 
+    it('counts the purchase price of the item itself in so far, and the loan payments only in expected', async () => {
+      const own = await newRecord('vehicle', 'Second car', {
+        purchasePrice: 18_500_00,
+        currency: 'EUR',
+      });
+      const loan = await newRecord('loan', 'Second car loan', CAR_LOAN, MONTHLY);
+      await costs(loan, own);
+
+      const cost = await costOfOwnershipOf(own);
+
+      expect(cost.recorded.converted).toEqual({ minorUnits: 18_500_00, currency: 'EUR' });
+      expect(cost.projected.converted?.minorUnits).toBeGreaterThan(0);
+      expect(cost.included).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ recordId: own, kind: 'recorded', parts: 1 }),
+          expect.objectContaining({ title: 'Second car loan', kind: 'projected' }),
+        ]),
+      );
+      expect(cost).not.toHaveProperty('total');
+    });
+
+    it('counts the purchase price of every Type that names one, and ignores a record without it', async () => {
+      for (const typeKey of ['electronics', 'appliance', 'furniture']) {
+        const item = await newRecord(typeKey, `A ${typeKey}`, {
+          purchasePrice: 250_00,
+          currency: 'EUR',
+        });
+        const cost = await costOfOwnershipOf(item);
+        expect(cost.recorded.converted).toEqual({ minorUnits: 250_00, currency: 'EUR' });
+      }
+    });
+
     it('is nothing for a record that nothing costs', async () => {
       const bike = await newRecord('vehicle', 'Bicycle', { make: 'Bianchi' });
 
       const cost = await costOfOwnershipOf(bike);
 
-      expect(cost.total).toEqual({
+      expect(cost.recorded).toEqual({
         converted: { minorUnits: 0, currency: 'EUR' },
         unconverted: [],
       });
@@ -263,7 +294,7 @@ describe('money', () => {
       const cost = await costOfOwnershipOf(car);
 
       expect(cost.recorded.unconverted).toEqual([{ minorUnits: 40_00, currency: 'CHF' }]);
-      expect(cost.total.unconverted).toEqual([{ minorUnits: 40_00, currency: 'CHF' }]);
+      expect(cost.recorded.unconverted).toEqual([{ minorUnits: 40_00, currency: 'CHF' }]);
       expect(cost.isApproximate).toBe(false);
     });
 
@@ -318,8 +349,8 @@ describe('money', () => {
       );
 
       expect(data?.mainCurrency).toBeNull();
-      expect(data?.total.converted).toBeNull();
-      expect(data?.total.unconverted).toEqual([{ minorUnits: 900_00, currency: 'GBP' }]);
+      expect(data?.recorded.converted).toBeNull();
+      expect(data?.recorded.unconverted).toEqual([{ minorUnits: 900_00, currency: 'GBP' }]);
     });
   });
 
@@ -396,7 +427,7 @@ describe('money while Redis is away', () => {
     );
 
     expect(response.status).toBe(200);
-    expect(data?.total.unconverted).toEqual([{ minorUnits: 500_00, currency: 'USD' }]);
+    expect(data?.recorded.unconverted).toEqual([{ minorUnits: 500_00, currency: 'USD' }]);
   });
 });
 

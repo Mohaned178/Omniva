@@ -18,6 +18,7 @@ import { WorkspaceMainCurrency } from '../../workspaces/workspace-main-currency.
 import { WorkspaceNotificationTimes } from '../../workspaces/workspace-notification-times.js';
 import { MainCurrencyRates } from './main-currency-rates.js';
 import { projectedChargesOf } from './projected-charges-of.js';
+import { purchasePartOf } from './purchase-part-of.js';
 import { recordedPartsOf } from './recorded-parts-of.js';
 
 /** A member seeing what things cost: the money Obligations project, and what a record costs. */
@@ -51,15 +52,21 @@ export class CostLibrary {
 
   /**
    * What the record costs (GLOSSARY.md, Cost of ownership): the Money records and the
-   * Obligations that cost it. A recorded amount counts as entered; an Obligation counts the
+   * Obligations that cost it, and the price the record itself was bought at when its Type names
+   * one. Recorded amounts are "so far"; the Obligations' cycles are "expected". A recorded amount counts as entered; an Obligation counts the
    * cycles it projects in the occurrence window, which the answer labels as projected.
    */
   async costOfOwnershipOf(access: WorkspaceAccess, recordId: string): Promise<CostOfOwnership> {
     const window = await this.windowOf(access.workspaceId);
-    const records = await this.database.$scopedTransaction(access, (transaction) =>
-      this.moneyRecords.costing(transaction, access.workspaceId, recordId),
+    const { subject, records } = await this.database.$scopedTransaction(
+      access,
+      async (transaction) => ({
+        subject: await this.moneyRecords.subject(transaction, access.workspaceId, recordId),
+        records: await this.moneyRecords.costing(transaction, access.workspaceId, recordId),
+      }),
     );
-    const parts = records.flatMap((record) => this.partsOf(record, window));
+    const purchase = purchasePartOf(subject, this.types.find(subject.typeKey));
+    const parts = [...purchase, ...records.flatMap((record) => this.partsOf(record, window))];
     const mainCurrency = await this.mainCurrency.of(access.workspaceId);
     const cost = costOfOwnership({
       mainCurrency,
@@ -69,13 +76,12 @@ export class CostLibrary {
       ),
       parts,
     });
-    const titles = new Map(records.map(({ id, title }) => [id, title]));
+    const titles = new Map([subject, ...records].map(({ id, title }) => [id, title]));
     return {
       ...cost,
       conversions: [...cost.conversions],
       recorded: unconvertedCopy(cost.recorded),
       projected: unconvertedCopy(cost.projected),
-      total: unconvertedCopy(cost.total),
       included: cost.included.map((source) => ({
         ...source,
         total: unconvertedCopy(source.total),
