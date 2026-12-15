@@ -51,7 +51,7 @@ Wave 1 has seven items. They still run at most three at a time (see the README).
 
 ## Progress
 
-- U01, U02, U04, U06, U07, U11, U12 merged (15 Dec). Built-in Type wording now lives in packages/schemas/src/records/built-in-type-wording.en.json.
+- U01, U02, U03, U04, U06, U07, U11, U12 merged (15 Dec). Built-in Type wording now lives in packages/schemas/src/records/built-in-type-wording.en.json.
 
 ## Items
 
@@ -91,10 +91,10 @@ Effort medium · story 137 · API: `apps/api/src/portability/full-export/`
 - Headers are internal keys, such as `documentNumber`.
 - Files are named like `custom_3bded456….csv`.
 
-- [ ] CSV money columns hold the amount as written, such as `17.99`.
-- [ ] CSV headers use the words the app shows. Custom Types use their own detail names.
-- [ ] A custom Type's CSV is named after the Type. A clash gets a short suffix.
-- [ ] `omniva-export.json` is unchanged, so it stays re-importable. The README says what the CSVs hold.
+- [x] CSV money columns hold the amount as written, such as `17.99`.
+- [x] CSV headers use the words the app shows. Custom Types use their own detail names.
+- [x] A custom Type's CSV is named after the Type. A clash gets a short suffix.
+- [x] `omniva-export.json` is unchanged, so it stays re-importable. The README says what the CSVs hold.
 
 ### U04 A reminder is never hidden past its date
 Effort high · stories 52, 57, 54 · hard gate "zero missed reminders" · specs it touches: overview-decision, overview-coming-up, reminders
