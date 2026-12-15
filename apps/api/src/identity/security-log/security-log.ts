@@ -21,6 +21,8 @@ export interface NoticeOptions {
   /** Where to send it; by default the user's own verified address. */
   readonly to?: string;
   readonly secondFactorReset?: SecurityNotice['secondFactorReset'];
+  /** For a password reset: whether the user's Devices were signed out with it. */
+  readonly devicesSignedOut?: boolean;
 }
 
 /** Something that happened to a user's sign-in. */
@@ -72,6 +74,7 @@ export class SecurityLog {
       device: device ?? null,
       occurredAt: occurredAt.toISOString(),
       ...(notice.secondFactorReset && { secondFactorReset: notice.secondFactorReset }),
+      ...(notice.devicesSignedOut !== undefined && { devicesSignedOut: notice.devicesSignedOut }),
     });
   }
 

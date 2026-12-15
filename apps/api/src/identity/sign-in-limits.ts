@@ -112,6 +112,11 @@ export class SignInLimits {
     }
   }
 
+  /** Ends the address's Sign-in lockout and forgets its wrong guesses (a password reset does). */
+  async liftLockout(email: string): Promise<void> {
+    await this.limiter.forget(FAILED_SIGN_INS_PER_ADDRESS, mailbox(email));
+  }
+
   /**
    * Counts a wrong password, or a wrong Second factor after the right password, for the
    * address. The one that starts a Sign-in lockout is announced to the address's user, if it

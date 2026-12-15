@@ -63,6 +63,21 @@ export class RateLimiter {
     return (await this.countSoFar(this.counterOf(rule, subject))) >= rule.limit;
   }
 
+  /**
+   * Forgets the subject's count of this kind of thing, so it may happen again in full. It is
+   * cleared from PostgreSQL even when Redis answers, so a count that moved there while Redis
+   * was away does not come back.
+   */
+  async forget(rule: RateLimit, subject: string): Promise<void> {
+    const { key, redisKey } = this.counterOf(rule, subject);
+    try {
+      await this.redis.delete(redisKey);
+    } catch (error) {
+      this.logger.warn(`Redis could not forget a count: ${errorName(error)}`);
+    }
+    await this.database.rateLimitWindow.deleteMany({ where: { key } });
+  }
+
   private counterOf(rule: RateLimit, subject: string): Counter {
     const windowMs = rule.windowSeconds * MS_PER_SECOND;
     const windowStart = new Date(Math.floor(this.clock.now().getTime() / windowMs) * windowMs);
