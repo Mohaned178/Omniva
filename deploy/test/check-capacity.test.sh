@@ -81,7 +81,7 @@ check "the key is not in the output" "$(cat "$SANDBOX/out.log" "$SANDBOX/err.log
 
 echo "buckets are added up across files"
 make_sandbox
-printf 'BACKUP_ENDPOINT=https://acct.r2.cloudflarestorage.com\nBACKUP_BUCKET=backups\nBACKUP_ACCESS_KEY_ID=B\nBACKUP_SECRET_ACCESS_KEY=C\n' >"$SANDBOX/root/backup/backup.env"
+printf 'BACKUP_S3_ENDPOINT=https://acct.r2.cloudflarestorage.com\nBACKUP_S3_BUCKET=backups\nBACKUP_S3_ACCESS_KEY_ID=B\nBACKUP_S3_SECRET_ACCESS_KEY=C\n' >"$SANDBOX/root/backup/backup.env"
 BUCKET_BYTES=4500000000 run_check
 check "9 GB is over 80%" "$(count '"usedBytes":9000000000' "$SANDBOX/out.log")" 1
 

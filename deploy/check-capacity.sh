@@ -19,10 +19,10 @@
 #   R2_ENV_FILES           space-separated .env files, each naming one R2 bucket and its keys:
 #                          FILE_STORAGE_ENDPOINT, FILE_STORAGE_BUCKET, FILE_STORAGE_ACCESS_KEY_ID
 #                          and FILE_STORAGE_SECRET_ACCESS_KEY (the app's files), or the same
-#                          four with the prefix BACKUP_ (the backups, V07's backup.env). Default:
+#                          four with the prefix BACKUP_S3_ (the backups, backup.env). Default:
 #                          production/.env, staging/.env and backup/backup.env under OMNIVA_ROOT.
 #                          A file with no bucket in it (the disk driver) is skipped.
-#   RCLONE_IMAGE           the image that measures a bucket, default rclone/rclone:1.68
+#   RCLONE_IMAGE           the image that measures a bucket, default rclone/rclone:1.68.2
 
 set -uo pipefail
 
@@ -31,7 +31,7 @@ ALERT_PERCENT=${ALERT_PERCENT:-80}
 R2_FREE_BYTES=${R2_FREE_BYTES:-10000000000}
 SENTRY_ENV_FILE=${SENTRY_ENV_FILE:-$OMNIVA_ROOT/production/.env}
 R2_ENV_FILES=${R2_ENV_FILES:-$OMNIVA_ROOT/production/.env $OMNIVA_ROOT/staging/.env $OMNIVA_ROOT/backup/backup.env}
-RCLONE_IMAGE=${RCLONE_IMAGE:-rclone/rclone:1.68}
+RCLONE_IMAGE=${RCLONE_IMAGE:-rclone/rclone:1.68.2}
 DRY_RUN=${DRY_RUN:-false}
 
 alerts=0
@@ -119,7 +119,7 @@ check_r2() {
   local total=0 measured=false file prefix bytes
   for file in $R2_ENV_FILES; do
     [ -r "$file" ] || continue
-    for prefix in FILE_STORAGE_ BACKUP_; do
+    for prefix in FILE_STORAGE_ BACKUP_S3_; do
       # One file may hold both sets; a set with no bucket is skipped inside bucket_bytes.
       [ -n "$(env_value "$file" "${prefix}BUCKET")" ] || continue
       if ! bytes=$(bucket_bytes "$file" "$prefix") || [ -z "$bytes" ]; then

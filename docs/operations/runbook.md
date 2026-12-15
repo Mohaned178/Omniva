@@ -318,7 +318,7 @@ OperationalAlert`, so the one alert rule above emails them all.
 | `email.daily-quota-near` | 80% of `EMAIL_DAILY_QUOTA` (default 300, Brevo's free plan) is sent today (UTC day); once a day | Worker, every 15 minutes | Look for a flood of sign-ups (`SITE_SIGN_UPS_PER_DAY` caps them); lower that cap, or move to a paid plan and raise `EMAIL_DAILY_QUOTA` |
 | `capacity.disk-near` | Disk use is 80% or more on `/` or on Docker's data root | `check-capacity.sh`, hourly (systemd timer `omniva-capacity.timer`) | `docker system df`, `docker image prune -a`, `journalctl --disk-usage`; grow the boot volume if it keeps filling |
 | `capacity.r2-near` | The R2 buckets together hold 80% of the free 10 GB | `check-capacity.sh`, hourly | Delete old backups, or move to R2's paid storage, a few cents a GB |
-| `restore-drill.failed` | The monthly drill could not restore, or its checks failed | `restore-drill.yml`; also the cron monitor |
+| `restore-drill.failed` | The monthly drill could not restore, or its checks failed | `restore-drill.yml`; also the cron monitor | The restore drill section |
 | Backup failed or missing, backup size anomaly | See the backups section | V07: `backup.sh` and the restore-drill workflow, through Sentry | The backups section |
 | Uptime | `/v1/health` does not answer `"status":"ok"` on production or staging | Uptime monitor, every 5 minutes, by email | `docker compose ps`, the API's and worker's logs; the health body says which part is down |
 
