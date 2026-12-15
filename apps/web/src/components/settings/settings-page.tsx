@@ -9,6 +9,7 @@ import { QueryStatus } from '@/components/ui/query-status';
 import { cn } from '@/lib/utils';
 import { EmailDeliverySection } from './email-delivery-section';
 import { EmailForwardingCard } from './email-forwarding-card';
+import { useEmailForwarding } from './forwarding-queries';
 import { NotificationsCard } from './notifications-card';
 import { SettingsForm } from './settings-form';
 import { useWorkspaceSettings } from './settings-queries';
@@ -26,6 +27,9 @@ const SECTIONS = [
   { id: 'sign-in', label: 'signIn' },
 ] as const;
 
+type Section = (typeof SECTIONS)[number];
+const FORWARDING_SECTION_ID = 'email-forwarding';
+
 /**
  * When and how Omniva gets in touch, whether its emails reach the user, how they sign in and who
  * is signed in. On a computer a menu jumps to each card; on a phone or tablet the cards stack.
@@ -33,12 +37,15 @@ const SECTIONS = [
 export function SettingsPage() {
   const t = useTranslations('settings');
   const settings = useWorkspaceSettings();
+  // Until it is known, forwarding is shown as before; only a server with it off hides it.
+  const isForwardingOff = useEmailForwarding().data?.isAvailable === false;
+  const sections = SECTIONS.filter(({ id }) => !(isForwardingOff && id === FORWARDING_SECTION_ID));
 
   return (
     <div className="space-y-7">
       <PageHeader title={t('heading')} description={t('description')} />
       <div className="flex items-start gap-6">
-        <SectionMenu />
+        <SectionMenu sections={sections} />
         <div className="flex min-w-0 flex-1 flex-col gap-6">
           {settings.data === undefined ? (
             <QueryStatus isError={settings.isError} />
@@ -50,7 +57,7 @@ export function SettingsPage() {
             </SettingsForm>
           )}
           <EmailDeliverySection />
-          <EmailForwardingCard />
+          {isForwardingOff ? null : <EmailForwardingCard />}
           <SecuritySection />
           <SignInCard />
         </div>
@@ -63,7 +70,7 @@ export function SettingsPage() {
  * Links that jump to each card, on a computer only (Figma "Section menu"). It is a list, not a
  * second navigation: the app's own navigation stays the page's one.
  */
-function SectionMenu() {
+function SectionMenu({ sections }: { readonly sections: readonly Section[] }) {
   const t = useTranslations('settings.menu');
   const [active, setActive] = useState<string>(SECTIONS[0].id);
 
@@ -72,7 +79,7 @@ function SectionMenu() {
       aria-label={t('label')}
       className="sticky top-6 hidden w-[220px] shrink-0 flex-col gap-1 lg:flex"
     >
-      {SECTIONS.map(({ id, label }) => (
+      {sections.map(({ id, label }) => (
         <li key={id}>
           <a
             href={`#${id}`}

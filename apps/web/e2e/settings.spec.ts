@@ -5,6 +5,7 @@ import { API_URL, EMAIL_EVENTS_SIGNING_KEY } from './support/api';
 import { subjectsTo } from './support/mail';
 import { signUpAndEnterApp } from './support/session';
 import { openAppLink } from './support/app-nav';
+import { keepScreenshot } from './support/screenshot';
 
 /** The mail provider reports a bounce for the address, signed as it signs (Mailgun). */
 async function providerReportsBounce(address: string): Promise<void> {
@@ -29,7 +30,7 @@ test.describe('Settings', () => {
 
   test('a new user takes their device’s time zone in one step, then sets quiet hours and sends a test notification', async ({
     page,
-  }) => {
+  }, testInfo) => {
     const email = await signUpAndEnterApp(page);
 
     const prompt = page.getByRole('region', { name: 'Your time zone' });
@@ -53,9 +54,35 @@ test.describe('Settings', () => {
     await expect(page.getByLabel('From')).toHaveValue('23:30');
     await expect(page.getByLabel('Until')).toHaveValue('06:45');
 
+    const delivery = page.getByRole('region', { name: 'Email delivery' });
+    await expect(delivery.getByText('Can’t find it? Check your spam folder.')).toBeVisible();
+    await keepScreenshot(page, 'settings-email-delivery', testInfo.project.name);
     await page.getByRole('button', { name: 'Send a test notification' }).click();
     await expect(page.getByRole('status').filter({ hasText: `sent to ${email}` })).toBeVisible();
     await expect.poll(() => subjectsTo(email)).toContain('Test notification from Omniva');
+    await expectNoAccessibilityViolations(page);
+  });
+
+  test('a server that cannot receive forwarded email shows no forwarding in the cards or the menu', async ({
+    page,
+  }, testInfo) => {
+    // The server answers as one does with no EMAIL_INTAKE_DOMAIN; the Seam 1 suite proves the API side.
+    await page.route('**/v1/email-forwarding', async (route) => {
+      const real = await route.fetch();
+      await route.fulfill({
+        response: real,
+        json: { isAvailable: false, forwardingAddress: null, senders: [] },
+      });
+    });
+    await signUpAndEnterApp(page);
+
+    await openAppLink(page, 'Settings');
+
+    await expect(page.getByRole('region', { name: 'Email delivery' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Sign-in and security' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Email forwarding' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Email forwarding' })).toHaveCount(0);
+    await keepScreenshot(page, 'settings-forwarding-off', testInfo.project.name);
     await expectNoAccessibilityViolations(page);
   });
 

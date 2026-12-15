@@ -22,11 +22,14 @@ import { VerifiedSenders } from './verified-senders';
 
 /**
  * The private address the user forwards bills, bookings and letters to, and the senders it
- * accepts mail from (spec, Capture by email forwarding; GLOSSARY.md, Forwarding address).
+ * accepts mail from (spec, Capture by email forwarding; GLOSSARY.md, Forwarding address). Where
+ * the server has no domain to receive forwarded email at, forwarding is off and the card is
+ * not shown (ADR 0023).
  */
 export function EmailForwardingCard() {
   const t = useTranslations('settings.forwarding');
   const forwarding = useEmailForwarding();
+  if (forwarding.data?.isAvailable === false) return null;
 
   return (
     <SectionCard
@@ -40,7 +43,9 @@ export function EmailForwardingCard() {
         <QueryStatus isError={forwarding.isError} />
       ) : (
         <>
-          <ForwardingAddress address={forwarding.data.forwardingAddress} />
+          {forwarding.data.forwardingAddress === null ? null : (
+            <ForwardingAddress address={forwarding.data.forwardingAddress} />
+          )}
           <VerifiedSenders senders={forwarding.data.senders} />
         </>
       )}

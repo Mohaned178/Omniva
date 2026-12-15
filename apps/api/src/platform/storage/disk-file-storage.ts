@@ -160,8 +160,10 @@ function exactlyBytes(sizeBytes: number): Transform {
   return new Transform({
     transform(chunk: Buffer, _encoding, done) {
       seen += chunk.length;
-      if (seen > sizeBytes) return done(new Error('The body is longer than it was said to be.'));
-      done(null, chunk);
+      done(
+        seen > sizeBytes ? new Error('The body is longer than it was said to be.') : null,
+        chunk,
+      );
     },
     flush(done) {
       done(seen === sizeBytes ? null : new Error('The body is shorter than it was said to be.'));
