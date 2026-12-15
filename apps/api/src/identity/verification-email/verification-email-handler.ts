@@ -8,6 +8,12 @@ import {
 } from './verification-email-queue.js';
 
 const POLLING_INTERVAL_SECONDS = 1;
+/**
+ * Up to a day's sign-ups can arrive together (SITE_SIGN_UPS_PER_DAY), so each poll takes a few:
+ * one at a time, the last of fifty would wait most of a minute. A batch that fails is sent again
+ * whole, so someone may get the same link twice.
+ */
+const BATCH_SIZE = 10;
 const SUBJECT = 'Verify your email address for Omniva';
 
 /** Worker side: sends each queued verification email. */
@@ -22,7 +28,7 @@ export class VerificationEmailHandler implements OnApplicationBootstrap {
     await declareVerificationEmailQueue(this.jobs);
     await this.jobs.work(
       VERIFICATION_EMAIL_QUEUE,
-      { pollingIntervalSeconds: POLLING_INTERVAL_SECONDS },
+      { pollingIntervalSeconds: POLLING_INTERVAL_SECONDS, batchSize: BATCH_SIZE },
       async (data) => {
         const { to, verificationUrl } = VerificationEmailJobSchema.parse(data);
         await this.email.send({ to, subject: SUBJECT, text: messageText(verificationUrl) });
