@@ -2118,6 +2118,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "The workspace or the built-in Types already have a Type with this name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         },
         "summary": "Make a Type of the workspace’s own, in a module or the general area",

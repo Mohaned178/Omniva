@@ -161,6 +161,14 @@ export type {
   MemberRole,
   Relationship,
 } from '@omniva/domain-types';
+export {
+  builtInFieldLabelOf,
+  builtInTypeNameOf,
+  builtInTypeNames,
+  builtInTypeWording,
+  type BuiltInTypeWording,
+  type BuiltInTypeWordingKey,
+} from './records/built-in-type-wording.js';
 export { CustomFieldsSchema, type CustomFields } from './records/custom-field.js';
 export {
   CUSTOM_TYPE_BLOCKS,

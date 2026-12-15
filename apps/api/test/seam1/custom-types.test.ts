@@ -17,6 +17,13 @@ const BICYCLE = {
   ],
 } as const;
 
+/** A Bicycle that has not been made yet: "Bicycle" first, then "Bicycle 2" and so on, as names are unique. */
+let bicyclesMade = 0;
+function nextBicycle(): Omit<typeof BICYCLE, 'name'> & { readonly name: string } {
+  bicyclesMade += 1;
+  return { ...BICYCLE, name: bicyclesMade === 1 ? 'Bicycle' : `Bicycle ${String(bicyclesMade)}` };
+}
+
 /** The user's own Types, tags and custom fields, traced through a Bicycle (spec C31–C33). */
 describe('Custom types, custom fields and tags', () => {
   let omniva: OmnivaHarness;
@@ -32,7 +39,7 @@ describe('Custom types, custom fields and tags', () => {
     await omniva.stop();
   });
 
-  async function createType(body: Record<string, unknown> = BICYCLE) {
+  async function createType(body: Record<string, unknown> = nextBicycle()) {
     return me.api.POST('/v1/workspaces/{workspaceId}/types', {
       params: { path: { workspaceId } },
       // The tests also send what the schema refuses.
@@ -40,7 +47,7 @@ describe('Custom types, custom fields and tags', () => {
     });
   }
 
-  async function createdType(body: Record<string, unknown> = BICYCLE) {
+  async function createdType(body: Record<string, unknown> = nextBicycle()) {
     const { data } = await createType(body);
     if (!data) throw new Error('The custom Type was not created');
     return data;
@@ -121,7 +128,7 @@ describe('Custom types, custom fields and tags', () => {
 
     it('gives a record the default reminder chosen for a Key date, when the record sets none of its own', async () => {
       const type = await createdType({
-        ...BICYCLE,
+        ...nextBicycle(),
         fields: [{ label: 'Next service', kind: 'date', isKeyDate: true, reminderDaysBefore: 7 }],
       });
       const serviceKey = type.fields[0]?.key ?? '';
