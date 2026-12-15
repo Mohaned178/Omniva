@@ -249,6 +249,9 @@
     },
     "intro": "Short answers to what people ask first."
   },
+  "mail": {
+    "spamNote": "Can’t find it? Check your spam folder."
+  },
   "auth": {
     "email": "Email address",
     "password": "Password",
@@ -964,7 +967,7 @@
       "goesTo": "Reminders are emailed to {address}.",
       "send": "Send a test notification",
       "sending": "Sending…",
-      "sent": "A test notification was sent to {address}. If it isn’t in your inbox in a few minutes, look in your spam folder.",
+      "sent": "A test notification was sent to {address}. It can take a few minutes to arrive.",
       "refused": "The mail server refused {address}. Check that the address is right.",
       "failed": "The test notification couldn’t be sent just now. Try again in a few minutes."
     },

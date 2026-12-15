@@ -4,6 +4,7 @@ import { AuthenticatorApp } from './support/authenticator-app';
 import { linkIn, subjectsTo } from './support/mail';
 import { PASSWORD, signUpAndEnterApp } from './support/session';
 import { openAppLink, signOutOfApp } from './support/app-nav';
+import { keepScreenshot } from './support/screenshot';
 
 const NEW_PASSWORD = 'a brand new and longer passphrase';
 
@@ -68,7 +69,7 @@ test.describe('Sign-in security', () => {
 
   test('a user who forgot their password resets it from an emailed link, then signs in with the new one', async ({
     page,
-  }) => {
+  }, testInfo) => {
     const email = await signUpAndEnterApp(page);
     await signOut(page);
 
@@ -78,6 +79,9 @@ test.describe('Sign-in security', () => {
     await page.getByLabel('Email address').fill(email);
     await page.getByRole('button', { name: 'Send the link' }).click();
     await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
+    await expect(page.getByText('Can’t find it? Check your spam folder.')).toBeVisible();
+    await keepScreenshot(page, 'forgot-password-sent', testInfo.project.name);
+    await expectNoAccessibilityViolations(page);
 
     await page.goto(await linkIn(email, 'Reset your Omniva password', '/reset-password'));
     await expect(page.getByRole('heading', { name: 'Choose a new password' })).toBeVisible();

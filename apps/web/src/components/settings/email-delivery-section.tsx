@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { QueryStatus } from '@/components/ui/query-status';
 import { SectionCard } from '@/components/ui/section-card';
+import { SpamFolderNote } from '@/components/ui/spam-folder-note';
 import { StatusPill } from '@/components/ui/status-pill';
 import { useEmailDelivery, useSendTestNotification } from './settings-queries';
 
@@ -54,6 +55,7 @@ export function EmailDeliverySection() {
           {test.data ? <TestOutcome result={test.data} /> : test.isError ? t('failed') : ''}
         </p>
       </div>
+      <SpamFolderNote />
     </SectionCard>
   );
 }

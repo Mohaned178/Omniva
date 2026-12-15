@@ -24,8 +24,11 @@ const TEST_REMINDER_CHECK_INTERVAL_MS = 200;
 
 // The worker probe keeps its production timeout: a shorter one made "worker up" flaky on a
 // busy machine, and a test that waits out the timeout is rare.
-export function testConfig(overrides: Readonly<Record<string, string>> = {}): AppConfig {
+export function testConfig(
+  overrides: Readonly<Record<string, string | undefined>> = {},
+): AppConfig {
   return loadAppConfig({
+    OMNIVA_ENVIRONMENT: 'test',
     DATABASE_URL: TEST_DATABASE_URL,
     REDIS_URL: TEST_REDIS_URL,
     WEB_ORIGIN: TEST_WEB_ORIGIN,

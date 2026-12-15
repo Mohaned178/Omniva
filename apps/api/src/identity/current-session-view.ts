@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { CurrentSession } from '@omniva/schemas';
+import { AppConfig } from '../platform/config/app-config.js';
 import { PersonalWorkspaces } from '../workspaces/personal-workspaces.js';
 import type { SignedInUser } from './authentication.js';
 import { SessionRequired } from './errors/session-required.js';
@@ -11,6 +12,7 @@ export class CurrentSessionView {
   constructor(
     private readonly personalWorkspaces: PersonalWorkspaces,
     private readonly resets: SecondFactorResets,
+    private readonly config: AppConfig,
   ) {}
 
   async forUser(user: SignedInUser): Promise<CurrentSession> {
@@ -26,6 +28,7 @@ export class CurrentSessionView {
         mePersonId: membership.mePersonId,
       },
       pendingSecondFactorReset: await this.resets.pendingFor(user.userId),
+      isEmailForwardingAvailable: this.config.emailIntakeDomain !== undefined,
     };
   }
 }

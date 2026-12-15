@@ -30,7 +30,7 @@ test.describe('Settings', () => {
 
   test('a new user takes their device’s time zone in one step, then sets quiet hours and sends a test notification', async ({
     page,
-  }) => {
+  }, testInfo) => {
     const email = await signUpAndEnterApp(page);
 
     const prompt = page.getByRole('region', { name: 'Your time zone' });
@@ -54,9 +54,36 @@ test.describe('Settings', () => {
     await expect(page.getByLabel('From')).toHaveValue('23:30');
     await expect(page.getByLabel('Until')).toHaveValue('06:45');
 
+    const delivery = page.getByRole('region', { name: 'Email delivery' });
+    await expect(delivery.getByText('Can’t find it? Check your spam folder.')).toBeVisible();
+    await keepScreenshot(page, 'settings-email-delivery', testInfo.project.name);
     await page.getByRole('button', { name: 'Send a test notification' }).click();
     await expect(page.getByRole('status').filter({ hasText: `sent to ${email}` })).toBeVisible();
     await expect.poll(() => subjectsTo(email)).toContain('Test notification from Omniva');
+    await expectNoAccessibilityViolations(page);
+  });
+
+  test('a server that cannot receive forwarded email shows no forwarding in the cards or the menu', async ({
+    page,
+  }, testInfo) => {
+    // The session says what a server with no EMAIL_INTAKE_DOMAIN says; Seam 1 proves the API side.
+    await page.route('**/v1/session', async (route) => {
+      const real = await route.fetch();
+      const session = (await real.json()) as Record<string, unknown>;
+      await route.fulfill({
+        response: real,
+        json: { ...session, isEmailForwardingAvailable: false },
+      });
+    });
+    await signUpAndEnterApp(page);
+
+    await openAppLink(page, 'Settings');
+
+    await expect(page.getByRole('region', { name: 'Email delivery' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Sign-in and security' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Email forwarding' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Email forwarding' })).toHaveCount(0);
+    await keepScreenshot(page, 'settings-forwarding-off', testInfo.project.name);
     await expectNoAccessibilityViolations(page);
   });
 

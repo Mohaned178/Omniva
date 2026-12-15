@@ -15,6 +15,7 @@ import type { EmailAttachment } from '../../files/inbound-files.js';
 import { ProviderWebhook } from '../../identity/provider-webhook.decorator.js';
 import { ApiZodResponse } from '../../platform/http/api-zod-response.js';
 import { ApiZodBody, ZodBody } from '../../platform/http/zod-body.js';
+import { EmailForwardingOnGuard } from './email-forwarding-on.guard.js';
 import { EmailIntakeRateGuard } from './email-intake-rate.guard.js';
 import { EmailIntake } from './email-intake.js';
 
@@ -51,7 +52,7 @@ export class EmailIntakeController {
 
   @Post()
   @ProviderWebhook()
-  @UseGuards(EmailIntakeRateGuard)
+  @UseGuards(EmailForwardingOnGuard, EmailIntakeRateGuard)
   @UseInterceptors(AnyFilesInterceptor({ limits: MULTIPART_LIMITS }))
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiConsumes('multipart/form-data', 'application/x-www-form-urlencoded')
@@ -64,6 +65,11 @@ export class EmailIntakeController {
   @ApiZodResponse({
     status: HttpStatus.UNAUTHORIZED,
     description: 'Not signed by the mail provider, or signed too long ago',
+    schema: ApiErrorSchema,
+  })
+  @ApiZodResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'Forwarding email is off: this server has no EMAIL_INTAKE_DOMAIN',
     schema: ApiErrorSchema,
   })
   @ApiZodResponse({

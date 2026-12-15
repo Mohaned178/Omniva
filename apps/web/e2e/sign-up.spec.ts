@@ -11,7 +11,7 @@ const PASSWORD = 'correct horse battery staple';
 test.describe('signing up', () => {
   test('a visitor signs up, verifies their email and starts in the first session, then signs out and back in', async ({
     page,
-  }) => {
+  }, testInfo) => {
     const email = `${randomUUID()}@example.test`;
 
     await page.goto('/sign-up');
@@ -21,6 +21,8 @@ test.describe('signing up', () => {
     await page.getByRole('button', { name: 'Sign up' }).click();
 
     await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
+    await expect(page.getByText('Can’t find it? Check your spam folder.')).toBeVisible();
+    await keepScreenshot(page, 'check-your-email', testInfo.project.name);
     await expectNoAccessibilityViolations(page);
 
     await page.goto(await verificationLinkFor(email));
