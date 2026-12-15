@@ -1,19 +1,21 @@
 name: Promote to production
 
-# Production is a manual promote: someone runs this with a commit from main, the GitHub
-# environment "production" asks its required reviewer to approve, and only then does it deploy.
+# Production is a manual promote: someone runs this with a commit from main that staging is
+# running now, the GitHub environment "production" asks its required reviewer to approve, and
+# only then does it deploy.
 
 on:
   workflow_dispatch:
     inputs:
       commit:
-        description: The full SHA of the commit on main to promote, usually what staging runs
+        description: The full SHA of the commit on main to promote; it must be what staging runs now
         required: true
         type: string
 
 permissions:
   contents: read
   checks: read
+  packages: read
 
 concurrency:
   group: deploy-production
@@ -42,8 +44,25 @@ jobs:
             --jq '[.check_runs[].conclusion] | if index("success") then "success" else "missing" end')
           [ "$conclusion" = "success" ] || { echo "CI did not pass on $COMMIT"; exit 1; }
 
-  production:
+  staging:
+    name: Staging runs the commit
     needs: check
+    runs-on: ubuntu-latest
+    # The staging environment's variable SITE_URL is the address to ask.
+    environment: staging
+    steps:
+      - name: Staging reports this commit as its release
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          [ -n "$SITE_URL" ] || { echo "The staging environment has no SITE_URL variable"; exit 1; }
+          report=$(curl --fail --silent --show-error --max-time 20 "${SITE_URL%/}/v1/health")
+          release=$(printf '%s' "$report" | jq -r '.release // empty')
+          [ "$release" = "$COMMIT" ] || { echo "Staging runs '${release:-nothing}', not $COMMIT: deploy it to staging first"; exit 1; }
+
+  production:
+    needs: [check, staging]
     uses: ./.github/workflows/deploy.yml
     with:
       environment: production
