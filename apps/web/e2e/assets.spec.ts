@@ -139,7 +139,7 @@ test.describe('the car lifecycle', () => {
 test.describe('everything about an item', () => {
   test('lists what is linked outside the usual groups under Other, and never says nothing is linked', async ({
     page,
-  }) => {
+  }, testInfo) => {
     await signUpAndEnterApp(page);
     const washer = await createRecordViaApi(page, {
       typeKey: 'appliance',
@@ -155,6 +155,7 @@ test.describe('everything about an item', () => {
     await expect(connections).toContainText('Other');
     await expect(connections.getByRole('link', { name: 'Flat' })).toBeVisible();
     await expect(connections).not.toContainText('Nothing is linked');
+    await keepScreenshot(page, 'item-other-links', testInfo.project.name);
     await expectNoAccessibilityViolations(page);
   });
 });

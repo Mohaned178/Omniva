@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
+import { keepScreenshot } from './support/screenshot';
 import { signUpAndEnterApp } from './support/session';
 
 const SUGGESTION_TIMEOUT_MS = 30_000;
@@ -100,7 +101,7 @@ test.describe('the Inbox: sorting', () => {
 test.describe('the Inbox: files and sorting', () => {
   test('shows a file that failed the safety scan as blocked, and one still being scanned as checking', async ({
     page,
-  }) => {
+  }, testInfo) => {
     await signUpAndEnterApp(page);
     await page.goto('/app/capture');
     await page.getByLabel('What do you want to remember?').fill('Invoice and its scan');
@@ -133,6 +134,7 @@ test.describe('the Inbox: files and sorting', () => {
     await expect(files.getByRole('listitem').filter({ hasText: 'scan.png' })).toContainText(
       'Checking for malware…',
     );
+    await keepScreenshot(page, 'inbox-blocked-file', testInfo.project.name);
     await expectNoAccessibilityViolations(page);
   });
 

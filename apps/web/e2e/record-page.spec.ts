@@ -394,7 +394,7 @@ test.describe('a record’s page', () => {
 
   test('History lists a changed reminder and a changed cycle, and offers no Undo on a change that is already undone', async ({
     page,
-  }) => {
+  }, testInfo) => {
     await signUpAndEnterApp(page);
     await addCar(page);
 
@@ -433,6 +433,7 @@ test.describe('a record’s page', () => {
     await expect(history).toContainText('How often it renews: none → monthly');
     await expect(history).toContainText('Renewal date moved on by Omniva');
     await expect(history.getByRole('button', { name: /Undo/ })).toHaveCount(0);
+    await keepScreenshot(page, 'history-changes', testInfo.project.name);
     await expectNoAccessibilityViolations(page);
   });
 });

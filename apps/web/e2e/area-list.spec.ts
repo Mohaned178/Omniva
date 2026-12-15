@@ -5,6 +5,7 @@ import { openAppLink } from './support/app-nav';
 import { dayFromToday } from './support/days';
 import { expectItemsWithin, expectNoSidewaysScroll } from './support/layout';
 import { createRecordViaApi } from './support/records-api';
+import { keepScreenshot } from './support/screenshot';
 import { signUpAndEnterApp } from './support/session';
 
 const AREA = 'Subscriptions & Services';
@@ -177,7 +178,9 @@ test.describe('an area list', () => {
 });
 
 test.describe('an ended subscription in the list', () => {
-  test('shows no reminder once it has ended, where a going-on one still does', async ({ page }) => {
+  test('shows no reminder once it has ended, where a going-on one still does', async ({
+    page,
+  }, testInfo) => {
     await signUpAndEnterApp(page);
     await addSubscription(page, 'iCloud+', { cost: '12', renewsIn: 60 });
     await addSubscription(page, 'Adobe Creative Cloud', { cost: '24', renewsIn: 40 });
@@ -193,6 +196,7 @@ test.describe('an ended subscription in the list', () => {
     await expect(ended).toBeVisible();
     await expect(ended).not.toContainText('Reminder');
     await expect(ended).not.toContainText('No reminder');
+    await keepScreenshot(page, 'ended-subscription', testInfo.project.name);
   });
 });
 

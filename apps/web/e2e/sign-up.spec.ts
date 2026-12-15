@@ -4,6 +4,7 @@ import { expectNoAccessibilityViolations } from './support/accessibility';
 import { subjectsTo, verificationLinkFor } from './support/mail';
 import { expectSignedInAs, signOutOfApp } from './support/app-nav';
 import { expectOnOverview } from './support/overview';
+import { keepScreenshot } from './support/screenshot';
 
 const PASSWORD = 'correct horse battery staple';
 
@@ -44,7 +45,7 @@ test.describe('signing up', () => {
 
   test('a verification link used a second time says the address is verified already, and offers sign-in', async ({
     page,
-  }) => {
+  }, testInfo) => {
     const email = `${randomUUID()}@example.test`;
     await page.goto('/sign-up');
     await page.getByLabel('Email address').fill(email);
@@ -62,6 +63,7 @@ test.describe('signing up', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Your address is verified already' }),
     ).toBeVisible();
+    await keepScreenshot(page, 'verify-link-used', testInfo.project.name);
     await expectNoAccessibilityViolations(page);
     await page.getByRole('link', { name: 'Sign in' }).click();
     await expect(page).toHaveURL(/\/sign-in$/);
