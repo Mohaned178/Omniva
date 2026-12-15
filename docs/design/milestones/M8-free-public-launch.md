@@ -41,7 +41,7 @@ M8 puts Omniva on the internet so that anybody can sign up and use it, at **$0 a
 
 ## Progress
 
-- Wave 1: V01 and V03 merged 15 Dec 2026; V02 merged (live link added at V10). Wave 2: V05 and V06 merged (V05 proven locally on amd64; arm64, the real VM and the first real deploy come at V10). V04 in progress. Wave 3: V09 merged (owner screen review pending: no Figma frames); V07 and V08 next. Stale branches, old worktrees and #73 cleaned up.
+- Wave 1: V01 and V03 merged 15 Dec 2026; V02 merged (live link added at V10). Wave 2: V05 and V06 merged (V05 proven locally on amd64; arm64, the real VM and the first real deploy come at V10). V04 merged (owner review of the spam note pending). Wave 3: V09 merged (owner screen review pending: no Figma frames); V07 and V08 next. Stale branches, old worktrees and #73 cleaned up.
 
 ## Items
 
@@ -79,11 +79,11 @@ Effort low · no app code
 ### V04 Settings for a free deployment
 Effort high · ADR 0019 · API config: `apps/api/src/platform/config/app-config.ts`
 
-- [ ] File storage on the server's disk as well as S3: a disk-backed store behind the existing file-storage port. Cloudflare R2 holds only the encrypted backups.
-- [ ] Email through any SMTP service (Brevo here), with the From address and name as settings. The intake webhook is off when `EMAIL_INTAKE_DOMAIN` is unset, and Settings then hides forwarding.
-- [ ] "Check your spam folder" on the verification-sent page, beside "Send test notification", and in password reset.
-- [ ] A deployed environment refuses to start without these: a strong `AUTH_SECRET`, `LOCAL_MASTER_KEY` and `WEB_ORIGIN`, and `TRUSTED_PROXY_HOPS` set to 1 behind Caddy. Each setting is checked at start-up, with a clear error.
-- [ ] Seam 1 tests for the disk store, including isolation and the malware-scan flow, and for the start-up checks.
+- [x] File storage on the server's disk as well as S3: a disk-backed store behind the existing file-storage port. Cloudflare R2 holds only the encrypted backups.
+- [x] Email through any SMTP service (Brevo here), with the From address and name as settings. The intake webhook is off when `EMAIL_INTAKE_DOMAIN` is unset, and Settings then hides forwarding.
+- [x] "Check your spam folder" on the verification-sent page, beside "Send test notification", and in password reset.
+- [x] A deployed environment refuses to start without these: a strong `AUTH_SECRET`, `LOCAL_MASTER_KEY` and `WEB_ORIGIN`, and `TRUSTED_PROXY_HOPS` set to 1 behind Caddy. Each setting is checked at start-up, with a clear error.
+- [x] Seam 1 tests for the disk store, including isolation and the malware-scan flow, and for the start-up checks.
 
 ### V05 One Docker stack for the server
 Effort high · spec Operations
