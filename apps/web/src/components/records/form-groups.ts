@@ -16,6 +16,16 @@ export interface FormGroups {
   readonly dates: readonly FieldDefinition[];
 }
 
+/**
+ * Whether the form offers "Repeats" for the Type: a Task or an Event whose date can come round
+ * again. An Obligation's cycle is its own row, tied to its price, and says whether it auto-renews.
+ */
+export function repeatsInForm(type: TypeDefinition): boolean {
+  return (
+    type.recurringKeyDateField !== undefined && (type.block === 'task' || type.block === 'event')
+  );
+}
+
 const isDateKind = ({ kind }: FieldDefinition): boolean => kind === 'date' || kind === 'datetime';
 
 /**

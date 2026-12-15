@@ -26,7 +26,7 @@ export function customTypeDefinitionOf(request: CustomTypeRequest, key: string):
     kind,
     label,
   }));
-  return TypeDefinitionSchema.parse({
+  return customTypeOf({
     key,
     name: request.name,
     block: request.block,
@@ -39,4 +39,21 @@ export function customTypeDefinitionOf(request: CustomTypeRequest, key: string):
     }),
     dateOrder: [],
   });
+}
+
+/**
+ * A custom Type as stored, read into the one definition shape. An Event repeats its first Key
+ * date, which a Type stored before Events could repeat gets here, so no stored data changes.
+ */
+export function customTypeOf(stored: unknown): TypeDefinition {
+  const definition = TypeDefinitionSchema.parse(stored);
+  const [firstKeyDate] = definition.keyDateFields;
+  if (
+    definition.block !== 'event' ||
+    definition.recurringKeyDateField !== undefined ||
+    firstKeyDate === undefined
+  ) {
+    return definition;
+  }
+  return { ...definition, recurringKeyDateField: firstKeyDate };
 }

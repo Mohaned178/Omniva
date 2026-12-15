@@ -221,12 +221,16 @@ export class RecordChanges {
     );
   }
 
-  /** As `update`, inside the caller's transaction, so it is saved with what else the caller does. */
+  /**
+   * As `update`, inside the caller's transaction, so it is saved with what else the caller does.
+   * The change is noted as `action`, `updated` unless the caller says what else it is.
+   */
   async updateIn(
     transaction: DatabaseTransaction,
     access: WorkspaceAccess,
     recordId: string,
     request: UpdateRecordRequest,
+    action: ActivityAction = 'updated',
   ): Promise<RecordView> {
     const stored = await storedRecordOf(transaction, access, recordId);
     const current = await this.views.of(transaction, access.workspaceId, stored);
@@ -268,7 +272,7 @@ export class RecordChanges {
     });
     const updated = toRecordView(record, fields);
     const changes = fieldChangesOf(current, updated, { withheld: sensitiveKeysOf(type) });
-    await this.noteChange(transaction, access, updated, record, 'updated', changes);
+    await this.noteChange(transaction, access, updated, record, action, changes);
     return updated;
   }
 

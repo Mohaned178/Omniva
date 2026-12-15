@@ -161,6 +161,37 @@ describe('Custom types, custom fields and tags', () => {
       expect([wrongKind.response.status, unknown.response.status]).toEqual([400, 400]);
     });
 
+    it('repeats its first Key date when it is an Event, so a record of it can be made to repeat', async () => {
+      const type = await createdType({
+        name: 'Choir practice',
+        block: 'event',
+        homeModule: 'social',
+        fields: [
+          { label: 'Rehearsal', kind: 'date', isKeyDate: true },
+          { label: 'Concert', kind: 'date', isKeyDate: true },
+        ],
+      });
+      const [rehearsal] = type.fields;
+
+      const created = await createRecord({
+        typeKey: type.key,
+        title: 'Thursday rehearsal',
+        fields: { [rehearsal?.key ?? '']: IN_THREE_DAYS },
+        recurrence: { rule: 'FREQ=WEEKLY' },
+      });
+
+      expect(type.recurringKeyDateField).toBe(rehearsal?.key);
+      expect((await listTypes()).data?.types).toContainEqual(type);
+      expect(created.response.status).toBe(201);
+      expect(created.data?.recurrence).toEqual({ rule: 'FREQ=WEEKLY;INTERVAL=1' });
+    });
+
+    it('does not repeat when it is not an Event', async () => {
+      const type = await createdType();
+
+      expect(type.recurringKeyDateField).toBeUndefined();
+    });
+
     it('can sit in the general area when it fits no module', async () => {
       const type = await createdType({
         name: 'Warranty claim',

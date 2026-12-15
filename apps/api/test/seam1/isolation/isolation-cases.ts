@@ -1707,6 +1707,39 @@ export const ISOLATION_CASES: Readonly<Record<string, IsolationCase>> = {
     return { ...exported, query };
   },
 
+  // The Task to find the victim's missing date must not be made, or linked to their record.
+  makeFindDateTask: async ({ user, session }) => {
+    const workspaceId = session.personalWorkspace.id;
+    const title = `Victim's undated car ${randomUUID()}`;
+    const { data: vehicle } = await user.api.POST('/v1/workspaces/{workspaceId}/records', {
+      params: { path: { workspaceId } },
+      body: { typeKey: 'vehicle', title, fields: { inspectionDueOn: 'missing' } },
+    });
+    if (!vehicle) throw new Error('The victim’s vehicle was not created');
+    const attention = async () =>
+      (
+        await user.api.GET('/v1/workspaces/{workspaceId}/key-dates/attention', {
+          params: { path: { workspaceId } },
+        })
+      ).data;
+    const tasks = async () =>
+      (
+        await user.api.GET('/v1/workspaces/{workspaceId}/records', {
+          params: { path: { workspaceId }, query: { module: 'productivity' } },
+        })
+      ).data;
+    const [attentionBefore, tasksBefore] = [await attention(), await tasks()];
+    return {
+      params: { workspaceId },
+      secrets: [title],
+      body: { recordId: vehicle.id, fieldKey: 'inspectionDueOn', title: 'Planted task' },
+      expectUnharmed: async () => {
+        expect(await attention()).toEqual(attentionBefore);
+        expect(await tasks()).toEqual(tasksBefore);
+      },
+    };
+  },
+
   markTaskDone: atVictimsTask({ isDone: false }),
   reopenTask: atVictimsTask({ isDone: true }),
 };
