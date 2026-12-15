@@ -251,6 +251,7 @@ describe('a Vehicle record', () => {
         { key: 'warrantyExpiresOn', kind: 'date' },
       ],
       moneyFields: [{ amountField: 'purchasePrice', currencyField: 'currency' }],
+      purchasePriceField: 'purchasePrice',
       keyDateFields: [
         'registrationExpiresOn',
         'inspectionDueOn',
