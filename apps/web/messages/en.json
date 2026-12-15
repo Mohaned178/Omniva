@@ -287,6 +287,8 @@
       "verifying": "Verifying your email address…",
       "failedHeading": "This link doesn’t work any more",
       "failedBody": "It may have expired or already been used. Sign in and we’ll send you a new one.",
+      "alreadyHeading": "Your address is verified already",
+      "alreadyBody": "This link has done its job. Sign in to carry on.",
       "signInLink": "Sign in"
     },
     "passkey": {
@@ -599,9 +601,18 @@
         "title": "Name",
         "tags": "Tags",
         "lifecycleState": "State",
-        "coverFile": "Header picture"
+        "coverFile": "Header picture",
+        "reminder": "Reminder",
+        "reminderFor": "Reminder for {field}",
+        "recurrence": "How often it renews",
+        "autoRenewing": "Renews automatically"
       },
       "coverPhoto": "a photo",
+      "noReminder": "no reminder",
+      "noCycle": "none",
+      "yes": "yes",
+      "no": "no",
+      "cycle": "{frequency, select, daily {{interval, plural, one {daily} other {every # days}}} weekly {{interval, plural, one {weekly} other {every # weeks}}} monthly {{interval, plural, one {monthly} other {every # months}}} yearly {{interval, plural, one {yearly} other {every # years}}} other {each cycle}}",
       "action": "{action, select, created {Created} updated {Edited} archived {Archived} unarchived {Unarchived} rolled_forward {Renewal date moved on} done_repeating {Done, next due {date}} expired {Marked expired} undone {Change undone} file_attached {File attached} linked {Linked} unlinked {Link removed} other {Changed}}",
       "today": "today {time}",
       "yesterday": "yesterday",
@@ -740,8 +751,7 @@
     "status": {
       "scanning": "Checking for malware…",
       "scannedSafe": "Scanned, safe",
-      "rejected": "Rejected",
-      "infected": "Rejected: malware was found, so this file was deleted."
+      "rejected": "It failed the safety scan"
     },
     "preview": "Preview",
     "previewOf": "Preview {name}",
@@ -1274,6 +1284,7 @@
       "people": "People involved",
       "replaces": "Replaces",
       "replacedBy": "Replaced by",
+      "other": "Other",
       "empty": "Nothing is linked to this item yet. Link its documents, its policy, its loan and the people involved below."
     },
     "reveal": {
@@ -1841,7 +1852,8 @@
     },
     "connected": {
       "description": "The people travelling and the documents that come with them.",
-      "linkTraveller": "Link a traveller"
+      "linkTraveller": "Link a traveller",
+      "onlyBookings": "Nothing else is connected yet. Its bookings are listed above."
     },
     "files": {
       "download": "Download trip documents"

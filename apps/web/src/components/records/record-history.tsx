@@ -17,7 +17,7 @@ import { useChangeWording } from './use-change-wording';
 /** The id the Jump to chips lead to. */
 export const HISTORY_ID = 'record-history';
 
-/** What happened to the record, newest first, with Undo on what Omniva changed by itself. */
+/** What happened to the record, newest first, with Undo on what Omniva changed by itself while it can still be undone. */
 export function RecordHistory({ record }: { readonly record: RecordView }) {
   const t = useTranslations('records.history');
   const history = useRecordHistory(record.id);
@@ -74,7 +74,8 @@ function useHistoryEntries(
 
   function undoing(entry: ActivityEntry, change: string): (() => void) | undefined {
     const { automaticChangeId } = entry;
-    if (automaticChangeId === null || entry.actorUserId !== null) return undefined;
+    // The API says whether the undo would be accepted now; no control is shown that would refuse.
+    if (automaticChangeId === null || !entry.isUndoable) return undefined;
     return () => {
       void undo.mutateAsync(automaticChangeId).then(
         () => {

@@ -75,6 +75,11 @@ export class AuthController {
     description: 'The token is invalid or expired',
     schema: ApiErrorSchema,
   })
+  @ApiZodResponse({
+    status: HttpStatus.CONFLICT,
+    description: 'The token is genuine, but its address was verified already',
+    schema: ApiErrorSchema,
+  })
   async verifyEmail(
     @ZodBody(EmailVerificationRequestSchema) { token }: EmailVerificationRequest,
     @CurrentClient() client: ClientContext,

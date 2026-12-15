@@ -11,6 +11,8 @@ import { AuthCard, AuthHeading, AuthShell } from './auth-shell';
 import { AUTH_LINK_CLASS_NAME, AUTH_TITLE_CLASS_NAME } from './auth-styles';
 import { useEnterApp } from './use-enter-app';
 
+const CONFLICT = 409;
+
 /**
  * Confirms the token from the emailed link with the API, which signs the user in. It is a
  * POST from the page, never the link itself, so mail scanners that follow links change nothing.
@@ -20,7 +22,7 @@ export function EmailVerification() {
   const token = useSearchParams().get('token') ?? '';
   // Verifying is how a new user first enters the app, so it opens their first session.
   const enterApp = useEnterApp(FIRST_SESSION_PATH);
-  const [hasFailed, setHasFailed] = useState(false);
+  const [outcome, setOutcome] = useState<'verifying' | 'failed' | 'already-verified'>('verifying');
   const hasStarted = useRef(false);
 
   useEffect(() => {
@@ -31,14 +33,16 @@ export function EmailVerification() {
     void (async () => {
       const { response } = await api.POST('/v1/auth/email-verification', { body: { token } });
       if (!response.ok) {
-        setHasFailed(true);
+        // Only a genuine link is told its address is verified already, so no one learns that of
+        // an address by guessing.
+        setOutcome(response.status === CONFLICT ? 'already-verified' : 'failed');
         return;
       }
       enterApp();
     })();
   }, [token, enterApp]);
 
-  if (!hasFailed) {
+  if (outcome === 'verifying') {
     return (
       <AuthShell promise="slips">
         <AuthCard>
@@ -49,14 +53,17 @@ export function EmailVerification() {
       </AuthShell>
     );
   }
+  const isAlready = outcome === 'already-verified';
   return (
     <AuthShell promise="slips">
       <AuthCard>
         <AuthHeading
           title={
-            <FocusedHeading className={AUTH_TITLE_CLASS_NAME}>{t('failedHeading')}</FocusedHeading>
+            <FocusedHeading className={AUTH_TITLE_CLASS_NAME}>
+              {t(isAlready ? 'alreadyHeading' : 'failedHeading')}
+            </FocusedHeading>
           }
-          intro={t('failedBody')}
+          intro={t(isAlready ? 'alreadyBody' : 'failedBody')}
         />
         <Link href={SIGN_IN_PATH} className={`${AUTH_LINK_CLASS_NAME} w-fit`}>
           {t('signInLink')}

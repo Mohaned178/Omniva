@@ -223,7 +223,7 @@ function FileRow({
         words={{
           scanning: t('status.scanning'),
           scannedSafe: t('status.scannedSafe').toLocaleLowerCase(),
-          rejected: t('status.infected'),
+          rejected: t('status.rejected'),
         }}
         actions={
           file.status === 'available' ? (

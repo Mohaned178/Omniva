@@ -279,6 +279,33 @@ describe('Auto-roll', () => {
       expect(await renewalOf(member, recordId)).toBe('2027-04-18');
     });
 
+    it('offers the undo on the history entry only while it can still work', async () => {
+      const member = await newMember();
+      const { recordId, automaticChangeId } = await rolledSubscription(member);
+      const roll = async () =>
+        (await historyOf(member, recordId)).find(({ action }) => action === 'rolled_forward');
+      expect((await roll())?.isUndoable).toBe(true);
+
+      await undo(member, automaticChangeId);
+
+      const entries = await historyOf(member, recordId);
+      expect(entries.find(({ action }) => action === 'rolled_forward')?.isUndoable).toBe(false);
+      expect(entries.find(({ action }) => action === 'undone')?.isUndoable).toBe(false);
+    });
+
+    it('stops offering the undo once the user has given the renewal another date', async () => {
+      const member = await newMember();
+      const { recordId } = await rolledSubscription(member);
+      await member.visitor.api.PATCH('/v1/workspaces/{workspaceId}/records/{recordId}', {
+        params: { path: { workspaceId: member.workspaceId, recordId } },
+        body: { fields: { renewsOn: '2027-04-18' } },
+      });
+
+      const entries = await historyOf(member, recordId);
+
+      expect(entries.find(({ action }) => action === 'rolled_forward')?.isUndoable).toBe(false);
+    });
+
     it('finds no automatic change by an id that exists nowhere', async () => {
       const member = await newMember();
 

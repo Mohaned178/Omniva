@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import {
   FieldChangeSchema,
   type ActivityAction,
-  type ActivityEntry,
+  type StoredActivityEntry,
   type FieldChange,
 } from '@omniva/schemas';
 import { z } from 'zod';
@@ -89,7 +89,7 @@ export class ActivityTimeline {
     transaction: DatabaseTransaction,
     workspaceId: string,
     recordId: string,
-  ): Promise<ActivityEntry | undefined> {
+  ): Promise<StoredActivityEntry | undefined> {
     const entry = await transaction.activityEntry.findFirst({
       where: { workspaceId, recordId },
       orderBy: [{ occurredAt: 'desc' }, { recordedAt: 'desc' }],
@@ -115,7 +115,7 @@ export class ActivityTimeline {
     transaction: DatabaseTransaction,
     workspaceId: string,
     recordId: string,
-  ): Promise<readonly ActivityEntry[]> {
+  ): Promise<readonly StoredActivityEntry[]> {
     const entries = await transaction.activityEntry.findMany({
       where: { workspaceId, recordId },
       orderBy: [{ occurredAt: 'asc' }, { recordedAt: 'asc' }],
