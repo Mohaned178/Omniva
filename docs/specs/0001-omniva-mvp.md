@@ -35,7 +35,7 @@ Actor: **visitor** (not signed in), **user** (signed in; Owner of their personal
 ### A. Public website and access
 
 1. As a visitor, I want to see a home page explaining what Omniva does, so that I can decide whether it is for me.
-2. As a visitor, I want to see features, how it works, pricing, privacy and FAQ pages, so that I understand the product before creating an account.
+2. As a visitor, I want to see features, how it works, pricing, privacy, FAQ and terms pages, so that I understand the product before creating an account.
 3. As a visitor, I want screenshots and short videos of the app, so that I can see what is inside without signing up.
 4. As a visitor, I want to be asked to sign up or sign in as soon as I try to use the app, so that my data is always protected by an account.
 5. As a visitor, I want to sign up with my email address and a password, so that I can start using Omniva.
@@ -282,7 +282,7 @@ Actor: **visitor** (not signed in), **user** (signed in; Owner of their personal
 - Password reset by email link with notification; lost second factor without recovery codes uses an email reset with a 72-hour wait, announced on every channel and cancellable.
 - Every API action checks membership and role in the target workspace, even though the MVP has only personal workspaces where the user is Owner.
 - Isolation in two layers: an application gate that scopes every data access to the workspace, and PostgreSQL row-level security that refuses rows from other workspaces. With Prisma, isolation policies are written in hand-written SQL migrations and each request's transaction carries the workspace through a Prisma client extension.
-- Re-authentication for full export, email, password and two-factor changes, and account deletion. Rate limits (Redis, falling back to PostgreSQL) on sign-in, sign-up, password reset and email intake; temporary lockout with notification.
+- Re-authentication for full export, email, password and two-factor changes, and account deletion. Rate limits (Redis, falling back to PostgreSQL) on sign-in, sign-up, password reset and email intake; temporary lockout with notification. Sign-ups are also capped at 3 a day per internet address and 50 a day site-wide (ADR 0023), which protects the email quota without a CAPTCHA.
 - No routine staff access to user content; support access only by the user's time- and scope-limited grant, recorded in their Security log.
 - The public website is reachable without an account; every app route and API endpoint except the public, sign-up, sign-in, recovery, email-intake, email-events (the mail provider's signed delivery reports) and calendar-feed endpoints requires a session.
 

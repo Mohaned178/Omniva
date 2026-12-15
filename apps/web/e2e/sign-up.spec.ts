@@ -86,6 +86,32 @@ test.describe('signing up', () => {
     await expectNoAccessibilityViolations(page);
   });
 
+  test('a visitor is told plainly to try again tomorrow when the day’s sign-ups are used up', async ({
+    page,
+  }, testInfo) => {
+    // The real limits are tested against the API (Seam 1); this checks what the page says.
+    await page.route('**/v1/auth/sign-up', (route) =>
+      route.fulfill({
+        status: 429,
+        json: {
+          code: 'SIGN_UP_LIMIT_REACHED',
+          message: 'No more accounts can be made today. Try again tomorrow.',
+        },
+      }),
+    );
+    await page.goto('/sign-up');
+    await page.getByLabel('Email address').fill(`${randomUUID()}@example.test`);
+    await page.getByLabel('Password').fill(PASSWORD);
+    await page.getByRole('button', { name: 'Sign up' }).click();
+
+    await expect(
+      page.getByRole('alert').filter({ hasText: 'Please try again tomorrow.' }),
+    ).toContainText('today’s limit for new accounts');
+    await expect(page.getByRole('heading', { name: 'Check your email' })).toHaveCount(0);
+    await keepScreenshot(page, 'sign-up-limit-reached', testInfo.project.name);
+    await expectNoAccessibilityViolations(page);
+  });
+
   test('a visitor is told when the password is too short, before anything is sent', async ({
     page,
   }) => {

@@ -7,6 +7,7 @@ import { type ReactNode, type SyntheticEvent, useState } from 'react';
 import { type FieldValues, type UseFormHandleSubmit, useForm } from 'react-hook-form';
 import { useAuthErrorMessage } from '@/components/auth/use-auth-error-message';
 import { Button } from '@/components/ui/button';
+import type { ButtonVariant } from '@/components/ui/button-styles';
 import { FormAlert } from '@/components/ui/form-alert';
 import {
   proofDefaults,
@@ -55,7 +56,7 @@ export function ProtectedAction({
 }: {
   readonly label: string;
   readonly confirmLabel: string;
-  readonly variant?: 'primary' | 'outline' | undefined;
+  readonly variant?: ButtonVariant | undefined;
   readonly isSubmitting: boolean;
   readonly onSubmit: (event: SyntheticEvent) => Promise<ActionOutcome | undefined>;
   /** Clears the form once it closes, whether the change was made or not. */
@@ -104,7 +105,11 @@ export function ProtectedAction({
       {failure ? <FormAlert>{failure}</FormAlert> : null}
       {children}
       <div className="flex flex-wrap gap-3">
-        <Button type="submit" disabled={isSubmitting}>
+        <Button
+          type="submit"
+          variant={variant === 'destructive' ? 'destructive' : 'primary'}
+          disabled={isSubmitting}
+        >
           {confirmLabel}
         </Button>
         <Button variant="outline" onClick={close}>
@@ -122,12 +127,15 @@ export function ProofOnlyAction({
   isTwoFactorOn,
   variant,
   act,
+  children,
 }: {
   readonly label: string;
   readonly confirmLabel: string;
   readonly isTwoFactorOn: boolean;
-  readonly variant?: 'primary' | 'outline' | undefined;
+  readonly variant?: ButtonVariant | undefined;
   readonly act: (proof: ReauthenticationProof) => Promise<ActionOutcome>;
+  /** What the change means, shown above the proof. */
+  readonly children?: ReactNode;
 }) {
   const {
     register,
@@ -149,6 +157,7 @@ export function ProofOnlyAction({
         reset();
       }}
     >
+      {children}
       <ReauthenticationFields
         password={register('password')}
         code={isTwoFactorOn ? register('secondFactor.code') : undefined}

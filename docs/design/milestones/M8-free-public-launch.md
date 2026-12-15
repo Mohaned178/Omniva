@@ -140,11 +140,11 @@ Effort medium · spec Operations "Alerts", "Logs never contain user content"
 ### V09 What people need before they sign up
 Effort high · issue #114, stories 137, 138, M142 · specs it touches: settings, public-site
 
-- [ ] #114 is built after V01's backup decision: the Download my data, Delete my account and Delete record screens, plus the calendar feed settings.
-- [ ] The privacy page names the real processors and where data lives: Oracle Frankfurt, Cloudflare R2 EU for encrypted backups, Brevo for email, Sentry EU for errors.
-- [ ] A short Terms page and a contact address for privacy and security requests. Both are linked in the footer.
-- [ ] The pricing page says Omniva is free. The promises it lists still hold.
-- [ ] Sign-up limits on top of the existing rate limits: per IP, per day, and a site-wide cap. The cap protects the 300-a-day email quota and stops bulk sign-ups, without a CAPTCHA (the spec has no third-party trackers).
+- [x] #114 is built after V01's backup decision: the Download my data, Delete my account and Delete record screens, plus the calendar feed settings.
+- [x] The privacy page names the real processors and where data lives: Oracle Frankfurt, Cloudflare R2 EU for encrypted backups, Brevo for email, Sentry EU for errors.
+- [x] A short Terms page and a contact address for privacy and security requests. Both are linked in the footer.
+- [x] The pricing page says Omniva is free. The promises it lists still hold.
+- [x] Sign-up limits on top of the existing rate limits: per IP, per day, and a site-wide cap. The cap protects the 300-a-day email quota and stops bulk sign-ups, without a CAPTCHA (the spec has no third-party trackers).
 
 ### V10 Go live (the owner, guided)
 Effort low · owner review I

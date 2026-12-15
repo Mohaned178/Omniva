@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
+import { API_URL } from './support/api';
 import { dayFromToday } from './support/days';
 import { comingUp, shortDayWording } from './support/overview';
 import { createRecordViaApi, linkViaApi } from './support/records-api';
@@ -452,5 +453,114 @@ test.describe('a record’s page', () => {
     await expect(history.getByRole('button', { name: /Undo/ })).toHaveCount(0);
     await keepScreenshot(page, 'history-changes', testInfo.project.name);
     await expectNoAccessibilityViolations(page);
+  });
+});
+
+test.describe('deleting a record', () => {
+  async function addCarWithInsurance(page: Page): Promise<{ carId: string; policyId: string }> {
+    const carId = await addCar(page);
+    const policyId = await createRecordViaApi(page, {
+      typeKey: 'insurance_policy',
+      title: 'Car insurance',
+      fields: {},
+    });
+    await linkViaApi(page, { from: policyId, to: carId, relationship: 'covers' });
+    await page.goto(`/app/records/${carId}`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Toyota Corolla');
+    return { carId, policyId };
+  }
+
+  test('a user sees what goes with a record, keeps it by choosing so, then deletes it for good while the linked record stays', async ({
+    page,
+  }, testInfo) => {
+    await signUpAndEnterApp(page);
+    const { carId, policyId } = await addCarWithInsurance(page);
+
+    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Delete “Toyota Corolla”?' });
+    await expect(dialog).toContainText('Links are removed; the other records stay.');
+    await expect(dialog).toContainText('cannot be undone');
+    await expect(dialog).toContainText('Archive it instead');
+    await expect(dialog).toContainText('Exports you made before are ended');
+    const links = dialog.getByRole('list', { name: 'Links that will be removed' });
+    await expect(links.getByRole('listitem')).toHaveCount(1);
+    await expect(links).toContainText('Car insurance');
+    await keepScreenshot(page, 'delete-record-dialog', testInfo.project.name);
+    await expectNoAccessibilityViolations(page);
+
+    // Escape keeps the record.
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Delete', exact: true })).toBeFocused();
+
+    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Delete for good' }).click();
+
+    await expect(page).toHaveURL(/\/app\/assets$/);
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Toyota Corolla was deleted.' }),
+    ).toBeVisible();
+    await page.goto(`/app/records/${carId}`);
+    await expect(page.getByText('This record isn’t here.')).toBeVisible();
+    // The record at the other end of the link stays, and the link is gone.
+    await page.goto(`/app/records/${policyId}`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Car insurance');
+    await expect(page.getByRole('region', { name: 'Connected', exact: true })).not.toContainText(
+      'Toyota Corolla',
+    );
+  });
+
+  test('a link made since the user looked is shown first, and nothing is deleted until they say so again', async ({
+    page,
+  }, testInfo) => {
+    await signUpAndEnterApp(page);
+    const { carId } = await addCarWithInsurance(page);
+    const taskId = await createRecordViaApi(page, {
+      typeKey: 'task',
+      title: 'Book the MOT',
+      fields: { dueOn: dayFromToday(11) },
+    });
+
+    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Delete “Toyota Corolla”?' });
+    const links = dialog.getByRole('list', { name: 'Links that will be removed' });
+    await expect(links.getByRole('listitem')).toHaveCount(1);
+
+    // Another device links the task while the dialog is open.
+    await linkViaApi(page, { from: taskId, to: carId, relationship: 'related_to' });
+    await dialog.getByRole('button', { name: 'Delete for good' }).click();
+
+    await expect(dialog.getByRole('alert')).toContainText('links changed since you looked');
+    await expect(links.getByRole('listitem')).toHaveCount(2);
+    await expect(links).toContainText('Book the MOT');
+    await keepScreenshot(page, 'delete-record-links-changed', testInfo.project.name);
+    await expect(page).toHaveURL(new RegExp(`/app/records/${carId}$`));
+    await expectNoAccessibilityViolations(page);
+
+    await dialog.getByRole('button', { name: 'Delete for good' }).click();
+    await expect(page).toHaveURL(/\/app\/assets$/);
+  });
+
+  test('a record with no links says so, and Me cannot be deleted', async ({ page }) => {
+    await signUpAndEnterApp(page);
+    const loneId = await createRecordViaApi(page, {
+      typeKey: 'vehicle',
+      title: 'Old bicycle',
+      fields: {},
+    });
+    await page.goto(`/app/records/${loneId}`);
+    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+    await expect(page.getByRole('dialog')).toContainText('Nothing is linked to it.');
+    await page.keyboard.press('Escape');
+
+    const meId = await page.evaluate(async (api) => {
+      const response = await fetch(`${api}/v1/session`, { credentials: 'include' });
+      return ((await response.json()) as { personalWorkspace: { mePersonId: string } })
+        .personalWorkspace.mePersonId;
+    }, API_URL);
+    await page.goto(`/app/records/${meId}`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Archive' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Delete', exact: true })).toHaveCount(0);
   });
 });

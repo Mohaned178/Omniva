@@ -9,6 +9,7 @@ import {
 } from '@omniva/domain-rules';
 import type { CalendarDate, CalendarEntry, LifeModule } from '@omniva/schemas';
 import { useFormatter, useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { useState } from 'react';
 import { AddMenu } from '@/components/app/add-menu';
 import { useTypes } from '@/components/records/record-queries';
@@ -19,6 +20,7 @@ import { FocusedHeading } from '@/components/ui/focused-heading';
 import { MonthGrid } from '@/components/ui/month-grid';
 import { QueryStatus } from '@/components/ui/query-status';
 import { useDayWording } from '@/components/ui/use-day-wording';
+import { CALENDAR_FEED_PATH } from '@/lib/routes';
 import { useMediaQuery } from '@/components/ui/use-media-query';
 import { shownAreasOf, useAreaRecordCounts } from '@/components/app/nav-counts';
 import { CalendarDayPanel } from './calendar-day-panel';
@@ -220,6 +222,14 @@ export function CalendarPage({ initialDay }: { readonly initialDay?: string | un
           </AddMenu>
         </div>
       </header>
+      <p className="text-secondary">
+        <Link
+          href={CALENDAR_FEED_PATH}
+          className="text-primary-text inline-flex min-h-11 items-center underline underline-offset-2"
+        >
+          {t('feedLink')}
+        </Link>
+      </p>
 
       {isDesktop === undefined ? null : isDesktop ? (
         <>
