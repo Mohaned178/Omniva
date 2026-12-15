@@ -63,6 +63,8 @@ export {
   type DayWindow,
   type Recurrence,
 } from './recurrence/occurrences.js';
+export { cycleOfWord } from './recurrence/cycle-of-word.js';
+export { cycleOfWord } from './recurrence/cycle-of-word.js';
 export { RECURRING_BLOCKS } from './recurrence/recurring-blocks.js';
 export { repeatsOnItsOwn } from './recurrence/repeats-on-its-own.js';
 export {
