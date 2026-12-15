@@ -88,6 +88,52 @@ test.describe('making your own type', () => {
   });
 });
 
+test.describe('a type’s name', () => {
+  /** Fills the builder with a name and an area, and makes the type. */
+  async function makeType(page: Page, name: string): Promise<void> {
+    await page.getByRole('textbox', { name: 'Name', exact: true }).fill(name);
+    await page.getByLabel('Where should it live?').selectOption('assets');
+    await page.getByRole('button', { name: 'Make this type' }).click();
+  }
+
+  test('is refused on the name field when another type of yours has it, in any case', async ({
+    page,
+  }) => {
+    await signUpAndEnterApp(page);
+    await openBuilderFromAddMenu(page);
+    await makeType(page, 'Camera');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Add Camera');
+
+    await openBuilderFromAddMenu(page);
+    await makeType(page, 'camera');
+    const name = page.getByRole('textbox', { name: 'Name', exact: true });
+    await expect(
+      page.getByText('You already have a Type called camera. Choose another name.'),
+    ).toBeVisible();
+    await expect(name).toHaveAttribute('aria-invalid', 'true');
+    await expect(name).toBeFocused();
+    await expect(page).toHaveURL(/\/app\/types\/new/);
+    await expectNoAccessibilityViolations(page);
+
+    // Another name goes through, and the message does not outlast the name it was about.
+    await name.fill('Tripod');
+    await expect(page.getByText(/You already have a Type called/)).toHaveCount(0);
+    await page.getByRole('button', { name: 'Make this type' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Add Tripod');
+  });
+
+  test('is refused when a built-in type has it', async ({ page }) => {
+    await signUpAndEnterApp(page);
+    await openBuilderFromAddMenu(page);
+    await makeType(page, 'Passport');
+
+    await expect(
+      page.getByText('You already have a Type called Passport. Choose another name.'),
+    ).toBeVisible();
+    await expect(page).toHaveURL(/\/app\/types\/new/);
+  });
+});
+
 test.describe('the General area', () => {
   test('appears once a type made there has a record, and lists it', async ({ page }) => {
     await signUpAndEnterApp(page);
