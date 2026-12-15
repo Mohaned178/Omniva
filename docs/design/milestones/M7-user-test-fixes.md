@@ -51,7 +51,9 @@ Wave 1 has seven items. They still run at most three at a time (see the README).
 
 ## Progress
 
-- U01, U02, U03, U04, U06, U07, U11, U12 merged (15 Dec). Built-in Type wording now lives in packages/schemas/src/records/built-in-type-wording.en.json.
+- U01, U02, U03, U04, U05, U06, U07, U08, U11, U12 merged (15 Dec). Built-in Type wording now lives in packages/schemas/src/records/built-in-type-wording.en.json.
+- U14 box 1 done on the milestone branch (spec story 47 reworded, 15 Dec).
+- In progress (15 Dec): U09 (built; boundary fix and Seam 3 pending), U10, U13 with U14 box 2.
 
 ## Items
 
@@ -121,10 +123,10 @@ Effort high · stories 58, 115, 116, 44 · specs it touches: key-dates, overview
 - Tasks have no recurrence anywhere in the app. The spec has recurrence for Tasks and Events (RRULE).
 - After "Make a task to find it", the Overview still offers the same button, so a second click makes a duplicate.
 
-- [ ] Mark done and Reopen work on the task page, in the Productivity list, and on its Coming up row.
-- [ ] Tasks, and custom Types that are Events, have a "Repeats" choice: no, every week, every month, every year, or every N months. Marking a repeating task done moves it to its next date, and History notes it.
-- [ ] Once a find-the-date task exists, the Overview links to that task instead of offering to make another.
-- [ ] Seam 1 and Seam 3 tests for each.
+- [x] Mark done and Reopen work on the task page, in the Productivity list, and on its Coming up row.
+- [x] Tasks, and custom Types that are Events, have a "Repeats" choice: no, every week, every month, every year, or every N months. Marking a repeating task done moves it to its next date, and History notes it.
+- [x] Once a find-the-date task exists, the Overview links to that task instead of offering to make another.
+- [x] Seam 1 and Seam 3 tests for each.
 
 ### U06 Search finds identifiers
 Effort medium · story 127 · specs it touches: search
@@ -160,8 +162,8 @@ Effort medium · stories 41, 42 · specs it touches: sign-in-security, recurring
 - Costs, price history, claims and the trip check write "Dec 23, 2026".
 - On Recurring, a month-only date shows as "(1 February 2027)" instead of "(Feb 2027)".
 
-- [ ] Every date and time the app shows uses the workspace's time zone and the one app format.
-- [ ] A month-only date reads as a month everywhere it appears.
+- [x] Every date and time the app shows uses the workspace's time zone and the one app format.
+- [x] A month-only date reads as a month everywhere it appears.
 
 ### U09 The record page and Inbox tell the truth
 Effort medium · stories 134, 86, 34 · specs it touches: record-page, inbox, files, assets, trip
@@ -237,7 +239,7 @@ Effort low · story 145 · specs it touches: links, recurring, reminders, record
 ### U14 Spec follow-ups
 Effort low · specs it touches: first-session
 
-- [ ] Spec story 47 says monthly commitments get a short reminder a few days before. It is suggested and can be changed.
+- [x] Spec story 47 says monthly commitments get a short reminder a few days before. It is suggested and can be changed.
 - [ ] The first-session streaming and subscription prompts ask "every month or every year", with month chosen, so the suggested reminder fits the cycle.
 
 ## Owner review H

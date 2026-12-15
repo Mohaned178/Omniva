@@ -36,6 +36,8 @@ export const MissingKeyDateItemSchema = z
     typeKey: TypeKeySchema,
     module: LifeModuleSchema,
     fieldKey: FieldKeySchema,
+    /** The open Task made to find this date; absent until one is made. */
+    findTaskId: RecordIdSchema.optional(),
   })
   .meta({ id: 'MissingKeyDateItem' });
 export type MissingKeyDateItem = z.infer<typeof MissingKeyDateItemSchema>;

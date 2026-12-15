@@ -5,7 +5,7 @@ import { Check, CircleAlert, Clock, Globe, Plane, type RisoIcon } from '@/compon
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { useDayText } from '@/components/costs/use-day-text';
+import { useDayWording } from '@/components/ui/use-day-wording';
 import { SectionCard } from '@/components/ui/section-card';
 import { StatusPill, type PillTone } from '@/components/ui/status-pill';
 import { editRecordPath, recordPath } from '@/lib/routes';
@@ -133,7 +133,7 @@ function IdentityDocumentLine({
 }) {
   const t = useTranslations('tripChecks.identityDocument');
   const pill = useTranslations('tripChecks.pill.identityDocument');
-  const dayText = useDayText();
+  const { dated: dayText } = useDayWording();
   const values = {
     document: check.document?.title ?? '',
     date: check.requiredThrough === null ? '' : dayText(check.requiredThrough),

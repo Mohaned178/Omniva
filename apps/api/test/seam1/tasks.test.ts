@@ -335,7 +335,7 @@ describe('Tasks', () => {
       expect((await attentionOf(member)).upcoming.map(({ date }) => date)).toEqual(['2027-03-10']);
     });
 
-    it('leaves a reopened recurring task as it is, since it never left', async () => {
+    it('puts the previous due date back when a repeating task just marked done is reopened', async () => {
       const member = await newMember();
       const task = await create(
         member,
@@ -348,8 +348,65 @@ describe('Tasks', () => {
 
       const { data } = await reopen(member, task);
 
-      expect(data?.fields.dueOn).toBe('2028-03-02');
+      expect(data?.fields.dueOn).toBe('2027-03-02');
       expect(data?.lifecycleState).toBe('open');
+      expect((await attentionOf(member)).upcoming).toEqual([
+        expect.objectContaining({ recordId: task, date: '2027-03-02' }),
+      ]);
+    });
+
+    it('reopens a repeating task once only: a second reopen leaves the date as it is', async () => {
+      const member = await newMember();
+      const task = await create(
+        member,
+        'task',
+        'Service the car',
+        { dueOn: '2027-03-02' },
+        { rule: 'FREQ=YEARLY' },
+      );
+      await markDone(member, task);
+      await reopen(member, task);
+
+      const { data } = await reopen(member, task);
+
+      expect(data?.fields.dueOn).toBe('2027-03-02');
+    });
+
+    it('leaves a repeating task that was not just done as it is when reopened', async () => {
+      const member = await newMember();
+      const task = await create(
+        member,
+        'task',
+        'Service the car',
+        { dueOn: '2027-03-02' },
+        { rule: 'FREQ=YEARLY' },
+      );
+
+      const { data } = await reopen(member, task);
+
+      expect(data?.fields.dueOn).toBe('2027-03-02');
+    });
+
+    it('notes a repeating task done in its history with the date it moved to', async () => {
+      const member = await newMember();
+      const task = await create(
+        member,
+        'task',
+        'Service the car',
+        { dueOn: '2027-03-02' },
+        { rule: 'FREQ=YEARLY' },
+      );
+
+      await markDone(member, task);
+
+      const { data } = await member.visitor.api.GET(
+        '/v1/workspaces/{workspaceId}/records/{recordId}/history',
+        { params: { path: { workspaceId: member.workspaceId, recordId: task } } },
+      );
+      expect(data?.entries.map(({ action }) => action)).toEqual(['created', 'done_repeating']);
+      expect(data?.entries[1]?.changes).toEqual([
+        { field: 'fields.dueOn', before: '2027-03-02', after: '2028-03-02' },
+      ]);
     });
   });
 });

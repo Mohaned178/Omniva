@@ -49,7 +49,7 @@ test.describe('the built-in Type packs', () => {
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Flight to Berlin');
     await expect(page.getByText('Booking', { exact: true })).toBeVisible();
-    await expect(page.getByText(/Mar 26, 2027, 6:00 PM/)).toBeVisible();
+    await expect(page.getByText(/26 Mar 2027, 18:00/)).toBeVisible();
     await expectNoAccessibilityViolations(page);
   });
 

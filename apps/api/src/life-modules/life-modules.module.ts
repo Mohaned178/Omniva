@@ -1,5 +1,6 @@
 import { Module, type OnModuleInit } from '@nestjs/common';
 import { ConnectionSuggestionRules } from '../records/links/connection-suggestion-rules.js';
+import { HistoryModule } from '../history/history.module.js';
 import { RecordsModule } from '../records/records.module.js';
 import { RemindersModule } from '../reminders/reminders.module.js';
 import { WorkspacesModule } from '../workspaces/workspaces.module.js';
@@ -19,6 +20,8 @@ import { DocumentsController } from './documents/documents.controller.js';
 import { CostLibrary } from './finance/cost-library.js';
 import { CostsController } from './finance/costs.controller.js';
 import { MainCurrencyRates } from './finance/main-currency-rates.js';
+import { FindDateTasks } from './productivity/find-date-tasks.js';
+import { FindDateTasksController } from './productivity/find-date-tasks.controller.js';
 import { TaskLibrary } from './productivity/task-library.js';
 import { TasksController } from './productivity/tasks.controller.js';
 import { CancellationController } from './subscriptions/cancellation.controller.js';
@@ -34,12 +37,13 @@ import { SubscriptionsController } from './subscriptions/subscriptions.controlle
  * not subsystems with storage of their own. Each pack plugs its Types into Records core.
  */
 @Module({
-  imports: [RecordsModule, RemindersModule, WorkspacesModule],
+  imports: [HistoryModule, RecordsModule, RemindersModule, WorkspacesModule],
   controllers: [
     CancellationController,
     CostsController,
     DisposalController,
     DocumentsController,
+    FindDateTasksController,
     PriceHistoryController,
     SubscriptionsController,
     TasksController,
@@ -53,6 +57,7 @@ import { SubscriptionsController } from './subscriptions/subscriptions.controlle
     CostLibrary,
     DisposalLibrary,
     DocumentLibrary,
+    FindDateTasks,
     ItemRecords,
     MaintenanceLibrary,
     MainCurrencyRates,

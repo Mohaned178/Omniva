@@ -92,6 +92,7 @@ function itemOf({ record, type }: CostingObligation): RecurringItem {
     price: cost ?? null,
     cycle: rule === undefined ? null : { ...rule },
     nextRenewalOn: day === undefined ? null : isoDayOf(day),
+    nextRenewalPrecision: record.repeatingKeyDate?.date?.precision ?? null,
     monthly: counted === undefined ? null : monthlyCostOf(counted.cost, counted.rule),
     yearly: counted === undefined ? null : yearlyCostOf(counted.cost, counted.rule),
     isCounted: counted !== undefined,

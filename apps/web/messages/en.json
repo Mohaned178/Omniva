@@ -26,7 +26,7 @@
       "unreachable": "The API cannot be reached.",
       "checking": "Checking…"
     },
-    "checkedAt": "Last checked {time} (UTC)"
+    "checkedAt": "Last checked {time}"
   },
   "site": {
     "skipToContent": "Skip to content",
@@ -602,7 +602,7 @@
         "coverFile": "Header picture"
       },
       "coverPhoto": "a photo",
-      "action": "{action, select, created {Created} updated {Edited} archived {Archived} unarchived {Unarchived} rolled_forward {Renewal date moved on} expired {Marked expired} undone {Change undone} file_attached {File attached} linked {Linked} unlinked {Link removed} other {Changed}}",
+      "action": "{action, select, created {Created} updated {Edited} archived {Archived} unarchived {Unarchived} rolled_forward {Renewal date moved on} done_repeating {Done, next due {date}} expired {Marked expired} undone {Change undone} file_attached {File attached} linked {Linked} unlinked {Link removed} other {Changed}}",
       "today": "today {time}",
       "yesterday": "yesterday",
       "undone": "Undone: {change}",
@@ -1120,8 +1120,6 @@
       "wasDue": "was due {date}",
       "keyDate": "{phrase} {date}",
       "expected": "{amount} expected",
-      "markDone": "Mark done",
-      "markedDone": "Marked done: {title}",
       "status": {
         "soon": "Soon",
         "later": "Later",
@@ -1137,7 +1135,9 @@
       "makeTask": "Make a task to find it",
       "taskTitle": "Find a date for {title}: {field}",
       "taskMade": "Made a task to find a date for {title}.",
+      "taskExists": "There is already a task to find a date for {title}.",
       "openTask": "Open the task",
+      "seeTask": "See the task",
       "taskFailed": "That didn’t work. Try again in a moment."
     },
     "nextDays": {
@@ -1210,7 +1210,8 @@
       "file_attached": "File attached to",
       "imported": "Imported from a spreadsheet:",
       "import_undone": "Import undone:",
-      "deleted": "A record was deleted"
+      "deleted": "A record was deleted",
+      "done_repeating": "Task done, next due date set for"
     }
   },
   "calendar": {
@@ -1474,12 +1475,17 @@
     "taskLine": "Task · due {date} · {relationship} this {type}",
     "taskLineUndated": "Task · {relationship} this {type}",
     "taskLineDone": "Task · done · {relationship} this {type}",
-    "markDone": "Mark done",
-    "markDoneLabel": "Mark done: {title}",
-    "markedDone": "Marked done: {title}",
-    "markDoneFailed": "That didn’t work. Try again in a moment.",
     "removeMode": "Remove a connection",
     "removeDone": "Done removing"
+  },
+  "tasks": {
+    "markDone": "Mark done",
+    "markDoneLabel": "Mark done: {title}",
+    "reopen": "Reopen",
+    "reopenLabel": "Reopen: {title}",
+    "markedDone": "Marked done: {title}",
+    "markedDoneNext": "Done: {title}. Next due {date}.",
+    "actionFailed": "That didn’t work. Try again in a moment."
   },
   "people": {
     "holder": {
@@ -1642,7 +1648,13 @@
       "customEvery": "Every",
       "customUnit": "Unit",
       "unit": "{frequency, select, daily {{count, plural, one {day} other {days}}} weekly {{count, plural, one {week} other {weeks}}} monthly {{count, plural, one {month} other {months}}} yearly {{count, plural, one {year} other {years}}} other {days}}",
-      "note": "Used to show what is expected. Omniva never marks anything as paid."
+      "note": "Used to show what is expected. Omniva never marks anything as paid.",
+      "repeats": "Repeats",
+      "repeatsLabel": "Repeats",
+      "no": "No",
+      "repeatsNote": "When it is done, it moves on to its next date.",
+      "repeatsHint": "Needs an exact date.",
+      "repeatsNeedsDate": "Add the exact date so Omniva can work out when it comes round again."
     }
   },
   "security": {
@@ -2046,7 +2058,9 @@
     "long": "{day} {month}",
     "withYear": "{date} {year}",
     "monthOnly": "{month} {year}",
-    "weekdayAndDay": "{weekday} {day}"
+    "weekdayAndDay": "{weekday} {day}",
+    "instant": "{date}, {time}",
+    "instantInZone": "{instant} ({zone})"
   },
   "whenWords": {
     "justNow": "Just now"
