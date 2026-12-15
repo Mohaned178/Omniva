@@ -26,15 +26,10 @@ export const ForwardingSenderSchema = z
   .meta({ id: 'ForwardingSender' });
 export type ForwardingSender = z.infer<typeof ForwardingSenderSchema>;
 
-/**
- * The user's private forwarding address and the senders whose mail it accepts. Where the server
- * has no domain to receive forwarded email at, forwarding is off (ADR 0023): `isAvailable` is
- * false, and there is no address and no sender.
- */
+/** The user's private forwarding address and the senders whose mail it accepts. */
 export const EmailForwardingSchema = z
   .object({
-    isAvailable: z.boolean(),
-    forwardingAddress: z.email().nullable(),
+    forwardingAddress: z.email(),
     senders: z.array(ForwardingSenderSchema),
   })
   .meta({ id: 'EmailForwarding' });

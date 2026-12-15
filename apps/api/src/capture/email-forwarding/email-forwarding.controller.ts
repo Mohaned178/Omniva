@@ -43,6 +43,7 @@ export class EmailForwardingController {
 
   @Get()
   @Header('Cache-Control', 'no-store')
+  @UseGuards(EmailForwardingOnGuard)
   @ApiOperation({
     operationId: 'getEmailForwarding',
     summary: 'The signed-in user’s forwarding address and the senders it accepts',
@@ -51,6 +52,11 @@ export class EmailForwardingController {
     status: HttpStatus.OK,
     description: 'The address and senders',
     schema: EmailForwardingSchema,
+  })
+  @ApiZodResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'Forwarding email is off on this server',
+    schema: ApiErrorSchema,
   })
   async getEmailForwarding(@CurrentUser() user: SignedInUser): Promise<EmailForwarding> {
     return this.settings.of(user);

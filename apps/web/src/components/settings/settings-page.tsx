@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { useCurrentSession } from '@/components/app/use-current-session';
 import { DigestSettingsSection } from '@/components/digest/digest-settings-section';
 import { SecuritySection } from '@/components/security/security-section';
 import { PageHeader } from '@/components/ui/page-header';
@@ -9,7 +10,6 @@ import { QueryStatus } from '@/components/ui/query-status';
 import { cn } from '@/lib/utils';
 import { EmailDeliverySection } from './email-delivery-section';
 import { EmailForwardingCard } from './email-forwarding-card';
-import { useEmailForwarding } from './forwarding-queries';
 import { NotificationsCard } from './notifications-card';
 import { SettingsForm } from './settings-form';
 import { useWorkspaceSettings } from './settings-queries';
@@ -37,8 +37,9 @@ const FORWARDING_SECTION_ID = 'email-forwarding';
 export function SettingsPage() {
   const t = useTranslations('settings');
   const settings = useWorkspaceSettings();
-  // Until it is known, forwarding is shown as before; only a server with it off hides it.
-  const isForwardingOff = useEmailForwarding().data?.isAvailable === false;
+  // The app shell has loaded the session by now; a server with no domain to receive forwarded
+  // email at has forwarding off (ADR 0023), so there is nothing to show.
+  const isForwardingOff = useCurrentSession().data?.isEmailForwardingAvailable === false;
   const sections = SECTIONS.filter(({ id }) => !(isForwardingOff && id === FORWARDING_SECTION_ID));
 
   return (

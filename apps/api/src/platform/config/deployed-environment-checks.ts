@@ -39,7 +39,7 @@ export function checkDeployedEnvironment(settings: DeployableSettings, report: R
   if (settings.TRUSTED_PROXY_HOPS < MIN_DEPLOYED_PROXY_HOPS) {
     report(
       'TRUSTED_PROXY_HOPS',
-      `must be 1 ${where}, behind Caddy. At 0 every client would look like the proxy, and rate limits would count them all as one`,
+      `must be at least 1 ${where}: Caddy is one hop. At 0 every client would look like the proxy, and rate limits would count them all as one`,
     );
   }
 }

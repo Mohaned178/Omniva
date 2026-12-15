@@ -66,12 +66,13 @@ test.describe('Settings', () => {
   test('a server that cannot receive forwarded email shows no forwarding in the cards or the menu', async ({
     page,
   }, testInfo) => {
-    // The server answers as one does with no EMAIL_INTAKE_DOMAIN; the Seam 1 suite proves the API side.
-    await page.route('**/v1/email-forwarding', async (route) => {
+    // The session says what a server with no EMAIL_INTAKE_DOMAIN says; Seam 1 proves the API side.
+    await page.route('**/v1/session', async (route) => {
       const real = await route.fetch();
+      const session = (await real.json()) as Record<string, unknown>;
       await route.fulfill({
         response: real,
-        json: { isAvailable: false, forwardingAddress: null, senders: [] },
+        json: { ...session, isEmailForwardingAvailable: false },
       });
     });
     await signUpAndEnterApp(page);

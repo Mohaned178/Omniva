@@ -1964,9 +1964,8 @@ export interface components {
             status: "sign-in" | "verified" | "pending";
         };
         EmailForwarding: {
-            isAvailable: boolean;
             /** Format: email */
-            forwardingAddress: string | null;
+            forwardingAddress: string;
             senders: components["schemas"]["ForwardingSender"][];
         };
         ForwardingAddress: {
@@ -2197,6 +2196,7 @@ export interface components {
                 mePersonId: string;
             };
             pendingSecondFactorReset: components["schemas"]["SecondFactorResetWait"] | null;
+            isEmailForwardingAvailable: boolean;
         };
         EmailVerificationRequest: {
             token: string;
@@ -5429,6 +5429,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EmailForwarding"];
+                };
+            };
+            /** @description Forwarding email is off on this server */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
         };

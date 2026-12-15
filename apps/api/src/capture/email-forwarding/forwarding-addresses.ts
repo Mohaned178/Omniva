@@ -21,11 +21,6 @@ export class ForwardingAddresses {
     private readonly clock: Clock,
   ) {}
 
-  /** Whether forwarding is on: this server has a domain to receive forwarded email at. */
-  get isAvailable(): boolean {
-    return this.config.emailIntakeDomain !== undefined;
-  }
-
   /** The user's address; they get one the first time they ask. */
   async forwardingAddressOf(userId: string): Promise<string> {
     const stored = await this.database.$scopedTransaction({ userId }, (tx) =>

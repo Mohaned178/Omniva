@@ -17,6 +17,11 @@ export const CurrentSessionSchema = z
      * it was not them (spec A12).
      */
     pendingSecondFactorReset: SecondFactorResetWaitSchema.nullable(),
+    /**
+     * Whether forwarding email into the Inbox is on. A server with no domain to receive forwarded
+     * email at has it off (ADR 0023), and the web app shows no forwarding.
+     */
+    isEmailForwardingAvailable: z.boolean(),
   })
   .meta({ id: 'CurrentSession' });
 export type CurrentSession = z.infer<typeof CurrentSessionSchema>;

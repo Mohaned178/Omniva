@@ -139,10 +139,9 @@ const deliveryUnharmed =
 /** The victim's forwarding address and senders, which no one else may see or change. */
 async function victimsForwarding({ user }: Victim) {
   const { data: before } = await user.api.GET('/v1/email-forwarding');
-  const address = before?.forwardingAddress;
-  if (!before || !address) throw new Error('The victim has no forwarding address');
-  const [token] = address.split('@');
-  return { before, address, secrets: [token ?? ''] };
+  if (!before) throw new Error('The victim has no forwarding address');
+  const [token] = before.forwardingAddress.split('@');
+  return { before, address: before.forwardingAddress, secrets: [token ?? ''] };
 }
 
 /** The victim's forwarding address and senders are exactly as they were. */

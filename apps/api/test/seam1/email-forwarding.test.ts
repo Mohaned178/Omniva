@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { aNewMailbox, HARNESS_START, linkTokenSentTo } from './support/forwarding.js';
 import { signedInboundEmail } from './support/inbound-email.js';
@@ -29,6 +30,12 @@ describe('Email forwarding', () => {
   }
 
   describe('the forwarding address', () => {
+    it('is on in the session of every user where the server has a domain to receive it at', async () => {
+      const user = await signedInUser(omniva);
+
+      expect((await currentSessionOf(user)).isEmailForwardingAvailable).toBe(true);
+    });
+
     it('gives each user a private address of their own, the same every time they ask', async () => {
       const [first, second] = await Promise.all([signedInUser(omniva), signedInUser(omniva)]);
 
@@ -36,7 +43,6 @@ describe('Email forwarding', () => {
       const { data: again } = await first.api.GET('/v1/email-forwarding');
       const { data: secondAddress } = await second.api.GET('/v1/email-forwarding');
 
-      expect(firstAddress?.isAvailable).toBe(true);
       expect(firstAddress?.forwardingAddress).toMatch(/^[a-z0-9]{32}@/);
       expect(again?.forwardingAddress).toBe(firstAddress?.forwardingAddress);
       expect(secondAddress?.forwardingAddress).not.toBe(firstAddress?.forwardingAddress);
@@ -194,16 +200,22 @@ describe('Email forwarding where the server has no domain to receive it at', () 
     await omniva.stop();
   });
 
-  it('tells the web app that forwarding is not available, with no address and no sender', async () => {
+  it('tells the web app, in the session it loads first, that forwarding is not available', async () => {
     const user = await signedInUser(omniva);
 
-    const { data, response } = await user.api.GET('/v1/email-forwarding');
-
-    expect(response.status).toBe(200);
-    expect(data).toEqual({ isAvailable: false, forwardingAddress: null, senders: [] });
+    expect((await currentSessionOf(user)).isEmailForwardingAvailable).toBe(false);
   });
 
-  it('refuses to make a new address, add a sender or confirm one', async () => {
+  it('shows no address and no senders: asking for them is answered 404', async () => {
+    const user = await signedInUser(omniva);
+
+    const { error, response } = await user.api.GET('/v1/email-forwarding');
+
+    expect(response.status).toBe(404);
+    expect(error?.code).toBe('EMAIL_FORWARDING_OFF');
+  });
+
+  it('refuses to make a new address, add a sender, confirm one or remove one', async () => {
     const user = await signedInUser(omniva);
     const mailbox = aNewMailbox();
 
@@ -215,10 +227,14 @@ describe('Email forwarding where the server has no domain to receive it at', () 
       body: { token: 'a-token-that-is-long-enough-to-be-one' },
     });
 
-    expect([changed, added, verified].map(({ response }) => response.status)).toEqual([
-      404, 404, 404,
+    const removed = await user.api.DELETE('/v1/email-forwarding/senders/{senderId}', {
+      params: { path: { senderId: randomUUID() } },
+    });
+
+    expect([changed, added, verified, removed].map(({ response }) => response.status)).toEqual([
+      404, 404, 404, 404,
     ]);
-    expect(changed.error?.code).toBe('EMAIL_FORWARDING_OFF');
+    expect(removed.error?.code).toBe('EMAIL_FORWARDING_OFF');
     expect(await omniva.mail.messagesTo(mailbox)).toEqual([]);
   });
 

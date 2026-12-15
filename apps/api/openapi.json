@@ -3267,6 +3267,16 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Forwarding email is off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         },
         "summary": "The signed-in user’s forwarding address and the senders it accepts",
@@ -7650,11 +7660,7 @@
       "EmailForwarding": {
         "type": "object",
         "properties": {
-          "isAvailable": {
-            "type": "boolean"
-          },
           "forwardingAddress": {
-            "nullable": true,
             "type": "string",
             "format": "email",
             "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
@@ -7667,7 +7673,6 @@
           }
         },
         "required": [
-          "isAvailable",
           "forwardingAddress",
           "senders"
         ],
@@ -8685,12 +8690,16 @@
                 "$ref": "#/components/schemas/SecondFactorResetWait"
               }
             ]
+          },
+          "isEmailForwardingAvailable": {
+            "type": "boolean"
           }
         },
         "required": [
           "user",
           "personalWorkspace",
-          "pendingSecondFactorReset"
+          "pendingSecondFactorReset",
+          "isEmailForwardingAvailable"
         ],
         "additionalProperties": false
       },

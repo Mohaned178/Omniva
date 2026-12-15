@@ -33,7 +33,7 @@ export async function newForwarder(omniva: OmnivaHarness): Promise<Forwarder> {
   const visitor = await signedInUser(omniva);
   const session = await currentSessionOf(visitor);
   const { data } = await visitor.api.GET('/v1/email-forwarding');
-  if (!data?.forwardingAddress) throw new Error('The user has no forwarding address');
+  if (!data) throw new Error('The user has no forwarding address');
   return {
     visitor,
     email: session.user.email,
