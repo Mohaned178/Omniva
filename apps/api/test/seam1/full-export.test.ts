@@ -50,7 +50,7 @@ describe('the full export', () => {
     { visitor, workspaceId }: Member,
     typeKey: string,
     title: string,
-    fields: Record<string, string> = {},
+    fields: Record<string, string | number> = {},
   ): Promise<string> {
     const { data, error } = await visitor.api.POST('/v1/workspaces/{workspaceId}/records', {
       params: { path: { workspaceId } },
@@ -196,8 +196,8 @@ describe('the full export', () => {
       expect.arrayContaining([
         `${TOP}README.txt`,
         `${TOP}omniva-export.json`,
-        `${TOP}csv/vehicle.csv`,
-        `${TOP}csv/task.csv`,
+        `${TOP}csv/Vehicle.csv`,
+        `${TOP}csv/Task.csv`,
         `${TOP}files/${carId}/car.png`,
       ]),
     );
@@ -210,8 +210,8 @@ describe('the full export', () => {
       expect.objectContaining({ id: photo.id, recordId: carId, path: `files/${carId}/car.png` }),
     ]);
     expect(Buffer.from(zip[`${TOP}files/${carId}/car.png`] ?? []).equals(PNG_BYTES)).toBe(true);
-    const vehicles = text(zip, 'csv/vehicle.csv').split('\r\n');
-    expect(vehicles[0]).toContain('registrationExpiresOn');
+    const vehicles = text(zip, 'csv/Vehicle.csv').split('\r\n');
+    expect(vehicles[0]).toContain('Registration expires');
     expect(vehicles[1]).toContain('Family car');
     expect(vehicles[1]).toContain('2027-06-01');
   });
@@ -283,7 +283,7 @@ describe('the full export', () => {
 
     const zip = await zipOf(member);
 
-    expect(text(zip, 'csv/task.csv')).toContain(`"'=HYPERLINK(""http://example.test"",""click"")"`);
+    expect(text(zip, 'csv/Task.csv')).toContain(`"'=HYPERLINK(""http://example.test"",""click"")"`);
     expect(documentOf(zip).records.map(({ title }) => title)).toContain(
       '=HYPERLINK("http://example.test","click")',
     );
@@ -411,5 +411,115 @@ describe('the full export', () => {
 
     expect(titles).toContain('New name');
     expect(titles).not.toContain('Old name');
+  });
+
+  describe('the spreadsheets', () => {
+    function lines(zip: Record<string, Uint8Array>, name: string): string[][] {
+      return text(zip, name)
+        .trimEnd()
+        .split('\r\n')
+        .map((line) => line.split(','));
+    }
+
+    async function customType(member: Member, name: string) {
+      const { data } = await member.visitor.api.POST('/v1/workspaces/{workspaceId}/types', {
+        params: { path: { workspaceId: member.workspaceId } },
+        body: {
+          name,
+          block: 'item',
+          homeModule: 'general',
+          fields: [
+            { label: 'Vintage', kind: 'text' },
+            { label: 'Region', kind: 'text' },
+          ],
+        },
+      });
+      if (!data) throw new Error('The Type was not made');
+      return data;
+    }
+
+    it('writes money as the amount is written, beside its currency', async () => {
+      const member = await newMember();
+      await create(member, 'subscription', 'Netflix', {
+        provider: 'Netflix',
+        cost: 17_99,
+        currency: 'EUR',
+        renewsOn: '2027-03',
+      });
+      await create(member, 'subscription', 'Gym', { cost: 1000, currency: 'JPY' });
+
+      const rows = lines(await zipOf(member), 'csv/Subscription.csv');
+
+      const [header = [], ...body] = rows;
+      const netflix = body.find((row) => row[header.indexOf('Title')] === 'Netflix') ?? [];
+      const gym = body.find((row) => row[header.indexOf('Title')] === 'Gym') ?? [];
+      expect(netflix[header.indexOf('Cost')]).toBe('17.99');
+      expect(netflix[header.indexOf('Currency')]).toBe('EUR');
+      expect(netflix[header.indexOf('Renews on')]).toBe('2027-03');
+      expect(gym[header.indexOf('Cost')]).toBe('1000');
+    });
+
+    it('heads each column with the words the app shows', async () => {
+      const member = await newMember();
+      await create(member, 'passport', 'My passport', { documentNumber: 'X1234567' });
+
+      const [header = []] = lines(await zipOf(member), 'csv/Passport.csv');
+
+      expect(header).toEqual(expect.arrayContaining(['Title', 'Document number', 'Custom fields']));
+      expect(header).not.toContain('documentNumber');
+    });
+
+    it('names a custom Type and its columns as its maker did, and its file after it', async () => {
+      const member = await newMember();
+      const type = await customType(member, 'Wine bottle');
+      const [vintage, region] = type.fields.map(({ key }) => key);
+      await create(member, type.key, 'Barolo', {
+        [vintage ?? '']: '2016',
+        [region ?? '']: 'Piedmont',
+      });
+
+      const zip = await zipOf(member);
+
+      const [header = [], row = []] = lines(zip, 'csv/Wine bottle.csv');
+      expect(header).toEqual(expect.arrayContaining(['Vintage', 'Region']));
+      expect(row[header.indexOf('Vintage')]).toBe('2016');
+      expect(Object.keys(zip).some((name) => name.includes('custom_'))).toBe(false);
+    });
+
+    it('gives each of two Types that would share a file name a short suffix from its id', async () => {
+      const member = await newMember();
+      const slash = await customType(member, 'Wine/bottle');
+      const colon = await customType(member, 'Wine:bottle');
+      await create(member, slash.key, 'Barolo');
+      await create(member, colon.key, 'Chianti');
+
+      const names = Object.keys(await zipOf(member)).filter((name) => name.includes('csv/Wine'));
+
+      const suffixOf = ({ key }: { key: string }) => key.replace('custom_', '').slice(0, 4);
+      expect(names.sort()).toEqual(
+        [
+          `${TOP}csv/Wine_bottle-${suffixOf(slash)}.csv`,
+          `${TOP}csv/Wine_bottle-${suffixOf(colon)}.csv`,
+        ].sort(),
+      );
+    });
+
+    it('leaves the JSON holding amounts in minor units, so it can be read back in', async () => {
+      const member = await newMember();
+      await create(member, 'subscription', 'Netflix', { cost: 17_99, currency: 'EUR' });
+
+      const document = documentOf(await zipOf(member));
+
+      expect(document.records.find(({ title }) => title === 'Netflix')?.fields).toMatchObject({
+        cost: 17_99,
+        currency: 'EUR',
+      });
+    });
+
+    it('says in the README what the spreadsheets hold', async () => {
+      const zip = await zipOf(await newMember());
+
+      expect(text(zip, 'README.txt')).toMatch(/amount as it is written/);
+    });
   });
 });
