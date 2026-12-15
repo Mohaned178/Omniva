@@ -149,6 +149,7 @@ Decisions are recorded in [`docs/adr/`](docs/adr/). The ones to read first:
 - [0013 Per-workspace encryption keys for files and sensitive fields](docs/adr/0013-per-workspace-encryption-keys.md)
 - [0019 The Next.js server never touches user data](docs/adr/0019-web-server-holds-no-user-data.md)
 - [0022 The interface looks like a risograph print on cream paper](docs/adr/0022-riso-visual-direction.md)
+- [0023 Omniva launches publicly on one free Oracle VM, for $0 a month](docs/adr/0023-free-public-hosting-on-one-oracle-vm.md)
 
 For the whole design, read [`omniva-system-design.html`](omniva-system-design.html) and the
 [MVP spec](docs/specs/0001-omniva-mvp.md). What Omniva is for is in

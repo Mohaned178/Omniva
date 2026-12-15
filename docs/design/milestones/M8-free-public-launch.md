@@ -41,7 +41,7 @@ M8 puts Omniva on the internet so that anybody can sign up and use it, at **$0 a
 
 ## Progress
 
-- Wave 1: V01 and V03 merged 15 Dec 2026; V02 in progress. Wave 2: V06 merged (built and stub-tested; its first real run is at V10). Stale branches, old worktrees and #73 cleaned up.
+- Wave 1: V01 and V03 merged 15 Dec 2026; V02 merged (live link added at V10). Wave 2: V06 merged (built and stub-tested; its first real run is at V10). Stale branches, old worktrees and #73 cleaned up.
 
 ## Items
 
@@ -59,11 +59,11 @@ Effort medium · ADRs 0013, 0017 · run `/domain-modeling`
 ### V02 A README that explains Omniva
 Effort medium · no app code
 
-- [ ] The top of the README says what Omniva is, for whom, and why it is different: connected records, reminders you can trust, privacy. It shows three screenshots (Overview, a record, Recurring) and links to the live site.
-- [ ] A features list by area, in the app's own words (GLOSSARY.md).
-- [ ] Quick start in five commands, from clone to sign-in in Mailpit, tested on a clean clone.
-- [ ] Architecture in one diagram: web, API, worker, PostgreSQL, Valkey, file storage, ClamAV. It links to the ADRs and the system design.
-- [ ] How it is tested (the three seams), a CI badge, and links to the contributing guide, the security policy and the license.
+- [x] The top of the README says what Omniva is, for whom, and why it is different: connected records, reminders you can trust, privacy. It shows three screenshots (Overview, a record, Recurring) and links to the live site.
+- [x] A features list by area, in the app's own words (GLOSSARY.md).
+- [x] Quick start in five commands, from clone to sign-in in Mailpit, tested on a clean clone.
+- [x] Architecture in one diagram: web, API, worker, PostgreSQL, Valkey, file storage, ClamAV. It links to the ADRs and the system design.
+- [x] How it is tested (the three seams), a CI badge, and links to the contributing guide, the security policy and the license.
 
 ### V03 A project others can contribute to
 Effort low · no app code

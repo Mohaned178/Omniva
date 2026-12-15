@@ -4,7 +4,7 @@ Thanks for wanting to help. Omniva is a Personal Life Management Platform, and i
 
 ## Set up
 
-Follow "Run it locally" in [`README.md`](README.md). You need Node.js 24, pnpm 11 and Docker.
+Follow "Quick start" in [`README.md`](README.md). You need Node.js 24, pnpm 11 and Docker.
 
 ## Branches and pull requests
 

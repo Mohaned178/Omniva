@@ -29,4 +29,4 @@ The code in this repository and the official deployment, especially:
 
 ## Testing safely
 
-Please do not access, change or keep other people's data. Test against a local copy of Omniva (see "Run it locally" in [`README.md`](README.md)), not against the official deployment's real accounts.
+Please do not access, change or keep other people's data. Test against a local copy of Omniva (see "Quick start" in [`README.md`](README.md)), not against the official deployment's real accounts.
