@@ -23,6 +23,8 @@
 #   one blocked eval on a page; nothing breaks and nothing is lost.
 # - img-src data: blob:, for inline icons and image previews. frame-src 'self': the PDF
 #   preview, served by the API at this origin with its own frame-ancestors for this origin.
+#   A PDF framed under object-src 'none' still renders in Chrome's viewer (tried with this
+#   policy), so object-src stays 'none'.
 # - connect-src 'self': the browser talks to this origin and nowhere else. If the web app
 #   reports errors to Sentry, its EU ingest host is added here (V08).
 (security_headers) {

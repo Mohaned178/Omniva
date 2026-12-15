@@ -72,6 +72,7 @@ Sign in as Oracle's default user, then fetch the repository and run the script:
 
 ```
 ssh -i ~/.ssh/omniva_admin ubuntu@<the VM's IP>
+sudo apt-get update && sudo apt-get install -y git
 git clone https://github.com/Mohaned178/Omniva.git && cd Omniva/deploy
 sudo DEPLOY_PUBLIC_KEY="$(cat)" ./server-setup.sh     # paste the deploy key's .pub line, then Ctrl-D
 ```
@@ -138,7 +139,9 @@ docker compose -p omniva-staging --env-file staging/.env -f compose.production.y
 docker compose -p omniva-staging --env-file staging/.env -f compose.production.yml up -d --wait
 ```
 
-Then the same with `-p omniva-production` and `production/.env`. ClamAV downloads its signatures
+Then the same with `-p omniva-production` and `production/.env`. Every `docker compose` command
+for the app stack needs `OMNIVA_IMAGE_TAG` exported (it names the images), also `ps`, `logs` and
+`down`; plain `docker ps`, `docker logs <container>` and `docker exec` do not. ClamAV downloads its signatures
 on first start, which takes a few minutes. Reminders do not wait for it; uploads do, and are held
 until it answers.
 
@@ -175,7 +178,7 @@ cannot bypass row-level security, so workspace isolation is enforced by PostgreS
 query (ADR 0009). This is the same as local development and CI. To check it on the server:
 
 ```
-docker compose -p omniva-production --env-file production/.env -f compose.production.yml exec -e PGOPTIONS=-crole=omniva_app postgres \
+docker exec -e PGOPTIONS=-crole=omniva_app omniva-production-postgres-1 \
   psql -U omniva -d omniva -c 'select current_user, (select rolbypassrls from pg_roles where rolname = current_user) as bypass, count(*) from record'
 ```
 
