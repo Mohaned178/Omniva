@@ -72,10 +72,11 @@ test.describe('Overview: Coming up and Next 14 days', () => {
     const tourer = comingUp(page).getByRole('listitem').filter({ hasText: 'Tourer' });
     await tourer.getByRole('button', { name: 'Actions for Tourer' }).click();
     await page.getByRole('menuitem', { name: 'Snooze for a week' }).click();
-    await expect(
-      page.getByText(`Tourer again on ${longDayWording(dayFromToday(3))}.`),
-    ).toBeVisible();
-    await page.getByRole('button', { name: /Undo/ }).last().click();
+    const tourerSnoozed = page
+      .getByRole('listitem')
+      .filter({ hasText: 'Noted. You will be reminded about Tourer' });
+    await expect(tourerSnoozed).toContainText(`again on ${longDayWording(dayFromToday(3))}.`);
+    await tourerSnoozed.getByRole('button', { name: 'Undo' }).click();
     await expect(tourer).toBeVisible();
 
     await tourer.getByRole('button', { name: 'Actions for Tourer' }).click();

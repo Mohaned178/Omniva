@@ -808,7 +808,7 @@
       "monthOnly": "Month only",
       "snoozedUntil": "Snoozed until {date}",
       "bringBack": "Bring it back",
-      "bringBackFor": "Bring back the reminder for {field}"
+      "bringBackFor": "Bring it back: the reminder for {field}"
     },
     "attention": {
       "remindedByEmail": "Reminder sent by email",

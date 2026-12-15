@@ -98,10 +98,14 @@ test.describe('a record’s page', () => {
     await keepScreenshot(page, 'u04-record-snoozed', testInfo.project.name);
 
     await page
-      .getByRole('button', { name: 'Bring back the reminder for Registration expires' })
+      .getByRole('button', { name: 'Bring it back: the reminder for Registration expires' })
       .click();
     await expect(page.getByText(/Snoozed until/)).toHaveCount(0);
-    await expect(page.getByText('Noted. The reminder about Toyota Corolla is back.')).toBeVisible();
+    await expect(
+      page
+        .getByRole('listitem')
+        .filter({ hasText: 'Noted. The reminder about Toyota Corolla is back.' }),
+    ).toBeVisible();
     await page.goto('/app');
     await expect(row).toBeVisible();
   });
