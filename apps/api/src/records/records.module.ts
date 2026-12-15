@@ -20,7 +20,6 @@ import { RecordDeletion } from './record-deletion.js';
 import { RecordDeletionSteps } from './record-deletion-steps.js';
 import { RecordFileAttachments } from './record-file-attachments.js';
 import { RecordLibrary } from './record-library.js';
-import { UndoableAutomaticChanges } from './undoable-automatic-changes.js';
 import { RecordLookup } from './record-lookup.js';
 import { RecordSearch } from './record-search.js';
 import { RecordSummaries } from './record-summaries.js';
@@ -56,7 +55,6 @@ import { WorkspaceTypes } from './workspace-types.js';
     RecordDeletionSteps,
     RecordFileAttachments,
     RecordLibrary,
-    UndoableAutomaticChanges,
     RecordLinks,
     RecordLookup,
     RecordSearch,
