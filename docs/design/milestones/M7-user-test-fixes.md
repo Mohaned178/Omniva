@@ -51,7 +51,7 @@ Wave 1 has seven items. They still run at most three at a time (see the README).
 
 ## Progress
 
-- U01, U04, U06, U07, U12 merged (15 Dec). Built-in Type wording now lives in packages/schemas/src/records/built-in-type-wording.en.json.
+- U01, U04, U06, U07, U11, U12 merged (15 Dec). Built-in Type wording now lives in packages/schemas/src/records/built-in-type-wording.en.json.
 
 ## Items
 
@@ -206,9 +206,9 @@ Effort medium · stories 11, 13, 16 · specs it touches: sign-in-security
 - After a reset by email, another signed-in device stayed signed in.
 - The sign-in pause outlived the reset, although its message says "or reset your password".
 
-- [ ] A reset by email ends every session of a user without two-factor sign-in (a two-factor user's devices stay signed in, spec A12), and its email says which happened.
-- [ ] A reset lifts the sign-in pause, for every address of the user.
-- [ ] Seam 1 tests: an old session gets 401 after a reset, and sign-in works at once after one.
+- [x] A reset by email ends every session of a user without two-factor sign-in (a two-factor user's devices stay signed in, spec A12), and its email says which happened.
+- [x] A reset lifts the sign-in pause, for every address of the user.
+- [x] Seam 1 tests: an old session gets 401 after a reset, and sign-in works at once after one.
 
 ### U12 Richer possessions (addition)
 Effort high · stories 93, 94, 111 · ADR 0007 (types are packs, extendable) · specs it touches: assets, type-packs, record-form
