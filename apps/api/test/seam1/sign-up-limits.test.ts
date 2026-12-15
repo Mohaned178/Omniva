@@ -84,7 +84,11 @@ describe('limits on how many accounts are made in a day', () => {
     }
 
     const statuses = [];
-    for (let attempt = 0; attempt < SIGN_UPS_PER_DAY_SITE_WIDE - SIGN_UPS_PER_ADDRESS_PER_DAY; attempt += 1) {
+    for (
+      let attempt = 0;
+      attempt < SIGN_UPS_PER_DAY_SITE_WIDE - SIGN_UPS_PER_ADDRESS_PER_DAY;
+      attempt += 1
+    ) {
       statuses.push((await signUpFrom(omniva)).response.status);
     }
 
