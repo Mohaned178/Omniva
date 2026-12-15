@@ -2329,6 +2329,8 @@ export interface components {
             /** Format: date-time */
             startsAt: string | null;
             timeZone: string | null;
+            /** Format: date */
+            snoozedUntil: string | null;
         };
         RecordOccurrences: {
             occurrences: components["schemas"]["Occurrence"][];
@@ -5939,7 +5941,7 @@ export interface operations {
                     "application/json": components["schemas"]["ReminderStatus"];
                 };
             };
-            /** @description Invalid input, such as a snooze that does not end after today */
+            /** @description Invalid input, such as a snooze that does not end after today or ends after the date it is about */
             400: {
                 headers: {
                     [name: string]: unknown;

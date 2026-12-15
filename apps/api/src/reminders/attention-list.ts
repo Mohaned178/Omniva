@@ -124,7 +124,9 @@ function upcomingItemOf(
 ): KeyDateAttentionItem[] {
   if (keyDate.date === undefined) return [];
   const isThisOccurrence = sameOccurrenceAs(keyDate, keyDate.date);
-  if (!isOnAttentionList(handlingOf(handlings.find(isThisOccurrence)), today)) return [];
+  if (!isOnAttentionList(handlingOf(handlings.find(isThisOccurrence)), today, keyDate.date)) {
+    return [];
+  }
   const latest = deliveries.find(isThisOccurrence);
   if (latest === undefined && !isWithin(keyDate.date.day, { from, to })) return [];
   return [
@@ -155,10 +157,9 @@ function earlierOccurrenceItemsOf(
     const isOfThisKeyDate =
       delivery.recordId === keyDate.recordId && delivery.fieldKey === keyDate.fieldKey;
     if (!isOfThisKeyDate || !isEarlierOccurrence(recurrence, date.day, day)) return [];
-    const handling = handlingOf(
-      handlings.find(sameOccurrenceAs(keyDate, { precision: 'exact', day })),
-    );
-    if (!isOnAttentionList(handling, today)) return [];
+    const occurrence: DatedKeyDate = { precision: 'exact', day };
+    const handling = handlingOf(handlings.find(sameOccurrenceAs(keyDate, occurrence)));
+    if (!isOnAttentionList(handling, today, occurrence)) return [];
     return [
       {
         ...itemOf(keyDate),
