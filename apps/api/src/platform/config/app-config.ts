@@ -193,13 +193,19 @@ function checkSettings(settings: Settings, report: ReportIssue): void {
   checkFileStorage(settings, report);
   // Production's errors and operational alerts must reach someone (spec, Operations): it does
   // not start with nowhere to report them.
-  const sentryEnvironment = settings.SENTRY_ENVIRONMENT ?? settings.OMNIVA_ENVIRONMENT;
   const isProduction =
-    sentryEnvironment === PRODUCTION_ENVIRONMENT ||
+    effectiveSentryEnvironment(settings) === PRODUCTION_ENVIRONMENT ||
     settings.OMNIVA_ENVIRONMENT === PRODUCTION_ENVIRONMENT;
   if (isProduction && settings.SENTRY_DSN === undefined) {
     report('SENTRY_DSN', 'must be set in production');
   }
+}
+
+/** The environment errors are reported under: its own setting, or else Omniva's environment. */
+function effectiveSentryEnvironment(
+  settings: Readonly<{ SENTRY_ENVIRONMENT?: string | undefined; OMNIVA_ENVIRONMENT: string }>,
+): string {
+  return settings.SENTRY_ENVIRONMENT ?? settings.OMNIVA_ENVIRONMENT;
 }
 
 /** The setting each driver needs; the other driver's settings are ignored. */
@@ -312,7 +318,7 @@ export function loadAppConfig(
   const result = EnvironmentSchema.safeParse(environment);
   if (!result.success) throw new InvalidSettings(result.error.issues.map(describeIssue));
   const parsed = result.data;
-  const sentryEnvironment = parsed.SENTRY_ENVIRONMENT ?? parsed.OMNIVA_ENVIRONMENT;
+  const sentryEnvironment = effectiveSentryEnvironment(parsed);
   return {
     environment: parsed.OMNIVA_ENVIRONMENT,
     databaseUrl: parsed.DATABASE_URL,

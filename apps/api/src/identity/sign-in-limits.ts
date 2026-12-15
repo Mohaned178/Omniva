@@ -43,6 +43,10 @@ const SIGN_UPS_PER_CLIENT_PER_DAY: RateLimit = {
 };
 /** Everyone shares this one subject, so the limit counts every sign-up on the site. */
 const SITE_SIGN_UPS_SUBJECT = 'everyone';
+/** The site's daily cap on new accounts; how many is a setting (`SITE_SIGN_UPS_PER_DAY`). */
+function siteSignUpsPerDay(limit: number): RateLimit {
+  return { name: 'sign-up-site-day', limit, windowSeconds: ONE_DAY };
+}
 const RESET_REQUESTS_PER_CLIENT: RateLimit = {
   name: 'password-reset-client',
   limit: 10,
@@ -99,11 +103,7 @@ export class SignInLimits {
     await this.admitClient(SIGN_UPS_PER_CLIENT, client);
     await this.admitSignUpWithin(this.scaled(SIGN_UPS_PER_CLIENT_PER_DAY), client.clientAddress);
     await this.admitSignUpWithin(
-      {
-        name: 'sign-up-site-day',
-        limit: this.config.siteSignUpsPerDay,
-        windowSeconds: ONE_DAY,
-      },
+      siteSignUpsPerDay(this.config.siteSignUpsPerDay),
       SITE_SIGN_UPS_SUBJECT,
     );
   }
