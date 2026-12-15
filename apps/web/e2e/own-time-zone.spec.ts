@@ -37,7 +37,7 @@ test.describe('dates and times in the workspace’s own time zone and the app’
   test('the Security log and the devices write instants in the workspace zone', async ({
     page,
     browser,
-  }) => {
+  }, testInfo) => {
     const email = await signUpAndEnterApp(page);
     await chooseCairo(page);
 
@@ -61,9 +61,11 @@ test.describe('dates and times in the workspace’s own time zone and the app’
       await expect(time).toHaveText(appInstant(iso, CAIRO));
     }
 
-    const devices = security.getByRole('list', { name: /devices/i });
-    await expect(devices).toContainText(/Last active \d{1,2} [A-Z][a-z]{2} \d{4}, \d{2}:\d{2}/);
+    await expect(security).toContainText(/last active \d{1,2} [A-Z][a-z]{2} \d{4}, \d{2}:\d{2}/);
     await expect(security).not.toContainText(/\b(AM|PM)\b/);
+    await security.screenshot({
+      path: `../../docs/design/screenshots/m7/u08/security-${testInfo.project.name}.png`,
+    });
   });
 
   test('the Inbox tooltip writes the capture time in the workspace zone', async ({ page }) => {
