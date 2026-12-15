@@ -87,6 +87,7 @@ export {
   type ActivityEntry,
   type ChangedValue,
   type FieldChange,
+  type StoredActivityEntry,
   type RecordHistory,
 } from './history/record-history.js';
 export { ApiErrorSchema, type ApiError } from './http/api-error.js';

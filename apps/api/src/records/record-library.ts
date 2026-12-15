@@ -1,12 +1,14 @@
 import { Injectable } from '@nestjs/common';
-import { normalizedTag } from '@omniva/domain-rules';
+import { isRoleAtLeast, normalizedTag } from '@omniva/domain-rules';
 import type { LifeModule, RecordHistory, RecordListQuery, RecordView } from '@omniva/schemas';
+import { UNDO_MINIMUM_ROLE } from '../automation/undo-minimum-role.js';
 import { ActivityTimeline } from '../history/activity-timeline.js';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
 import { RecordViews } from './record-views.js';
 import { STORED_RECORD_SELECT, storedRecordOf } from './stored-record.js';
 import { TypeCatalog } from './type-catalog.js';
+import { UndoableAutomaticChanges } from './undoable-automatic-changes.js';
 
 /** The records a module shows: those at home in it and those of Types it also shows. */
 function recordsShownIn(module: LifeModule, types: TypeCatalog) {
@@ -21,6 +23,7 @@ export class RecordLibrary {
     private readonly timeline: ActivityTimeline,
     private readonly types: TypeCatalog,
     private readonly views: RecordViews,
+    private readonly undoable: UndoableAutomaticChanges,
   ) {}
 
   /**
@@ -47,9 +50,26 @@ export class RecordLibrary {
   /** The record's own changes on the Activity Timeline, oldest first. */
   async history(access: WorkspaceAccess, recordId: string): Promise<RecordHistory> {
     return this.database.$scopedTransaction(access, async (transaction) => {
-      await storedRecordOf(transaction, access, recordId);
+      const stored = await storedRecordOf(transaction, access, recordId);
       const entries = await this.timeline.entriesFor(transaction, access.workspaceId, recordId);
-      return { entries: [...entries] };
+      const undoable = isRoleAtLeast(access.role, UNDO_MINIMUM_ROLE)
+        ? await this.undoable.among(
+            transaction,
+            access.workspaceId,
+            await this.views.of(transaction, access.workspaceId, stored),
+            entries.flatMap(({ automaticChangeId }) => automaticChangeId ?? []),
+          )
+        : new Set<string>();
+      return {
+        entries: entries.map((entry) => ({
+          ...entry,
+          // The user's own undo of a change is never undone in its turn.
+          isUndoable:
+            entry.action !== 'undone' &&
+            entry.automaticChangeId !== null &&
+            undoable.has(entry.automaticChangeId),
+        })),
+      };
     });
   }
 
