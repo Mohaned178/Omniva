@@ -2558,6 +2558,11 @@ export interface components {
             cycle: components["schemas"]["RecurringCycle"] | null;
             /** Format: date */
             nextRenewalOn: string | null;
+            /**
+             * @description Whether the renewal is a known day, or a month with `nextRenewalOn` its first day
+             * @enum {string|null}
+             */
+            nextRenewalPrecision: "exact" | "month" | null;
             monthly: components["schemas"]["MoneyAmount"] | null;
             yearly: components["schemas"]["MoneyAmount"] | null;
             isCounted: boolean;
