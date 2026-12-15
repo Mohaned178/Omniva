@@ -198,6 +198,28 @@ test.describe('an ended subscription in the list', () => {
     await expect(ended).not.toContainText('No reminder');
     await keepScreenshot(page, 'ended-subscription', testInfo.project.name);
   });
+
+  test('shows no reminder once it has expired either, as the API counts it no longer in force', async ({
+    page,
+  }) => {
+    await signUpAndEnterApp(page);
+    await addSubscription(page, 'Old gym', { cost: '30', renewsIn: 20 });
+    await page.route(/\/v1\/workspaces\/[^/]+\/records(\?|$)/, async (route) => {
+      const response = await route.fetch();
+      const body = (await response.json()) as { records: { lifecycleState: string | null }[] };
+      await route.fulfill({
+        response,
+        json: {
+          records: body.records.map((record) => ({ ...record, lifecycleState: 'expired' })),
+        },
+      });
+    });
+
+    await openAppLink(page, AREA);
+    const row = allSubscriptions(page).getByRole('listitem').filter({ hasText: 'Old gym' });
+    await expect(row).toBeVisible();
+    await expect(row).not.toContainText('Reminder');
+  });
 });
 
 test.describe('the area lists of other areas', () => {

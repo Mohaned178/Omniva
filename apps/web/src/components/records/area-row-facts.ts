@@ -74,11 +74,16 @@ export function areaRowFactsOf(
 }
 
 /**
- * Whether the record has run its course (an Item disposed of, an Obligation ended, a Task done),
- * so Omniva sends no reminder for it and its row shows none.
+ * Whether the record has run its course (an Item disposed of, an Obligation ended or expired, a
+ * Task done), so Omniva sends no reminder for it and its row shows none.
  */
 export function hasNoRemindersLeft({ lifecycleState }: RecordView): boolean {
-  return lifecycleState === 'disposed' || lifecycleState === 'ended' || lifecycleState === 'done';
+  return (
+    lifecycleState === 'disposed' ||
+    lifecycleState === 'ended' ||
+    lifecycleState === 'expired' ||
+    lifecycleState === 'done'
+  );
 }
 
 function reminderDaysBeforeOf(

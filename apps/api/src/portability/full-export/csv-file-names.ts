@@ -1,4 +1,5 @@
-const CUSTOM_TYPE_PREFIX = 'custom_';
+/** The start of a custom Type's key, before its id. */
+export const CUSTOM_TYPE_PREFIX = 'custom_';
 const SUFFIX_LENGTH = 4;
 /** Characters a file name cannot hold on Windows, macOS or Linux. */
 const UNSAFE = /[\\/:*?"<>|]/g;

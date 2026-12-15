@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { isRoleAtLeast, normalizedTag } from '@omniva/domain-rules';
+import { normalizedTag } from '@omniva/domain-rules';
 import type { LifeModule, RecordHistory, RecordListQuery, RecordView } from '@omniva/schemas';
-import { UNDO_MINIMUM_ROLE } from '../automation/undo-minimum-role.js';
 import { ActivityTimeline } from '../history/activity-timeline.js';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
@@ -52,14 +51,13 @@ export class RecordLibrary {
     return this.database.$scopedTransaction(access, async (transaction) => {
       const stored = await storedRecordOf(transaction, access, recordId);
       const entries = await this.timeline.entriesFor(transaction, access.workspaceId, recordId);
-      const undoable = isRoleAtLeast(access.role, UNDO_MINIMUM_ROLE)
-        ? await this.undoable.among(
-            transaction,
-            access.workspaceId,
-            await this.views.of(transaction, access.workspaceId, stored),
-            entries.flatMap(({ automaticChangeId }) => automaticChangeId ?? []),
-          )
-        : new Set<string>();
+      const undoable = await this.undoable.among(
+        transaction,
+        access.workspaceId,
+        access.role,
+        await this.views.of(transaction, access.workspaceId, stored),
+        entries.flatMap(({ automaticChangeId }) => automaticChangeId ?? []),
+      );
       return {
         entries: entries.map((entry) => ({
           ...entry,

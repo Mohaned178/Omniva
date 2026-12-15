@@ -178,6 +178,10 @@ _Avoid_: Appointment, scheduled event
 Something a person needs to do.
 _Avoid_: To-do, action item, reminder
 
+**Find-date task**:
+The Task Omniva offers to make when a record is missing a key date, whose one job is finding that date. There is one per missing date; once it exists, the Overview links to it instead of offering another.
+_Avoid_: Reminder task, missing-date task
+
 **Person**:
 Someone in a user's life, recorded for private use within one workspace. Every Person's home is the People directory (Social & Relationships).
 _Avoid_: Contact, user, member

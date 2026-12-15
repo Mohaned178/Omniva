@@ -5,11 +5,10 @@ import {
   type RecordView,
   type TypeDefinition,
 } from '@omniva/schemas';
-import { csvFileNamesOf } from './csv-file-names.js';
+import { CUSTOM_TYPE_PREFIX, csvFileNamesOf } from './csv-file-names.js';
 
 const FIXED_HEADERS = ['ID', 'Title', 'State', 'Archived', 'Tags', 'Created', 'Updated'] as const;
 const CUSTOM_FIELDS_HEADER = 'Custom fields';
-const CUSTOM_TYPE_PREFIX = 'custom_';
 
 /** Where a Type's definition is found: the workspace's own Types, or a built-in one. */
 export interface TypeLookup {
