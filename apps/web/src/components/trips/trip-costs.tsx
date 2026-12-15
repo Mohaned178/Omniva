@@ -1,7 +1,7 @@
 'use client';
 
 import { biggestCost } from '@omniva/domain-rules';
-import type { CostOfOwnership, MoneyAmount } from '@omniva/schemas';
+import type { CostOfOwnership } from '@omniva/schemas';
 import { Wallet } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
