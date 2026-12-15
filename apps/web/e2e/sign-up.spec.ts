@@ -42,6 +42,31 @@ test.describe('signing up', () => {
     await expect(page).toHaveURL(/\/app$/);
   });
 
+  test('a verification link used a second time says the address is verified already, and offers sign-in', async ({
+    page,
+  }) => {
+    const email = `${randomUUID()}@example.test`;
+    await page.goto('/sign-up');
+    await page.getByLabel('Email address').fill(email);
+    await page.getByLabel('Password').fill(PASSWORD);
+    await page.getByRole('button', { name: 'Sign up' }).click();
+    await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
+    const link = await verificationLinkFor(email);
+    await page.goto(link);
+    await expect(page).toHaveURL(/\/app\/welcome$/);
+    await page.getByRole('link', { name: 'Skip setup' }).click();
+    await signOutOfApp(page);
+
+    await page.goto(link);
+
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Your address is verified already' }),
+    ).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+    await page.getByRole('link', { name: 'Sign in' }).click();
+    await expect(page).toHaveURL(/\/sign-in$/);
+  });
+
   test('a visitor is told plainly when the email address or password is wrong', async ({
     page,
   }) => {
