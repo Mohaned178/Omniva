@@ -27,17 +27,26 @@ export function useDayWording(today?: CalendarDate) {
     today === undefined || yearOf(iso) === today.year
       ? date
       : t('withYear', { date, year: yearOf(iso) });
-  const instantIn = (instant: Date | string, timeZone: string): string => {
+  const dayOf = (instant: Date | string, timeZone: string): string => {
     const at = new Date(instant);
-    const date = t('short', {
-      day: format.dateTime(at, { day: 'numeric', timeZone }),
-      month: format.dateTime(at, { month: 'short', timeZone }),
-    });
-    return t('instant', {
-      date: t('withYear', { date, year: format.dateTime(at, { year: 'numeric', timeZone }) }),
-      time: format.dateTime(at, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone }),
+    return t('withYear', {
+      date: t('short', {
+        day: format.dateTime(at, { day: 'numeric', timeZone }),
+        month: format.dateTime(at, { month: 'short', timeZone }),
+      }),
+      year: format.dateTime(at, { year: 'numeric', timeZone }),
     });
   };
+  const instantIn = (instant: Date | string, timeZone: string): string =>
+    t('instant', {
+      date: dayOf(instant, timeZone),
+      time: format.dateTime(new Date(instant), {
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+        timeZone,
+      }),
+    });
   return {
     /** "Wednesday 9 December", for a screen reader. */
     fullDay: (iso: string): string => {
@@ -130,16 +139,7 @@ export function useDayWording(today?: CalendarDate) {
     instantInZone: (instant: Date | string, timeZone: string): string =>
       t('instantInZone', { instant: instantIn(instant, timeZone), zone: timeZone }),
     /** "3 Jan 2027": the calendar day an instant falls on in the zone it is read in. */
-    dayOf: (instant: Date | string, timeZone: string): string => {
-      const at = new Date(instant);
-      return t('withYear', {
-        date: t('short', {
-          day: format.dateTime(at, { day: 'numeric', timeZone }),
-          month: format.dateTime(at, { month: 'short', timeZone }),
-        }),
-        year: format.dateTime(at, { year: 'numeric', timeZone }),
-      });
-    },
+    dayOf,
     /** "GMT+1": the short name of a zone at an instant, for a time that keeps its own zone. */
     zoneName: (instant: Date | string, timeZone: string): string =>
       new Intl.DateTimeFormat(locale, { timeZoneName: 'short', timeZone })
