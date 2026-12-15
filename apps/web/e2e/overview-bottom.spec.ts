@@ -157,6 +157,7 @@ test.describe('Overview, What changed', () => {
           action: 'rolled_forward',
           actorUserId: null,
           isUndoable: true,
+          isUndone: false,
           automaticChangeId: 'automatic-change-1',
         });
       }

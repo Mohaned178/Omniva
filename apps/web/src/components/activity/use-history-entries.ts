@@ -4,7 +4,7 @@ import { useCurrentSession } from '@/components/app/use-current-session';
 import type { HistoryActor, HistoryEntry } from '@/components/ui/history-timeline';
 import { toast } from '@/lib/toast';
 import { recordPath } from '@/lib/routes';
-import { UndoRefusedError, useUndoAutomaticChange } from './activity-queries';
+import { UndoRefusedError, useUndoAutomaticChange, useUndoImport } from './activity-queries';
 
 /**
  * The Activity Timeline's entries as the shared history list shows them: what was done, to what,
@@ -20,6 +20,31 @@ export function useHistoryEntries(
   const recent = useTranslations('overview.recent');
   const { data: session } = useCurrentSession();
   const undo = useUndoAutomaticChange();
+  const undoImport = useUndoImport();
+
+  /** An import's Undo, which asks first and says how many records will go. */
+  function undoingImport(entry: TimelineEntry): Pick<HistoryEntry, 'onUndo' | 'confirmUndo'> {
+    const { importBatchId } = entry;
+    if (!entry.isUndoable || importBatchId === null) return {};
+    const count = entry.importedCount ?? 0;
+    return {
+      onUndo: () => {
+        void undoImport.mutateAsync(importBatchId).then(
+          () => {
+            toast(t('undoImportDone', { count }));
+          },
+          (error: unknown) => {
+            toast(error instanceof UndoRefusedError ? t('undoImportFailed') : recent('undoError'));
+          },
+        );
+      },
+      confirmUndo: {
+        title: t('undoImportTitle'),
+        description: t('undoImportDescription', { count }),
+        confirm: t('undoImportConfirm'),
+      },
+    };
+  }
 
   function undoing(entry: TimelineEntry, change: string): (() => void) | undefined {
     const { automaticChangeId } = entry;
@@ -49,6 +74,7 @@ export function useHistoryEntries(
     const action = t(`action.${entry.action}`);
     const change = subject === undefined ? action : `${action} ${subject}`;
     const onUndo = undoing(entry, change);
+    const importUndo = undoingImport(entry);
     return {
       id: entry.id,
       actor: actorOf(entry.actorUserId, session?.user.id),
@@ -60,6 +86,8 @@ export function useHistoryEntries(
         }),
       time: timeOf(entry.occurredAt),
       ...(onUndo !== undefined && { onUndo }),
+      ...importUndo,
+      ...(entry.action === 'imported' && entry.isUndone && { isUndone: true }),
     };
   });
 }

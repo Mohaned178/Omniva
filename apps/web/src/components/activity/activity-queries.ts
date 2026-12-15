@@ -2,6 +2,7 @@ import type { WorkspaceActivity } from '@omniva/schemas';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useWorkspaceId } from '@/components/app/use-workspace-id';
 import { recordKeys } from '@/components/records/record-queries';
+import { searchKeys } from '@/components/search/search-queries';
 import { api } from '@/lib/api';
 
 /** Under the records' key, so any change to a record refreshes the timeline. */
@@ -52,5 +53,30 @@ export function useUndoAutomaticChange() {
       if (!response.ok) throw new Error(`Undoing failed with ${String(response.status)}`);
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: recordKeys.all(workspaceId) }),
+  });
+}
+
+/**
+ * Undoes a whole import, taking away the records it made, then refreshes every view of the
+ * records (the Activity page, the Overview, search and the lists).
+ */
+export function useUndoImport() {
+  const workspaceId = useWorkspaceId();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (importBatchId: string) => {
+      const { response } = await api.POST(
+        '/v1/workspaces/{workspaceId}/imports/{importBatchId}/undo',
+        { params: { path: { workspaceId, importBatchId } } },
+      );
+      if (response.status === CONFLICT) throw new UndoRefusedError();
+      if (!response.ok)
+        throw new Error(`Undoing the import failed with ${String(response.status)}`);
+    },
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: recordKeys.all(workspaceId) }),
+        queryClient.invalidateQueries({ queryKey: searchKeys.all(workspaceId) }),
+      ]),
   });
 }
