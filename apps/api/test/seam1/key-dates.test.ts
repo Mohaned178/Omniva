@@ -284,11 +284,8 @@ describe('Key dates', () => {
       expect(response.status).toBe(200);
       expect(data?.isNew).toBe(true);
       expect(data?.task).toMatchObject({ typeKey: 'task', title: 'Find the inspection date' });
-      expect(await linksOf(car)).toEqual([
-        expect.objectContaining({
-          relationship: 'related_to',
-          record: expect.objectContaining({ id: data?.task.id }),
-        }),
+      expect(await linksOf(car)).toMatchObject([
+        { relationship: 'related_to', record: { id: data?.task.id } },
       ]);
       expect(await missingFor(car)).toEqual([
         expect.objectContaining({ fieldKey: 'inspectionDueOn', findTaskId: data?.task.id }),
