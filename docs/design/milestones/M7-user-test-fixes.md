@@ -51,7 +51,7 @@ Wave 1 has seven items. They still run at most three at a time (see the README).
 
 ## Progress
 
-- U01, U04, U06, U07, U11, U12 merged (15 Dec). Built-in Type wording now lives in packages/schemas/src/records/built-in-type-wording.en.json.
+- U01, U02, U04, U06, U07, U11, U12 merged (15 Dec). Built-in Type wording now lives in packages/schemas/src/records/built-in-type-wording.en.json.
 
 ## Items
 
@@ -78,9 +78,9 @@ Effort medium · story 136 · specs it touches: activity
 - The Activity row "Imported from a spreadsheet: 1 record" has no Undo.
 - The API `POST …/imports/{id}/undo` works.
 
-- [ ] The import's Activity row has Undo. It asks first, naming how many records will go.
-- [ ] After the undo, the row reads as undone and offers no second Undo.
-- [ ] A Seam 3 journey: import, undo, and the records are gone from search.
+- [x] The import's Activity row has Undo. It asks first, naming how many records will go.
+- [x] After the undo, the row reads as undone and offers no second Undo.
+- [x] A Seam 3 journey: import, undo, and the records are gone from search.
 
 ### U03 Export spreadsheets people can read
 Effort medium · story 137 · API: `apps/api/src/portability/full-export/`
