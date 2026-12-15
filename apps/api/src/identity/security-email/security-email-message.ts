@@ -149,7 +149,7 @@ export function securityEmailMessage(
         text: paragraphs([
           'Open this link to choose a new password for your Omniva account:',
           links.to(RESET_PASSWORD_PATH, email.token),
-          'The link works for one hour. Choosing a new password signs out every Device. If you did not ask for this, you can ignore this email.',
+          'The link works for one hour. Choosing a new password signs out every Device, unless two-factor sign-in is on. If you did not ask for this, you can ignore this email.',
         ]),
       };
     case 'email-change-link':
