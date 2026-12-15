@@ -51,7 +51,7 @@ Wave 1 has seven items. They still run at most three at a time (see the README).
 
 ## Progress
 
-- U01, U07 merged (15 Dec). Built-in Type wording now lives in packages/schemas/src/records/built-in-type-wording.en.json.
+- U01, U06, U07 merged (15 Dec). Built-in Type wording now lives in packages/schemas/src/records/built-in-type-wording.en.json.
 
 ## Items
 
@@ -133,8 +133,8 @@ Effort medium · story 127 · specs it touches: search
 - "ABC-1234" (a plate), "WM-998877" (a serial number) and "1234" find nothing.
 - "ABC" and "XK7Q2P" do work. The hyphen splits the identifier, and `-1234` is read as a negative number.
 
-- [ ] A Seam 1 test fails first, then finds plates, serial numbers and other non-sensitive identifiers that have hyphens, slashes or dots, both whole and by their parts.
-- [ ] Sensitive fields, such as the passport number, stay out of search.
+- [x] A Seam 1 test fails first, then finds plates, serial numbers and other non-sensitive identifiers that have hyphens, slashes or dots, both whole and by their parts.
+- [x] Sensitive fields, such as the passport number, stay out of search.
 
 ### U07 Type names stay unique, and the Add menu holds only what users make
 Effort medium · story 31 · specs it touches: custom-types, app-frame
