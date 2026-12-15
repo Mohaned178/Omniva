@@ -93,4 +93,31 @@ test.describe('Sign-in security', () => {
     await givePassword(page, email, NEW_PASSWORD);
     await expect(page).toHaveURL(/\/app$/);
   });
+
+  test('a signed-in browser is sent to sign in at its next navigation after the password is reset in another', async ({
+    browser,
+    page,
+  }, testInfo) => {
+    const { baseURL } = testInfo.project.use;
+    const email = await signUpAndEnterApp(page);
+    await openAppLink(page, 'Settings');
+    await expect(page.getByRole('region', { name: 'Sign-in and security' })).toBeVisible();
+
+    // Another browser, with no session, resets the password from the emailed link.
+    const elsewhere = await browser.newContext(baseURL === undefined ? {} : { baseURL });
+    const resetter = await elsewhere.newPage();
+    await resetter.goto('/forgot-password');
+    await resetter.getByLabel('Email address').fill(email);
+    await resetter.getByRole('button', { name: 'Send the link' }).click();
+    await expect(resetter.getByRole('heading', { name: 'Check your email' })).toBeVisible();
+    await resetter.goto(await linkIn(email, 'Reset your Omniva password', '/reset-password'));
+    await resetter.getByLabel('New password').fill(NEW_PASSWORD);
+    await resetter.getByRole('button', { name: 'Save the new password' }).click();
+    await expect(resetter.getByRole('heading', { name: 'Your password is changed' })).toBeVisible();
+    await elsewhere.close();
+
+    // No reload: the open tab moves on by its own navigation.
+    await openAppLink(page, 'Overview');
+    await expect(page).toHaveURL(/\/sign-in/);
+  });
 });

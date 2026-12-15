@@ -25,6 +25,8 @@ export const SecurityEmailSchema = z.discriminatedUnion('kind', [
     secondFactorReset: z
       .object({ completesAt: z.iso.datetime(), cancellationToken: z.string() })
       .optional(),
+    /** A password reset: whether the user's Devices were signed out. Absent in older jobs. */
+    devicesSignedOut: z.boolean().optional(),
   }),
 ]);
 export type SecurityEmail = z.infer<typeof SecurityEmailSchema>;

@@ -50,6 +50,11 @@ export class RedisClient implements OnModuleInit, OnModuleDestroy {
     await this.connection.set(key, text, 'EX', secondsToLive);
   }
 
+  /** Forgets the key; rejects while Redis is away. */
+  async delete(key: string): Promise<void> {
+    await this.connection.del(key);
+  }
+
   /**
    * Counts one more under the key and says how many there now are, atomically, so two API
    * instances never both see the same count. The key expires `secondsToLive` seconds after
