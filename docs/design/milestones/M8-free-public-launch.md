@@ -111,18 +111,18 @@ Effort medium · replaces `render.yaml` and the Render steps in `deploy.yml`
   - runs the migrations first, then restarts the services;
   - waits until `/health` reports the database, Redis and the worker as healthy.
 - [x] A failed health check rolls back to the previous images. Migrations are expand–contract, so the old code still runs against the new schema.
-- [ ] `render.yaml`, the Render deploy hooks and the Neon-only restore-drill steps are removed. "Deploy to staging" is re-enabled. (Render removed in V06; the Neon drill steps go in V07; the re-enable happens at V10, once the server and secrets exist.)
+- [ ] `render.yaml`, the Render deploy hooks and the Neon-only restore-drill steps are removed. "Deploy to staging" is re-enabled. (Render removed in V06; the Neon drill steps went in V07; the re-enable happens at V10, once the server and secrets exist.)
 
 ### V07 Backups and the restore drill
 Effort high · spec Operations "Daily encrypted backups", ADR 0013
 
-- [ ] A nightly `pg_dump` and a copy of the files, encrypted with `age` to a public key whose private key is held only by the owner. They are uploaded to Cloudflare R2's free tier (EU bucket), and kept for the window V01 settles. A backup larger than expected, or a missing one, raises an alert.
-- [ ] The monthly restore drill in GitHub Actions:
+- [x] A nightly `pg_dump` and a copy of the files, encrypted with `age` to two public keys: the owner's, whose private key is held only by the owner, and a drill key held on the server. They are uploaded to Cloudflare R2's free tier (EU bucket), and kept 14 days (the window V01 settled). A backup larger or smaller than expected, or a missing one, raises an alert.
+- [x] The monthly restore drill runs on the server, with its own key, started by GitHub Actions over SSH (no user data reaches GitHub):
   - restores the newest backup into a throwaway PostgreSQL;
   - runs the migrations check and the isolation policies check;
   - counts rows against the backup's manifest;
   - alerts on failure.
-- [ ] The runbook covers how to restore production, how to rotate the master key and the backup key, and what is lost between backups. Data written since the last nightly backup is lost.
+- [x] The runbook covers how to restore production, how to rotate the master key and the backup key, and what is lost between backups. Data written since the last nightly backup is lost.
 
 ### V08 Know when something is wrong
 Effort medium · spec Operations "Alerts", "Logs never contain user content"
