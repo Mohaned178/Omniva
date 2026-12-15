@@ -13,3 +13,5 @@
 graphify-out
 handbook
 *.pdf
+.claude
+deploy

@@ -22,7 +22,7 @@ export function PageViewBeacon() {
   useEffect(() => {
     const page = publicPageAt(pathname);
     if (page === undefined) return;
-    void fetch(new URL('/v1/page-views', API_URL), {
+    void fetch(`${API_URL}/v1/page-views`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ page }),
