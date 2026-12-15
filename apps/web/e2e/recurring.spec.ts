@@ -243,7 +243,7 @@ test.describe('Recurring', () => {
 
   test('says the rate behind a converted total calmly: four significant figures and a short date', async ({
     page,
-  }) => {
+  }, testInfo) => {
     await signUpAndEnterApp(page);
     await chooseMainCurrency(page, 'EUR');
     await createRecordViaApi(page, {
@@ -275,6 +275,7 @@ test.describe('Recurring', () => {
     await expect(conversion).toContainText(/at 0\.01705(?!\d)/);
     await expect(conversion).not.toContainText(/[A-Z][a-z]{2} \d{1,2},/);
     await expect(conversion).toContainText(/published \d{1,2} [A-Z][a-z]{2} by test-provider/);
+    await keepScreenshot(page, 'recurring-rate', testInfo.project.name);
     await page.unroute(recurringEndpoint);
   });
 });

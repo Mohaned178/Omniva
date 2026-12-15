@@ -115,7 +115,11 @@ test.describe('a record’s page', () => {
     const jump = page.getByRole('list', { name: 'Jump to' });
 
     // A car with nothing that costs it has no Costs card, so Jump to leaves it out.
-    const bicycle = await createRecordViaApi(page, { typeKey: 'vehicle', title: 'Bicycle' });
+    const bicycle = await createRecordViaApi(page, {
+      typeKey: 'vehicle',
+      title: 'Bicycle',
+      fields: { make: 'Bianchi' },
+    });
     await page.goto(`/app/records/${bicycle}`);
     await expect(jump.getByRole('link', { name: 'Details' })).toBeVisible();
     await expect(jump.getByRole('link', { name: 'Costs' })).toHaveCount(0);
