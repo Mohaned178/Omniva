@@ -247,7 +247,7 @@ Effort low · specs it touches: first-session
 
 ## Milestone done
 
-- [ ] Every item above is ticked, with the shared boxes from the README. Figma box 1 doesn't apply; review H stands in for it.
-- [ ] The user-test journeys that found these bugs pass when run again.
-- [ ] `/code-review` shows no hard violations; `graphify update .` run
-- [ ] PR open with screenshots and the owner's review answers
+- [x] Every item above is ticked, with the shared boxes from the README. Figma box 1 doesn't apply; review H stands in for it.
+- [x] The user-test journeys that found these bugs pass when run again.
+- [x] `/code-review` shows no hard violations; `graphify update .` run
+- [x] PR open with screenshots and the owner's review answers
