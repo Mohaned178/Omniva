@@ -51,7 +51,7 @@ Wave 1 has seven items. They still run at most three at a time (see the README).
 
 ## Progress
 
-- U01, U04, U06, U07 merged (15 Dec). Built-in Type wording now lives in packages/schemas/src/records/built-in-type-wording.en.json.
+- U01, U04, U06, U07, U12 merged (15 Dec). Built-in Type wording now lives in packages/schemas/src/records/built-in-type-wording.en.json.
 
 ## Items
 
@@ -215,12 +215,12 @@ Effort high · stories 93, 94, 111 · ADR 0007 (types are packs, extendable) · 
 
 Vehicle is the only possession with a price and several dates. Electronics and Appliances track only a warranty, and Furniture and Valuables track no dates.
 
-- [ ] Electronics, Appliance and Furniture get "Price paid" and its currency (a money field).
-- [ ] Furniture gets a warranty end date, with the same Warranty card and reminder as Electronics.
-- [ ] Appliance gets one optional "Next service due" date, with a suggested reminder 30 days before, as on Vehicle. It is a single date, not a maintenance schedule, which the spec has out of scope.
-- [ ] Valuable gets an optional "Next valuation due" date, for insurance.
-- [ ] Date-order checks: bought before warranty end, and bought before next service.
-- [ ] Labels and suggestions in `messages/en.json`; Import can map the new fields; Seam 1, Seam 2 and Seam 3 tests.
+- [x] Electronics, Appliance and Furniture get "Price paid" and its currency (a money field).
+- [x] Furniture gets a warranty end date, with the same Warranty card and reminder as Electronics.
+- [x] Appliance gets one optional "Next service due" date, with a suggested reminder 30 days before, as on Vehicle. It is a single date, not a maintenance schedule, which the spec has out of scope.
+- [x] Valuable gets an optional "Next valuation due" date, for insurance.
+- [x] Date-order checks: bought before warranty end, and bought before next service.
+- [x] Labels and suggestions in `messages/en.json`; Import can map the new fields; Seam 1, Seam 2 and Seam 3 tests.
 
 ### U13 Wording and small fixes
 Effort low · story 145 · specs it touches: links, recurring, reminders, record-form
