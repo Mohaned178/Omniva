@@ -110,8 +110,9 @@ export function useSaveRecord(
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: recordKeys.all(workspaceId) }),
       queryClient.invalidateQueries({ queryKey: fileKeys.ofRecord(workspaceId, data.id) }),
-      // A sorted capture has left the Inbox.
-      queryClient.invalidateQueries({ queryKey: captureKeys.all(workspaceId) }),
+      // A sorted capture has left the Inbox. Only the list is read again: the page is still
+      // showing the capture just sorted, and asking for it now would only be answered with a 404.
+      queryClient.invalidateQueries({ queryKey: captureKeys.inbox(workspaceId) }),
     ]);
     router.push(made.every(Boolean) ? recordPath(data.id) : recordPathWithUnmadeLinks(data.id));
     return true;
