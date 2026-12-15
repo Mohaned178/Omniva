@@ -244,14 +244,14 @@ describe('subscriptions and the All recurring view', () => {
       await newRecord(member, 'subscription', 'Gym', {
         cost: 9_99,
         currency: 'EUR',
-        renewsOn: '2027-02',
+        renewsOn: '2027-05',
       });
       await newRecord(member, 'subscription', 'Netflix');
 
       const { items } = await recurringOf(member);
 
       expect(items.find(({ title }) => title === 'Gym')).toMatchObject({
-        nextRenewalOn: '2027-02-01',
+        nextRenewalOn: '2027-05-01',
         nextRenewalPrecision: 'month',
       });
       expect(items.find(({ title }) => title === 'Netflix')).toMatchObject({
