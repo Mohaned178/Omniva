@@ -65,7 +65,7 @@ test.describe('the record form', () => {
     await page.getByRole('button', { name: 'Not sure of the exact day?' }).click();
     await page.getByLabel('How well do you know this date?').selectOption('month');
     await page.getByLabel('Next renewal').fill('2027-06');
-    await expect(page.getByText(/sometime in June 2027/)).toBeVisible();
+    await expect(page.getByText(/sometime in Jun 2027/)).toBeVisible();
     // A month is a date: the Preview does not ask for it again, it asks for the day.
     const monthPreview = page.getByRole('region', { name: 'Preview' });
     await expect(monthPreview).toContainText('for that month');

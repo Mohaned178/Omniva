@@ -36,17 +36,26 @@ test.describe('wording that reads naturally', () => {
 
   test('a link reads naturally from the other side', async ({ page }, testInfo) => {
     await signUpAndEnterApp(page);
-    const laptop = await createRecordViaApi(page, { typeKey: 'electronics', title: 'Laptop' });
+    const laptop = await createRecordViaApi(page, {
+      typeKey: 'electronics',
+      title: 'Laptop',
+      fields: {},
+    });
     const repair = await createRecordViaApi(page, {
       typeKey: 'subscription',
       title: 'Laptop plan',
+      fields: {},
     });
     await linkViaApi(page, { from: repair, to: laptop, relationship: 'costs' });
     await page.goto(`/app/records/${laptop}`);
     const links = page.getByRole('region', { name: 'Connected', exact: true });
-    await expect(links).toContainText('incurs this item');
+    await expect(links).toContainText('costs this item');
     await expect(links).not.toContainText('has cost');
     await expect(links).not.toContainText('this electronics');
+    // From the other side the sentence still reads: "incurs", never "has cost this cost".
+    await page.goto(`/app/records/${repair}`);
+    await expect(links).toContainText('incurs this');
+    await expect(links).not.toContainText('has cost');
     await keepScreenshot(page, 'link-other-side', testInfo.project.name);
   });
 
@@ -59,7 +68,7 @@ test.describe('wording that reads naturally', () => {
       title: 'Netflix',
       fields: { renewsOn: dayFromToday(30) },
     });
-    await createRecordViaApi(page, { typeKey: 'loan', title: 'Car loan' });
+    await createRecordViaApi(page, { typeKey: 'loan', title: 'Car loan', fields: {} });
     await page.goto('/app/records/new/receipt_or_invoice');
     await expect(page.getByRole('heading', { name: 'Connect it?' })).toBeVisible();
     await expect(page.getByText('Is this a receipt or invoice for one of these?')).toBeVisible();
