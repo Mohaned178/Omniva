@@ -84,6 +84,32 @@ export class ActivityTimeline {
     return changes > 0;
   }
 
+  /** The record's latest change, or nothing when it has none. */
+  async latestFor(
+    transaction: DatabaseTransaction,
+    workspaceId: string,
+    recordId: string,
+  ): Promise<ActivityEntry | undefined> {
+    const entry = await transaction.activityEntry.findFirst({
+      where: { workspaceId, recordId },
+      orderBy: [{ occurredAt: 'desc' }, { recordedAt: 'desc' }],
+      select: {
+        id: true,
+        action: true,
+        actorUserId: true,
+        occurredAt: true,
+        automaticChangeId: true,
+        changes: true,
+      },
+    });
+    if (entry === null) return undefined;
+    return {
+      ...entry,
+      occurredAt: entry.occurredAt.toISOString(),
+      changes: z.array(FieldChangeSchema).parse(entry.changes),
+    };
+  }
+
   /** A record's own changes, oldest first. */
   async entriesFor(
     transaction: DatabaseTransaction,

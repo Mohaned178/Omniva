@@ -408,6 +408,8 @@ enum ActivityAction {
   expired
   /// The user undid one of Omniva's automatic changes.
   undone
+  /// The user marked a repeating Task done, so its due date moved on to the next occurrence.
+  done_repeating
   /// The user linked the record to another, or the other to it.
   linked
   /// The user removed a link between the record and another.

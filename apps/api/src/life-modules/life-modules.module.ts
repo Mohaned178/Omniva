@@ -1,5 +1,6 @@
 import { Module, type OnModuleInit } from '@nestjs/common';
 import { ConnectionSuggestionRules } from '../records/links/connection-suggestion-rules.js';
+import { HistoryModule } from '../history/history.module.js';
 import { RecordsModule } from '../records/records.module.js';
 import { RemindersModule } from '../reminders/reminders.module.js';
 import { WorkspacesModule } from '../workspaces/workspaces.module.js';
@@ -53,7 +54,7 @@ const BUILT_IN_PACKS = [
  * not subsystems with storage of their own. Each pack plugs its Types into Records core.
  */
 @Module({
-  imports: [RecordsModule, RemindersModule, WorkspacesModule],
+  imports: [HistoryModule, RecordsModule, RemindersModule, WorkspacesModule],
   controllers: [
     CancellationController,
     CostsController,
