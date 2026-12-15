@@ -48,7 +48,7 @@ M8 puts Omniva on the internet so that anybody can sign up and use it, at **$0 a
 ### V01 Record the free-hosting decision
 Effort medium · ADRs 0013, 0017 · run `/domain-modeling`
 
-- [ ] ADR 0022 "Free public hosting on one Oracle VM" supersedes ADR 0017 for now. It covers:
+- [ ] ADR 0023 "Free public hosting on one Oracle VM" supersedes ADR 0017 for now. It covers:
   - the chosen providers: Oracle Frankfurt, Cloudflare R2 EU for backups, Brevo and Sentry EU;
   - the risks table above;
   - what moves Omniva back to ADR 0017's paid set-up: users, load, or money.
