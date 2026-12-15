@@ -41,7 +41,7 @@ test.describe('richer possessions in Assets & Possessions', () => {
     await page.getByRole('button', { name: 'Save', exact: true }).click();
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Washing machine');
-    await expect(page.getByText('€499.90')).toBeVisible();
+    await expect(page.getByText('€499.90', { exact: true })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Warranty' })).toContainText(
       'Under warranty until',
     );
@@ -96,7 +96,7 @@ test.describe('richer possessions in Assets & Possessions', () => {
     await page.getByRole('button', { name: 'Save', exact: true }).click();
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Corner sofa');
-    await expect(page.getByText('€1,299')).toBeVisible();
+    await expect(page.getByText('€1,299', { exact: true })).toBeVisible();
     const warranty = page.getByRole('region', { name: 'Warranty' });
     await expect(warranty).toContainText(/Under warranty until \d{1,2} [A-Z][a-z]{2} \d{4}/);
     await expectNoAccessibilityViolations(page);
@@ -115,7 +115,7 @@ test.describe('richer possessions in Assets & Possessions', () => {
     await page.getByLabel('Currency').fill('EUR');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Laptop');
-    await expect(page.getByText('€1,100.50')).toBeVisible();
+    await expect(page.getByText('€1,100.50', { exact: true })).toBeVisible();
 
     await startNew(page, 'Add a valuable');
     await expect(page.getByLabel('Price paid')).toHaveCount(0);

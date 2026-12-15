@@ -113,7 +113,7 @@ test.describe('dates and times in the workspace’s own time zone and the app’
     await page.getByLabel('Name').fill('Family car');
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Family car');
-    const cost = page.getByRole('region', { name: 'What it has cost' });
+    const cost = page.getByRole('region', { name: 'Costs', exact: true });
     await cost.getByText('How this is worked out').click();
     await expect(cost).toContainText('from 23 Dec 2026 up to 23 Dec 2027');
     await expect(cost).toContainText('published 23 Dec 2026 by ECB');
