@@ -101,6 +101,7 @@ export function RecordLinksSection({
         <LinkList
           recordId={recordId}
           links={links.data}
+          hasLinksShownElsewhere={(allLinks.data?.length ?? 0) > links.data.length}
           typeName={typeName}
           isRemoving={isRemoving}
         />
@@ -150,19 +151,29 @@ export function RecordLinksSection({
 function LinkList({
   recordId,
   links,
+  hasLinksShownElsewhere,
   typeName,
   isRemoving,
 }: {
   readonly recordId: string;
   readonly links: NonNullable<ReturnType<typeof useRecordLinks>['data']>;
+  /** Whether the page lists other links itself, so an empty list is not an empty record. */
+  readonly hasLinksShownElsewhere: boolean;
   /** What this record is, lower case: "vehicle". */
   readonly typeName: string;
   readonly isRemoving: boolean;
 }) {
   const t = useTranslations('links');
+  const tTrip = useTranslations('trips.connected');
   const { remove } = useLinkChanges(recordId);
 
-  if (links.length === 0) return <p className="text-muted-foreground">{t('empty')}</p>;
+  if (links.length === 0) {
+    return (
+      <p className="text-muted-foreground">
+        {hasLinksShownElsewhere ? tTrip('onlyBookings') : t('empty')}
+      </p>
+    );
+  }
   return (
     <>
       <ul className="grid grid-cols-1 gap-2.5">
