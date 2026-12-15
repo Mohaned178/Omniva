@@ -1,9 +1,12 @@
 name: Deploy
 
-# One deploy of one commit to one environment: the migrations first (forward-only, expand and
-# contract), then the API, worker and web app on Render at exactly that commit, then a wait
-# until the API answers healthy. Called by deploy-staging.yml and promote-production.yml.
-# Every secret comes from the GitHub environment's own store.
+# One deploy of one commit to one environment: wait for that commit's images (images.yml), copy
+# deploy/ to the server over SSH, and run deploy.sh there. The script runs the migrations
+# first (forward-only, expand and contract), restarts the services at that commit, waits until
+# /v1/health names it with the database, Redis and worker healthy, and rolls back to the
+# previous images if that does not happen. Called by deploy-staging.yml and promote-production.yml.
+# Every secret comes from the GitHub environment's own store: DEPLOY_HOST, DEPLOY_SSH_KEY and
+# DEPLOY_KNOWN_HOSTS, and the variable SITE_URL.
 
 on:
   workflow_call:
@@ -19,54 +22,81 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   deploy:
     name: Deploy ${{ inputs.commit }} to ${{ inputs.environment }}
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
-    timeout-minutes: 45
+    timeout-minutes: 40
+    # Two deploys to one environment never overlap; a second waits for the first. The name
+    # differs from the callers' own groups, which would otherwise hold each other up.
+    concurrency:
+      group: server-${{ inputs.environment }}
+      cancel-in-progress: false
+    env:
+      COMMIT: ${{ inputs.commit }}
+      DEPLOY_ENVIRONMENT: ${{ inputs.environment }}
+      REGISTRY_PREFIX: ghcr.io/mohaned178/omniva
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.commit }}
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+
+      # CI and the image builds start together on a merge, so the images may still be building.
+      - uses: docker/login-action@v4
         with:
-          node-version-file: .node-version
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-
-      # Migrations run before new code, so the code that is live meanwhile still works.
-      - name: Apply the migrations
-        run: pnpm --filter @omniva/api db:migrate
-        env:
-          # Neon's direct (unpooled) address, for the schema changes.
-          DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
-
-      - name: Deploy the commit to Render
-        env:
-          COMMIT: ${{ inputs.commit }}
-          API_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_API }}
-          WORKER_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_WORKER }}
-          WEB_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_WEB }}
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Wait for the images of this commit
         run: |
-          for hook in "$API_HOOK" "$WORKER_HOOK" "$WEB_HOOK"; do
-            curl --fail --silent --show-error --output /dev/null -X POST "${hook}&ref=${COMMIT}"
+          for image in web api worker; do
+            for attempt in $(seq 1 60); do
+              if docker manifest inspect "${REGISTRY_PREFIX}-${image}:${COMMIT}" >/dev/null 2>&1; then
+                echo "omniva-${image}:${COMMIT} exists"
+                continue 2
+              fi
+              echo "omniva-${image}:${COMMIT} is not there yet (attempt ${attempt} of 60)"
+              sleep 20
+            done
+            echo "::error::omniva-${image}:${COMMIT} was not pushed within 20 minutes: see the Images workflow"
+            exit 1
           done
 
-      # Render takes a deploy hook at once and switches over later, so a healthy answer counts
-      # only once it names the new commit: until then the old code is the one answering.
-      - name: Wait until the new commit answers, with the database, Redis and worker healthy
+      - name: Set up SSH
         env:
-          API_URL: ${{ vars.API_PUBLIC_URL }}
-          COMMIT: ${{ inputs.commit }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         run: |
-          for attempt in $(seq 1 90); do
-            report=$(curl --fail --silent "$API_URL/v1/health" || true)
-            if [ "$(echo "$report" | jq -r '.release // empty')" = "$COMMIT" ]               && [ "$(echo "$report" | jq -r '.status')" = "ok" ]; then
-              exit 0
-            fi
-            sleep 10
-          done
-          echo "The API did not answer healthy at $COMMIT within 15 minutes" && exit 1
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # The server's host key comes from the secret: an unknown host is refused, not trusted.
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<CONFIG
+          Host deploy-target
+            HostName ${DEPLOY_HOST}
+            User omniva
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            BatchMode yes
+            StrictHostKeyChecking yes
+            ServerAliveInterval 30
+          CONFIG
+
+      - name: Copy deploy/ to the server
+        run: |
+          # tar over SSH needs nothing on the server but tar. Example files and tests stay here.
+          tar -C deploy --exclude='*.example' --exclude='./test' -cf - . \
+            | ssh deploy-target 'mkdir -p /srv/omniva && tar -C /srv/omniva --no-same-owner -xf -'
+
+      - name: Deploy ${{ inputs.commit }} on the server
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          # deploy.sh logs each step and exits non-zero after a rollback, which fails this step.
+          # shellcheck disable=SC2029 # the values are meant to be expanded here, on the runner
+          ssh deploy-target "SITE_URL=$(printf '%q' "$SITE_URL") /srv/omniva/deploy.sh ${DEPLOY_ENVIRONMENT} ${COMMIT}"

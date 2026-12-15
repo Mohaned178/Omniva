@@ -1,7 +1,10 @@
 name: Deploy to staging
 
 # Every merge to main deploys to staging once CI has passed on it. Staging holds synthetic
-# data only.
+# data only. The images are built by images.yml in parallel with CI; deploy.yml waits for them.
+#
+# This workflow stays disabled until the server and the staging environment's secrets exist
+# (docs/operations/runbook.md, go-live): enable it in Actions then.
 
 on:
   workflow_run:
@@ -11,6 +14,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 concurrency:
   group: deploy-staging
