@@ -176,6 +176,26 @@ test.describe('an area list', () => {
   });
 });
 
+test.describe('an ended subscription in the list', () => {
+  test('shows no reminder once it has ended, where a going-on one still does', async ({ page }) => {
+    await signUpAndEnterApp(page);
+    await addSubscription(page, 'iCloud+', { cost: '12', renewsIn: 60 });
+    await addSubscription(page, 'Adobe Creative Cloud', { cost: '24', renewsIn: 40 });
+    const cancel = page.getByRole('region', { name: 'Cancel this' });
+    await cancel.getByRole('button', { name: 'Start cancelling' }).click();
+    await cancel.getByRole('button', { name: 'Yes, it has ended' }).click();
+    await expect(cancel).toContainText('This has ended.');
+
+    await openAppLink(page, AREA);
+    const rows = allSubscriptions(page).getByRole('listitem');
+    await expect(rows.filter({ hasText: 'iCloud+' })).toContainText('Reminder');
+    const ended = rows.filter({ hasText: 'Adobe Creative Cloud' });
+    await expect(ended).toBeVisible();
+    await expect(ended).not.toContainText('Reminder');
+    await expect(ended).not.toContainText('No reminder');
+  });
+});
+
 test.describe('the area lists of other areas', () => {
   test('People list Me first, and Documents keep their smart views beside the New… menu', async ({
     page,
