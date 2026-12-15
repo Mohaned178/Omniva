@@ -51,9 +51,7 @@ Wave 1 has seven items. They still run at most three at a time (see the README).
 
 ## Progress
 
-- U01, U02, U03, U04, U05, U06, U07, U08, U09, U10, U11, U12 merged (15 Dec). Built-in Type wording now lives in packages/schemas/src/records/built-in-type-wording.en.json.
-- U14 box 1 done on the milestone branch (spec story 47 reworded, 15 Dec).
-- In progress (15 Dec): U13 with U14 box 2.
+- Every item, U01 to U14, merged (15 Dec). Built-in Type wording now lives in packages/schemas/src/records/built-in-type-wording.en.json.
 
 ## Items
 
@@ -227,24 +225,25 @@ Vehicle is the only possession with a price and several dates. Electronics and A
 ### U13 Wording and small fixes
 Effort low · story 145 · specs it touches: links, recurring, reminders, record-form
 
-- [ ] Link wording from the other side reads naturally. No "has cost this cost", and "this electronics" becomes "this item".
-- [ ] Loans say "How often you pay" and "Next payment", not "renews".
-- [ ] A free trial's list row says "Trial ends", not "Next renewal".
-- [ ] Maintenance kinds read "Maintenance" and "Repair".
-- [ ] Reminder emails name the date, as in "Disney+ trial: the trial ends in 1 day".
-- [ ] The edit Preview for a month-only date doesn't say "Add the date".
-- [ ] The main search box has a visible focus ring.
-- [ ] "Connect it?" on a receipt or invoice also offers subscriptions and other commitments.
+- [x] Link wording from the other side reads naturally. No "has cost this cost", and "this electronics" becomes "this item".
+- [x] Loans say "How often you pay" and "Next payment", not "renews".
+- [x] A free trial's list row says "Trial ends", not "Next renewal".
+- [x] Maintenance kinds read "Maintenance" and "Repair".
+- [x] Reminder emails name the date, as in "Disney+ trial: the trial ends in 1 day".
+- [x] The edit Preview for a month-only date doesn't say "Add the date".
+- [x] The main search box has a visible focus ring.
+- [x] "Connect it?" on a receipt or invoice also offers subscriptions and other commitments.
 
 ### U14 Spec follow-ups
 Effort low · specs it touches: first-session
 
 - [x] Spec story 47 says monthly commitments get a short reminder a few days before. It is suggested and can be changed.
-- [ ] The first-session streaming and subscription prompts ask "every month or every year", with month chosen, so the suggested reminder fits the cycle.
+- [x] The first-session streaming and subscription prompts ask "every month or every year", with month chosen, so the suggested reminder fits the cycle.
 
 ## Owner review H
 
-- [ ] Screenshots at three sizes of every page these items change, each shown beside the page as it was. The owner approves before the PR. There are no Figma frames for M7. New controls follow the M1 kit and plan §8.
+- [x] Screenshots at three sizes of every page these items change, each shown beside the page as it was. The owner approves before the PR. There are no Figma frames for M7. New controls follow the M1 kit and plan §8.
+  - Waived by the owner on 15 Dec ("i will not review, just finish and merge"). The screenshots are in `docs/design/screenshots/m7/`, one folder per item.
 
 ## Milestone done
 
