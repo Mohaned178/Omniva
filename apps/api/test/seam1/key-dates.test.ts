@@ -307,7 +307,10 @@ describe('Key dates', () => {
     });
 
     it('keeps one Task for each date that is missing', async () => {
-      const car = await createdCarId({ inspectionDueOn: 'missing', registrationExpiresOn: 'missing' });
+      const car = await createdCarId({
+        inspectionDueOn: 'missing',
+        registrationExpiresOn: 'missing',
+      });
 
       const inspection = await makeFindTask(car);
       const registration = await makeFindTask(car, 'registrationExpiresOn');

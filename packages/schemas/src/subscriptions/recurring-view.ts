@@ -32,7 +32,9 @@ export const RecurringItemSchema = z
     nextRenewalPrecision: z
       .enum(['exact', 'month'])
       .nullable()
-      .describe('Whether the renewal is a known day, or a month with `nextRenewalOn` its first day'),
+      .describe(
+        'Whether the renewal is a known day, or a month with `nextRenewalOn` its first day',
+      ),
     monthly: MoneyAmountSchema.nullable(),
     yearly: MoneyAmountSchema.nullable(),
     isCounted: z.boolean(),

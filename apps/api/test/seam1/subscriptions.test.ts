@@ -241,12 +241,11 @@ describe('subscriptions and the All recurring view', () => {
 
     it('says when a renewal is known only to its month, so it can be shown as a month', async () => {
       const member = await newMember('EUR');
-      await newRecord(
-        member,
-        'subscription',
-        'Gym',
-        { cost: 9_99, currency: 'EUR', renewsOn: '2027-02' },
-      );
+      await newRecord(member, 'subscription', 'Gym', {
+        cost: 9_99,
+        currency: 'EUR',
+        renewsOn: '2027-02',
+      });
       await newRecord(member, 'subscription', 'Netflix');
 
       const { items } = await recurringOf(member);

@@ -153,7 +153,9 @@ describe('Reminders', () => {
 
     expect(dayBefore).toEqual([]);
     const reminder = await omniva.mail.waitForMessageTo(user.email, { subject: 'Reminder:' });
-    expect(reminder.text).toContain('Hatchback: the next inspection is due sometime in April 2027.');
+    expect(reminder.text).toContain(
+      'Hatchback: the next inspection is due sometime in April 2027.',
+    );
   });
 
   it('names the date, so a free trial says that the trial ends', async () => {

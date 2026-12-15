@@ -3,7 +3,11 @@ import type { CustomTypeRequest, TypeDefinition } from '@omniva/schemas';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
-import { customTypeDefinitionOf, customTypeOf, newCustomTypeKey } from './custom-type-definition.js';
+import {
+  customTypeDefinitionOf,
+  customTypeOf,
+  newCustomTypeKey,
+} from './custom-type-definition.js';
 import { TypeNameTaken } from './errors/type-name-taken.js';
 import { TypeCatalog } from './type-catalog.js';
 import { isTypeNameTaken } from './type-name-rule.js';
@@ -28,10 +32,7 @@ export class WorkspaceTypes {
         select: { definition: true },
       }),
     );
-    return [
-      ...this.catalog.all(),
-      ...custom.map(({ definition }) => customTypeOf(definition)),
-    ];
+    return [...this.catalog.all(), ...custom.map(({ definition }) => customTypeOf(definition))];
   }
 
   /** The Type with this key in the workspace, inside the caller's scoped transaction. */
