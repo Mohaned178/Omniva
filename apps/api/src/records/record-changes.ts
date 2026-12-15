@@ -24,7 +24,9 @@ import { isMe } from './is-me.js';
 import { UnknownType } from './errors/unknown-type.js';
 import { assertPlausibleDates } from './key-dates/plausible-dates.js';
 import { KeyDateCollection } from './key-dates/key-date-collection.js';
+import { lifecycleOnSavedDates } from './key-dates/lifecycle-on-saved-dates.js';
 import { lockRecord } from './lock-record.js';
+import { workspaceTodayIn } from './workspace-today.js';
 import { RecordChangeLog } from './record-change-log.js';
 import { keptRecurrenceOf, recurrenceColumnsOf } from './recurrence/kept-recurrence.js';
 import { recurrenceForChange } from './recurrence/recurrence-for-change.js';
@@ -135,7 +137,14 @@ export class RecordChanges {
         typeKey: type.key,
         homeModule: type.homeModule,
         title: request.title,
-        lifecycleState: initialLifecycleState(type.block) ?? null,
+        lifecycleState: lifecycleOnSavedDates({
+          type,
+          fields,
+          lifecycleState: initialLifecycleState(type.block) ?? null,
+          isArchived: false,
+          recurrence,
+          today: await workspaceTodayIn(transaction, access.workspaceId, now),
+        }),
         ...stored,
         tags: [...normalizedTags(request.tags ?? [])],
         customFields: request.customFields ?? [],
@@ -250,6 +259,18 @@ export class RecordChanges {
       });
     }
     const { recurrence, fields, ...anatomy } = changed;
+    // Only a new Key date can have just passed; an expiry the user undid stays undone through
+    // other edits, as it does for the worker.
+    const lifecycleState = hasNewKeyDate(type, current.fields, fields)
+      ? lifecycleOnSavedDates({
+          type,
+          fields,
+          lifecycleState: anatomy.lifecycleState,
+          isArchived: stored.isArchived,
+          recurrence,
+          today: await workspaceTodayIn(transaction, access.workspaceId, now),
+        })
+      : anatomy.lifecycleState;
     const sealed = await this.sensitiveFields.seal(
       transaction,
       { ...access, id: recordId, type },
@@ -259,6 +280,7 @@ export class RecordChanges {
       where: { id: recordId },
       data: {
         ...anatomy,
+        lifecycleState,
         ...sealed,
         tags: [...anatomy.tags],
         ...recurrenceColumnsOf(recurrence),
@@ -375,4 +397,13 @@ export class RecordChanges {
     if (!type) throw new UnknownType('No Type has this key.');
     return type;
   }
+}
+
+/** Whether the change gives any of the Type's Key dates another value. */
+function hasNewKeyDate(
+  type: TypeDefinition,
+  before: RecordView['fields'],
+  after: RecordView['fields'],
+): boolean {
+  return type.keyDateFields.some((field) => before[field] !== after[field]);
 }
