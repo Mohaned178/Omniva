@@ -112,17 +112,24 @@ test.describe('a record’s page', () => {
 
   test('Jump to leads to each section the page has, and only those', async ({ page }) => {
     await signUpAndEnterApp(page);
-    await addCar(page);
-
     const jump = page.getByRole('list', { name: 'Jump to' });
+
+    // A car with nothing that costs it has no Costs card, so Jump to leaves it out.
+    const bicycle = await createRecordViaApi(page, { typeKey: 'vehicle', title: 'Bicycle' });
+    await page.goto(`/app/records/${bicycle}`);
+    await expect(jump.getByRole('link', { name: 'Details' })).toBeVisible();
+    await expect(jump.getByRole('link', { name: 'Costs' })).toHaveCount(0);
+
+    // A car with a purchase price has something it cost so far, so the card and its chip appear.
+    await addCar(page);
     await expect(jump.getByRole('link')).toHaveText([
       'Important dates',
       'Details',
+      'Costs',
       'Connected',
       'Files',
       'History',
     ]);
-    await expect(jump.getByRole('link', { name: 'Costs' })).toHaveCount(0);
 
     // The cards above load as their data arrives; once they have, the page stops moving.
     await page.waitForLoadState('networkidle');
