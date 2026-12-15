@@ -805,14 +805,21 @@
       "addDateFor": "Add the date for {field}",
       "addDay": "Add the exact day",
       "addDayFor": "Add the exact day for {field}",
-      "monthOnly": "Month only"
+      "monthOnly": "Month only",
+      "snoozedUntil": "Snoozed until {date}",
+      "bringBack": "Bring it back",
+      "bringBackFor": "Bring back the reminder for {field}"
     },
     "attention": {
       "remindedByEmail": "Reminder sent by email",
       "reminded": "Reminder",
       "handled": "Handled",
       "snooze": "Snooze for a week",
-      "actionFailed": "That didn’t work. Try again in a moment."
+      "actionFailed": "That didn’t work. Try again in a moment.",
+      "notedHandled": "Noted. You won’t be reminded about {title} on {date} again.",
+      "notedSnoozed": "Noted. You will be reminded about {title} again on {date}.",
+      "notedReopened": "Noted. The reminder about {title} is back.",
+      "undoFailed": "That couldn’t be undone. Try again in a moment."
     }
   },
   "customType": {
@@ -1429,6 +1436,7 @@
         "title": "Ask me on…",
         "description": "Choose the day to be asked about {title} again.",
         "day": "Day",
+        "dayHint": "Up to {date}, the day it renews, so you are asked before it does.",
         "submit": "Ask me then",
         "cancel": "Cancel"
       },

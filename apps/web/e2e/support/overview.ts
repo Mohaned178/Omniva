@@ -34,6 +34,16 @@ export function shortDayWording(isoDay: string): string {
     : `${text} ${String(day.getUTCFullYear())}`;
 }
 
+/** A day as a sentence words it: "14 December", with the year when it is not this one. */
+export function longDayWording(isoDay: string): string {
+  const day = new Date(`${isoDay}T00:00:00Z`);
+  const month = day.toLocaleDateString('en-US', { month: 'long', timeZone: 'UTC' });
+  const text = `${String(day.getUTCDate())} ${month}`;
+  return day.getUTCFullYear() === new Date().getUTCFullYear()
+    ? text
+    : `${text} ${String(day.getUTCFullYear())}`;
+}
+
 /** Adds a record in an area through its form, with the one date the form is asked for. */
 export async function addRecord(
   page: Page,

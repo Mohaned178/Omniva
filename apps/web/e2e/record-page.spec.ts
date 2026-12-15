@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { dayFromToday } from './support/days';
+import { comingUp, shortDayWording } from './support/overview';
 import { createRecordViaApi, linkViaApi } from './support/records-api';
 import { keepScreenshot } from './support/screenshot';
 import { signUpAndEnterApp } from './support/session';
@@ -73,6 +74,35 @@ test.describe('a record’s page', () => {
     await expect(details).toContainText('Mileage note');
     await expect(details).toContainText('42,000 km');
     await expectNoAccessibilityViolations(page);
+  });
+
+  test('a snoozed reminder shows the day it comes back, up to its date, and can be brought back', async ({
+    page,
+  }) => {
+    await signUpAndEnterApp(page);
+    const id = await createRecordViaApi(page, {
+      typeKey: 'vehicle',
+      title: 'Toyota Corolla',
+      fields: { registrationExpiresOn: dayFromToday(3) },
+    });
+    await page.goto('/app');
+    const row = comingUp(page).getByRole('listitem').filter({ hasText: 'Toyota Corolla' });
+    await row.getByRole('button', { name: 'Actions for Toyota Corolla' }).click();
+    await page.getByRole('menuitem', { name: 'Snooze for a week' }).click();
+    await expect(row).toHaveCount(0);
+
+    await page.goto(`/app/records/${id}`);
+    // A week would pass the date, which is in three days, so the snooze ends on the date.
+    await expect(page.getByText(`Snoozed until ${shortDayWording(dayFromToday(3))}`)).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+
+    await page
+      .getByRole('button', { name: 'Bring back the reminder for Registration expires' })
+      .click();
+    await expect(page.getByText(/Snoozed until/)).toHaveCount(0);
+    await expect(page.getByText('Noted. The reminder about Toyota Corolla is back.')).toBeVisible();
+    await page.goto('/app');
+    await expect(row).toBeVisible();
   });
 
   test('Jump to leads to each section the page has, and only those', async ({ page }) => {
