@@ -20,9 +20,24 @@ Unlike M1–M6, M7 changes behaviour, not looks. So every fix starts with a test
   - `GLOSSARY.md` changes through `/domain-modeling` (U10).
 - **Monthly subscriptions:** the suggested reminder stays at 3 days before, and spec story 47 is reworded (U14).
 - **Password reset by email:** it ends every session and lifts the sign-in pause (U11).
+- **Password reset and two-factor (15 Dec):** keep spec A12's exception. Without two-factor sign-in, a reset ends every session. With it, devices stay signed in so the "second factor is being reset" warning reaches them. The reset email says which happened, and the sign-in pause is lifted either way (U11).
+- **Search and Sensitive fields (15 Dec):** only non-sensitive identifiers become findable. Policy and identity-document numbers stay out of search, as ADR 0013 says (U06).
 - **Out of M7:**
   - The export and delete screens (#114): they wait on the ADR 0013 backup decision.
   - Birthday reminders on People: these are "deeper Social", which the spec has out of scope.
+
+## Choices the plan left open (settled by the principle order, 15 Dec)
+
+- **U01:** the import mapping gains a `cycle` column property next to `title` (not a field-key target). An imported Obligation is auto-renewing, as in the form. New row problems: `too_many_decimals`, `not_a_cycle`. The cycle-word parser lives in `packages/domain-rules/src/recurrence/`.
+- **U02:** Activity entries gain `isUndone`. An import's Undo is offered only while the API would accept it (no record changed since). Undo asks in a dialog. The Overview's "What changed" offers the same Undo. An `import_undone` row never offers Undo.
+- **U03 and U07:** built-in Type names and field labels move from `messages/en.json` into one shared wording file in `packages/schemas`. The web merges it into its messages, and the API reads it for unique names (U07) and CSV headers (U03). CSV keeps a separate Currency column. Dates are written `2027-03-14` and month-only dates `2027-03`. Sensitive fields are in the CSV, as they are in the JSON. A clashing file name gets `-` plus the first 4 characters of the Type's id.
+- **U04:** a snooze may end on the date it is about, not after. "Ask me on…" defaults to the day before the date. "Snooze for a week" stops at the date. An old snooze past its date is capped when read. For a recurring date, the limit is that occurrence's date. A held reminder is sent on the date.
+- **U05:** a missing date's attention item carries `findTaskId` when a find-the-date Task exists. A custom Event Type repeats its first date. Marking a repeating Task done writes a "Done, next due …" History entry. "Repeats" reuses the cycle field.
+- **U07:** names are checked in the create transaction, under a per-workspace lock. Existing duplicates stay as they are.
+- **U08:** account pages (security log, devices, passkeys) use the current workspace's time zone. The signed-out two-factor reset page uses the device's zone and names it. An instant reads "23 Dec 2026, 23:51". Unused date hooks are deleted.
+- **U09:** History shows a reminder change as "Reminder: 30 days before → 3 days before" and a cycle change as "How often it renews: none → monthly". Undo is offered only when the API would accept it, including "changed since". Linked records outside the known groups go under "Other".
+- **U10:** Type definitions name their purchase-price money field (`purchasePriceField`). There is no single total: "So far" and "Expected" stand side by side, on Trips too. Exchange rates show 4 significant figures everywhere, Recurring included.
+- **U12:** new fields reuse Vehicle's keys (`purchasePrice`, `currency`, `warrantyExpiresOn`, `serviceDueOn`), plus `valuationDueOn` on Valuable, which is a Key date with a 30-day reminder. Electronics and Appliance stop sharing one definition, so only Appliance gets a service date.
 
 ## Waves
 
@@ -118,7 +133,7 @@ Effort medium · story 127 · specs it touches: search
 - "ABC-1234" (a plate), "WM-998877" (a serial number) and "1234" find nothing.
 - "ABC" and "XK7Q2P" do work. The hyphen splits the identifier, and `-1234` is read as a negative number.
 
-- [ ] A Seam 1 test fails first, then finds plates, serial numbers and policy numbers that have hyphens, slashes or dots, both whole and by their parts.
+- [ ] A Seam 1 test fails first, then finds plates, serial numbers and other non-sensitive identifiers that have hyphens, slashes or dots, both whole and by their parts.
 - [ ] Sensitive fields, such as the passport number, stay out of search.
 
 ### U07 Type names stay unique, and the Add menu holds only what users make
@@ -191,8 +206,8 @@ Effort medium · stories 11, 13, 16 · specs it touches: sign-in-security
 - After a reset by email, another signed-in device stayed signed in.
 - The sign-in pause outlived the reset, although its message says "or reset your password".
 
-- [ ] A reset by email ends every session, and its email says so.
-- [ ] A reset lifts the sign-in pause.
+- [ ] A reset by email ends every session of a user without two-factor sign-in (a two-factor user's devices stay signed in, spec A12), and its email says which happened.
+- [ ] A reset lifts the sign-in pause, for every address of the user.
 - [ ] Seam 1 tests: an old session gets 401 after a reset, and sign-in works at once after one.
 
 ### U12 Richer possessions (addition)
