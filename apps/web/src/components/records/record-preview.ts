@@ -31,6 +31,8 @@ export interface RecordPreviewFacts {
   readonly reminderDaysBefore: number | undefined;
   /** The day the reminder comes, when both are known. */
   readonly reminderDay: CalendarDate | undefined;
+  /** Whether the date is only a month so far, which needs a day for a reminder to come on it. */
+  readonly isMonthOnly: boolean;
   readonly hasKeyDates: boolean;
 }
 
@@ -59,6 +61,7 @@ export function previewFactsOf(type: TypeDefinition, values: PreviewValues): Rec
       day === undefined || reminderDaysBefore === undefined
         ? undefined
         : addCalendarDays(day, -reminderDaysBefore),
+    isMonthOnly: value?.precision === 'month',
     hasKeyDates: type.keyDateFields.length > 0,
   };
 }

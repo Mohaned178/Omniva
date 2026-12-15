@@ -24,6 +24,8 @@ import { useTypeWording } from './use-type-wording';
 
 /** A Type with this field is one the user may cancel, so its reminder leaves time to do it. */
 const CANCELLABLE_FIELD = 'howToCancel';
+/** The Type whose cycle is a payment cycle, not a renewal ("How often you pay"). */
+const PAYMENT_TYPE_KEY = 'loan';
 
 interface SectionProps {
   readonly type: TypeDefinition;
@@ -161,6 +163,7 @@ function CycleRow({
     formState: { errors },
   } = useFormContext<RecordFormValues>();
   const dateField = type.recurringKeyDateField ?? '';
+  const isPayment = type.key === PAYMENT_TYPE_KEY;
   const date = useWatch({ control, name: `fields.${dateField}` });
   return (
     <Controller
@@ -179,7 +182,10 @@ function CycleRow({
               }}
               isAutoRenewing={autoRenewing.value}
               onAutoRenewingChange={autoRenewing.onChange}
-              error={errors.cycle ? tCycle('needsDate') : undefined}
+              error={
+                errors.cycle ? tCycle(isPayment ? 'needsPaymentDate' : 'needsDate') : undefined
+              }
+              isPayment={isPayment}
               needsExactDate={parseDateValue(date ?? '')?.precision !== 'exact'}
             />
           )}
@@ -270,7 +276,7 @@ function DateRow({
           name={`reminders.${key}`}
           render={({ field: reminder }) => (
             <FormKeyDate
-              label={isRenewal ? t('nextRenewal') : label}
+              label={isRenewal ? t(type.key === PAYMENT_TYPE_KEY ? 'nextPayment' : 'nextRenewal') : label}
               value={typeof field.value === 'string' ? field.value : ''}
               onChange={field.onChange}
               onBlur={field.onBlur}

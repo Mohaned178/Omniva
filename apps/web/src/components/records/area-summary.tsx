@@ -75,6 +75,13 @@ function NextCard({
   const money = useTidyMoneyFormat();
   const { record, next, price } = facts;
   if (next === undefined) return null;
+  // A trial ends and a loan is paid; only a renewing commitment has a "next renewal".
+  const eyebrow =
+    record.typeKey === 'free_trial'
+      ? t('trial')
+      : record.typeKey === 'loan'
+        ? t('loan')
+        : words('next');
   const iso = isoDayOf(next.day);
   const date = next.precision === 'month' ? dates.month(iso) : dates.long(iso);
   const distance = upcomingWords(next.daysUntil, next.precision);
@@ -84,7 +91,7 @@ function NextCard({
       icon={areaIconOf(module)}
       className={CARD_CLASS}
     >
-      <CardEyebrow>{words('next')}</CardEyebrow>
+      <CardEyebrow>{eyebrow}</CardEyebrow>
       <p className="text-secondary text-muted-foreground order-3">
         {price === undefined
           ? t('inNoAmount', { words: distance })

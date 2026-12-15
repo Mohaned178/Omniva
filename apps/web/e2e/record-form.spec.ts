@@ -66,6 +66,10 @@ test.describe('the record form', () => {
     await page.getByLabel('How well do you know this date?').selectOption('month');
     await page.getByLabel('Next renewal').fill('2027-06');
     await expect(page.getByText(/sometime in June 2027/)).toBeVisible();
+    // A month is a date: the Preview does not ask for it again, it asks for the day.
+    const monthPreview = page.getByRole('region', { name: 'Preview' });
+    await expect(monthPreview).toContainText('for that month');
+    await expect(monthPreview).not.toContainText('Add the date');
     await expectNoAccessibilityViolations(page);
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Domain name');

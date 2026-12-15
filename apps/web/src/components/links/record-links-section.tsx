@@ -83,7 +83,9 @@ export function RecordLinksSection({
   };
   const [connecting, setConnecting] = useState<Connecting>('nothing');
   const [isRemoving, setIsRemoving] = useState(false);
-  const typeName = wording.typeName(record?.typeKey ?? '').toLocaleLowerCase();
+  const typeName = isMassNoun(record?.typeKey)
+    ? t('itemNoun')
+    : wording.typeName(record?.typeKey ?? '').toLocaleLowerCase();
   const hasLinks = links.data !== undefined && links.data.length > 0;
 
   return (
@@ -204,6 +206,13 @@ function useTheirWords(link: LinkView): string {
 
 function useAreaOf(typeKey: string): LifeModule {
   return useTypes().data?.find(({ key }) => key === typeKey)?.homeModule ?? 'general';
+}
+
+/** Types named as a plural or mass noun, which do not read after "this": "this electronics". */
+const MASS_NOUN_TYPE_KEYS: ReadonlySet<string> = new Set(['electronics', 'furniture']);
+
+function isMassNoun(typeKey: string | undefined): boolean {
+  return typeKey !== undefined && MASS_NOUN_TYPE_KEYS.has(typeKey);
 }
 
 /** One linked record: a row that opens it, and Remove while the card is asked to remove. */

@@ -58,7 +58,7 @@ test.describe('the car lifecycle', () => {
     await upkeep.getByRole('button', { name: 'Log work done' }).click();
     const logWork = upkeep.getByRole('form', { name: 'Log work done' });
     await logWork.getByLabel('What was done').fill('Annual service');
-    await logWork.getByLabel('Kind of work').selectOption({ label: 'maintenance' });
+    await logWork.getByLabel('Kind of work').selectOption({ label: 'Maintenance' });
     await logWork.getByLabel('Done on').fill(dayFromToday(-14));
     await logWork.getByLabel('Cost (optional)').fill('210.00');
     await logWork.getByLabel('Currency').fill('EUR');
