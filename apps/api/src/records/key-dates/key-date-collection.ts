@@ -130,19 +130,23 @@ function rowOf(keyDate: CollectedKeyDate, record: RecordKeyDates) {
 }
 
 /** The recurrence the collection holds for a Key date: only where occurrences come on their own. */
-function repeatsOnItsOwnOf(
+export function repeatsOnItsOwnOf(
   field: string,
-  { type, recurrence }: RecordKeyDates,
+  { type, recurrence }: Pick<RecordKeyDates, 'type' | 'recurrence'>,
 ): KeptRecurrence | undefined {
   if (field !== type.recurringKeyDateField || recurrence === undefined) return undefined;
   const isAutoRenewing = recurrence.isAutoRenewing === true;
   return repeatsOnItsOwn({ block: type.block, isAutoRenewing }) ? recurrence : undefined;
 }
 
-function passingOfKeyDate(
+export function passingOfKeyDate(
   field: string,
   repeats: KeptRecurrence | undefined,
-  { type, lifecycleState, isArchived }: RecordKeyDates,
+  {
+    type,
+    lifecycleState,
+    isArchived,
+  }: Pick<RecordKeyDates, 'type' | 'lifecycleState' | 'isArchived'>,
 ): KeyDatePassing | undefined {
   return passingOf({
     block: type.block,

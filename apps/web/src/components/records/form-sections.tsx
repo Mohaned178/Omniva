@@ -9,6 +9,7 @@ import {
 } from '@omniva/schemas';
 import { Calendar, List } from '@/components/icons';
 import { useTranslations } from 'next-intl';
+import { Fragment } from 'react';
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
 import { CycleField } from '@/components/recurring/cycle-field';
 import { FormField } from '@/components/ui/form-field';
@@ -17,13 +18,15 @@ import { DateTimeField } from './date-time-field';
 import { FIELD_KIND_INPUTS } from './field-kind-inputs';
 import { FormKeyDate } from './form-key-date';
 import { FORM_INPUT_CLASS } from './form-styles';
-import type { FormGroups, FormRow } from './form-groups';
+import { repeatsInForm, type FormGroups, type FormRow } from './form-groups';
 import type { RecordFormValues } from './record-form-schema';
 import { RemindMeField } from './remind-me-field';
 import { useTypeWording } from './use-type-wording';
 
 /** A Type with this field is one the user may cancel, so its reminder leaves time to do it. */
 const CANCELLABLE_FIELD = 'howToCancel';
+/** The Type whose cycle is a payment cycle, not a renewal ("How often you pay"). */
+const PAYMENT_TYPE_KEY = 'loan';
 
 interface SectionProps {
   readonly type: TypeDefinition;
@@ -151,9 +154,11 @@ function fieldErrorKey(
 function CycleRow({
   type,
   onCycleChange,
+  variant = 'renewal',
 }: {
   readonly type: TypeDefinition;
   readonly onCycleChange: (rule: string) => void;
+  readonly variant?: 'renewal' | 'repeats';
 }) {
   const tCycle = useTranslations('recurring.cycleField');
   const {
@@ -161,6 +166,7 @@ function CycleRow({
     formState: { errors },
   } = useFormContext<RecordFormValues>();
   const dateField = type.recurringKeyDateField ?? '';
+  const isPayment = type.key === PAYMENT_TYPE_KEY;
   const date = useWatch({ control, name: `fields.${dateField}` });
   return (
     <Controller
@@ -172,6 +178,7 @@ function CycleRow({
           name="isAutoRenewing"
           render={({ field: autoRenewing }) => (
             <CycleField
+              variant={variant}
               rule={cycle.value}
               onRuleChange={(rule) => {
                 cycle.onChange(rule);
@@ -179,7 +186,18 @@ function CycleRow({
               }}
               isAutoRenewing={autoRenewing.value}
               onAutoRenewingChange={autoRenewing.onChange}
-              error={errors.cycle ? tCycle('needsDate') : undefined}
+              error={
+                errors.cycle
+                  ? tCycle(
+                      variant === 'repeats'
+                        ? 'repeatsNeedsDate'
+                        : isPayment
+                          ? 'needsPaymentDate'
+                          : 'needsDate',
+                    )
+                  : undefined
+              }
+              isPayment={isPayment}
               needsExactDate={parseDateValue(date ?? '')?.precision !== 'exact'}
             />
           )}
@@ -190,12 +208,21 @@ function CycleRow({
 }
 
 /** The second card: every date of the Type, each Key date with its reminder. */
-export function DatesSection({ type, groups }: Pick<SectionProps, 'type' | 'groups'>) {
+export function DatesSection({
+  type,
+  groups,
+  onCycleChange,
+}: Pick<SectionProps, 'type' | 'groups' | 'onCycleChange'>) {
   const t = useTranslations('records.form');
   return (
     <SectionCard title={t('dates')} icon={Calendar} className="gap-6">
       {groups.dates.map((field) => (
-        <DateRow key={field.key} type={type} field={field} />
+        <Fragment key={field.key}>
+          <DateRow type={type} field={field} />
+          {repeatsInForm(type) && field.key === type.recurringKeyDateField ? (
+            <CycleRow type={type} onCycleChange={onCycleChange} variant="repeats" />
+          ) : null}
+        </Fragment>
       ))}
     </SectionCard>
   );
@@ -270,7 +297,9 @@ function DateRow({
           name={`reminders.${key}`}
           render={({ field: reminder }) => (
             <FormKeyDate
-              label={isRenewal ? t('nextRenewal') : label}
+              label={
+                isRenewal ? t(type.key === PAYMENT_TYPE_KEY ? 'nextPayment' : 'nextRenewal') : label
+              }
               value={typeof field.value === 'string' ? field.value : ''}
               onChange={field.onChange}
               onBlur={field.onBlur}

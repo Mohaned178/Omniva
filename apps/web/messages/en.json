@@ -26,7 +26,7 @@
       "unreachable": "The API cannot be reached.",
       "checking": "Checking…"
     },
-    "checkedAt": "Last checked {time} (UTC)"
+    "checkedAt": "Last checked {time}"
   },
   "site": {
     "skipToContent": "Skip to content",
@@ -287,6 +287,8 @@
       "verifying": "Verifying your email address…",
       "failedHeading": "This link doesn’t work any more",
       "failedBody": "It may have expired or already been used. Sign in and we’ll send you a new one.",
+      "alreadyHeading": "Your address is verified already",
+      "alreadyBody": "This link has done its job. Sign in to carry on.",
       "signInLink": "Sign in"
     },
     "passkey": {
@@ -599,10 +601,19 @@
         "title": "Name",
         "tags": "Tags",
         "lifecycleState": "State",
-        "coverFile": "Header picture"
+        "coverFile": "Header picture",
+        "reminder": "Reminder",
+        "reminderFor": "Reminder for {field}",
+        "recurrence": "How often it renews",
+        "autoRenewing": "Renews automatically"
       },
       "coverPhoto": "a photo",
-      "action": "{action, select, created {Created} updated {Edited} archived {Archived} unarchived {Unarchived} rolled_forward {Renewal date moved on} expired {Marked expired} undone {Change undone} file_attached {File attached} linked {Linked} unlinked {Link removed} other {Changed}}",
+      "noReminder": "no reminder",
+      "noCycle": "none",
+      "yes": "yes",
+      "no": "no",
+      "cycle": "{frequency, select, daily {{interval, plural, one {daily} other {every # days}}} weekly {{interval, plural, one {weekly} other {every # weeks}}} monthly {{interval, plural, one {monthly} other {every # months}}} yearly {{interval, plural, one {yearly} other {every # years}}} other {each cycle}}",
+      "action": "{action, select, created {Created} updated {Edited} archived {Archived} unarchived {Unarchived} rolled_forward {Renewal date moved on} done_repeating {Done, next due {date}} expired {Marked expired} undone {Change undone} file_attached {File attached} linked {Linked} unlinked {Link removed} other {Changed}}",
       "today": "today {time}",
       "yesterday": "yesterday",
       "undone": "Undone: {change}",
@@ -637,6 +648,7 @@
       "dates": "Dates and reminders",
       "extras": "Extras",
       "nextRenewal": "Next renewal",
+      "nextPayment": "Next payment",
       "echo": {
         "exact": "{words}, on {day}.",
         "renews": "Renews {words}, on {day}."
@@ -657,7 +669,11 @@
           "insurance_policy": "insurance policies",
           "membership": "memberships",
           "service_contract": "service contracts",
-          "free_trial": "free trials"
+          "free_trial": "free trials",
+          "electronics": "electronics",
+          "appliance": "appliances",
+          "furniture": "furniture",
+          "valuable": "valuables"
         }
       },
       "tags": {
@@ -695,6 +711,7 @@
         "noReminder": "It will show on your Overview and Calendar. No reminder is set.",
         "reminderPassed": "It will show on your Overview and Calendar. The reminder day has already passed.",
         "noDate": "Add the date and it will show on your Overview and Calendar, with a reminder if you want one.",
+        "monthOnly": "It will show on your Overview and Calendar for that month. Add the exact day and Omniva can remind you on it.",
         "noDates": "It will be kept in {area}. It has no dates to show."
       },
       "hurry": {
@@ -734,8 +751,7 @@
     "status": {
       "scanning": "Checking for malware…",
       "scannedSafe": "Scanned, safe",
-      "rejected": "Rejected",
-      "infected": "Rejected: malware was found, so this file was deleted."
+      "rejected": "It failed the safety scan"
     },
     "preview": "Preview",
     "previewOf": "Preview {name}",
@@ -805,14 +821,21 @@
       "addDateFor": "Add the date for {field}",
       "addDay": "Add the exact day",
       "addDayFor": "Add the exact day for {field}",
-      "monthOnly": "Month only"
+      "monthOnly": "Month only",
+      "snoozedUntil": "Snoozed until {date}",
+      "bringBack": "Bring it back",
+      "bringBackFor": "Bring it back: the reminder for {field}"
     },
     "attention": {
       "remindedByEmail": "Reminder sent by email",
       "reminded": "Reminder",
       "handled": "Handled",
       "snooze": "Snooze for a week",
-      "actionFailed": "That didn’t work. Try again in a moment."
+      "actionFailed": "That didn’t work. Try again in a moment.",
+      "notedHandled": "Noted. You won’t be reminded about {title} on {date} again.",
+      "notedSnoozed": "Noted. You will be reminded about {title} again on {date}.",
+      "notedReopened": "Noted. The reminder about {title} is back.",
+      "undoFailed": "That couldn’t be undone. Try again in a moment."
     }
   },
   "customType": {
@@ -867,354 +890,8 @@
       "detailNameRequired": "Give this detail a name.",
       "detailNameTooLong": "Use 60 characters or fewer.",
       "detailNameTwice": "Two details can’t have the same name.",
+      "nameTaken": "You already have a Type called {name}. Choose another name.",
       "saveFailed": "Your type wasn’t made. Check the details and try again."
-    }
-  },
-  "types": {
-    "vehicle": {
-      "name": "Vehicle",
-      "add": "Add a vehicle",
-      "new": "New vehicle",
-      "fields": {
-        "make": "Make",
-        "model": "Model",
-        "year": "Year",
-        "registrationNumber": "Registration number",
-        "purchasedOn": "Bought on",
-        "purchasePrice": "Price paid",
-        "currency": "Currency",
-        "registrationExpiresOn": "Registration expires",
-        "inspectionDueOn": "Next inspection due",
-        "serviceDueOn": "Next service due",
-        "warrantyExpiresOn": "Warranty ends on"
-      }
-    },
-    "maintenance": {
-      "name": "Maintenance",
-      "add": "Log maintenance",
-      "new": "New maintenance",
-      "fields": {
-        "kind": "Kind of work",
-        "doneOn": "Done on",
-        "details": "Details"
-      }
-    },
-    "disposal": {
-      "name": "Disposal",
-      "add": "Dispose of an item",
-      "new": "New disposal",
-      "fields": {
-        "how": "How it left",
-        "disposedOn": "Disposed of on",
-        "salePrice": "Sale price",
-        "currency": "Currency"
-      }
-    },
-    "document": {
-      "name": "Document",
-      "add": "Add a document",
-      "new": "New document",
-      "fields": {
-        "issuedOn": "Issued on",
-        "expiresOn": "Expires on"
-      }
-    },
-    "passport": {
-      "name": "Passport",
-      "add": "Add a passport",
-      "new": "New passport",
-      "fields": {
-        "documentNumber": "Document number",
-        "issuingCountry": "Issuing country",
-        "issuedOn": "Issued on",
-        "expiresOn": "Expires on"
-      }
-    },
-    "id_card": {
-      "name": "ID card",
-      "add": "Add an ID card",
-      "new": "New ID card",
-      "fields": {
-        "documentNumber": "Document number",
-        "issuingCountry": "Issuing country",
-        "issuedOn": "Issued on",
-        "expiresOn": "Expires on"
-      }
-    },
-    "driving_licence": {
-      "name": "Driving licence",
-      "add": "Add a driving licence",
-      "new": "New driving licence",
-      "fields": {
-        "documentNumber": "Document number",
-        "issuingCountry": "Issuing country",
-        "issuedOn": "Issued on",
-        "expiresOn": "Expires on"
-      }
-    },
-    "residence_permit": {
-      "name": "Residence permit",
-      "add": "Add a residence permit",
-      "new": "New residence permit",
-      "fields": {
-        "documentNumber": "Document number",
-        "issuingCountry": "Issuing country",
-        "issuedOn": "Issued on",
-        "expiresOn": "Expires on"
-      }
-    },
-    "contract": {
-      "name": "Contract",
-      "add": "Add a contract",
-      "new": "New contract",
-      "fields": {
-        "counterparty": "Other party",
-        "signedOn": "Signed on",
-        "endsOn": "Ends on"
-      }
-    },
-    "receipt_or_invoice": {
-      "name": "Receipt or invoice",
-      "add": "Add a receipt or invoice",
-      "new": "New receipt or invoice",
-      "fields": {
-        "issuer": "Issued by",
-        "issuedOn": "Issued on",
-        "amount": "Amount",
-        "currency": "Currency"
-      }
-    },
-    "warranty_document": {
-      "name": "Warranty document",
-      "add": "Add a warranty document",
-      "new": "New warranty document",
-      "fields": {
-        "product": "Product",
-        "issuedOn": "Issued on",
-        "expiresOn": "Expires on"
-      }
-    },
-    "electronics": {
-      "name": "Electronics",
-      "add": "Add an electronic device",
-      "new": "New electronics",
-      "fields": {
-        "brand": "Brand",
-        "model": "Model",
-        "serialNumber": "Serial number",
-        "purchasedOn": "Bought on",
-        "warrantyExpiresOn": "Warranty ends on"
-      }
-    },
-    "appliance": {
-      "name": "Appliance",
-      "add": "Add an appliance",
-      "new": "New appliance",
-      "fields": {
-        "brand": "Brand",
-        "model": "Model",
-        "serialNumber": "Serial number",
-        "purchasedOn": "Bought on",
-        "warrantyExpiresOn": "Warranty ends on"
-      }
-    },
-    "furniture": {
-      "name": "Furniture",
-      "add": "Add a piece of furniture",
-      "new": "New furniture",
-      "fields": {
-        "description": "Description",
-        "room": "Room",
-        "purchasedOn": "Bought on"
-      }
-    },
-    "valuable": {
-      "name": "Valuable",
-      "add": "Add a valuable",
-      "new": "New valuable",
-      "fields": {
-        "description": "Description",
-        "estimatedValue": "Estimated value",
-        "currency": "Currency",
-        "purchasedOn": "Bought on"
-      }
-    },
-    "subscription": {
-      "name": "Subscription",
-      "add": "Add a subscription",
-      "new": "New subscription",
-      "fields": {
-        "provider": "Provider",
-        "cost": "Cost",
-        "currency": "Currency",
-        "howToCancel": "How to cancel",
-        "startedOn": "Started on",
-        "renewsOn": "Renews on"
-      }
-    },
-    "insurance_policy": {
-      "name": "Insurance policy",
-      "add": "Add an insurance policy",
-      "new": "New insurance policy",
-      "fields": {
-        "insurer": "Insurer",
-        "policyNumber": "Policy number",
-        "cost": "Cost",
-        "currency": "Currency",
-        "howToCancel": "How to cancel",
-        "startedOn": "Started on",
-        "renewsOn": "Renews on"
-      }
-    },
-    "membership": {
-      "name": "Membership",
-      "add": "Add a membership",
-      "new": "New membership",
-      "fields": {
-        "organisation": "Organisation",
-        "membershipNumber": "Membership number",
-        "cost": "Cost",
-        "currency": "Currency",
-        "howToCancel": "How to cancel",
-        "startedOn": "Started on",
-        "renewsOn": "Renews on"
-      }
-    },
-    "service_contract": {
-      "name": "Service contract",
-      "add": "Add a service contract",
-      "new": "New service contract",
-      "fields": {
-        "provider": "Provider",
-        "cost": "Cost",
-        "currency": "Currency",
-        "howToCancel": "How to cancel",
-        "startedOn": "Started on",
-        "renewsOn": "Renews on"
-      }
-    },
-    "free_trial": {
-      "name": "Free trial",
-      "add": "Add a free trial",
-      "new": "New free trial",
-      "fields": {
-        "service": "Service",
-        "howToCancel": "How to cancel",
-        "startedOn": "Started on",
-        "trialEndsOn": "Trial ends on"
-      }
-    },
-    "cost": {
-      "name": "Cost",
-      "add": "Add a cost",
-      "new": "New cost",
-      "fields": {
-        "amount": "Amount",
-        "currency": "Currency",
-        "spentOn": "Spent on",
-        "category": "Category"
-      }
-    },
-    "loan": {
-      "name": "Loan",
-      "add": "Add a loan",
-      "new": "New loan",
-      "fields": {
-        "lender": "Lender",
-        "amount": "Amount",
-        "monthlyPayment": "Monthly payment",
-        "currency": "Currency",
-        "startedOn": "Started on",
-        "nextPaymentOn": "Next payment on",
-        "endsOn": "Ends on"
-      }
-    },
-    "bill": {
-      "name": "Bill",
-      "add": "Add a bill",
-      "new": "New bill",
-      "fields": {
-        "biller": "Biller",
-        "amount": "Amount",
-        "currency": "Currency",
-        "dueOn": "Due on"
-      }
-    },
-    "property": {
-      "name": "Property",
-      "add": "Add a property",
-      "new": "New property",
-      "fields": {
-        "address": "Address",
-        "areaInSquareMetres": "Area (square metres)",
-        "purchasedOn": "Bought on"
-      }
-    },
-    "rent_or_mortgage": {
-      "name": "Rent or mortgage",
-      "add": "Add rent or a mortgage",
-      "new": "New rent or mortgage",
-      "fields": {
-        "landlordOrLender": "Landlord or lender",
-        "monthlyPayment": "Monthly payment",
-        "currency": "Currency",
-        "startedOn": "Started on",
-        "nextPaymentOn": "Next payment on",
-        "endsOn": "Ends on"
-      }
-    },
-    "utility": {
-      "name": "Utility",
-      "add": "Add a utility",
-      "new": "New utility",
-      "fields": {
-        "provider": "Provider",
-        "accountNumber": "Account number",
-        "amount": "Amount",
-        "currency": "Currency",
-        "nextBillOn": "Next bill on"
-      }
-    },
-    "task": {
-      "name": "Task",
-      "add": "Add a task",
-      "new": "New task",
-      "fields": {
-        "details": "Details",
-        "dueOn": "Due on"
-      }
-    },
-    "trip": {
-      "name": "Trip",
-      "add": "Add a trip",
-      "new": "New trip",
-      "fields": {
-        "destination": "Destination",
-        "startsOn": "Starts on",
-        "endsOn": "Ends on",
-        "validityMarginMonths": "Months your documents must stay valid after the trip"
-      }
-    },
-    "booking": {
-      "name": "Booking",
-      "add": "Add a booking",
-      "new": "New booking",
-      "fields": {
-        "provider": "Provider",
-        "confirmationNumber": "Confirmation number",
-        "startsAt": "Starts at"
-      }
-    },
-    "person": {
-      "name": "Person",
-      "add": "Add a person",
-      "new": "New person",
-      "fields": {
-        "relationship": "Relationship",
-        "email": "Email",
-        "phone": "Phone",
-        "birthday": "Birthday"
-      }
     }
   },
   "settings": {
@@ -1429,6 +1106,7 @@
         "title": "Ask me on…",
         "description": "Choose the day to be asked about {title} again.",
         "day": "Day",
+        "dayHint": "Up to {date}, the day it renews, so you are asked before it does.",
         "submit": "Ask me then",
         "cancel": "Cancel"
       },
@@ -1452,8 +1130,6 @@
       "wasDue": "was due {date}",
       "keyDate": "{phrase} {date}",
       "expected": "{amount} expected",
-      "markDone": "Mark done",
-      "markedDone": "Marked done: {title}",
       "status": {
         "soon": "Soon",
         "later": "Later",
@@ -1469,7 +1145,9 @@
       "makeTask": "Make a task to find it",
       "taskTitle": "Find a date for {title}: {field}",
       "taskMade": "Made a task to find a date for {title}.",
+      "taskExists": "There is already a task to find a date for {title}.",
       "openTask": "Open the task",
+      "seeTask": "See the task",
       "taskFailed": "That didn’t work. Try again in a moment."
     },
     "nextDays": {
@@ -1519,6 +1197,11 @@
     "unavailable": "Activity can’t be shown right now.",
     "importedCount": "{count, plural, one {# record} other {# records}}",
     "undoFailed": "That change can’t be undone any more. The record was changed after it.",
+    "undoImportTitle": "Undo this import?",
+    "undoImportDescription": "{count, plural, one {# record} other {# records}} the import made will be taken away. You can’t bring them back from here.",
+    "undoImportConfirm": "Undo the import",
+    "undoImportDone": "Import undone: {count, plural, one {# record} other {# records}} taken away.",
+    "undoImportFailed": "That import can’t be undone any more. A record from it was changed after it was made.",
     "footer": "Activity records changes, never who looked at what.",
     "day": {
       "today": "Today",
@@ -1537,7 +1220,8 @@
       "file_attached": "File attached to",
       "imported": "Imported from a spreadsheet:",
       "import_undone": "Import undone:",
-      "deleted": "A record was deleted"
+      "deleted": "A record was deleted",
+      "done_repeating": "Task done, next due date set for"
     }
   },
   "calendar": {
@@ -1600,6 +1284,7 @@
       "people": "People involved",
       "replaces": "Replaces",
       "replacedBy": "Replaced by",
+      "other": "Other",
       "empty": "Nothing is linked to this item yet. Link its documents, its policy, its loan and the people involved below."
     },
     "reveal": {
@@ -1609,8 +1294,8 @@
       "heading": "Maintenance and repairs",
       "empty": "No work is logged for this item yet.",
       "kinds": {
-        "maintenance": "maintenance",
-        "repair": "repair"
+        "maintenance": "Maintenance",
+        "repair": "Repair"
       },
       "logHeading": "Log work done",
       "title": "What was done",
@@ -1685,7 +1370,7 @@
       },
       "costs": {
         "forward": "costs",
-        "inverse": "has cost"
+        "inverse": "incurs"
       },
       "covers": {
         "forward": "covers",
@@ -1762,6 +1447,10 @@
           "question": "Does this document belong to one of these?",
           "reason": "receipts, invoices and warranties belong to something you own."
         },
+        "document-attached-to-commitment": {
+          "question": "Is this a receipt or invoice for one of these?",
+          "reason": "receipts and invoices are often proof of a subscription, a loan or another commitment you pay for."
+        },
         "property-covered-by-insurance": {
           "question": "Is this property covered by a policy you already have?",
           "reason": "properties are usually covered by an insurance policy."
@@ -1794,18 +1483,24 @@
       "candidate": "{type} · {relationship} this record"
     },
     "removeShort": "Remove",
+    "itemNoun": "item",
     "description": "Everything linked to this {type}, in one place.",
     "line": "{area} · {relationship} this {type}",
     "connect": "Connect something",
     "taskLine": "Task · due {date} · {relationship} this {type}",
     "taskLineUndated": "Task · {relationship} this {type}",
     "taskLineDone": "Task · done · {relationship} this {type}",
-    "markDone": "Mark done",
-    "markDoneLabel": "Mark done: {title}",
-    "markedDone": "Marked done: {title}",
-    "markDoneFailed": "That didn’t work. Try again in a moment.",
     "removeMode": "Remove a connection",
     "removeDone": "Done removing"
+  },
+  "tasks": {
+    "markDone": "Mark done",
+    "markDoneLabel": "Mark done: {title}",
+    "reopen": "Reopen",
+    "reopenLabel": "Reopen: {title}",
+    "markedDone": "Marked done: {title}",
+    "markedDoneNext": "Done: {title}. Next due {date}.",
+    "actionFailed": "That didn’t work. Try again in a moment."
   },
   "people": {
     "holder": {
@@ -1822,28 +1517,31 @@
       "heading": "Upcoming costs",
       "note": "Worked out from how often this repeats. These are estimates, not payments, and nothing here needs confirming.",
       "expectedOn": "{date} · expected",
-      "expectedFrom": "{titles} · expected",
       "then": "Then {date}: {amount}"
     },
     "ownership": {
-      "heading": "What it has cost",
       "madeOf": "Counts {titles}",
       "madeOfMore": "Counts {titles} and {count} more",
       "approximateTotal": "About {amount} in total",
-      "recordedPart": "Entered: {amount}",
-      "projectedPart": "Upcoming, projected: {amount}",
       "unconverted": "Amounts in different currencies, shown as they are: {amounts}",
       "noMainCurrency": "Choose a main currency in Settings to see one total.",
       "includes": "Includes",
       "includedProjected": "{title}: {count, plural, one {# projected payment} other {# projected payments}}",
-      "window": "Projected payments are those from {from} up to {until}.",
       "conversion": "Converted from {from} to {to} at {rate}, published {date} by {source}.",
-      "partialTotal": "{amount}, not counting {amounts}, which can’t be converted without a published rate"
+      "partialTotal": "{amount}, not counting {amounts}, which can’t be converted without a published rate",
+      "purchasePrice": "Purchase price"
     },
     "card": {
       "heading": "Costs",
       "note": "At a glance. Expected costs are never marked as paid.",
       "workedOut": "How this is worked out"
+    },
+    "soFar": {
+      "heading": "So far"
+    },
+    "expected": {
+      "heading": "Expected",
+      "window": "Expected payments are those from {from} up to {until}."
     }
   },
   "coverage": {
@@ -1949,11 +1647,14 @@
     },
     "cycleField": {
       "label": "How often it renews",
+      "paymentLabel": "How often you pay",
       "none": "Not set",
       "hint": "Needs an exact renewal date.",
+      "paymentHint": "Needs an exact payment date.",
       "autoRenewing": "Renews automatically",
       "autoRenewingHint": "Leave this off if you have to renew it yourself.",
       "needsDate": "Add the exact renewal date so Omniva can work out the cycle.",
+      "needsPaymentDate": "Add the exact payment date so Omniva can work out the cycle.",
       "reminderTooEarly": "That reminder would come before the previous renewal. Choose a shorter one.",
       "every": "Every",
       "week": "Week",
@@ -1965,7 +1666,13 @@
       "customEvery": "Every",
       "customUnit": "Unit",
       "unit": "{frequency, select, daily {{count, plural, one {day} other {days}}} weekly {{count, plural, one {week} other {weeks}}} monthly {{count, plural, one {month} other {months}}} yearly {{count, plural, one {year} other {years}}} other {days}}",
-      "note": "Used to show what is expected. Omniva never marks anything as paid."
+      "note": "Used to show what is expected. Omniva never marks anything as paid.",
+      "repeats": "Repeats",
+      "repeatsLabel": "Repeats",
+      "no": "No",
+      "repeatsNote": "When it is done, it moves on to its next date.",
+      "repeatsHint": "Needs an exact date.",
+      "repeatsNeedsDate": "Add the exact date so Omniva can work out when it comes round again."
     }
   },
   "security": {
@@ -2141,14 +1848,12 @@
     },
     "costs": {
       "description": "From the costs that are part of this trip. Expected costs are never marked as paid.",
-      "total": "Trip total",
-      "madeOf": "{titles} · expected",
-      "madeOfMore": "{titles} and {count} more · expected",
       "biggest": "Biggest cost"
     },
     "connected": {
       "description": "The people travelling and the documents that come with them.",
-      "linkTraveller": "Link a traveller"
+      "linkTraveller": "Link a traveller",
+      "onlyBookings": "Nothing else is connected yet. Its bookings are listed above."
     },
     "files": {
       "download": "Download trip documents"
@@ -2189,6 +1894,11 @@
       "continue": "Continue",
       "reminderNote": "{days, plural, =0 {Omniva will remind you on the day.} one {Omniva will remind you 1 day before.} other {Omniva will remind you # days before.}} You can change this.",
       "noReminder": "Omniva will not remind you about this date.",
+      "cycle": {
+        "label": "Is it charged every month or every year?",
+        "month": "Every month",
+        "year": "Every year"
+      },
       "unmadeLinks": "Your answer is saved, but a connection could not be made. You can add it later from the record’s page."
     },
     "prompts": {
@@ -2313,6 +2023,7 @@
       "heading": "2. What each column fills in",
       "hint": "Omniva matched the headings it recognised. Change any of them.",
       "title": "Name",
+      "cycle": "How often it renews",
       "leaveOut": "Leave this column out",
       "fills": "Column “{heading}” fills"
     },
@@ -2321,12 +2032,15 @@
       "hint": "Fix these in your spreadsheet and check it again, or import the rest.",
       "row": "Row {row}: {part} {problem}",
       "name": "Name",
+      "cycle": "How often it renews",
       "kinds": {
         "missing": "is missing",
         "too_long": "is too long",
         "not_a_number": "is not a number",
         "not_a_date": "is not a date",
         "looks_like_a_typo": "looks like a typo",
+        "too_many_decimals": "has more decimals than its currency allows",
+        "not_a_cycle": "is not week, month or year",
         "invalid": "is not valid"
       }
     },
@@ -2365,7 +2079,9 @@
     "long": "{day} {month}",
     "withYear": "{date} {year}",
     "monthOnly": "{month} {year}",
-    "weekdayAndDay": "{weekday} {day}"
+    "weekdayAndDay": "{weekday} {day}",
+    "instant": "{date}, {time}",
+    "instantInZone": "{instant} ({zone})"
   },
   "whenWords": {
     "justNow": "Just now"
@@ -2392,6 +2108,8 @@
     },
     "undo": "Undo",
     "undoLabel": "Undo: {change}",
+    "undone": "Undone",
+    "undoKeep": "Keep it as it is",
     "titleWithDetail": "<title></title>, {detail}",
     "pageLine": "{detail} · {by} · {time}",
     "pageLineNoDetail": "{by} · {time}",
@@ -2663,6 +2381,8 @@
     "showArchived": "Show archived ({count})",
     "expected": "{amount} expected",
     "nextCard": {
+      "trial": "Trial ends",
+      "loan": "Next payment",
       "in": "{words} · {amount} expected",
       "inNoAmount": "{words}",
       "title": "{title}, {date}"

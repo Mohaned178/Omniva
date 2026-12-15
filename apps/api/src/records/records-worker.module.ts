@@ -4,6 +4,7 @@ import { AutomaticRecordChanges } from './automatic-record-changes.js';
 import { RecordChangeAnnouncer } from './change-notifications/record-change-announcer.js';
 import { RecordChangeDispatcher } from './change-notifications/record-change-dispatcher.js';
 import { RecordChangeSubscribers } from './change-notifications/record-change-subscribers.js';
+import { FindTaskMarkers } from './find-task-markers.js';
 import { KeyDateCollection } from './key-dates/key-date-collection.js';
 import { ConnectionSuggestionRules } from './links/connection-suggestion-rules.js';
 import { UnconnectedRecords } from './links/unconnected-records.js';
@@ -25,6 +26,7 @@ import { RecordNames } from './record-names.js';
   providers: [
     AutomaticRecordChanges,
     ConnectionSuggestionRules,
+    FindTaskMarkers,
     KeyDateCollection,
     KeyDateReader,
     PassedKeyDates,
@@ -41,6 +43,7 @@ import { RecordNames } from './record-names.js';
   exports: [
     AutomaticRecordChanges,
     ConnectionSuggestionRules,
+    FindTaskMarkers,
     KeyDateReader,
     PassedKeyDates,
     RecordChangeSubscribers,

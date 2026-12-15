@@ -16,11 +16,18 @@ export interface PromptDefinition {
   readonly id: PromptId;
   readonly typeKey: string;
   readonly keyDateField: string;
+  /** Asks whether it is charged every month or every year, so the reminder fits the cycle. */
+  readonly asksCycle?: boolean;
 }
 
 /** A Prompt for a commitment that renews: the day it renews is the date that matters. */
 function renewing(id: PromptId, typeKey: string): PromptDefinition {
   return { id, typeKey, keyDateField: 'renewsOn' };
+}
+
+/** A Prompt for a subscription: it also asks how often it is charged, month or year. */
+function subscribed(id: PromptId): PromptDefinition {
+  return { ...renewing(id, 'subscription'), asksCycle: true };
 }
 
 /** A Prompt for an identity document: the day it expires is the date that matters. */
@@ -43,8 +50,8 @@ export const PROMPTS_BY_STARTING_POINT: Readonly<
   Record<StartingPoint, readonly PromptDefinition[]>
 > = {
   payingFor: [
-    renewing('streamingService', 'subscription'),
-    renewing('anotherSubscription', 'subscription'),
+    subscribed('streamingService'),
+    subscribed('anotherSubscription'),
     INSURANCE,
     renewing('gymOrClub', 'membership'),
     { id: 'phoneOrInternet', typeKey: 'utility', keyDateField: 'nextBillOn' },
@@ -63,7 +70,7 @@ export const PROMPTS_BY_STARTING_POINT: Readonly<
     DRIVING_LICENCE,
     CAR,
     INSURANCE,
-    renewing('subscription', 'subscription'),
+    subscribed('subscription'),
     { id: 'contract', typeKey: 'contract', keyDateField: 'endsOn' },
   ],
   trip: [

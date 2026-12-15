@@ -69,6 +69,7 @@ export function RecordPreviewCard({ type }: { readonly type: TypeDefinition }) {
         {noteOf(facts, today, {
           noDates: t('noDates', { area }),
           noDate: t('noDate'),
+          monthOnly: t('monthOnly'),
           noReminder: t('noReminder'),
           reminderPassed: t('reminderPassed'),
           withDate: (day) => t('withDate', { day: days.fullDay(isoDayOf(day)) }),
@@ -81,6 +82,7 @@ export function RecordPreviewCard({ type }: { readonly type: TypeDefinition }) {
 interface NoteWords {
   readonly noDates: string;
   readonly noDate: string;
+  readonly monthOnly: string;
   readonly noReminder: string;
   readonly reminderPassed: string;
   readonly withDate: (day: NonNullable<RecordPreviewFacts['day']>) => string;
@@ -89,7 +91,7 @@ interface NoteWords {
 /** The sentence under the row: where the record will show and when it will remind. */
 function noteOf(facts: RecordPreviewFacts, today: CalendarDate, words: NoteWords): string {
   if (!facts.hasKeyDates) return words.noDates;
-  if (facts.day === undefined) return words.noDate;
+  if (facts.day === undefined) return facts.isMonthOnly ? words.monthOnly : words.noDate;
   if (facts.reminderDay === undefined) return words.noReminder;
   const untilReminder = daysUntil(today, {
     precision: 'exact',

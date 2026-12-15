@@ -5,7 +5,10 @@ import { Clock } from '../../platform/clock/clock.js';
 import { dateColumnOf } from '../../platform/database/date-column.js';
 import { ScopedDatabase } from '../../platform/database/scoped-database.js';
 import { errorName } from '../../platform/errors/error-name.js';
-import { storedQuietHoursOf } from '../../workspaces/stored-notification-times.js';
+import {
+  storedQuietHoursOf,
+  TIME_ZONE_UNTIL_CHOSEN,
+} from '../../workspaces/stored-notification-times.js';
 import type { UserAddress } from '../user-address.js';
 import { WorkspaceRecipients } from '../workspace-recipients.js';
 import { isQuietDigest, type DigestContent } from './digest-content.js';
@@ -13,8 +16,6 @@ import { DigestContents } from './digest-contents.js';
 import { DigestEmails } from './digest-emails.js';
 import { entriesOf } from './stored-digest-entries.js';
 
-/** Time zone days are counted in until the user chooses one, as for reminders. */
-const TIME_ZONE_UNTIL_CHOSEN = 'UTC';
 /**
  * Sending an email holds its digest's row lock until the mail server answers, so it may take as
  * long as the server's own time limits allow and some more.

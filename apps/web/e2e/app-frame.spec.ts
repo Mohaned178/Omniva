@@ -121,6 +121,19 @@ test.describe('the sidebar, on a tablet and a computer', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Quick add');
   });
 
+  test('the Add menu lists the Types people make, not the ones Omniva makes itself', async ({
+    page,
+  }) => {
+    await signUpAndEnterApp(page);
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    const menu = page.getByRole('menu');
+    await expect(menu.getByRole('menuitem', { name: 'New vehicle' })).toBeVisible();
+    // A service and a disposal are made by logging one on an Item, never by adding from here.
+    await expect(menu.getByRole('menuitem', { name: 'New maintenance' })).toHaveCount(0);
+    await expect(menu.getByRole('menuitem', { name: 'New disposal' })).toHaveCount(0);
+    await expectNoAccessibilityViolations(page);
+  });
+
   test('the search field searches on Enter, and Ctrl K or Cmd K focuses it', async ({ page }) => {
     await signUpAndEnterApp(page);
     // The Overview has a search field of its own beside the sidebar's, each with its hint.
@@ -133,6 +146,15 @@ test.describe('the sidebar, on a tablet and a computer', () => {
     await page.keyboard.press('Control+K');
     await expect(pageSearch).toBeFocused();
     await expect(sidebarSearch).not.toBeFocused();
+    // The focused box has a visible ring, in ink: the field itself draws none inside its box.
+    for (const field of [pageSearch, sidebarSearch]) {
+      await field.focus();
+      const box = field.locator('xpath=ancestor::form');
+      await expect(box).toHaveCSS('outline-style', 'solid');
+      await expect(box).toHaveCSS('outline-width', '3px');
+      await expect(box).toHaveCSS('outline-color', 'rgb(43, 38, 32)');
+    }
+    await pageSearch.focus();
 
     await pageSearch.fill('passport');
     await pageSearch.press('Enter');

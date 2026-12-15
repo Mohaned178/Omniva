@@ -88,4 +88,44 @@ describe('findImplausibleDates', () => {
     ).toEqual([]);
     expect(implausible({ expiresOn: '2020-01-01' }, ISSUED_BEFORE_EXPIRY)).toEqual([]);
   });
+
+  describe('a possession bought before its warranty ends and before its next service', () => {
+    const POSSESSION_ORDER = [
+      { earlier: 'purchasedOn', later: 'warrantyExpiresOn' },
+      { earlier: 'purchasedOn', later: 'serviceDueOn' },
+    ] as const;
+
+    it('flags a warranty that ends before the purchase, and a service due before it', () => {
+      expect(
+        implausible(
+          {
+            purchasedOn: '2026-06-01',
+            warrantyExpiresOn: '2025-06-01',
+            serviceDueOn: '2025-12-01',
+          },
+          POSSESSION_ORDER,
+        ),
+      ).toEqual([
+        { field: 'warrantyExpiresOn', reason: 'before-earlier-date', earlierField: 'purchasedOn' },
+        { field: 'serviceDueOn', reason: 'before-earlier-date', earlierField: 'purchasedOn' },
+      ]);
+    });
+
+    it('lets a warranty and a service on or after the purchase through, month-only ones included', () => {
+      expect(
+        implausible(
+          { purchasedOn: '2026-06-01', warrantyExpiresOn: '2028-06', serviceDueOn: '2026-06-01' },
+          POSSESSION_ORDER,
+        ),
+      ).toEqual([]);
+    });
+
+    it('checks the service against the purchase when the warranty is not given', () => {
+      expect(
+        implausible({ purchasedOn: '2026-06-01', serviceDueOn: '2026-05-31' }, POSSESSION_ORDER),
+      ).toEqual([
+        { field: 'serviceDueOn', reason: 'before-earlier-date', earlierField: 'purchasedOn' },
+      ]);
+    });
+  });
 });

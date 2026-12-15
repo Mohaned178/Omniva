@@ -270,16 +270,16 @@ test.describe('the trip page', () => {
     await expect(dates).toContainText('Documents valid until');
     await expect(dates).toContainText('The end of the trip plus 6 months');
 
-    // What it is expected to cost: the total and the biggest cost, never marked as paid.
+    // What it is expected to cost: what is recorded so far, what is expected and the biggest cost, never marked as paid.
     const costs = page.getByRole('region', { name: 'Costs' });
     await expect(costs).toContainText('Expected costs are never marked as paid.');
-    await expect(costs.getByRole('region', { name: 'Trip total' })).toContainText('€1,240');
-    await expect(costs.getByRole('region', { name: 'Trip total' })).toContainText('expected');
+    await expect(costs.getByRole('region', { name: 'So far' })).toContainText('€1,240');
+    await expect(costs.getByRole('region', { name: 'So far' })).toContainText('Counts');
     await expect(costs.getByRole('region', { name: 'Biggest cost' })).toContainText('€690');
     await expect(costs.getByRole('region', { name: 'Biggest cost' })).toContainText(
       'Hotel Lisboa Plaza',
     );
-    await expect(costs.getByRole('region', { name: 'Trip total' })).not.toContainText(/paid/i);
+    await expect(costs.getByRole('region', { name: 'So far' })).not.toContainText(/paid/i);
 
     // The people travelling are connected; the bookings are in their own card, not repeated.
     const connected = page.getByRole('region', { name: 'Connected', exact: true });
@@ -303,5 +303,39 @@ test.describe('the trip page', () => {
     await expect(page.getByRole('region', { name: 'Bookings' }).getByRole('listitem')).toHaveCount(
       4,
     );
+  });
+});
+
+test.describe('a trip with only a booking linked', () => {
+  test('does not say nothing is connected while its booking is listed above', async ({
+    page,
+  }, testInfo) => {
+    await signUpAndEnterApp(page);
+    const trip = await createRecordViaApi(page, {
+      typeKey: 'trip',
+      title: 'Lisbon, March 2027',
+      fields: {
+        destination: 'Portugal',
+        startsOn: dayFromToday(TRIP_STARTS_IN_DAYS),
+        endsOn: dayFromToday(TRIP_STARTS_IN_DAYS + TRIP_LASTS_DAYS),
+      },
+    });
+    const booking = await createRecordViaApi(page, {
+      typeKey: 'booking',
+      title: 'Flight to Lisbon',
+      fields: { provider: 'TAP TP1351' },
+    });
+    await linkViaApi(page, { from: booking, to: trip, relationship: 'part_of' });
+
+    await page.goto(`/app/records/${trip}`);
+
+    await expect(
+      page.getByRole('region', { name: 'Bookings' }).getByText('Flight to Lisbon'),
+    ).toBeVisible();
+    const connected = page.getByRole('region', { name: 'Connected', exact: true });
+    await expect(connected).toContainText('Nothing else is connected yet.');
+    await expect(connected).not.toContainText('Nothing is linked');
+    await keepScreenshot(page, 'trip-bookings-only', testInfo.project.name);
+    await expectNoAccessibilityViolations(page);
   });
 });

@@ -30,7 +30,7 @@ test.describe('money', () => {
 
     await page.getByRole('link', { name: 'Family car' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Family car');
-    const cost = page.getByRole('region', { name: 'What it has cost' });
+    const cost = page.getByRole('region', { name: 'So far' });
     // No main currency is chosen yet, so Omniva converts nothing and says so.
     await expect(cost).toContainText('Choose a main currency in Settings');
     await expect(cost).toContainText('€489.50');
@@ -48,7 +48,7 @@ test.describe('money', () => {
 
     await openAppLink(page, 'Assets & Possessions');
     await page.getByRole('link', { name: 'Family car' }).click();
-    const total = page.getByRole('region', { name: 'What it has cost' });
+    const total = page.getByRole('region', { name: 'So far' });
     await expect(total).toContainText('€489.50');
     await expect(total).not.toContainText('Choose a main currency in Settings');
   });

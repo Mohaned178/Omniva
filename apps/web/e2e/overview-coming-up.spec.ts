@@ -1,10 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { openAppLink } from './support/app-nav';
-import { comingUp } from './support/overview';
+import { comingUp, longDayWording } from './support/overview';
 import { signUpAndEnterApp } from './support/session';
 import { addInArea } from './support/area';
 import { dayFromToday } from './support/days';
+import { keepScreenshot } from './support/screenshot';
 
 async function addVehicle(page: Page, name: string, registrationExpires: string | null) {
   await openAppLink(page, 'Assets & Possessions');
@@ -49,6 +50,45 @@ test.describe('Overview: Coming up and Next 14 days', () => {
     await expect(row.getByText('Overdue', { exact: true })).toBeVisible();
   });
 
+  test('Handled and Snooze say what they did, with Undo, and a snooze stops at the date', async ({
+    page,
+  }, testInfo) => {
+    await signUpAndEnterApp(page);
+    await addVehicle(page, 'Runabout', dayFromToday(20));
+    await addVehicle(page, 'Tourer', dayFromToday(3));
+    await page.getByRole('link', { name: 'Overview' }).click();
+
+    const runabout = comingUp(page).getByRole('listitem').filter({ hasText: 'Runabout' });
+    await runabout.getByRole('button', { name: 'Actions for Runabout' }).click();
+    await page.getByRole('menuitem', { name: 'Snooze for a week' }).click();
+    await expect(runabout).toHaveCount(0);
+    const snoozed = page.getByRole('listitem').filter({ hasText: 'Noted. You will be reminded' });
+    await expect(snoozed).toContainText(`Runabout again on ${longDayWording(dayFromToday(7))}.`);
+    await keepScreenshot(page, 'u04-snooze-toast', testInfo.project.name);
+    await snoozed.getByRole('button', { name: 'Undo' }).click();
+    await expect(runabout).toBeVisible();
+
+    // The date is in three days, so a week would pass it: the snooze stops at the date.
+    const tourer = comingUp(page).getByRole('listitem').filter({ hasText: 'Tourer' });
+    await tourer.getByRole('button', { name: 'Actions for Tourer' }).click();
+    await page.getByRole('menuitem', { name: 'Snooze for a week' }).click();
+    const tourerSnoozed = page
+      .getByRole('listitem')
+      .filter({ hasText: 'Noted. You will be reminded about Tourer' });
+    await expect(tourerSnoozed).toContainText(`again on ${longDayWording(dayFromToday(3))}.`);
+    await tourerSnoozed.getByRole('button', { name: 'Undo' }).click();
+    await expect(tourer).toBeVisible();
+
+    await tourer.getByRole('button', { name: 'Actions for Tourer' }).click();
+    await page.getByRole('menuitem', { name: 'Handled' }).click();
+    await expect(tourer).toHaveCount(0);
+    const handled = page.getByRole('listitem').filter({ hasText: 'Noted. You won’t be reminded' });
+    await expect(handled).toContainText('Tourer');
+    await expectNoAccessibilityViolations(page);
+    await handled.getByRole('button', { name: 'Undo' }).click();
+    await expect(tourer).toBeVisible();
+  });
+
   test('a missing date becomes a Task to find it, linked to the record', async ({ page }) => {
     await signUpAndEnterApp(page);
     await addVehicle(page, 'Family car', null);
@@ -66,6 +106,35 @@ test.describe('Overview: Coming up and Next 14 days', () => {
     );
     await expect(page.getByRole('link', { name: 'Family car' })).toBeVisible();
     await expectNoAccessibilityViolations(page);
+  });
+
+  test('once the Task exists the Overview points to it instead of offering to make another', async ({
+    page,
+  }, testInfo) => {
+    await signUpAndEnterApp(page);
+    await addVehicle(page, 'Family car', null);
+    await page.getByRole('link', { name: 'Overview' }).click();
+
+    const toFind = comingUp(page).locator('[data-slot="dates-to-find"]');
+    await toFind.getByRole('button', { name: 'Make a task to find it' }).click();
+    await expect(page.getByRole('listitem').filter({ hasText: 'Made a task' })).toBeVisible();
+
+    // The button is gone, so a second click cannot make a duplicate; a link to the task is there.
+    await expect(toFind.getByRole('button', { name: 'Make a task to find it' })).toHaveCount(0);
+    await expect(toFind.getByRole('link', { name: 'See the task' })).toBeVisible();
+    await keepScreenshot(page, 'u05-dates-to-find', testInfo.project.name);
+    await expectNoAccessibilityViolations(page);
+    await page.reload();
+    await expect(toFind.getByRole('button', { name: 'Make a task to find it' })).toHaveCount(0);
+
+    await toFind.getByRole('link', { name: 'See the task' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      'Find a date for Family car',
+    );
+    // Done, it is no longer the task finding the date, so the Overview offers to make one again.
+    await page.getByRole('button', { name: /^Mark done: Find a date/ }).click();
+    await page.getByRole('link', { name: 'Overview' }).click();
+    await expect(toFind.getByRole('button', { name: 'Make a task to find it' })).toBeVisible();
   });
 
   test('the page asks for the calendar once, and a failed calendar leaves Coming up alone', async ({

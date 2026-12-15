@@ -1,5 +1,4 @@
-import { readFileSync } from 'node:fs';
-import type { TypeDefinition } from '@omniva/schemas';
+import { builtInTypeWording, type TypeDefinition } from '@omniva/schemas';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { OmnivaHarness } from './support/omniva-harness.js';
 import { currentSessionOf, signedInUser } from './support/users.js';
@@ -55,7 +54,12 @@ const DEFAULT_REMINDERS: Readonly<Record<string, readonly (readonly [string, num
   warranty_document: [['expiresOn', 30]],
   document: [['expiresOn', 30]],
   electronics: [['warrantyExpiresOn', 30]],
-  appliance: [['warrantyExpiresOn', 30]],
+  appliance: [
+    ['warrantyExpiresOn', 30],
+    ['serviceDueOn', 30],
+  ],
+  furniture: [['warrantyExpiresOn', 30]],
+  valuable: [['valuationDueOn', 30]],
   loan: [
     ['nextPaymentOn', 3],
     ['endsOn', 30],
@@ -71,11 +75,12 @@ const DEFAULT_REMINDERS: Readonly<Record<string, readonly (readonly [string, num
   booking: [['startsAt', 1]],
 };
 
-/** The web app's English words: what the user reads in place of each Type and field. */
-const WORDING = JSON.parse(
-  readFileSync(new URL('../../../web/messages/en.json', import.meta.url), 'utf8'),
-) as {
-  types: Record<string, { name: string; add: string; new: string; fields: Record<string, string> }>;
+/** The shared English words (packages/schemas): what the user reads in place of each Type and field. */
+const WORDING = {
+  types: builtInTypeWording as Record<
+    string,
+    { name: string; add: string; new: string; fields: Record<string, string> }
+  >,
 };
 
 /** The built-in Type packs (spec C28–C30, D47; ticket 10). */

@@ -7,6 +7,7 @@ import {
   nextDueAfterDone,
 } from '@omniva/domain-rules';
 import type { RecordView } from '@omniva/schemas';
+import { ActivityTimeline } from '../../history/activity-timeline.js';
 import type { WorkspaceAccess } from '../../identity/workspace-access.js';
 import type { DatabaseTransaction } from '../../platform/database/database-transaction.js';
 import { ScopedDatabase } from '../../platform/database/scoped-database.js';
@@ -30,6 +31,7 @@ export class TaskLibrary {
     private readonly changes: RecordChanges,
     private readonly lookup: RecordLookup,
     private readonly workspaceToday: WorkspaceToday,
+    private readonly timeline: ActivityTimeline,
   ) {}
 
   /** Marks the Task done, or moves a repeating Task on to its next due date, still open. */
@@ -45,19 +47,37 @@ export class TaskLibrary {
         due?.precision === 'exact'
       ) {
         const next = nextDueAfterDone(recurrence, { due: due.date, today });
-        return this.changes.updateIn(transaction, access, taskId, {
-          fields: { ...record.fields, [TASK_DUE_FIELD]: isoDayOf(next) },
-          acknowledgeImplausibleDates: true,
-        });
+        return this.changes.updateIn(
+          transaction,
+          access,
+          taskId,
+          {
+            fields: { ...record.fields, [TASK_DUE_FIELD]: isoDayOf(next) },
+            acknowledgeImplausibleDates: true,
+          },
+          'done_repeating',
+        );
       }
       return this.changes.changeLifecycleState(transaction, access, taskId, lifecycleAfterDone);
     });
   }
 
-  /** Brings a done Task back to open; a Task that is open already stays as it is. */
+  /**
+   * Brings a done Task back to open. A repeating Task that was just marked done never left open,
+   * so reopening it puts back the due date it moved on from; any other open Task stays as it is.
+   */
   async reopen(access: WorkspaceAccess, taskId: string): Promise<RecordView> {
     return this.database.$scopedTransaction(access, async (transaction) => {
-      await this.taskIn(transaction, access, taskId);
+      const { record } = await this.taskIn(transaction, access, taskId);
+      const latest = await this.timeline.latestFor(transaction, access.workspaceId, taskId);
+      const movedOn = latest?.action === 'done_repeating' ? latest : undefined;
+      const dueChange = movedOn?.changes.find(({ field }) => field === `fields.${TASK_DUE_FIELD}`);
+      if (record.lifecycleState === 'open' && typeof dueChange?.before === 'string') {
+        return this.changes.updateIn(transaction, access, taskId, {
+          fields: { ...record.fields, [TASK_DUE_FIELD]: dueChange.before },
+          acknowledgeImplausibleDates: true,
+        });
+      }
       return this.changes.changeLifecycleState(
         transaction,
         access,

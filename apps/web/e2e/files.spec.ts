@@ -67,9 +67,7 @@ test.describe('files on a record', () => {
       buffer: eicarTestFile(),
     });
 
-    await expect(
-      files.getByText('Rejected: malware was found, so this file was deleted.'),
-    ).toBeVisible();
+    await expect(files.getByText('It failed the safety scan')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Download invoice.pdf' })).toHaveCount(0);
     await expectNoAccessibilityViolations(page);
   });

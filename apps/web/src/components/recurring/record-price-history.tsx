@@ -12,6 +12,7 @@ import { TrendingUp } from '@/components/icons';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { useWorkspaceWhen } from '@/components/overview/use-workspace-when';
 import { useTidyMoneyFormat } from '@/components/costs/use-money-format';
 import { Button } from '@/components/ui/button';
 import { FormAlert } from '@/components/ui/form-alert';
@@ -66,7 +67,7 @@ function RepeatsLine({ record }: { readonly record: RecordView }) {
 
 function Prices({ history }: { readonly history: PriceHistory }) {
   const t = useTranslations('recurring.price');
-  const format = useFormatter();
+  const when = useWorkspaceWhen();
   const money = useTidyMoneyFormat();
   if (history.prices.length === 0) return <p className="text-muted-foreground">{t('none')}</p>;
 
@@ -76,7 +77,7 @@ function Prices({ history }: { readonly history: PriceHistory }) {
         {history.prices.map(({ since, amount }) => (
           <li key={since}>
             {t('since', {
-              date: format.dateTime(new Date(since), { dateStyle: 'medium' }),
+              date: when.day(since),
               amount: money(amount.minorUnits, amount.currency),
             })}
           </li>

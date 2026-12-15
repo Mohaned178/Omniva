@@ -14,6 +14,7 @@ export default tseslint.config(
       '**/generated/**',
       '**/next-env.d.ts',
       'graphify-out/**',
+      '.claude/worktrees/**',
       '**/*.config.{js,mjs}',
     ],
   },

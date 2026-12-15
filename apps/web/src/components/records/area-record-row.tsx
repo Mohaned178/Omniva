@@ -13,7 +13,7 @@ import { SOON_WITHIN_DAYS } from '@/components/ui/soon-within-days';
 import { StatusPill, type PillTone } from '@/components/ui/status-pill';
 import { useDayWording } from '@/components/ui/use-day-wording';
 import { recordPath } from '@/lib/routes';
-import type { AreaRowFacts } from './area-row-facts';
+import { hasNoRemindersLeft, type AreaRowFacts } from './area-row-facts';
 import { useTypeWording } from './use-type-wording';
 
 /** Dates further off than this say their year. */
@@ -54,12 +54,15 @@ export function AreaRecordRow({
   module,
   today,
   showsType,
+  className,
 }: {
   readonly facts: AreaRowFacts;
   readonly module: LifeModule;
   readonly today: CalendarDate;
   /** Whether the list mixes Types, so each row names its own. */
   readonly showsType: boolean;
+  /** Room the row keeps at its end for something laid over it, such as a Task's button. */
+  readonly className?: string;
 }) {
   const t = useTranslations('areaList.row');
   const warranty = useTranslations('assets.warranty');
@@ -86,7 +89,7 @@ export function AreaRecordRow({
   };
 
   const reminderLine = (): readonly string[] => {
-    if (next === undefined) return [];
+    if (next === undefined || hasNoRemindersLeft(record)) return [];
     return [
       facts.reminderDaysBefore === undefined
         ? reminders('none')
@@ -167,6 +170,7 @@ export function AreaRecordRow({
         ? {}
         : { exactDate: dayText(next.day, next.precision, true) })}
       {...(status === undefined ? {} : { status })}
+      {...(className === undefined ? {} : { className })}
     />
   );
 }

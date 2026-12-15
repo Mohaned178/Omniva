@@ -4,6 +4,7 @@ import { useWorkspaceId } from '@/components/app/use-workspace-id';
 import { api } from '@/lib/api';
 
 export const searchKeys = {
+  all: (workspaceId: string) => ['search', workspaceId] as const,
   results: (workspaceId: string, query: SearchQuery) =>
     ['search', workspaceId, 'results', query] as const,
   views: (workspaceId: string) => ['search', workspaceId, 'views'] as const,

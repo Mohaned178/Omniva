@@ -18,25 +18,14 @@ import { Label } from '@/components/ui/label';
 import { LinkButton } from '@/components/ui/link-button';
 import { RecordRow } from '@/components/ui/record-row';
 import { SectionCard } from '@/components/ui/section-card';
-import { useTaskSteps } from '@/components/tasks/task-queries';
+import { TASK_ROW_ROOM_CLASS, TaskDoneButton } from '@/components/tasks/task-done-button';
 import { useDayWording } from '@/components/ui/use-day-wording';
-import { toast } from '@/lib/toast';
-import { cn } from '@/lib/utils';
 import { recordPath } from '@/lib/routes';
 import { useLinkableRecords, useLinkChanges, useRecordLinks } from './link-queries';
 import { useRelationshipWords } from './use-relationship-words';
 
 /** The Type of a Task, which can be marked done where it is listed. */
 const TASK_TYPE_KEY = 'task';
-
-/**
- * Room for an open Task row's Mark done button, so the text never runs under it. In a narrow
- * row the button gets a line of its own under the text; once the row is wide enough for the
- * title and its second line in full, it sits at the row's end.
- */
-const MARK_DONE_ROOM_CLASS = 'pb-16 @[620px]:pb-2 @[620px]:pe-32';
-const MARK_DONE_PLACE_CLASS =
-  'absolute bottom-3 start-[70px] @[620px]:start-auto @[620px]:end-2.5 @[620px]:top-1/2 @[620px]:bottom-auto @[620px]:-translate-y-1/2';
 
 const SELECT_CLASS = 'bg-background rounded-md border px-3 py-2 text-base';
 
@@ -83,7 +72,9 @@ export function RecordLinksSection({
   };
   const [connecting, setConnecting] = useState<Connecting>('nothing');
   const [isRemoving, setIsRemoving] = useState(false);
-  const typeName = wording.typeName(record?.typeKey ?? '').toLocaleLowerCase();
+  const typeName = isMassNoun(record?.typeKey)
+    ? t('itemNoun')
+    : wording.typeName(record?.typeKey ?? '').toLocaleLowerCase();
   const hasLinks = links.data !== undefined && links.data.length > 0;
 
   return (
@@ -101,6 +92,7 @@ export function RecordLinksSection({
         <LinkList
           recordId={recordId}
           links={links.data}
+          hasLinksShownElsewhere={(allLinks.data?.length ?? 0) > links.data.length}
           typeName={typeName}
           isRemoving={isRemoving}
         />
@@ -150,19 +142,29 @@ export function RecordLinksSection({
 function LinkList({
   recordId,
   links,
+  hasLinksShownElsewhere,
   typeName,
   isRemoving,
 }: {
   readonly recordId: string;
   readonly links: NonNullable<ReturnType<typeof useRecordLinks>['data']>;
+  /** Whether the page lists other links itself, so an empty list is not an empty record. */
+  readonly hasLinksShownElsewhere: boolean;
   /** What this record is, lower case: "vehicle". */
   readonly typeName: string;
   readonly isRemoving: boolean;
 }) {
   const t = useTranslations('links');
+  const tTrip = useTranslations('trips.connected');
   const { remove } = useLinkChanges(recordId);
 
-  if (links.length === 0) return <p className="text-muted-foreground">{t('empty')}</p>;
+  if (links.length === 0) {
+    return (
+      <p className="text-muted-foreground">
+        {hasLinksShownElsewhere ? tTrip('onlyBookings') : t('empty')}
+      </p>
+    );
+  }
   return (
     <>
       <ul className="grid grid-cols-1 gap-2.5">
@@ -206,6 +208,13 @@ function useAreaOf(typeKey: string): LifeModule {
   return useTypes().data?.find(({ key }) => key === typeKey)?.homeModule ?? 'general';
 }
 
+/** Types named as a plural or mass noun, which do not read after "this": "this electronics". */
+const MASS_NOUN_TYPE_KEYS: ReadonlySet<string> = new Set(['electronics', 'furniture']);
+
+function isMassNoun(typeKey: string | undefined): boolean {
+  return typeKey !== undefined && MASS_NOUN_TYPE_KEYS.has(typeKey);
+}
+
 /** One linked record: a row that opens it, and Remove while the card is asked to remove. */
 function LinkItem({ link, typeName, isRemoving, onRemove, isRemovePending }: LinkItemProps) {
   const t = useTranslations('links');
@@ -231,14 +240,13 @@ function LinkItem({ link, typeName, isRemoving, onRemove, isRemovePending }: Lin
   );
 }
 
-/** A linked Task says it is a Task and when it is due, and an open one can be marked done here. */
+/** A linked Task says it is a Task and when it is due, and can be marked done or reopened here. */
 function TaskLinkItem({ link, typeName, isRemoving, onRemove, isRemovePending }: LinkItemProps) {
   const t = useTranslations('links');
   const area = useAreaOf(link.record.typeKey);
   const theirWords = useTheirWords(link);
   const days = useDayWording();
   const task = useRecord(link.record.id).data;
-  const { markDone, reopen } = useTaskSteps();
   const dueOn = task?.fields.dueOn;
   const isDone = task?.lifecycleState === 'done';
   const title = link.record.title;
@@ -248,23 +256,7 @@ function TaskLinkItem({ link, typeName, isRemoving, onRemove, isRemovePending }:
       ? t('taskLine', { date: days.short(dueOn), relationship: theirWords, type: typeName })
       : t('taskLineUndated', { relationship: theirWords, type: typeName });
 
-  function markIt(): void {
-    // Awaited rather than given callbacks, as on the Overview: the row's state changes under it.
-    void markDone.mutateAsync(link.record.id).then(
-      () => {
-        toast(t('markedDone', { title }), {
-          onUndo: () => {
-            reopen.mutate(link.record.id);
-          },
-        });
-      },
-      () => {
-        toast(t('markDoneFailed'));
-      },
-    );
-  }
-
-  const isOpen = task?.lifecycleState === 'open';
+  const canBeDone = task?.lifecycleState === 'open' || isDone;
   return (
     <li className="grid grid-cols-1 gap-1.5">
       {/* The button sits over the row's end but outside its link, since the whole row is one link. */}
@@ -276,19 +268,9 @@ function TaskLinkItem({ link, typeName, isRemoving, onRemove, isRemovePending }:
           title={title}
           secondLine={line}
           isWrapping
-          {...(isOpen && { className: MARK_DONE_ROOM_CLASS })}
+          {...(canBeDone && { className: TASK_ROW_ROOM_CLASS })}
         />
-        {isOpen ? (
-          <Button
-            variant="outline"
-            aria-label={t('markDoneLabel', { title })}
-            disabled={markDone.isPending}
-            onClick={markIt}
-            className={cn(MARK_DONE_PLACE_CLASS, 'px-3.5 py-1.5')}
-          >
-            {t('markDone')}
-          </Button>
-        ) : null}
+        {task === undefined || task === null ? null : <TaskDoneButton task={task} isOnRow />}
       </div>
       <RemoveLink
         isShown={isRemoving}

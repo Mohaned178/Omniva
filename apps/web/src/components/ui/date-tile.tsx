@@ -2,6 +2,7 @@
 
 import type { LifeModule } from '@omniva/schemas';
 import { useFormatter } from 'next-intl';
+import { useDayWording } from '@/components/ui/use-day-wording';
 import { areaInk } from '@/lib/modules';
 import { cn } from '@/lib/utils';
 
@@ -27,14 +28,11 @@ export function DateTile({
   readonly className?: string;
 }) {
   const format = useFormatter();
+  const dates = useDayWording();
   const moment = new Date(Date.UTC(date.year, date.month - 1, date.day ?? 1));
   const month = format.dateTime(moment, { month: 'short', timeZone: 'UTC' });
-  const full = format.dateTime(
-    moment,
-    date.day === undefined
-      ? { month: 'long', year: 'numeric', timeZone: 'UTC' }
-      : { dateStyle: 'long', timeZone: 'UTC' },
-  );
+  const iso = `${String(date.year).padStart(4, '0')}-${String(date.month).padStart(2, '0')}-${String(date.day ?? 1).padStart(2, '0')}`;
+  const full = date.day === undefined ? dates.month(iso) : dates.dated(iso);
 
   return (
     <span

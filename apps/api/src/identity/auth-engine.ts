@@ -29,7 +29,7 @@ export interface AuthEngineDependencies {
   /** Makes sure a user has their personal workspace; safe to call more than once. */
   readonly provisionPersonalWorkspace: (userId: string) => Promise<void>;
   /** Signs out what must be signed out after a reset, and tells the user. */
-  readonly onPasswordReset: (userId: string) => Promise<void>;
+  readonly onPasswordReset: (user: { id: string; email: string }) => Promise<void>;
 }
 
 /**
@@ -61,7 +61,7 @@ export function createAuthEngine(dependencies: AuthEngineDependencies) {
       resetPasswordTokenExpiresIn: PASSWORD_RESET_LINK_LIFETIME_SECONDS,
       // onPasswordReset decides which Devices are signed out (auth-engine.provider.ts).
       revokeSessionsOnPasswordReset: false,
-      onPasswordReset: ({ user }) => dependencies.onPasswordReset(user.id),
+      onPasswordReset: ({ user }) => dependencies.onPasswordReset(user),
     },
     emailVerification: {
       sendOnSignUp: true,

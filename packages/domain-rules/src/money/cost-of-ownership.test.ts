@@ -38,7 +38,7 @@ describe('the cost of ownership of a record', () => {
 
     expect(cost.recorded.converted).toEqual(money(20_350_00));
     expect(cost.projected.converted).toEqual(money(400_00));
-    expect(cost.total.converted).toEqual(money(20_750_00));
+    expect(cost).not.toHaveProperty('total');
     expect(cost.isApproximate).toBe(false);
     expect(cost.conversions).toEqual([]);
   });
@@ -105,7 +105,6 @@ describe('the cost of ownership of a record', () => {
       unconverted: [money(50_00, 'GBP')],
     });
     expect(cost.projected.unconverted).toEqual([money(5_00, 'GBP')]);
-    expect(cost.total.unconverted).toEqual([money(55_00, 'GBP')]);
     expect(cost.isApproximate).toBe(false);
   });
 
@@ -117,14 +116,15 @@ describe('the cost of ownership of a record', () => {
     });
 
     expect(cost.mainCurrency).toBeNull();
-    expect(cost.total.converted).toBeNull();
-    expect(cost.total.unconverted).toEqual([money(1_000_00), money(50_00, 'GBP')]);
+    expect(cost.recorded.converted).toBeNull();
+    expect(cost.recorded.unconverted).toEqual([money(1_000_00), money(50_00, 'GBP')]);
   });
 
   it('is nothing at all when nothing costs the record', () => {
     const cost = costOfOwnership({ mainCurrency: 'EUR', rates: [], parts: [] });
 
-    expect(cost.total).toEqual({ converted: money(0), unconverted: [] });
+    expect(cost.recorded).toEqual({ converted: money(0), unconverted: [] });
+    expect(cost.projected).toEqual({ converted: money(0), unconverted: [] });
     expect(cost.included).toEqual([]);
   });
 
@@ -146,7 +146,46 @@ describe('the cost of ownership of a record', () => {
         const forwards = costOfOwnership({ ...input, parts });
         const backwards = costOfOwnership({ ...input, parts: [...parts].reverse() });
 
-        expect(backwards.total).toEqual(forwards.total);
+        expect(backwards.recorded).toEqual(forwards.recorded);
+        expect(backwards.projected).toEqual(forwards.projected);
+      }),
+    );
+  });
+});
+
+describe('the two figures of a record: so far and expected', () => {
+  const amounts = fc.array(fc.integer({ min: 0, max: 1_000_000_00 }), { maxLength: 10 });
+  const input = { mainCurrency: 'EUR', rates: [] };
+  const sum = (values: readonly number[]) => values.reduce((a, b) => a + b, 0);
+
+  it('holds only recorded amounts in so far, however many are projected', () => {
+    fc.assert(
+      fc.property(amounts, amounts, (entered, cycles) => {
+        const cost = costOfOwnership({
+          ...input,
+          parts: [
+            ...entered.map((value, i) => recorded(`r${String(i)}`, value)),
+            ...cycles.map((value, i) => projected(`p${String(i)}`, value)),
+          ],
+        });
+
+        expect(cost.recorded.converted).toEqual(money(sum(entered)));
+        expect(cost.projected.converted).toEqual(money(sum(cycles)));
+      }),
+    );
+  });
+
+  it('does not let an extra projected payment change what has been recorded', () => {
+    fc.assert(
+      fc.property(amounts, fc.integer({ min: 0, max: 1_000_000_00 }), (entered, extra) => {
+        const parts = entered.map((value, i) => recorded(`r${String(i)}`, value));
+        const without = costOfOwnership({ ...input, parts });
+        const withPayment = costOfOwnership({
+          ...input,
+          parts: [...parts, projected('loan', extra)],
+        });
+
+        expect(withPayment.recorded).toEqual(without.recorded);
       }),
     );
   });

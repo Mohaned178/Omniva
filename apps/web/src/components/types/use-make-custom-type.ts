@@ -8,6 +8,15 @@ import { newRecordPath } from '@/lib/routes';
 import { toast } from '@/lib/toast';
 import type { CustomTypeFormOutput } from './custom-type-form-schema';
 
+const CONFLICT = 409;
+
+/** Another type, or a built-in one, already has the name; `refusedName` is the name that was refused. */
+export class TypeNameTakenError extends Error {
+  constructor(readonly refusedName: string) {
+    super('A type with this name already exists');
+  }
+}
+
 /**
  * Makes the custom type, then opens the form for its first record. The API checks the request
  * again, so a refusal is still possible and shows as the mutation's error.
@@ -20,7 +29,7 @@ export function useMakeCustomType() {
 
   return useMutation({
     mutationFn: async (values: CustomTypeFormOutput): Promise<{ key: string; name: string }> => {
-      const { data } = await api.POST('/v1/workspaces/{workspaceId}/types', {
+      const { data, response } = await api.POST('/v1/workspaces/{workspaceId}/types', {
         params: { path: { workspaceId } },
         body: {
           ...values,
@@ -32,6 +41,7 @@ export function useMakeCustomType() {
           })),
         },
       });
+      if (response.status === CONFLICT) throw new TypeNameTakenError(values.name);
       if (!data) throw new Error('The custom type could not be made');
       return { key: data.key, name: values.name };
     },

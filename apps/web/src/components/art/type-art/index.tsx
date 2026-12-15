@@ -1,5 +1,5 @@
 import type { LifeModule } from '@omniva/schemas';
-import type messages from '../../../../messages/en.json';
+import type { messages } from '@/i18n/messages';
 import { areaShapes } from '../area-shapes';
 import { OverprintSvg, type Shapes } from '../overprint';
 import { ASSET_ART } from './assets';

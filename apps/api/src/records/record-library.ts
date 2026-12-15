@@ -7,6 +7,7 @@ import { ScopedDatabase } from '../platform/database/scoped-database.js';
 import { RecordViews } from './record-views.js';
 import { STORED_RECORD_SELECT, storedRecordOf } from './stored-record.js';
 import { TypeCatalog } from './type-catalog.js';
+import { UndoableAutomaticChanges } from './undoable-automatic-changes.js';
 
 /** The records a module shows: those at home in it and those of Types it also shows. */
 function recordsShownIn(module: LifeModule, types: TypeCatalog) {
@@ -21,6 +22,7 @@ export class RecordLibrary {
     private readonly timeline: ActivityTimeline,
     private readonly types: TypeCatalog,
     private readonly views: RecordViews,
+    private readonly undoable: UndoableAutomaticChanges,
   ) {}
 
   /**
@@ -47,9 +49,25 @@ export class RecordLibrary {
   /** The record's own changes on the Activity Timeline, oldest first. */
   async history(access: WorkspaceAccess, recordId: string): Promise<RecordHistory> {
     return this.database.$scopedTransaction(access, async (transaction) => {
-      await storedRecordOf(transaction, access, recordId);
+      const stored = await storedRecordOf(transaction, access, recordId);
       const entries = await this.timeline.entriesFor(transaction, access.workspaceId, recordId);
-      return { entries: [...entries] };
+      const undoable = await this.undoable.among(
+        transaction,
+        access.workspaceId,
+        access.role,
+        await this.views.of(transaction, access.workspaceId, stored),
+        entries.flatMap(({ automaticChangeId }) => automaticChangeId ?? []),
+      );
+      return {
+        entries: entries.map((entry) => ({
+          ...entry,
+          // The user's own undo of a change is never undone in its turn.
+          isUndoable:
+            entry.action !== 'undone' &&
+            entry.automaticChangeId !== null &&
+            undoable.has(entry.automaticChangeId),
+        })),
+      };
     });
   }
 

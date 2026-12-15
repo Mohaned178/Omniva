@@ -42,7 +42,8 @@ export class ReminderStatusController {
   })
   @ApiZodResponse({
     status: HttpStatus.BAD_REQUEST,
-    description: 'Invalid input, such as a snooze that does not end after today',
+    description:
+      'Invalid input, such as a snooze that does not end after today or ends after the date it is about',
     schema: ApiErrorSchema,
   })
   @ApiZodResponse({

@@ -1,4 +1,5 @@
 import {
+  CYCLE_TARGET,
   IMPORT_FORMATS,
   ImportBatchSchema,
   ImportPreviewSchema,
@@ -41,12 +42,15 @@ export const LEAVE_OUT = '';
 export function mappingOf(targets: readonly string[]): ImportMapping | null {
   const title = targets.indexOf(TITLE_TARGET);
   if (title < 0) return null;
+  const cycle = targets.indexOf(CYCLE_TARGET);
   const fields = Object.fromEntries(
     targets.flatMap((target, index) =>
-      target === LEAVE_OUT || target === TITLE_TARGET ? [] : [[target, index] as const],
+      target === LEAVE_OUT || target === TITLE_TARGET || target === CYCLE_TARGET
+        ? []
+        : [[target, index] as const],
     ),
   );
-  return { title, fields };
+  return { title, ...(cycle >= 0 && { cycle }), fields };
 }
 
 interface ImportRequest {

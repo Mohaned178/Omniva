@@ -5,9 +5,10 @@ import { useTranslations } from 'next-intl';
 import { Fragment, type ReactNode } from 'react';
 import { useTidyMoneyFormat } from '@/components/costs/use-money-format';
 import { useKeyDatePhrase } from '@/components/key-dates/use-key-date-phrase';
-import { useReminderAction } from '@/components/key-dates/key-date-queries';
+import { useNotedReminderAnswers } from '@/components/key-dates/use-noted-reminder-answers';
 import { useUpcomingWords } from '@/components/key-dates/upcoming-words';
-import { useTaskSteps } from '@/components/tasks/task-queries';
+import { useTypes } from '@/components/records/record-queries';
+import { useTaskDone } from '@/components/tasks/use-task-done';
 import { useShortAreaName } from '@/components/ui/area-name';
 import {
   DropdownMenu,
@@ -17,7 +18,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { RecordRow } from '@/components/ui/record-row';
 import { StatusPill, type PillTone } from '@/components/ui/status-pill';
-import { toast } from '@/lib/toast';
 import { recordPath } from '@/lib/routes';
 import { SOON_WITHIN_DAYS } from '@/components/ui/soon-within-days';
 import type { ComingUpRow } from './coming-up-rows';
@@ -125,7 +125,7 @@ function SecondLine({ row, today }: { readonly row: ComingUpRow; readonly today:
 
 /**
  * What the user can do about a row without opening it, in a small "…" menu at its end: a
- * reminder can be handled or snoozed for a week; an overdue Task can be marked done, with Undo
+ * reminder can be handled or snoozed for a week; a Task can be marked done, with Undo
  * through reopen. The button sits over the row's end padding but outside its link, since the
  * whole row is one link. A line with nothing to do about it has no menu.
  */
@@ -166,58 +166,34 @@ function MenuShell({
   );
 }
 
+/** Whether records of this Type are Tasks, which can be marked done. */
+function useIsTask(typeKey: string): boolean {
+  return useTypes().data?.find(({ key }) => key === typeKey)?.block === 'task';
+}
+
 function ReminderMenu({ row }: { readonly row: ComingUpRow }) {
   const t = useTranslations('keyDates.attention');
-  const action = useReminderAction(row);
-  function answer(choice: 'handled' | 'snoozed'): void {
-    // Awaited, so a failure is told even though the row may be gone by then.
-    void action.mutateAsync(choice).catch(() => {
-      toast(t('actionFailed'));
-    });
-  }
+  const { isBusy, canSnooze, handle, snooze } = useNotedReminderAnswers(row);
+  const isTask = useIsTask(row.typeKey);
+  const done = useTaskDone({ id: row.recordId, title: row.recordTitle });
+  const tasks = useTranslations('tasks');
   return (
-    <MenuShell title={row.recordTitle} isBusy={action.isPending}>
-      <DropdownMenuItem
-        onSelect={() => {
-          answer('handled');
-        }}
-      >
-        {t('handled')}
-      </DropdownMenuItem>
-      <DropdownMenuItem
-        onSelect={() => {
-          answer('snoozed');
-        }}
-      >
-        {t('snooze')}
-      </DropdownMenuItem>
+    <MenuShell title={row.recordTitle} isBusy={isBusy || done.isPending}>
+      {isTask ? (
+        <DropdownMenuItem onSelect={done.markIt}>{tasks('markDone')}</DropdownMenuItem>
+      ) : null}
+      <DropdownMenuItem onSelect={handle}>{t('handled')}</DropdownMenuItem>
+      {canSnooze ? <DropdownMenuItem onSelect={snooze}>{t('snooze')}</DropdownMenuItem> : null}
     </MenuShell>
   );
 }
 
 function TaskMenu({ row }: { readonly row: ComingUpRow }) {
-  const t = useTranslations('overview.comingUp');
-  const { markDone, reopen } = useTaskSteps();
-  const title = row.recordTitle;
-  function markIt(): void {
-    // Awaited rather than given callbacks: marking it done removes the row, and a callback of a
-    // mutation whose component is gone would never run.
-    void markDone.mutateAsync(row.recordId).then(
-      () => {
-        toast(t('markedDone', { title }), {
-          onUndo: () => {
-            reopen.mutate(row.recordId);
-          },
-        });
-      },
-      () => {
-        toast(t('actionFailed'));
-      },
-    );
-  }
+  const t = useTranslations('tasks');
+  const done = useTaskDone({ id: row.recordId, title: row.recordTitle });
   return (
-    <MenuShell title={title} isBusy={markDone.isPending}>
-      <DropdownMenuItem onSelect={markIt}>{t('markDone')}</DropdownMenuItem>
+    <MenuShell title={row.recordTitle} isBusy={done.isPending}>
+      <DropdownMenuItem onSelect={done.markIt}>{t('markDone')}</DropdownMenuItem>
     </MenuShell>
   );
 }

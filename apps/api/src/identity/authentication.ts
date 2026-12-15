@@ -11,6 +11,7 @@ import { isAPIError } from 'better-auth/api';
 import { AUTH_ENGINE, type AuthEngine } from './auth-engine.js';
 import type { ClientContext } from './client-context.js';
 import { emailVerificationClaims } from './email-verification-claims.js';
+import { EmailAlreadyVerified } from './errors/email-already-verified.js';
 import { EmailNotVerified } from './errors/email-not-verified.js';
 import { InvalidCredentials } from './errors/invalid-credentials.js';
 import { InvalidSecondFactor } from './errors/invalid-second-factor.js';
@@ -132,7 +133,9 @@ export class Authentication {
     }
     const owner = await this.addresses.ownerOf(claims.email);
     const isSignedIn = cookies.some(setsSession);
-    if (owner === undefined || !isSignedIn) return cookies;
+    // Better Auth accepts a genuine link for an address verified already but signs no one in.
+    if (!isSignedIn) throw new EmailAlreadyVerified('This address is verified already.');
+    if (owner === undefined) return cookies;
     // Whoever follows the link holds the inbox it went to: the account's first sign-in is
     // logged, not announced.
     return [...cookies, await this.records.record(owner.userId, client, { announce: false })];

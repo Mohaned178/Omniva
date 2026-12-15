@@ -1,7 +1,12 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { ImplausibleDate } from '@omniva/domain-rules';
+import {
+  parseDateValue,
+  parseRecurrenceRule,
+  suggestedReminderLead,
+  type ImplausibleDate,
+} from '@omniva/domain-rules';
 import { implausibleDatesIn, type TypeDefinition } from '@omniva/schemas';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -21,10 +26,12 @@ import {
 } from '@/components/records/record-form-schema';
 import { useTypes } from '@/components/records/record-queries';
 import { useTypeWording } from '@/components/records/use-type-wording';
+import { SEGMENT_RULES } from '@/components/recurring/cycle-choices';
 import { Button } from '@/components/ui/button';
 import { FocusedHeading } from '@/components/ui/focused-heading';
 import { FormAlert } from '@/components/ui/form-alert';
 import { FormField } from '@/components/ui/form-field';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import {
   FIRST_SESSION_STEPS,
   FirstSessionCard,
@@ -60,17 +67,28 @@ export function PromptQuestion(props: PromptQuestionProps) {
  * The form's starting values: the Type's own default reminder for the one Key date asked
  * about, and none for the Type's other dates, which this Prompt does not ask for (spec B23).
  */
-function startingValuesOf(type: TypeDefinition, keyDateField: string): RecordFormValues {
+function startingValuesOf(type: TypeDefinition, prompt: PromptDefinition): RecordFormValues {
   const values = recordFormValuesOf(type, undefined);
   return {
     ...values,
     reminders: Object.fromEntries(
       Object.entries(values.reminders).map(([field, daysBefore]) => [
         field,
-        field === keyDateField ? daysBefore : '',
+        field === prompt.keyDateField ? reminderFor(type, prompt, daysBefore) : '',
       ]),
     ),
   };
+}
+
+/** A subscription starts on a monthly cycle, so its suggested reminder already fits it. */
+function reminderFor(type: TypeDefinition, prompt: PromptDefinition, daysBefore: string): string {
+  const typeLead = type.defaultReminderRules.find(
+    ({ keyDateField }) => keyDateField === prompt.keyDateField,
+  )?.daysBefore;
+  if (prompt.asksCycle !== true || typeLead === undefined || daysBefore === '') return daysBefore;
+  return String(
+    suggestedReminderLead({ typeLead, cycle: parseRecurrenceRule(SEGMENT_RULES.month) }),
+  );
 }
 
 /** Which of the form's messages tells what is wrong with the name. */
@@ -96,19 +114,44 @@ function PromptForm({
   const [hasUnmadeLinks, setHasUnmadeLinks] = useState(false);
   const [implausible, setImplausible] = useState<readonly ImplausibleDate[]>([]);
   const [confirmedLinks, setConfirmedLinks] = useState<readonly ConfirmedLink[]>([]);
+  // Month is chosen to begin with: most subscriptions are charged monthly.
+  const [cycle, setCycle] = useState<string>(SEGMENT_RULES.month);
   const {
     register,
     control,
     handleSubmit,
+    getValues,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<RecordFormValues, unknown, RecordFormOutput>({
     resolver: zodResolver(recordFormSchemaFor(type)),
-    defaultValues: startingValuesOf(type, prompt.keyDateField),
+    defaultValues: startingValuesOf(type, prompt),
   });
+
+  /** A cycle needs an exact date to be counted from, so it is saved only with one. */
+  function withCycle(values: RecordFormOutput): RecordFormOutput {
+    const isExact =
+      parseDateValue(String(values.fields[prompt.keyDateField] ?? ''))?.precision === 'exact';
+    if (prompt.asksCycle !== true || !isExact) return values;
+    return { ...values, recurrence: { rule: cycle, isAutoRenewing: true } };
+  }
+
+  /** The reminder fits the cycle: a few days before a monthly charge, the Type's own for a year. */
+  function chooseCycle(rule: string): void {
+    setCycle(rule);
+    const typeLead = type.defaultReminderRules.find(
+      ({ keyDateField }) => keyDateField === prompt.keyDateField,
+    )?.daysBefore;
+    if (typeLead === undefined || getValues(`reminders.${prompt.keyDateField}`) === '') return;
+    setValue(
+      `reminders.${prompt.keyDateField}`,
+      String(suggestedReminderLead({ typeLead, cycle: parseRecurrenceRule(rule) })),
+    );
+  }
 
   async function saveWith(values: RecordFormOutput, isAcknowledged: boolean): Promise<void> {
     setHasFailed(false);
-    const outcome = await save(values, {
+    const outcome = await save(withCycle(values), {
       acknowledgeImplausibleDates: isAcknowledged,
       confirmedLinks,
     });
@@ -158,6 +201,22 @@ function PromptForm({
           error={errors.title ? form(`errors.${nameErrorOf(errors.title.type)}`) : undefined}
           {...register('title')}
         />
+        {prompt.asksCycle === true ? (
+          <div className="grid gap-2">
+            <span aria-hidden="true" className="text-sm font-bold">
+              {t('cycle.label')}
+            </span>
+            <SegmentedControl
+              label={t('cycle.label')}
+              value={cycle}
+              onValueChange={chooseCycle}
+              options={[
+                { value: SEGMENT_RULES.month, label: t('cycle.month') },
+                { value: SEGMENT_RULES.year, label: t('cycle.year') },
+              ]}
+            />
+          </div>
+        ) : null}
         <KeyDateAnswer
           control={control}
           keyDateField={prompt.keyDateField}

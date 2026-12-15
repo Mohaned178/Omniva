@@ -204,6 +204,90 @@ describe('search and smart views', () => {
     expect((await search(number)).hits).toEqual([]);
   });
 
+  describe('identifiers with punctuation', () => {
+    /** Digits no other test has used, so a part of an identifier finds only this record. */
+    function uniqueDigits(): string {
+      return String(Math.floor(Math.random() * 9_000_000) + 1_000_000);
+    }
+
+    it.each([
+      ['a plate with a hyphen', '-'],
+      ['a number with slashes', '/'],
+      ['a number with dots', '.'],
+    ])('finds %s whole, by its parts and with its punctuation left out', async (_name, mark) => {
+      const letters = uniqueWord();
+      const digits = uniqueDigits();
+      const identifier = `${letters}${mark}${digits}`;
+      const id = await newRecord('vehicle', 'Family wagon', {
+        fields: { registrationNumber: identifier },
+      });
+
+      for (const query of [
+        identifier,
+        identifier.toUpperCase(),
+        letters,
+        digits,
+        `${letters}${digits}`,
+        `${letters}${mark}${digits.slice(0, 3)}`,
+      ]) {
+        expect(await foundRecordIds(query), query).toEqual([id]);
+      }
+    });
+
+    it('finds a serial number by its parts, in a field of an appliance', async () => {
+      const letters = uniqueWord();
+      const digits = uniqueDigits();
+      const id = await newRecord('appliance', 'Washer', {
+        fields: { serialNumber: `${letters}-${digits}` },
+      });
+
+      expect(await foundRecordIds(digits)).toEqual([id]);
+      expect(await foundRecordIds(`${letters}-${digits}`)).toEqual([id]);
+    });
+
+    it('finds an identifier in a title and in a custom field', async () => {
+      const titled = [uniqueWord(), uniqueDigits()] as const;
+      const custom = [uniqueWord(), uniqueDigits()] as const;
+      const fromTitle = await newRecord('vehicle', `Receipt ${titled[0]}-${titled[1]}`);
+      const fromField = await newRecord('vehicle', 'Washer', {
+        customFields: [{ label: 'Serial', value: `${custom[0]}-${custom[1]}` }],
+      });
+
+      expect(await foundRecordIds(titled[1])).toEqual([fromTitle]);
+      expect(await foundRecordIds(`${custom[0]}${custom[1]}`)).toEqual([fromField]);
+    });
+
+    it('finds a Capture by the digits of a hyphenated identifier', async () => {
+      const letters = uniqueWord();
+      const digits = uniqueDigits();
+      await capture(`Plate ${letters}-${digits}`);
+
+      for (const query of [`${letters}-${digits}`, digits, `${letters}${digits}`]) {
+        const { hits } = await search(query);
+        expect(
+          hits.map(({ kind }) => kind),
+          query,
+        ).toEqual(['capture']);
+      }
+    });
+
+    it('still keeps a Sensitive identifier out, whole or in parts', async () => {
+      const letters = uniqueWord();
+      const digits = uniqueDigits();
+      await newRecord('passport', 'My passport', {
+        fields: {
+          documentNumber: `${letters}-${digits}`,
+          issuingCountry: 'NL',
+          expiresOn: '2032-01-01',
+        },
+      });
+
+      for (const query of [`${letters}-${digits}`, letters, digits, `${letters}${digits}`]) {
+        expect((await search(query)).hits, query).toEqual([]);
+      }
+    });
+  });
+
   it('refuses a search with no words, and finds nothing for only symbols', async () => {
     expect((await search('   ')).status).toBe(400);
     expect((await search('?!')).hits).toEqual([]);

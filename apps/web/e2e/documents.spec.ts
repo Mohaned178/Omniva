@@ -8,6 +8,7 @@ import { keepScreenshot } from './support/screenshot';
 
 const DAYS_FROM_NOW_EXPIRING_SOON = 30;
 const DAYS_FROM_NOW_FAR_OFF = 1500;
+const DAYS_AGO = 3;
 
 async function addDocument(
   page: Page,
@@ -73,5 +74,20 @@ test.describe('documents', () => {
     await views.getByRole('button', { name: 'Without a link' }).click();
     await expect(page.getByRole('link', { name: 'My passport' })).toBeVisible();
     await expectNoAccessibilityViolations(page);
+  });
+});
+
+test.describe('a document saved with an expiry already past', () => {
+  test('is Expired at once, without waiting for Omniva’s daily check', async ({ page }) => {
+    await signUpAndEnterApp(page);
+
+    await addDocument(page, {
+      link: 'Add a driving licence',
+      name: 'My driving licence',
+      expiresOn: dayFromToday(-DAYS_AGO),
+    });
+
+    await expect(page.getByText('Driving licence · Expired')).toBeVisible();
+    await expect(page.getByText('Driving licence · Valid')).toHaveCount(0);
   });
 });

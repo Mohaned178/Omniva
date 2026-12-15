@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { dayFromToday } from './support/days';
+import { comingUp, shortDayWording } from './support/overview';
 import { createRecordViaApi, linkViaApi } from './support/records-api';
 import { keepScreenshot } from './support/screenshot';
 import { signUpAndEnterApp } from './support/session';
@@ -75,19 +76,64 @@ test.describe('a record’s page', () => {
     await expectNoAccessibilityViolations(page);
   });
 
+  test('a snoozed reminder shows the day it comes back, up to its date, and can be brought back', async ({
+    page,
+  }, testInfo) => {
+    await signUpAndEnterApp(page);
+    const id = await createRecordViaApi(page, {
+      typeKey: 'vehicle',
+      title: 'Toyota Corolla',
+      fields: { registrationExpiresOn: dayFromToday(3) },
+    });
+    await page.goto('/app');
+    const row = comingUp(page).getByRole('listitem').filter({ hasText: 'Toyota Corolla' });
+    await row.getByRole('button', { name: 'Actions for Toyota Corolla' }).click();
+    await page.getByRole('menuitem', { name: 'Snooze for a week' }).click();
+    await expect(row).toHaveCount(0);
+
+    await page.goto(`/app/records/${id}`);
+    // A week would pass the date, which is in three days, so the snooze ends on the date.
+    await expect(page.getByText(`Snoozed until ${shortDayWording(dayFromToday(3))}`)).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+    await keepScreenshot(page, 'u04-record-snoozed', testInfo.project.name);
+
+    await page
+      .getByRole('button', { name: 'Bring it back: the reminder for Registration expires' })
+      .click();
+    await expect(page.getByText(/Snoozed until/)).toHaveCount(0);
+    await expect(
+      page
+        .getByRole('listitem')
+        .filter({ hasText: 'Noted. The reminder about Toyota Corolla is back.' }),
+    ).toBeVisible();
+    await page.goto('/app');
+    await expect(row).toBeVisible();
+  });
+
   test('Jump to leads to each section the page has, and only those', async ({ page }) => {
     await signUpAndEnterApp(page);
-    await addCar(page);
-
     const jump = page.getByRole('list', { name: 'Jump to' });
+
+    // A car with nothing that costs it has no Costs card, so Jump to leaves it out.
+    const bicycle = await createRecordViaApi(page, {
+      typeKey: 'vehicle',
+      title: 'Bicycle',
+      fields: { make: 'Bianchi' },
+    });
+    await page.goto(`/app/records/${bicycle}`);
+    await expect(jump.getByRole('link', { name: 'Details' })).toBeVisible();
+    await expect(jump.getByRole('link', { name: 'Costs' })).toHaveCount(0);
+
+    // A car with a purchase price has something it cost so far, so the card and its chip appear.
+    await addCar(page);
     await expect(jump.getByRole('link')).toHaveText([
       'Important dates',
       'Details',
+      'Costs',
       'Connected',
       'Files',
       'History',
     ]);
-    await expect(jump.getByRole('link', { name: 'Costs' })).toHaveCount(0);
 
     // The cards above load as their data arrives; once they have, the page stops moving.
     await page.waitForLoadState('networkidle');
@@ -116,16 +162,22 @@ test.describe('a record’s page', () => {
 
     const costs = page.getByRole('region', { name: 'Costs', exact: true });
     await expect(costs).toContainText('Expected costs are never marked as paid.');
-    await expect(costs).toContainText('Upcoming costs');
+    await expect(costs.getByRole('region', { name: 'Expected' })).toBeVisible();
+    // The car's own purchase price is what it has cost so far, apart from what is expected.
+    await expect(costs.getByRole('region', { name: 'So far' })).toContainText('€21,400');
+    await expect(costs.getByRole('region', { name: 'So far' })).toContainText(
+      'Counts Purchase price',
+    );
     await expect(costs).toContainText('€412');
     await expect(costs).not.toContainText('€412.00');
-    await expect(costs).toContainText('Car insurance · expected');
-    await expect(costs).toContainText('Counts Car insurance');
+    await expect(costs).toContainText(/Expected payments are those from .* up to /);
+    const expected = costs.getByRole('region', { name: 'Expected' });
+    await expect(expected).toContainText('Counts Car insurance');
     // Each figure has one line; what it is made of waits behind a link.
-    await expect(costs.getByRole('heading', { name: 'Includes' })).toBeHidden();
-    await costs.getByText('How this is worked out').click();
-    await expect(costs.getByRole('heading', { name: 'Includes' })).toBeVisible();
-    await expect(costs).toContainText('Car insurance: 1 projected payment');
+    await expect(expected.getByRole('heading', { name: 'Includes' })).toBeHidden();
+    await expected.getByText('How this is worked out').click();
+    await expect(expected.getByRole('heading', { name: 'Includes' })).toBeVisible();
+    await expect(expected).toContainText('Car insurance: 1 projected payment');
     await expect(costs).not.toContainText(/\bpaid\b(?!\.)/);
     await expect(
       page.getByRole('list', { name: 'Jump to' }).getByRole('link', { name: 'Costs' }),
@@ -318,6 +370,7 @@ test.describe('a record’s page', () => {
           action: 'rolled_forward',
           actorUserId: null,
           automaticChangeId: 'automatic-change-1',
+          isUndoable: true,
         });
       }
       await route.fulfill({ response, json: body });
@@ -354,5 +407,50 @@ test.describe('a record’s page', () => {
       page.getByRole('status').filter({ hasText: 'Undone: Renewal date moved on' }),
     ).toBeVisible();
     await expect(history.getByRole('button', { name: /Undo/ })).toHaveCount(0);
+  });
+
+  test('History lists a changed reminder and a changed cycle, and offers no Undo on a change that is already undone', async ({
+    page,
+  }, testInfo) => {
+    await signUpAndEnterApp(page);
+    await addCar(page);
+
+    // The wording is the page's own; the API's answer is told what the Seam 1 tests prove it
+    // gives: the reminder and cycle changes, and an undone change that is no longer undoable.
+    await page.route(/\/v1\/workspaces\/[^/]+\/records\/[^/]+\/history$/, async (route) => {
+      const response = await route.fetch();
+      const body = (await response.json()) as { entries: Record<string, unknown>[] };
+      const newest = body.entries.at(-1);
+      if (newest !== undefined) {
+        Object.assign(newest, {
+          action: 'updated',
+          changes: [
+            { field: 'reminderRules.registrationExpiresOn', before: 30, after: 3 },
+            { field: 'recurrence', before: null, after: 'FREQ=MONTHLY;INTERVAL=1' },
+          ],
+        });
+      }
+      body.entries.push({
+        id: 'rolled',
+        action: 'rolled_forward',
+        actorUserId: null,
+        occurredAt: new Date().toISOString(),
+        automaticChangeId: 'automatic-change-2',
+        isUndoable: false,
+        changes: [],
+      });
+      await route.fulfill({ response, json: body });
+    });
+
+    await page.reload();
+    const history = page.getByRole('list', { name: 'History' });
+    await expect(history).toContainText(
+      'Reminder for Registration expires: 30 days before → 3 days before',
+    );
+    await expect(history).toContainText('How often it renews: none → monthly');
+    await expect(history).toContainText('Renewal date moved on by Omniva');
+    await expect(history.getByRole('button', { name: /Undo/ })).toHaveCount(0);
+    await keepScreenshot(page, 'history-changes', testInfo.project.name);
+    await expectNoAccessibilityViolations(page);
   });
 });

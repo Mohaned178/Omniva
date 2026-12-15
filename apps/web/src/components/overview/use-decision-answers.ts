@@ -24,7 +24,8 @@ export function useDecisionAnswers(
   const t = useTranslations('overview.decision.confirmation');
   const { today } = useWorkspaceToday();
   const dates = useDayWording(today);
-  const reminder = useReminderAction(decision);
+  // Only a renewal's reminder is acted on, and a renewal is on an exact day.
+  const reminder = useReminderAction({ ...decision, precision: 'exact' });
   const { start, confirm, withdraw } = useCancellationSteps(decision.recordId);
   const [hasFailed, setHasFailed] = useState(false);
   const { recordTitle: title } = decision;

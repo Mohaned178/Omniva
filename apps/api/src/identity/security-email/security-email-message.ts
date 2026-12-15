@@ -53,7 +53,7 @@ const NOTICES: Readonly<Record<NotifiedEvent, NoticeWording>> = {
     subject: 'Sign-in to your Omniva account is paused',
     lines: (_notice, links) => [
       'Someone entered a wrong password or sign-in code for your Omniva account several times, so signing in to it is paused for up to 15 minutes.',
-      `If you have forgotten your password, reset your password at ${links.to(FORGOT_PASSWORD_PATH)} once the pause is over.`,
+      `If you have forgotten your password, reset your password at ${links.to(FORGOT_PASSWORD_PATH)}: a reset ends the pause at once.`,
       'If it wasn’t you and a sign-in code was wrong, someone knows your password: change it.',
     ],
   },
@@ -67,6 +67,7 @@ const NOTICES: Readonly<Record<NotifiedEvent, NoticeWording>> = {
     subject: 'Your Omniva password was reset',
     lines: (notice) => [
       `The password for your Omniva account was reset with an emailed link on ${timeOf(notice)}.`,
+      devicesLine(notice),
       'If it wasn’t you, someone can read your email: secure your email account, then reset your Omniva password again.',
     ],
   },
@@ -148,7 +149,7 @@ export function securityEmailMessage(
         text: paragraphs([
           'Open this link to choose a new password for your Omniva account:',
           links.to(RESET_PASSWORD_PATH, email.token),
-          'The link works for one hour. Choosing a new password signs out every Device. If you did not ask for this, you can ignore this email.',
+          'The link works for one hour. Choosing a new password signs out every Device, unless two-factor sign-in is on. If you did not ask for this, you can ignore this email.',
         ]),
       };
     case 'email-change-link':
@@ -187,6 +188,13 @@ function deviceOf({ device }: SecurityNotice): string {
 
 function timeOf({ occurredAt }: SecurityNotice): string {
   return `${TIME_FORMAT.format(new Date(occurredAt))} UTC`;
+}
+
+function devicesLine({ devicesSignedOut }: SecurityNotice): string {
+  if (devicesSignedOut === undefined) return 'Any pause on signing in was lifted.';
+  return devicesSignedOut
+    ? 'Every Device was signed out, and any pause on signing in was lifted.'
+    : 'Your Devices stayed signed in, because two-factor sign-in is on, and any pause on signing in was lifted.';
 }
 
 function completionOf({ secondFactorReset }: SecurityNotice): string {

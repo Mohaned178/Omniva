@@ -178,6 +178,10 @@ _Avoid_: Appointment, scheduled event
 Something a person needs to do.
 _Avoid_: To-do, action item, reminder
 
+**Find-date task**:
+The Task Omniva offers to make when a record is missing a key date, whose one job is finding that date. There is one per missing date; once it exists, the Overview links to it instead of offering another.
+_Avoid_: Reminder task, missing-date task
+
 **Person**:
 Someone in a user's life, recorded for private use within one workspace. Every Person's home is the People directory (Social & Relationships).
 _Avoid_: Contact, user, member
@@ -389,7 +393,7 @@ A fact Omniva derives from records and shows in context, such as a cost of owner
 _Avoid_: Analytics, report, stat
 
 **Cost of ownership**:
-An Insight on a record: what it costs, summed from the Money records and Obligations that cost it. It names what it includes, labels the projected parts, and is marked approximate when any part was converted.
+An Insight on a record: what it costs, in two figures that are never added together. "So far" is what is recorded: the record's own purchase price, when its Type has one and it is filled in, and the Money records the user entered that cost it. "Expected" is what its Obligations are projected to cost, with the window of days it covers. Each figure names what it includes, and is marked approximate when any part was converted, with the rate, its date and its source.
 _Avoid_: Total cost, TCO, expenses
 
 **Trip check**:

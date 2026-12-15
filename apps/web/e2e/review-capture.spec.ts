@@ -262,6 +262,7 @@ test.describe('review pictures', () => {
         occurredAt,
         automaticChangeId: omniva ? `automatic-${id}` : null,
         isUndoable: omniva,
+        isUndone: false,
       });
       body.entries = [
         entry('a', 'rolled_forward', 'Spotify', at(0, '09:12'), true),

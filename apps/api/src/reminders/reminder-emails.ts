@@ -52,6 +52,7 @@ export class ReminderEmails {
       const message = reminderEmailMessage({
         to: recipient.address,
         recordTitle: reminder.recordTitle,
+        fieldKey: reminder.fieldKey,
         keyDate: reminder.keyDate,
         daysLeft: reminder.daysLeft,
         recordUrl,

@@ -1,7 +1,23 @@
-import { TITLE_TARGET, type ImportMapping, type TypeDefinition } from '@omniva/schemas';
+import {
+  CYCLE_TARGET,
+  TITLE_TARGET,
+  builtInFieldLabelOf,
+  hasImportableCycle,
+  type ImportMapping,
+  type TypeDefinition,
+} from '@omniva/schemas';
 
 /** Words a spreadsheet heading uses for the record's title, besides "title". */
 const TITLE_HEADINGS: ReadonlySet<string> = new Set([TITLE_TARGET, 'name']);
+
+/** Words a spreadsheet heading uses for how often something renews, as `comparable` reads them. */
+const CYCLE_HEADINGS: ReadonlySet<string> = new Set([
+  'cycle',
+  'billingcycle',
+  'billing',
+  'frequency',
+  'howoftenitrenews',
+]);
 
 /** A heading compared without case, spacing or punctuation: "Expiry date" is `expirydate`. */
 function comparable(text: string): string {
@@ -10,7 +26,7 @@ function comparable(text: string): string {
 
 /**
  * What each heading most likely fills in, or null where nothing fits: the title by its name,
- * and a field by its key or by the label its Type gives it. A target is suggested for one
+ * and a field by its key or by its label: the one its Type gives it, or the built-in Type's own wording. A target is suggested for one
  * column only, the first that names it.
  */
 export function suggestedTargets(
@@ -29,8 +45,9 @@ export function suggestedTargets(
 function targetNamedBy(type: TypeDefinition, heading: string): string | undefined {
   if (heading === '') return undefined;
   if (TITLE_HEADINGS.has(heading)) return TITLE_TARGET;
+  if (CYCLE_HEADINGS.has(heading) && hasImportableCycle(type)) return CYCLE_TARGET;
   return type.fields.find(
-    ({ key, label }) =>
+    ({ key, label = builtInFieldLabelOf(type.key, key) }) =>
       comparable(key) === heading || (label !== undefined && comparable(label) === heading),
   )?.key;
 }
@@ -39,10 +56,13 @@ function targetNamedBy(type: TypeDefinition, heading: string): string | undefine
 export function suggestedMapping(targets: readonly (string | null)[]): ImportMapping | null {
   const title = targets.indexOf(TITLE_TARGET);
   if (title < 0) return null;
+  const cycle = targets.indexOf(CYCLE_TARGET);
   const fields = Object.fromEntries(
     targets.flatMap((target, index) =>
-      target === null || target === TITLE_TARGET ? [] : [[target, index] as const],
+      target === null || target === TITLE_TARGET || target === CYCLE_TARGET
+        ? []
+        : [[target, index] as const],
     ),
   );
-  return { title, fields };
+  return { title, ...(cycle >= 0 && { cycle }), fields };
 }

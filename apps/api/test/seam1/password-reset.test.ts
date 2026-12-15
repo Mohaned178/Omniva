@@ -86,6 +86,85 @@ describe('password reset by email link', () => {
     expect((await user.api.GET('/v1/session')).response.status).toBe(401);
   });
 
+  it('signs out an old Device whose session was already looked up and cached', async () => {
+    const { email, user } = await passwordUser(omniva);
+    const before = await user.api.GET('/v1/session');
+    await omniva.visitor().api.POST('/v1/auth/password-reset-request', { body: { email } });
+    const token = await tokenInEmail(omniva, email, RESET_LINK);
+
+    await omniva.visitor().api.POST('/v1/auth/password-reset', {
+      body: { token, password: NEW_PASSWORD },
+    });
+
+    expect(before.response.status).toBe(200);
+    expect((await user.api.GET('/v1/session')).response.status).toBe(401);
+    expect((await user.api.GET('/v1/session')).response.status).toBe(401);
+  });
+
+  it('lifts a sign-in pause at once, so the new password signs in', async () => {
+    const { email } = await passwordUser(omniva);
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      await omniva.visitor().api.POST('/v1/auth/sign-in', { body: { email, password: 'wrong' } });
+    }
+    const paused = await omniva
+      .visitor()
+      .api.POST('/v1/auth/sign-in', { body: { email, password: PASSWORD } });
+    await omniva.visitor().api.POST('/v1/auth/password-reset-request', { body: { email } });
+    const token = await tokenInEmail(omniva, email, RESET_LINK);
+
+    await omniva.visitor().api.POST('/v1/auth/password-reset', {
+      body: { token, password: NEW_PASSWORD },
+    });
+    const signedIn = await omniva
+      .visitor()
+      .api.POST('/v1/auth/sign-in', { body: { email, password: NEW_PASSWORD } });
+
+    expect(paused.response.status).toBe(429);
+    expect(signedIn.response.status).toBe(204);
+  });
+
+  it('lifts the sign-in pause of a two-factor user too, and the email says the Devices stayed signed in', async () => {
+    const holder = await twoFactorUser(omniva);
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      await omniva
+        .visitor()
+        .api.POST('/v1/auth/sign-in', { body: { email: holder.email, password: 'wrong' } });
+    }
+    await omniva.visitor().api.POST('/v1/auth/password-reset-request', {
+      body: { email: holder.email },
+    });
+    const token = await tokenInEmail(omniva, holder.email, RESET_LINK);
+
+    await omniva.visitor().api.POST('/v1/auth/password-reset', {
+      body: { token, password: NEW_PASSWORD },
+    });
+    const signedIn = await omniva.visitor().api.POST('/v1/auth/sign-in', {
+      body: { email: holder.email, password: NEW_PASSWORD },
+    });
+
+    expect(signedIn.response.status).not.toBe(429);
+    const notice = await omniva.mail.waitForMessageTo(holder.email, {
+      subject: 'Your Omniva password was reset',
+    });
+    expect(notice.text).toContain('Your Devices stayed signed in');
+    expect(notice.text).not.toContain('Every Device was signed out');
+  });
+
+  it('says in its email that every Device was signed out, when there is no two-factor sign-in', async () => {
+    const { email } = await passwordUser(omniva);
+    await omniva.visitor().api.POST('/v1/auth/password-reset-request', { body: { email } });
+    const token = await tokenInEmail(omniva, email, RESET_LINK);
+
+    await omniva.visitor().api.POST('/v1/auth/password-reset', {
+      body: { token, password: NEW_PASSWORD },
+    });
+
+    const notice = await omniva.mail.waitForMessageTo(email, {
+      subject: 'Your Omniva password was reset',
+    });
+    expect(notice.text).toContain('Every Device was signed out');
+  });
+
   it('keeps a two-factor user’s Devices signed in, so a Second-factor reset begun from the inbox alone is seen and stopped there', async () => {
     const holder = await twoFactorUser(omniva);
     // Someone with only the inbox resets the password, then asks to reset the second factor.

@@ -1,6 +1,6 @@
 # Riso redesign milestones
 
-The riso redesign after D00, in six milestones. They replace the old sub-issues D01–D31 (#75–#105) and the support-access ticket (#106), which are closed. D00 stays as its own PR (#108, issue #74).
+The riso redesign after D00, in six milestones, then M7 (fixes from the end-to-end user test of 14 Dec 2026) and M8 (a free public launch, and the repository made ready for others). They replace the old sub-issues D01–D31 (#75–#105) and the support-access ticket (#106), which are closed. D00 stays as its own PR (#108, issue #74).
 
 The plan file is still the reference for *how* each page looks and behaves: `docs/design/frontend-plan.md` (sections 2, 3, 4, 8 and Appendices A–D). These files say *what* each milestone builds and in what order. Run a milestone with `/implement-milestone` (or `/implement-milestone M3`).
 
@@ -12,6 +12,8 @@ The plan file is still the reference for *how* each page looks and behaves: `doc
 | [M4 Public site](https://github.com/Mohaned178/Omniva/milestone/4) | [M4-public-site.md](M4-public-site.md) | D25–D26 | M3 | F |
 | [M5 Missing screens](https://github.com/Mohaned178/Omniva/milestone/5) | [M5-missing-screens.md](M5-missing-screens.md) | D27, D27b | M4 (its Figma part can run any time) | G |
 | [M6 Ideas and polish](https://github.com/Mohaned178/Omniva/milestone/6) | [M6-ideas-and-polish.md](M6-ideas-and-polish.md) | D28–D31 | M5 | – |
+| [M7 Fixes from the user test](https://github.com/Mohaned178/Omniva/milestone/7) | [M7-user-test-fixes.md](M7-user-test-fixes.md) | U01–U14 | M6 | H |
+| [M8 Free public launch](https://github.com/Mohaned178/Omniva/milestone/8) | [M8-free-public-launch.md](M8-free-public-launch.md) | V01–V10 | M7 | I |
 
 ## How a milestone runs
 

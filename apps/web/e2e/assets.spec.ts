@@ -5,6 +5,7 @@ import { openAppLink } from './support/app-nav';
 import { addInArea } from './support/area';
 import { keepScreenshot } from './support/screenshot';
 import { dayFromToday } from './support/days';
+import { createRecordViaApi, linkViaApi } from './support/records-api';
 
 async function addCar(page: Page, name: string, warrantyEnds?: string): Promise<void> {
   await openAppLink(page, 'Assets & Possessions');
@@ -58,13 +59,13 @@ test.describe('the car lifecycle', () => {
     await upkeep.getByRole('button', { name: 'Log work done' }).click();
     const logWork = upkeep.getByRole('form', { name: 'Log work done' });
     await logWork.getByLabel('What was done').fill('Annual service');
-    await logWork.getByLabel('Kind of work').selectOption({ label: 'maintenance' });
+    await logWork.getByLabel('Kind of work').selectOption({ label: 'Maintenance' });
     await logWork.getByLabel('Done on').fill(dayFromToday(-14));
     await logWork.getByLabel('Cost (optional)').fill('210.00');
     await logWork.getByLabel('Currency').fill('EUR');
     await logWork.getByRole('button', { name: 'Log work' }).click();
     await expect(upkeep.getByRole('link', { name: 'Annual service' })).toBeVisible();
-    await expect(page.getByRole('region', { name: 'What it has cost' })).toContainText('€210');
+    await expect(page.getByRole('region', { name: 'So far' })).toContainText('€210');
     await expectNoAccessibilityViolations(page);
 
     // A claim, tracked with its reference number and a follow-up date.
@@ -131,6 +132,30 @@ test.describe('the car lifecycle', () => {
     await expect(
       page.getByRole('list', { name: 'History' }).getByRole('listitem').last(),
     ).toContainText('Created by you');
+    await expectNoAccessibilityViolations(page);
+  });
+});
+
+test.describe('everything about an item', () => {
+  test('lists what is linked outside the usual groups under Other, and never says nothing is linked', async ({
+    page,
+  }, testInfo) => {
+    await signUpAndEnterApp(page);
+    const washer = await createRecordViaApi(page, {
+      typeKey: 'appliance',
+      title: 'Washing machine',
+      fields: {},
+    });
+    const flat = await createRecordViaApi(page, { typeKey: 'property', title: 'Flat', fields: {} });
+    await linkViaApi(page, { from: washer, to: flat, relationship: 'related_to' });
+
+    await page.goto(`/app/records/${washer}`);
+
+    const connections = page.getByRole('region', { name: 'Everything about this item' });
+    await expect(connections).toContainText('Other');
+    await expect(connections.getByRole('link', { name: 'Flat' })).toBeVisible();
+    await expect(connections).not.toContainText('Nothing is linked');
+    await keepScreenshot(page, 'item-other-links', testInfo.project.name);
     await expectNoAccessibilityViolations(page);
   });
 });

@@ -27,6 +27,7 @@ import {
 } from '@omniva/schemas';
 import { z } from 'zod';
 import { FIELD_KIND_INPUTS } from './field-kind-inputs';
+import { repeatsInForm } from './form-groups';
 
 /** What the form's inputs hold: text, keyed like the record. */
 const RecordFormInputSchema = z.object({
@@ -46,8 +47,14 @@ const RecordFormInputSchema = z.object({
 
 type RecordFormInput = z.output<typeof RecordFormInputSchema>;
 
-/** An Obligation's cycle always says whether it renews on its own. */
-const CycleSchema = RecordRecurrenceSchema.required({ isAutoRenewing: true });
+/**
+ * An Obligation's cycle always says whether it renews on its own; a Task's or Event's names the
+ * rule alone.
+ */
+const CycleSchema = z.union([
+  RecordRecurrenceSchema.required({ isAutoRenewing: true }),
+  RecordRecurrenceSchema.omit({ isAutoRenewing: true }),
+]);
 
 export type RecordFormValues = z.input<typeof RecordFormInputSchema>;
 export type RecordFormOutput = z.output<ReturnType<typeof recordFormSchemaFor>>;
@@ -100,7 +107,8 @@ function cycleIssuesIn(
 ): readonly { readonly path: (string | number)[]; readonly message: string }[] {
   const field = type.recurringKeyDateField;
   const rule = parseRecurrenceRule(cycle);
-  if (type.cycleCost === undefined || field === undefined || rule === undefined) return [];
+  const isCycle = type.cycleCost !== undefined || repeatsInForm(type);
+  if (!isCycle || field === undefined || rule === undefined) return [];
   if (parseDateValue(fields[field] ?? '')?.precision !== 'exact') {
     return [{ path: ['cycle'], message: 'needsDate' }];
   }
@@ -167,14 +175,16 @@ function customFieldsOf(
 }
 
 /**
- * The recurrence the form asks for, named only for a Type with a price per cycle (the form
- * manages no other Type's): null clears it when the user chose no cycle.
+ * The recurrence the form asks for, named only for a Type with a price per cycle or one that
+ * repeats (the form manages no other Type's): null clears it when the user chose no cycle. Only
+ * an Obligation's says whether it renews on its own.
  */
 function recurrenceOf(
   type: TypeDefinition,
   cycle: string,
   isAutoRenewing: boolean,
 ): { readonly recurrence?: z.output<typeof CycleSchema> | null | undefined } {
+  if (repeatsInForm(type)) return { recurrence: cycle === '' ? null : { rule: cycle } };
   if (type.cycleCost === undefined) return {};
   return { recurrence: cycle === '' ? null : { rule: cycle, isAutoRenewing } };
 }

@@ -87,6 +87,7 @@ export {
   type ActivityEntry,
   type ChangedValue,
   type FieldChange,
+  type StoredActivityEntry,
   type RecordHistory,
 } from './history/record-history.js';
 export { ApiErrorSchema, type ApiError } from './http/api-error.js';
@@ -161,6 +162,14 @@ export type {
   MemberRole,
   Relationship,
 } from '@omniva/domain-types';
+export {
+  builtInFieldLabelOf,
+  builtInTypeNameOf,
+  builtInTypeNames,
+  builtInTypeWording,
+  type BuiltInTypeWording,
+  type BuiltInTypeWordingKey,
+} from './records/built-in-type-wording.js';
 export { CustomFieldsSchema, type CustomFields } from './records/custom-field.js';
 export {
   CUSTOM_TYPE_BLOCKS,
@@ -173,6 +182,12 @@ export {
   CreateRecordRequestSchema,
   type CreateRecordRequest,
 } from './records/create-record-request.js';
+export {
+  FindDateTaskRequestSchema,
+  FindDateTaskSchema,
+  type FindDateTask,
+  type FindDateTaskRequest,
+} from './records/find-date-task.js';
 export {
   KeyDateAttentionListSchema,
   type KeyDateAttentionItem,
@@ -319,9 +334,11 @@ export {
   type RecentChange,
   type SetAreaCardsRequest,
 } from './overview/overview.js';
+export { hasImportableCycle } from './portability/has-importable-cycle.js';
 export {
   IMPORT_FORMATS,
   IMPORT_PROBLEMS,
+  CYCLE_TARGET,
   ImportBatchIdSchema,
   ImportBatchSchema,
   ImportColumnSchema,

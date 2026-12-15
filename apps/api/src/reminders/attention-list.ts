@@ -10,11 +10,17 @@ import {
   isoDayOf,
   type DatedKeyDate,
 } from '@omniva/domain-rules';
-import type { CalendarDate, KeyDateAttentionItem, KeyDateAttentionList } from '@omniva/schemas';
+import type {
+  CalendarDate,
+  KeyDateAttentionItem,
+  KeyDateAttentionList,
+  MissingKeyDateItem,
+} from '@omniva/schemas';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { dateColumnOf } from '../platform/database/date-column.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
+import { FindTaskMarkers, foundKeyDateKey } from '../records/find-task-markers.js';
 import { KeyDateReader, type RemindableKeyDate } from '../records/key-dates/key-date-reader.js';
 import type { Occurrence } from './occurrence.js';
 import { handlingOf, type StoredHandling } from './stored-handling.js';
@@ -49,6 +55,7 @@ export class AttentionList {
   constructor(
     private readonly database: ScopedDatabase,
     private readonly keyDates: KeyDateReader,
+    private readonly findTasks: FindTaskMarkers,
     private readonly workspaceToday: WorkspaceToday,
   ) {}
 
@@ -73,8 +80,26 @@ export class AttentionList {
       ]);
       return {
         upcoming: upcoming.sort(soonestFirst),
-        missing: keyDates.filter(({ date }) => date === undefined).map(itemOf),
+        missing: await this.missingItemsOf(transaction, access.workspaceId, keyDates),
       };
+    });
+  }
+
+  /** The dates marked missing, each with the open Task made to find it, if there is one. */
+  private async missingItemsOf(
+    transaction: DatabaseTransaction,
+    workspaceId: string,
+    keyDates: readonly RemindableKeyDate[],
+  ): Promise<MissingKeyDateItem[]> {
+    const missing = keyDates.filter(({ date }) => date === undefined);
+    const findTasks = await this.findTasks.openTasksFinding(
+      transaction,
+      workspaceId,
+      missing.map(({ recordId }) => recordId),
+    );
+    return missing.map((keyDate) => {
+      const findTaskId = findTasks.get(foundKeyDateKey(keyDate));
+      return { ...itemOf(keyDate), ...(findTaskId !== undefined && { findTaskId }) };
     });
   }
 }
@@ -124,7 +149,9 @@ function upcomingItemOf(
 ): KeyDateAttentionItem[] {
   if (keyDate.date === undefined) return [];
   const isThisOccurrence = sameOccurrenceAs(keyDate, keyDate.date);
-  if (!isOnAttentionList(handlingOf(handlings.find(isThisOccurrence)), today)) return [];
+  if (!isOnAttentionList(handlingOf(handlings.find(isThisOccurrence)), today, keyDate.date)) {
+    return [];
+  }
   const latest = deliveries.find(isThisOccurrence);
   if (latest === undefined && !isWithin(keyDate.date.day, { from, to })) return [];
   return [
@@ -155,10 +182,9 @@ function earlierOccurrenceItemsOf(
     const isOfThisKeyDate =
       delivery.recordId === keyDate.recordId && delivery.fieldKey === keyDate.fieldKey;
     if (!isOfThisKeyDate || !isEarlierOccurrence(recurrence, date.day, day)) return [];
-    const handling = handlingOf(
-      handlings.find(sameOccurrenceAs(keyDate, { precision: 'exact', day })),
-    );
-    if (!isOnAttentionList(handling, today)) return [];
+    const occurrence: DatedKeyDate = { precision: 'exact', day };
+    const handling = handlingOf(handlings.find(sameOccurrenceAs(keyDate, occurrence)));
+    if (!isOnAttentionList(handling, today, occurrence)) return [];
     return [
       {
         ...itemOf(keyDate),

@@ -2,6 +2,7 @@ import type { CalendarDate } from '@omniva/domain-types';
 import { addCalendarDays } from '../calendar/add-calendar-days.js';
 import { dayNumberOf } from '../calendar/day-number.js';
 import { lastDayOf } from '../key-dates/last-day-of.js';
+import { cappedAtItsDate } from './snooze.js';
 
 /** A Key date that has a day: an exact day, or the first of the month for a month-only date. */
 export interface DatedKeyDate {
@@ -41,7 +42,8 @@ const OPEN: ReminderHandling = { status: 'open' };
  * those already delivered and those a delivered notice closer to the date has overtaken. A
  * month-only date counts from the first of its month, so its reminders come early enough
  * whatever the day turns out to be (spec D43). A handled reminder has none left; a snoozed one
- * holds back whatever falls before the snooze ends.
+ * holds back whatever falls before the snooze ends, and never past the date itself: a held notice
+ * goes out on the date at the latest (ADR 0012: never skipped).
  */
 export function outstandingDueNotices({
   keyDate,
@@ -51,6 +53,7 @@ export function outstandingDueNotices({
 }: DueNoticeSources): readonly DueNotice[] {
   if (handling.status === 'handled') return [];
   const lapsesOn = lastDayOf(keyDate);
+  const held = cappedAtItsDate(handling, keyDate);
   // With nothing delivered yet the minimum is Infinity, so every rule is still to come.
   const closestDelivered = Math.min(...deliveredDaysBefore);
   return [...new Set(daysBefore)]
@@ -58,10 +61,9 @@ export function outstandingDueNotices({
     .sort((a, b) => b - a)
     .map((days) => ({
       daysBefore: days,
-      remindOn: heldBackBy(handling, addCalendarDays(keyDate.day, -days)),
+      remindOn: heldBackBy(held, addCalendarDays(keyDate.day, -days)),
       lapsesOn,
-    }))
-    .filter(({ remindOn }) => dayNumberOf(remindOn) <= dayNumberOf(lapsesOn));
+    }));
 }
 
 /** The day a notice is due once a snooze has held it back. */

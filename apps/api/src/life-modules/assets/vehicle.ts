@@ -20,6 +20,7 @@ export const VEHICLE: TypeDefinition = {
     { key: 'warrantyExpiresOn', kind: 'date' },
   ],
   moneyFields: [{ amountField: 'purchasePrice', currencyField: 'currency' }],
+  purchasePriceField: 'purchasePrice',
   keyDateFields: ['registrationExpiresOn', 'inspectionDueOn', 'serviceDueOn', 'warrantyExpiresOn'],
   defaultReminderRules: [
     { keyDateField: 'registrationExpiresOn', daysBefore: ANNUAL_RENEWAL_REMINDER_DAYS },

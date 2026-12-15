@@ -1337,6 +1337,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workspaces/{workspaceId}/key-dates/find-task": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Make the Task that finds a missing Key date and link it to the record, or return the open one made before */
+        post: operations["makeFindDateTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workspaces/{workspaceId}/records/{recordId}/price-history": {
         parameters: {
             query?: never;
@@ -2013,11 +2030,12 @@ export interface components {
         ActivityEntry: {
             id: string;
             /** @enum {string} */
-            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone" | "linked" | "unlinked" | "file_attached" | "imported" | "import_undone" | "deleted";
+            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone" | "done_repeating" | "linked" | "unlinked" | "file_attached" | "imported" | "import_undone" | "deleted";
             actorUserId: string | null;
             /** Format: date-time */
             occurredAt: string;
             automaticChangeId: string | null;
+            isUndoable: boolean;
             changes: components["schemas"]["FieldChange"][];
         };
         RecordHistory: {
@@ -2026,7 +2044,7 @@ export interface components {
         TimelineEntry: {
             id: string;
             /** @enum {string} */
-            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone" | "linked" | "unlinked" | "file_attached" | "imported" | "import_undone" | "deleted";
+            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone" | "done_repeating" | "linked" | "unlinked" | "file_attached" | "imported" | "import_undone" | "deleted";
             recordId: string | null;
             recordTitle: string | null;
             importBatchId: string | null;
@@ -2036,6 +2054,7 @@ export interface components {
             occurredAt: string;
             automaticChangeId: string | null;
             isUndoable: boolean;
+            isUndone: boolean;
         };
         WorkspaceActivity: {
             entries: components["schemas"]["TimelineEntry"][];
@@ -2233,6 +2252,7 @@ export interface components {
             recurringKeyDateField?: components["schemas"]["FieldKey"];
             expiryKeyDateField?: components["schemas"]["FieldKey"];
             moneyFields?: components["schemas"]["MoneyField"][];
+            purchasePriceField?: components["schemas"]["FieldKey"];
             cycleCost?: components["schemas"]["CycleCost"];
         };
         TypeList: {
@@ -2279,6 +2299,38 @@ export interface components {
             recurrence?: components["schemas"]["RecordRecurrence"];
             acknowledgeImplausibleDates?: boolean;
         };
+        /** @enum {string} */
+        LifecycleState: "owned" | "disposed" | "active" | "ending" | "ended" | "valid" | "expired" | "open" | "done" | "upcoming" | "in_progress" | "past";
+        Record: {
+            id: components["schemas"]["RecordId"];
+            typeKey: components["schemas"]["TypeKey"];
+            title: string;
+            homeModule: components["schemas"]["LifeModule"];
+            lifecycleState: components["schemas"]["LifecycleState"] | null;
+            isArchived: boolean;
+            fields: components["schemas"]["RecordFields"];
+            tags: components["schemas"]["RecordTags"];
+            customFields: components["schemas"]["CustomFields"];
+            reminderRules: components["schemas"]["ReminderRule"][];
+            recurrence: components["schemas"]["RecordRecurrence"] | null;
+            coverFileId: components["schemas"]["FileId"] | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        RecordList: {
+            records: components["schemas"]["Record"][];
+        };
+        FindDateTaskRequest: {
+            recordId: components["schemas"]["RecordId"];
+            fieldKey: components["schemas"]["FieldKey"];
+            title: string;
+        };
+        FindDateTask: {
+            task: components["schemas"]["Record"];
+            isNew: boolean;
+        };
         KeyDateAttentionItem: {
             recordId: components["schemas"]["RecordId"];
             recordTitle: string;
@@ -2299,6 +2351,7 @@ export interface components {
             typeKey: components["schemas"]["TypeKey"];
             module: components["schemas"]["LifeModule"];
             fieldKey: components["schemas"]["FieldKey"];
+            findTaskId?: components["schemas"]["RecordId"];
         };
         KeyDateAttentionList: {
             upcoming: components["schemas"]["KeyDateAttentionItem"][];
@@ -2329,32 +2382,11 @@ export interface components {
             /** Format: date-time */
             startsAt: string | null;
             timeZone: string | null;
+            /** Format: date */
+            snoozedUntil: string | null;
         };
         RecordOccurrences: {
             occurrences: components["schemas"]["Occurrence"][];
-        };
-        /** @enum {string} */
-        LifecycleState: "owned" | "disposed" | "active" | "ending" | "ended" | "valid" | "expired" | "open" | "done" | "upcoming" | "in_progress" | "past";
-        Record: {
-            id: components["schemas"]["RecordId"];
-            typeKey: components["schemas"]["TypeKey"];
-            title: string;
-            homeModule: components["schemas"]["LifeModule"];
-            lifecycleState: components["schemas"]["LifecycleState"] | null;
-            isArchived: boolean;
-            fields: components["schemas"]["RecordFields"];
-            tags: components["schemas"]["RecordTags"];
-            customFields: components["schemas"]["CustomFields"];
-            reminderRules: components["schemas"]["ReminderRule"][];
-            recurrence: components["schemas"]["RecordRecurrence"] | null;
-            coverFileId: components["schemas"]["FileId"] | null;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        RecordList: {
-            records: components["schemas"]["Record"][];
         };
         UpdateRecordRequest: {
             title?: string;
@@ -2524,7 +2556,6 @@ export interface components {
             mainCurrency: components["schemas"]["CurrencyCode"] | null;
             recorded: components["schemas"]["MoneySubtotal"];
             projected: components["schemas"]["MoneySubtotal"];
-            total: components["schemas"]["MoneySubtotal"];
             isApproximate: boolean;
             conversions: components["schemas"]["AppliedExchangeRate"][];
             included: components["schemas"]["IncludedCost"][];
@@ -2555,6 +2586,11 @@ export interface components {
             cycle: components["schemas"]["RecurringCycle"] | null;
             /** Format: date */
             nextRenewalOn: string | null;
+            /**
+             * @description Whether the renewal is a known day, or a month with `nextRenewalOn` its first day
+             * @enum {string|null}
+             */
+            nextRenewalPrecision: "exact" | "month" | null;
             monthly: components["schemas"]["MoneyAmount"] | null;
             yearly: components["schemas"]["MoneyAmount"] | null;
             isCounted: boolean;
@@ -2634,7 +2670,7 @@ export interface components {
             recordId: components["schemas"]["RecordId"];
             recordTitle: string;
             /** @enum {string} */
-            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone" | "linked" | "unlinked" | "file_attached" | "imported" | "import_undone" | "deleted";
+            action: "created" | "updated" | "archived" | "unarchived" | "rolled_forward" | "expired" | "undone" | "done_repeating" | "linked" | "unlinked" | "file_attached" | "imported" | "import_undone" | "deleted";
             isAutomatic: boolean;
             /** Format: date-time */
             occurredAt: string;
@@ -2669,6 +2705,7 @@ export interface components {
         ImportBatchId: string;
         ImportMapping: {
             title: number;
+            cycle?: number;
             fields: {
                 [key: string]: number;
             };
@@ -2676,12 +2713,12 @@ export interface components {
         ImportColumn: {
             index: number;
             heading: string;
-            suggestedTarget: ("title" | components["schemas"]["FieldKey"]) | null;
+            suggestedTarget: ("title" | ".cycle" | components["schemas"]["FieldKey"]) | null;
         };
         ImportRowProblem: {
-            target: "title" | components["schemas"]["FieldKey"];
+            target: "title" | ".cycle" | components["schemas"]["FieldKey"];
             /** @enum {string} */
-            problem: "missing" | "too_long" | "not_a_number" | "not_a_date" | "looks_like_a_typo" | "invalid";
+            problem: "missing" | "too_long" | "not_a_number" | "not_a_date" | "looks_like_a_typo" | "too_many_decimals" | "not_a_cycle" | "invalid";
         };
         ImportRow: {
             rowNumber: number;
@@ -3073,6 +3110,15 @@ export interface operations {
             };
             /** @description The token is invalid or expired */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The token is genuine, but its address was verified already */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4642,6 +4688,15 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description The workspace or the built-in Types already have a Type with this name */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
         };
     };
     uploadFile: {
@@ -5939,7 +5994,7 @@ export interface operations {
                     "application/json": components["schemas"]["ReminderStatus"];
                 };
             };
-            /** @description Invalid input, such as a snooze that does not end after today */
+            /** @description Invalid input, such as a snooze that does not end after today or ends after the date it is about */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -6398,6 +6453,54 @@ export interface operations {
                 };
             };
             /** @description The workspace does not exist, or the user is not a member of it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    makeFindDateTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["schemas"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FindDateTaskRequest"];
+            };
+        };
+        responses: {
+            /** @description The open Task, and whether it was made now */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FindDateTask"];
+                };
+            };
+            /** @description The user’s role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /**
+             * @description No such record in the workspace
+             *
+             *     The workspace does not exist, or the user is not a member of it
+             */
             404: {
                 headers: {
                     [name: string]: unknown;

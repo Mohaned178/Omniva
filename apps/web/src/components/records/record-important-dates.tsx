@@ -6,6 +6,7 @@ import { CalendarDays } from '@/components/icons';
 import { useFormatter, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { SnoozedReminderNote } from '@/components/key-dates/snoozed-reminder-note';
 import { useKeyDateWords } from '@/components/key-dates/use-key-date-words';
 import { SectionCard } from '@/components/ui/section-card';
 import { StatusPill } from '@/components/ui/status-pill';
@@ -143,6 +144,9 @@ function DateTile({
             {t(knowledge === 'monthOnly' ? 'addDay' : 'addDate')}
           </StatusPill>
         </Link>
+      )}
+      {knowledge === 'unknown' ? null : (
+        <SnoozedReminderNote record={record} field={field} label={label} />
       )}
     </li>
   );

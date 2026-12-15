@@ -2,14 +2,15 @@
 
 import type { Capture, TypeDefinition } from '@omniva/schemas';
 import { isoDayOf, parseDateValue } from '@omniva/domain-rules';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useId, useRef, useState } from 'react';
 import { useTypeWording } from '@/components/records/use-type-wording';
 import { useWorkspaceToday } from '@/components/overview/use-workspace-today';
 import { Button } from '@/components/ui/button';
 import { ButtonLink } from '@/components/ui/button-link';
-import { fileTag } from '@/components/ui/file-tile';
+import { useFileSizeText } from '@/components/files/use-file-size-text';
+import { FileTile } from '@/components/ui/file-tile';
 import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
 import { useDayWording } from '@/components/ui/use-day-wording';
@@ -27,7 +28,8 @@ export function CaptureCard({
   readonly types: readonly TypeDefinition[];
 }) {
   const t = useTranslations('inbox');
-  const format = useFormatter();
+  const files = useTranslations('files');
+  const sizeText = useFileSizeText();
   const wording = useTypeWording();
   const selectId = useId();
   const errorId = useId();
@@ -37,7 +39,6 @@ export function CaptureCard({
   const { now, timeZone } = useWorkspaceToday();
   const days = useDayWording();
   const whenWords = useWhenWords(now, timeZone, { capitalise: false });
-  const capturedAt = new Date(capture.capturedAt);
   const isForwarded = capture.email !== null;
 
   /** The day or month the Capture likely concerns, with its year: "1 Jan 2027", "Jan 2027". */
@@ -61,7 +62,7 @@ export function CaptureCard({
         </span>
         <time
           dateTime={capture.capturedAt}
-          title={format.dateTime(capturedAt, { dateStyle: 'medium', timeStyle: 'short', timeZone })}
+          title={days.instant(capture.capturedAt, timeZone)}
           className="text-secondary text-faint-foreground"
         >
           {whenWords(capture.capturedAt)}
@@ -74,18 +75,18 @@ export function CaptureCard({
       )}
       {capture.files.length > 0 ? (
         <ul aria-label={t('filesLabel')} className="flex flex-wrap gap-2.5">
-          {capture.files.map(({ id, name }) => (
-            <li
-              key={id}
-              className="bg-paper-raised border-border flex min-h-12 items-center gap-2 rounded-[10px] border-2 px-2.5 py-2"
-            >
-              <span
-                aria-hidden="true"
-                className="bg-area-home-tint border-outline text-eyebrow flex h-9 w-7 shrink-0 items-end justify-center rounded-[5px] border-[1.5px] pb-0.5 font-extrabold"
-              >
-                {fileTag(name)}
-              </span>
-              <span className="text-secondary break-all">{name}</span>
+          {capture.files.map((file) => (
+            <li key={file.id} className="min-w-0 flex-1 basis-56">
+              <FileTile
+                name={file.name}
+                sizeText={sizeText(file.sizeBytes)}
+                status={file.status}
+                words={{
+                  scanning: files('status.scanning'),
+                  scannedSafe: files('status.scannedSafe'),
+                  rejected: files('status.rejected'),
+                }}
+              />
             </li>
           ))}
         </ul>

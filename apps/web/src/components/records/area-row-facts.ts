@@ -73,11 +73,24 @@ export function areaRowFactsOf(
   };
 }
 
+/**
+ * Whether the record has run its course (an Item disposed of, an Obligation ended or expired, a
+ * Task done), so Omniva sends no reminder for it and its row shows none.
+ */
+export function hasNoRemindersLeft({ lifecycleState }: RecordView): boolean {
+  return (
+    lifecycleState === 'disposed' ||
+    lifecycleState === 'ended' ||
+    lifecycleState === 'expired' ||
+    lifecycleState === 'done'
+  );
+}
+
 function reminderDaysBeforeOf(
   record: RecordView,
   next: NextKeyDate | undefined,
 ): number | undefined {
-  if (next === undefined) return undefined;
+  if (next === undefined || hasNoRemindersLeft(record)) return undefined;
   const leads = record.reminderRules
     .filter(({ keyDateField }) => keyDateField === next.field)
     .map(({ daysBefore }) => daysBefore);

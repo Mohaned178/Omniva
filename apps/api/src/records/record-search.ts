@@ -54,22 +54,22 @@ export class RecordSearch {
       LEFT JOIN custom_type ct ON ct.workspace_id = r.workspace_id AND ct.key = r.type_key
       CROSS JOIN LATERAL (
         SELECT
-          setweight(to_tsvector('simple', r.title), 'A')
-          || setweight(to_tsvector('simple', concat_ws(' ',
+          setweight(to_tsvector('simple', search_text(r.title)), 'A')
+          || setweight(to_tsvector('simple', search_text(concat_ws(' ',
                replace(r.type_key, '_', ' '),
                ct.definition ->> 'name',
-               array_to_string(r.tags, ' '))), 'B')
-          || setweight(to_tsvector('simple', concat_ws(' ',
+               array_to_string(r.tags, ' ')))), 'B')
+          || setweight(to_tsvector('simple', search_text(concat_ws(' ',
                (SELECT string_agg(f.value, ' ') FROM jsonb_each_text(r.fields) f),
                (SELECT string_agg(concat_ws(' ', c ->> 'label', c ->> 'value'), ' ')
-                  FROM jsonb_array_elements(r.custom_fields) c))), 'C')
-          || setweight(to_tsvector('simple', coalesce((
+                  FROM jsonb_array_elements(r.custom_fields) c)))), 'C')
+          || setweight(to_tsvector('simple', search_text(coalesce((
                SELECT string_agg(other.title, ' ')
                FROM link l
                JOIN record other ON other.workspace_id = l.workspace_id
                 AND other.id = CASE WHEN l.from_record_id = r.id THEN l.to_record_id ELSE l.from_record_id END
                WHERE l.workspace_id = r.workspace_id
-                 AND (l.from_record_id = r.id OR l.to_record_id = r.id)), '')), 'D')
+                 AND (l.from_record_id = r.id OR l.to_record_id = r.id)), ''))), 'D')
           AS words
       ) found
       WHERE r.workspace_id = ${workspaceId}

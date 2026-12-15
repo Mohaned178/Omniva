@@ -22,12 +22,13 @@ const GROUPS = [
   'people',
   'replaces',
   'replacedBy',
+  'other',
 ] as const;
 type Group = (typeof GROUPS)[number];
 
 /**
  * What is linked to an Item, sorted into what the user looks for: its documents, the policies
- * that cover it, its loans and other commitments, the people involved, and what it replaces or is replaced by
+ * that cover it, its loans and other commitments, the people involved, what it replaces or is replaced by, and anything else under Other
  * (spec H2 96). The costs, history and every link have their own sections on the page.
  */
 export function ItemConnections({ recordId }: { readonly recordId: string }) {
@@ -38,14 +39,15 @@ export function ItemConnections({ recordId }: { readonly recordId: string }) {
     return <QueryStatus isError={links.isError || types.isError} />;
   }
   const blockOf = (typeKey: string) => types.data.find(({ key }) => key === typeKey)?.block;
-  const groupOf = ({ relationship, direction, record }: LinkView): Group | undefined => {
+  const groupOf = ({ relationship, direction, record }: LinkView): Group => {
     if (relationship === 'replaces') return direction === 'outgoing' ? 'replaces' : 'replacedBy';
     if (blockOf(record.typeKey) === 'document') return 'documents';
     if (blockOf(record.typeKey) === 'person') return 'people';
     if (record.typeKey === INSURANCE_POLICY_TYPE_KEY) return 'policies';
     if (record.typeKey === LOAN_TYPE_KEY) return 'loans';
     if (blockOf(record.typeKey) === 'obligation') return 'commitments';
-    return undefined;
+    // Whatever else is linked still belongs here; the summary never says nothing is linked.
+    return 'other';
   };
   const grouped = GROUPS.map((group) => ({
     group,
