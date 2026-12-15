@@ -118,6 +118,41 @@ describe('Activity Timeline', () => {
     expect(entries[0]?.changes).toEqual([]);
   });
 
+  it('shows a changed reminder and a changed cycle in a record’s history', async () => {
+    const member = await newMember();
+    const created = await member.visitor.api.POST('/v1/workspaces/{workspaceId}/records', {
+      params: { path: { workspaceId: member.workspaceId } },
+      body: {
+        typeKey: 'stand_in_subscription',
+        title: 'Streaming',
+        fields: { renewsOn: '2027-06-15' },
+        reminderRules: [{ keyDateField: 'renewsOn', daysBefore: 30 }],
+      },
+    });
+    const recordId = created.data?.id ?? '';
+    await member.visitor.api.PATCH('/v1/workspaces/{workspaceId}/records/{recordId}', {
+      params: { path: { workspaceId: member.workspaceId, recordId } },
+      body: {
+        reminderRules: [{ keyDateField: 'renewsOn', daysBefore: 3 }],
+        recurrence: { rule: 'FREQ=MONTHLY', isAutoRenewing: false },
+      },
+    });
+    await member.visitor.api.PATCH('/v1/workspaces/{workspaceId}/records/{recordId}', {
+      params: { path: { workspaceId: member.workspaceId, recordId } },
+      body: { recurrence: { rule: 'FREQ=MONTHLY', isAutoRenewing: true } },
+    });
+
+    const entries = await historyOf(member, recordId);
+
+    expect(entries.at(-2)?.changes).toEqual([
+      { field: 'reminderRules.renewsOn', before: 30, after: 3 },
+      { field: 'recurrence', before: null, after: 'FREQ=MONTHLY;INTERVAL=1' },
+    ]);
+    expect(entries.at(-1)?.changes).toEqual([
+      { field: 'autoRenewing', before: 'no', after: 'yes' },
+    ]);
+  });
+
   it('shows what Omniva’s roll moved the renewal from and to', async () => {
     const member = await newMember();
     const recordId = await subscribe(member, 'Streaming', '2027-03-15');
