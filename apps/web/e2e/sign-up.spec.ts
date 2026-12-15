@@ -88,7 +88,7 @@ test.describe('signing up', () => {
 
   test('a visitor is told plainly to try again tomorrow when the day’s sign-ups are used up', async ({
     page,
-  }) => {
+  }, testInfo) => {
     // The real limits are tested against the API (Seam 1); this checks what the page says.
     await page.route('**/v1/auth/sign-up', (route) =>
       route.fulfill({
@@ -108,6 +108,7 @@ test.describe('signing up', () => {
       page.getByRole('alert').filter({ hasText: 'Please try again tomorrow.' }),
     ).toContainText('today’s limit for new accounts');
     await expect(page.getByRole('heading', { name: 'Check your email' })).toHaveCount(0);
+    await keepScreenshot(page, 'sign-up-limit-reached', testInfo.project.name);
     await expectNoAccessibilityViolations(page);
   });
 

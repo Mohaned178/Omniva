@@ -68,6 +68,12 @@ export const RECURRING_PATH = '/app/recurring';
 /** When the user is notified, and whether their email gets through. */
 export const SETTINGS_PATH = '/app/settings';
 
+/** Where Settings opens on the calendar feed, which the Calendar page leads to. */
+export const CALENDAR_FEED_PATH = `${SETTINGS_PATH}#calendar-feed`;
+
+/** What anyone sees once their account is deleted: a public page, since they have no session. */
+export const ACCOUNT_DELETED_PATH = '/account-deleted';
+
 /** Where a visitor signs up. */
 export const SIGN_UP_PATH = '/sign-up';
 
