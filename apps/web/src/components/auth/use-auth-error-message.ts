@@ -7,6 +7,7 @@ const KNOWN_CODES = {
   UNTRUSTED_ORIGIN: 'untrustedOrigin',
   SIGN_IN_LOCKED: 'signInLocked',
   TOO_MANY_ATTEMPTS: 'tooManyAttempts',
+  SIGN_UP_LIMIT_REACHED: 'signUpLimitReached',
   INVALID_SECOND_FACTOR: 'invalidSecondFactor',
   SIGN_IN_NOT_STARTED: 'signInNotStarted',
   PASSKEY_NOT_RECOGNISED: 'passkeyNotRecognised',

@@ -239,6 +239,7 @@
       "unexpected": "Something went wrong on our side. Try again in a moment.",
       "signInLocked": "Sign-in to this account is paused for a few minutes after several wrong passwords or codes. Try again later, or reset your password.",
       "tooManyAttempts": "That was tried too many times. Wait a few minutes and try again.",
+    "signUpLimitReached": "We’ve reached today’s limit for new accounts. Nothing is wrong with what you entered. Please try again tomorrow.",
       "invalidSecondFactor": "That code didn’t work. Check it and try again.",
       "signInNotStarted": "Your sign-in timed out. Start again with your email address and password.",
       "passkeyNotRecognised": "That passkey isn’t linked to an Omniva account.",
