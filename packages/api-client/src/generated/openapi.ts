@@ -2036,6 +2036,7 @@ export interface components {
             occurredAt: string;
             automaticChangeId: string | null;
             isUndoable: boolean;
+            isUndone: boolean;
         };
         WorkspaceActivity: {
             entries: components["schemas"]["TimelineEntry"][];

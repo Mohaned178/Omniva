@@ -15,13 +15,22 @@ import { RecordsChangedSince } from './errors/records-changed-since.js';
 export class UntouchedRecordRemoval {
   constructor(private readonly timeline: ActivityTimeline) {}
 
+  /** Whether `remove` would take all of these records away: none has a change since it was made. */
+  async areUntouched(
+    transaction: DatabaseTransaction,
+    workspaceId: string,
+    recordIds: readonly string[],
+  ): Promise<boolean> {
+    return !(await this.timeline.hasChangesAmong(transaction, workspaceId, recordIds));
+  }
+
   async remove(
     transaction: DatabaseTransaction,
     access: Pick<WorkspaceAccess, 'workspaceId'>,
     recordIds: readonly string[],
   ): Promise<void> {
     const { workspaceId } = access;
-    if (await this.timeline.hasChangesAmong(transaction, workspaceId, recordIds)) {
+    if (!(await this.areUntouched(transaction, workspaceId, recordIds))) {
       throw new RecordsChangedSince(
         'Some of these records have been changed since they were made.',
       );

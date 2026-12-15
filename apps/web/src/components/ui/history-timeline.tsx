@@ -3,7 +3,18 @@
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { Button } from './button';
 import { buttonClassName } from './button-styles';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from './dialog';
 import { LinkButton } from './link-button';
 import { cn } from '@/lib/utils';
 
@@ -31,6 +42,17 @@ export interface HistoryEntry {
    * own that nothing has changed since); an entry without it shows no Undo.
    */
   readonly onUndo?: () => void;
+  /**
+   * Makes Undo ask first, in a dialog, before `onUndo` runs: for an undo that takes many records
+   * away. Words the question and the button that answers it.
+   */
+  readonly confirmUndo?: {
+    readonly title: string;
+    readonly description: string;
+    readonly confirm: string;
+  };
+  /** The change has been undone: the row says so and offers no Undo. */
+  readonly isUndone?: boolean;
 }
 
 /**
@@ -65,16 +87,55 @@ function UndoAction({
   readonly className?: string;
 }) {
   const t = useTranslations('historyTimeline');
-  if (entry.onUndo === undefined) return null;
+  const { onUndo, confirmUndo } = entry;
+  if (entry.isUndone === true) {
+    return <span className="text-muted-foreground text-secondary shrink-0">{t('undone')}</span>;
+  }
+  if (onUndo === undefined) return null;
   const label = t('undoLabel', { change: changeOf(entry) });
+  if (confirmUndo !== undefined) {
+    return (
+      <Dialog>
+        <DialogTrigger asChild>
+          {look === 'link' ? (
+            <LinkButton aria-label={label} className={className}>
+              {t('undo')}
+            </LinkButton>
+          ) : (
+            <button
+              type="button"
+              aria-label={label}
+              className={buttonClassName('outline', 'shrink-0')}
+            >
+              {t('undo')}
+            </button>
+          )}
+        </DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{confirmUndo.title}</DialogTitle>
+            <DialogDescription>{confirmUndo.description}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button variant="outline">{t('undoKeep')}</Button>
+            </DialogClose>
+            <DialogClose asChild>
+              <Button onClick={onUndo}>{confirmUndo.confirm}</Button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
+  }
   return look === 'link' ? (
-    <LinkButton onClick={entry.onUndo} aria-label={label} className={className}>
+    <LinkButton onClick={onUndo} aria-label={label} className={className}>
       {t('undo')}
     </LinkButton>
   ) : (
     <button
       type="button"
-      onClick={entry.onUndo}
+      onClick={onUndo}
       aria-label={label}
       className={buttonClassName('outline', 'shrink-0')}
     >

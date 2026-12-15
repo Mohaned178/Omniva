@@ -75,6 +75,7 @@ test.describe('Activity Timeline', () => {
       occurredAt,
       automaticChangeId: by === null ? `automatic-${id}` : null,
       isUndoable: by === null,
+      isUndone: false,
     });
     let undone = false;
     await page.route(/\/v1\/workspaces\/[^/]+\/activity$/, async (route) => {
@@ -84,6 +85,7 @@ test.describe('Activity Timeline', () => {
         {
           ...entry('a', 'rolled_forward', 'Spotify', startOfToday.toISOString(), null),
           isUndoable: !undone,
+          isUndone: false,
         },
         entry('b', 'created', 'Toyota Corolla', at(1, '18:03:00'), 'someone'),
         entry('c', 'updated', 'Passport', at(1, '17:55:00'), 'someone'),
