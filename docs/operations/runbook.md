@@ -27,6 +27,167 @@ working. Staging sends `X-Robots-Tag: noindex` on every page.
 To roll back, promote the earlier commit. Its code works against the newer schema, because
 migrations only expand until a later release contracts them.
 
+## Set up a server from scratch
+
+Builds the one server Omniva runs on (ADR 0023) from nothing, in about an hour, and is also how
+you rebuild it if Oracle takes it back. Everything on the server comes from files in `deploy/`:
+`server-setup.sh` makes the machine, `compose.edge.yml` and `compose.production.yml` run the
+stack, and `Caddyfile` is its front door. Every secret lives only in `/srv/omniva/production/.env`,
+`/srv/omniva/staging/.env` and `/srv/omniva/edge.env` (mode 600, owner `omniva`), never in Git.
+
+**The wizard.** Steps 1 to 3 and the accounts in the table below are yours alone: run
+`deploy/setup-wizard.sh` on your own computer. It opens each page, says what to click and where
+each credential goes, and never asks for one itself.
+
+| # | Step | Time |
+| --- | --- | --- |
+| 1 | The Oracle VM: account, Frankfurt, ARM shape, security list | 15 min |
+| 2 | DuckDNS: two subdomains pointing at the VM | 5 min |
+| 3 | Run `server-setup.sh` | 10 min |
+| 4 | Fill in the three env files | 8 min |
+| 5 | Start the edge (Caddy) | 2 min |
+| 6 | Start staging, then production | 10 min |
+| 7 | The first health check | 5 min |
+
+That is about 55 minutes. Oracle's Frankfurt ARM capacity can make step 1 wait ("Out of host
+capacity": try again later or in another availability domain), and DuckDNS can take a few minutes
+to answer; neither is counted.
+
+### 1. The Oracle VM (15 min)
+
+Wizard stages 2 to 5. In short: Ubuntu 24.04 (aarch64), shape `VM.Standard.A1.Flex` with 4 OCPUs
+and 24 GB, a public IPv4 address, your admin SSH public key. In the subnet's security list, add
+ingress rules for TCP 22, 80 and 443 from `0.0.0.0/0` and nothing else (no UDP, no 5432, no
+6379). Optional: upgrade to pay-as-you-go so Oracle cannot reclaim an idle server (the free
+resources stay free), with a $1 budget alert.
+
+### 2. DuckDNS (5 min)
+
+Wizard stage 6: two subdomains, one for production and one for staging, both set to the VM's
+public IP. Check: `dig +short your-omniva.duckdns.org` prints the IP.
+
+### 3. Run `server-setup.sh` (10 min)
+
+Sign in as Oracle's default user, then fetch the repository and run the script:
+
+```
+ssh -i ~/.ssh/omniva_admin ubuntu@<the VM's IP>
+git clone https://github.com/Mohaned178/Omniva.git && cd Omniva/deploy
+sudo DEPLOY_PUBLIC_KEY="$(cat)" ./server-setup.sh     # paste the deploy key's .pub line, then Ctrl-D
+```
+
+It is safe to run again, and prints what is left for you at the end. It installs Docker, opens the
+firewall (22, 80, 443), turns on unattended security upgrades, fail2ban for SSH, SSH by key only
+with root login off, a 4 GB swap file, the `omniva` user and `/srv/omniva`, and the Docker network
+`omniva-edge`. It copies the deploy files into `/srv/omniva` and starts each env file from its
+example, mode 600.
+
+- **Do not close your first SSH session yet.** Open a second one (`ssh -i ... ubuntu@<IP>`) and
+  check you can still sign in, before you close the first. The script will not turn passwords off
+  unless your account has a key, but check anyway.
+- The deploy key is the one GitHub Actions uses (`DEPLOY_SSH_KEY`). The `omniva` user is in the
+  `docker` group, which on this server is the same as root: guard that key like a root key.
+- Automatic reboots are off, so the server never goes down at a time you did not choose. Look for
+  `/var/run/reboot-required` once a month (`ls /var/run/reboot-required`) and `sudo reboot` when it
+  exists. Everything starts again by itself.
+- Oracle's Ubuntu images may start with iptables rules that reject everything but SSH. The script
+  puts accept rules for 80 and 443 in front of them. If the site is unreachable but the security
+  list is right, look at `sudo iptables -S INPUT`.
+
+### 4. Fill in the env files (8 min)
+
+`/srv/omniva/production/.env`, `/srv/omniva/staging/.env` and `/srv/omniva/edge.env` start as copies
+of `deploy/.env.production.example` and `deploy/edge.env.example`; each setting there says how to
+make its value. Edit them as the `omniva` user (`sudo -iu omniva`, then `nano /srv/omniva/production/.env`).
+
+```
+openssl rand -hex 32        # POSTGRES_PASSWORD
+openssl rand -base64 48     # AUTH_SECRET
+openssl rand -base64 32     # LOCAL_MASTER_KEY
+```
+
+- Put `LOCAL_MASTER_KEY` in your password manager the moment you make it. Without it every stored
+  file and sensitive field is unreadable, and no backup helps.
+- Staging gets its own values for every secret. Never copy production's.
+- Check nothing is left to fill in: `grep -l 'replace-with\|example.com\|your-omniva' /srv/omniva/*/.env /srv/omniva/edge.env` prints nothing.
+- Check the modes: `stat -c '%a %U %n' /srv/omniva/*/.env /srv/omniva/edge.env` shows `600 omniva` for each.
+
+### 5. Start the edge (2 min)
+
+```
+sudo -iu omniva
+cd /srv/omniva
+docker compose -p omniva-edge --env-file edge.env -f compose.edge.yml up -d
+```
+
+Caddy asks Let's Encrypt for a certificate for each host the first time it is asked for it, so
+both DuckDNS names must already point at the server and ports 80 and 443 must be open. The
+certificates live in the `caddy-data` volume: never delete it, or Let's Encrypt's rate limits will
+lock you out of new ones for a week.
+
+### 6. Start staging, then production (10 min)
+
+The first deploy normally comes from GitHub Actions ("Deploy to staging", then "Promote to
+production"), which runs `deploy/deploy.sh`. To start one by hand, as the `omniva` user in
+`/srv/omniva`, with `<sha>` the full commit SHA of images already pushed to GitHub's registry:
+
+```
+export OMNIVA_IMAGE_TAG=<sha>
+docker compose -p omniva-staging --env-file staging/.env -f compose.production.yml pull
+docker compose -p omniva-staging --env-file staging/.env -f compose.production.yml run --rm migrate
+docker compose -p omniva-staging --env-file staging/.env -f compose.production.yml up -d --wait
+```
+
+Then the same with `-p omniva-production` and `production/.env`. ClamAV downloads its signatures
+on first start, which takes a few minutes. Reminders do not wait for it; uploads do, and are held
+until it answers.
+
+**Staging** is a second compose project on the same server: its own subdomain, its own database
+volume, its own secrets. It holds **synthetic data only**, never a real person's; Caddy sends
+`X-Robots-Tag: noindex` on every page of it.
+
+### 7. The first health check (5 min)
+
+```
+curl -s https://your-omniva.duckdns.org/v1/health
+```
+
+Expect `"status":"ok"`, the commit you deployed as `release`, and `api`, `database`, `redis` and
+`worker` all `up`. Then:
+
+- Open the site in a browser, sign up (the verification email goes through Brevo; check spam),
+  and sign in.
+- **Check the client address.** Sign in from your phone off Wi-Fi, then run
+  `docker logs omniva-edge-caddy-1 2>&1 | tail -5`: the access log's `client_ip` must be the phone's
+  address, not a Docker address such as `172.x.x.x` or the gateway. If every visitor shows the same
+  Docker address, the per-address sign-up limits would count everyone as one person.
+- `docker ps` lists only `omniva-edge-caddy-1` with published ports, and `ss -tlnp` on the server
+  shows nothing but 22, 80 and 443 listening publicly.
+- Memory: `docker stats --no-stream` should show the whole stack well under 24 GB; ClamAV is the
+  biggest, about 1.1 to 2.5 GB for each environment.
+
+### Database roles
+
+PostgreSQL has one login role, `omniva`, the owner of the database. The migrations run as it
+(the `migrate` service). The API and the worker log in as it too, but every connection they open
+switches to `omniva_app` (`-c role=omniva_app`), a role that cannot log in, is not a superuser and
+cannot bypass row-level security, so workspace isolation is enforced by PostgreSQL itself on every
+query (ADR 0009). This is the same as local development and CI. To check it on the server:
+
+```
+docker compose -p omniva-production --env-file production/.env -f compose.production.yml exec -e PGOPTIONS=-crole=omniva_app postgres \
+  psql -U omniva -d omniva -c 'select current_user, (select rolbypassrls from pg_roles where rolname = current_user) as bypass, count(*) from record'
+```
+
+Expect `omniva_app`, `f`, and `0` (no workspace is set, so no row is visible).
+
+### Logs and the server's memory
+
+Each container keeps its newest 30 log files of 10 MB (about 30 days at Omniva's expected
+volume); logs hold IDs and technical detail, never user content. Memory limits: PostgreSQL 2 GB,
+ClamAV 2.5 GB, API 1 GB, worker 768 MB, web 512 MB, Valkey 256 MB, per environment, and Caddy
+256 MB: about 15 GB with both environments up, from 24 GB.
+
 ## Setting up the accounts
 
 Everything here is done once, by a person, in each provider's dashboard. Accounts are in the EU

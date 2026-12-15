@@ -88,7 +88,7 @@ Effort high · ADR 0019 · API config: `apps/api/src/platform/config/app-config.
 ### V05 One Docker stack for the server
 Effort high · spec Operations
 
-- [ ] `deploy/compose.production.yml`: Caddy, web, API, worker, PostgreSQL 17, Valkey and ClamAV, with health checks, restart policies, memory limits, and named volumes for the database and the files.
+- [ ] `deploy/compose.production.yml` (web, API, worker, PostgreSQL 17, Valkey and ClamAV: one environment, run once as production and once as staging) and `deploy/compose.edge.yml` (Caddy, shared by both environments), with health checks, restart policies, memory limits, and named volumes for the database, the files and ClamAV's signatures.
 - [ ] Only Caddy is reachable from the internet, on ports 80 and 443. PostgreSQL, Valkey and ClamAV sit on an internal network.
 - [ ] A Caddyfile for automatic HTTPS, with security headers (HSTS, CSP, frame-ancestors none) and the API under `/v1`, so the web app and the API share one origin.
 - [ ] `deploy/server-setup.sh` turns a fresh Ubuntu ARM VM into a server, and can be run again safely. It sets up:
@@ -98,7 +98,7 @@ Effort high · spec Operations
   - fail2ban for SSH, and SSH by key only;
   - swap;
   - the `omniva` user.
-- [ ] Secrets live only in `/srv/omniva/.env` (mode 600), never in Git. `deploy/.env.production.example` lists each one and says how to make it.
+- [ ] Secrets live only in `/srv/omniva/production/.env`, `/srv/omniva/staging/.env` and `/srv/omniva/edge.env` (mode 600), never in Git. `deploy/.env.production.example` and `deploy/edge.env.example` list each one and say how to make it.
 - [ ] Staging runs on the same server as a second compose project, on its own subdomain and database, with synthetic data only.
 - [ ] The runbook gets a "set up a server from scratch" section, timed at under an hour. A `/wizard` script walks the owner through each account step only they can do.
 
