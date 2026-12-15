@@ -3,6 +3,11 @@ import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
 
 const SUGGESTION_TIMEOUT_MS = 30_000;
+/** A real one-pixel PNG. */
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==',
+  'base64',
+);
 const NOTE = 'Gym membership 30 a month, renews yearly';
 
 async function capture(page: Page, text: string): Promise<void> {
@@ -89,5 +94,71 @@ test.describe('the Inbox: sorting', () => {
     await expect(card.getByRole('alert')).toHaveCount(0);
     await card.getByRole('link', { name: 'Sort' }).click();
     await expect(page.getByLabel('Name')).toHaveValue('Warranty card for the new dishwasher');
+  });
+});
+
+test.describe('the Inbox: files and sorting', () => {
+  test('shows a file that failed the safety scan as blocked, and one still being scanned as checking', async ({
+    page,
+  }) => {
+    await signUpAndEnterApp(page);
+    await page.goto('/app/capture');
+    await page.getByLabel('What do you want to remember?').fill('Invoice and its scan');
+    for (const name of ['invoice.png', 'scan.png']) {
+      await page
+        .getByLabel('Add a file')
+        .setInputFiles({ name, mimeType: 'image/png', buffer: PNG });
+      await expect(page.getByRole('list', { name: 'Added files' })).toContainText(name);
+    }
+    await page.getByRole('button', { name: 'Add to Inbox' }).click();
+    await expect(page.getByText('Added to your Inbox.')).toBeVisible();
+
+    // The scan itself is the worker's; the Inbox is told two of its answers.
+    await page.route(/\/v1\/workspaces\/[^/]+\/captures$/, async (route) => {
+      const response = await route.fetch();
+      const body = (await response.json()) as {
+        captures: { files: { name: string; status: string }[] }[];
+      };
+      for (const { files } of body.captures) {
+        for (const file of files)
+          file.status = file.name === 'invoice.png' ? 'infected' : 'scanning';
+      }
+      await route.fulfill({ response, json: body });
+    });
+    await page.goto('/app/inbox');
+    const files = page.getByRole('list', { name: 'Files in this capture' });
+    await expect(files.getByRole('listitem').filter({ hasText: 'invoice.png' })).toContainText(
+      'It failed the safety scan',
+    );
+    await expect(files.getByRole('listitem').filter({ hasText: 'scan.png' })).toContainText(
+      'Checking for malware…',
+    );
+    await expectNoAccessibilityViolations(page);
+  });
+
+  test('asks for a capture no more once it has been sorted', async ({ page }) => {
+    await signUpAndEnterApp(page);
+    await capture(page, 'Warranty card for the new dishwasher');
+    await page.getByRole('link', { name: 'Open the Inbox' }).click();
+    const card = page
+      .getByRole('list', { name: 'Captures waiting to be sorted' })
+      .getByRole('listitem')
+      .filter({ hasText: 'Warranty card' });
+    await card.getByLabel('Sort into').selectOption({ label: 'Insurance policy' });
+    await card.getByRole('link', { name: 'Sort' }).click();
+    await expect(page.getByLabel('Name')).toHaveValue('Warranty card for the new dishwasher');
+
+    const notFound: string[] = [];
+    page.on('response', (response) => {
+      if (response.status() === 404) notFound.push(response.url());
+    });
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Warranty card for the new dishwasher',
+    );
+    await page.getByRole('link', { name: 'Inbox' }).first().click();
+    await expect(page.getByText('Your Inbox is clear.')).toBeVisible();
+
+    expect(notFound).toEqual([]);
   });
 });
