@@ -224,7 +224,7 @@ describe('money', () => {
       expect(cost.recorded.converted).toEqual({ minorUnits: 20_350_00, currency: 'EUR' });
       // Three payments of 400.00 fall before the loan ends; the principal is not a cost.
       expect(cost.projected.converted).toEqual({ minorUnits: 1_200_00, currency: 'EUR' });
-            expect(cost.isApproximate).toBe(false);
+      expect(cost.isApproximate).toBe(false);
     });
 
     it('states what it includes: each record that adds to it, and the days the projection covers', async () => {

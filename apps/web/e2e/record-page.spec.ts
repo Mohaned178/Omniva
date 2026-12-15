@@ -154,7 +154,9 @@ test.describe('a record’s page', () => {
     await expect(costs.getByRole('region', { name: 'Expected' })).toBeVisible();
     // The car's own purchase price is what it has cost so far, apart from what is expected.
     await expect(costs.getByRole('region', { name: 'So far' })).toContainText('€21,400');
-    await expect(costs.getByRole('region', { name: 'So far' })).toContainText('Counts Purchase price');
+    await expect(costs.getByRole('region', { name: 'So far' })).toContainText(
+      'Counts Purchase price',
+    );
     await expect(costs).toContainText('€412');
     await expect(costs).not.toContainText('€412.00');
     await expect(costs).toContainText(/Expected payments are those from .* up to /);

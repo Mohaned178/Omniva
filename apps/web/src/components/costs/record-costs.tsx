@@ -232,7 +232,12 @@ function FigureNotes({
         <Meta>{t('noMainCurrency')}</Meta>
       ) : unconverted.length > 0 ? (
         // A figure that leaves amounts out must not read as the whole.
-        <Meta>{t('partialTotal', { amount: text(converted), amounts: unconverted.map(text).join(', ') })}</Meta>
+        <Meta>
+          {t('partialTotal', {
+            amount: text(converted),
+            amounts: unconverted.map(text).join(', '),
+          })}
+        </Meta>
       ) : cost.isApproximate ? (
         <Meta>{t('approximateTotal', { amount: text(converted) })}</Meta>
       ) : null}

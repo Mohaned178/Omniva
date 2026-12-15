@@ -51,10 +51,9 @@ export class CostLibrary {
   }
 
   /**
-   * What the record costs (GLOSSARY.md, Cost of ownership): the Money records and the
-   * Obligations that cost it, and the price the record itself was bought at when its Type names
-   * one. Recorded amounts are "so far"; the Obligations' cycles are "expected". A recorded amount counts as entered; an Obligation counts the
-   * cycles it projects in the occurrence window, which the answer labels as projected.
+   * What the record costs (GLOSSARY.md, Cost of ownership): the price the record itself was
+   * bought at when its Type names one, and the Money records that cost it, are "so far"; the
+   * cycles its Obligations project in the occurrence window are "expected", labelled as projected.
    */
   async costOfOwnershipOf(access: WorkspaceAccess, recordId: string): Promise<CostOfOwnership> {
     const window = await this.windowOf(access.workspaceId);

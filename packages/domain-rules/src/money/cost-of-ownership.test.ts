@@ -180,7 +180,10 @@ describe('the two figures of a record: so far and expected', () => {
       fc.property(amounts, fc.integer({ min: 0, max: 1_000_000_00 }), (entered, extra) => {
         const parts = entered.map((value, i) => recorded(`r${String(i)}`, value));
         const without = costOfOwnership({ ...input, parts });
-        const withPayment = costOfOwnership({ ...input, parts: [...parts, projected('loan', extra)] });
+        const withPayment = costOfOwnership({
+          ...input,
+          parts: [...parts, projected('loan', extra)],
+        });
 
         expect(withPayment.recorded).toEqual(without.recorded);
       }),
