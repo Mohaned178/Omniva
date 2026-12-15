@@ -5,6 +5,7 @@ import { openAppLink } from './support/app-nav';
 import { dayFromToday } from './support/days';
 import { expectItemsWithin, expectNoSidewaysScroll } from './support/layout';
 import { createRecordViaApi } from './support/records-api';
+import { keepScreenshot } from './support/screenshot';
 import { signUpAndEnterApp } from './support/session';
 
 const AREA = 'Subscriptions & Services';
@@ -173,6 +174,29 @@ test.describe('an area list', () => {
     await expect(row.getByText('Ending', { exact: true })).toBeVisible();
     // Ending is not a renewal to look forward to: the next renewal is iCloud+.
     await expect(page.getByRole('region', { name: /^iCloud\+, / })).toContainText('Next renewal');
+  });
+});
+
+test.describe('an ended subscription in the list', () => {
+  test('shows no reminder once it has ended, where a going-on one still does', async ({
+    page,
+  }, testInfo) => {
+    await signUpAndEnterApp(page);
+    await addSubscription(page, 'iCloud+', { cost: '12', renewsIn: 60 });
+    await addSubscription(page, 'Adobe Creative Cloud', { cost: '24', renewsIn: 40 });
+    const cancel = page.getByRole('region', { name: 'Cancel this' });
+    await cancel.getByRole('button', { name: 'Start cancelling' }).click();
+    await cancel.getByRole('button', { name: 'Yes, it has ended' }).click();
+    await expect(cancel).toContainText('This has ended.');
+
+    await openAppLink(page, AREA);
+    const rows = allSubscriptions(page).getByRole('listitem');
+    await expect(rows.filter({ hasText: 'iCloud+' })).toContainText('Reminder');
+    const ended = rows.filter({ hasText: 'Adobe Creative Cloud' });
+    await expect(ended).toBeVisible();
+    await expect(ended).not.toContainText('Reminder');
+    await expect(ended).not.toContainText('No reminder');
+    await keepScreenshot(page, 'ended-subscription', testInfo.project.name);
   });
 });
 

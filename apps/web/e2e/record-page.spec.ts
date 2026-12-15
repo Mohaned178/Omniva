@@ -366,6 +366,7 @@ test.describe('a record’s page', () => {
           action: 'rolled_forward',
           actorUserId: null,
           automaticChangeId: 'automatic-change-1',
+          isUndoable: true,
         });
       }
       await route.fulfill({ response, json: body });
@@ -402,5 +403,50 @@ test.describe('a record’s page', () => {
       page.getByRole('status').filter({ hasText: 'Undone: Renewal date moved on' }),
     ).toBeVisible();
     await expect(history.getByRole('button', { name: /Undo/ })).toHaveCount(0);
+  });
+
+  test('History lists a changed reminder and a changed cycle, and offers no Undo on a change that is already undone', async ({
+    page,
+  }, testInfo) => {
+    await signUpAndEnterApp(page);
+    await addCar(page);
+
+    // The wording is the page's own; the API's answer is told what the Seam 1 tests prove it
+    // gives: the reminder and cycle changes, and an undone change that is no longer undoable.
+    await page.route(/\/v1\/workspaces\/[^/]+\/records\/[^/]+\/history$/, async (route) => {
+      const response = await route.fetch();
+      const body = (await response.json()) as { entries: Record<string, unknown>[] };
+      const newest = body.entries.at(-1);
+      if (newest !== undefined) {
+        Object.assign(newest, {
+          action: 'updated',
+          changes: [
+            { field: 'reminderRules.registrationExpiresOn', before: 30, after: 3 },
+            { field: 'recurrence', before: null, after: 'FREQ=MONTHLY;INTERVAL=1' },
+          ],
+        });
+      }
+      body.entries.push({
+        id: 'rolled',
+        action: 'rolled_forward',
+        actorUserId: null,
+        occurredAt: new Date().toISOString(),
+        automaticChangeId: 'automatic-change-2',
+        isUndoable: false,
+        changes: [],
+      });
+      await route.fulfill({ response, json: body });
+    });
+
+    await page.reload();
+    const history = page.getByRole('list', { name: 'History' });
+    await expect(history).toContainText(
+      'Reminder for Registration expires: 30 days before → 3 days before',
+    );
+    await expect(history).toContainText('How often it renews: none → monthly');
+    await expect(history).toContainText('Renewal date moved on by Omniva');
+    await expect(history.getByRole('button', { name: /Undo/ })).toHaveCount(0);
+    await keepScreenshot(page, 'history-changes', testInfo.project.name);
+    await expectNoAccessibilityViolations(page);
   });
 });

@@ -67,6 +67,23 @@ describe('sign-up, email verification and sign-in', () => {
     expect(session?.personalWorkspace.mePersonId).toMatch(UUID);
   });
 
+  it('says a genuine link has been used already, without signing anyone in', async () => {
+    const email = newEmail();
+    const first = omniva.visitor();
+    await first.api.POST('/v1/auth/sign-up', { body: { email, password: PASSWORD } });
+    const token = await verificationTokenFor(omniva, email);
+    await first.api.POST('/v1/auth/email-verification', { body: { token } });
+    const second = omniva.visitor();
+
+    const { error, response } = await second.api.POST('/v1/auth/email-verification', {
+      body: { token },
+    });
+
+    expect(response.status).toBe(409);
+    expect(error).toMatchObject({ code: 'EMAIL_ALREADY_VERIFIED' });
+    expect(second.hasCookies).toBe(false);
+  });
+
   it('refuses a verification link that is not genuine', async () => {
     const visitor = omniva.visitor();
 

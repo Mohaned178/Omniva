@@ -13,7 +13,6 @@ import { Clock } from '../platform/clock/clock.js';
 import type { DatabaseTransaction } from '../platform/database/database-transaction.js';
 import { RecordChangeAnnouncer } from './change-notifications/record-change-announcer.js';
 import { ChangedSinceAutomaticChange } from './errors/changed-since-automatic-change.js';
-import { exactDayOf } from './key-dates/exact-day-of.js';
 import { KeyDateCollection, type KeyDateOfRecord } from './key-dates/key-date-collection.js';
 import type { KeyDateKey } from './key-dates/passed-key-dates.js';
 import { lockRecord } from './lock-record.js';
@@ -21,6 +20,7 @@ import { RecordChangeLog } from './record-change-log.js';
 import { oneFieldChange } from './record-field-changes.js';
 import { RecordViews } from './record-views.js';
 import { STORED_RECORD_SELECT, storedRecordOf } from './stored-record.js';
+import { isStillExpired, isStillRolledTo } from './still-undoable.js';
 
 /** An automatic change being undone, and what puts the record back as it was. */
 interface Restoring extends KeyDateKey {
@@ -136,8 +136,7 @@ export class AutomaticRecordChanges {
     await lockRecord(transaction, access.workspaceId, recordId);
     const record = await storedRecordOf(transaction, access, recordId);
     const fields = RecordFieldsSchema.parse(record.fields);
-    const day = exactDayOf(fields[fieldKey]);
-    if (day === undefined || isoDayOf(day) !== isoDayOf(to)) {
+    if (!isStillRolledTo(fields, fieldKey, to)) {
       // The user gave it another date, or a later roll moved it on; that change comes first.
       throw new ChangedSinceAutomaticChange('The date has moved since it was rolled.');
     }
@@ -168,7 +167,7 @@ export class AutomaticRecordChanges {
     },
   ): Promise<RecordView> {
     const locked = await lockRecord(transaction, access.workspaceId, change.recordId);
-    if (locked?.lifecycleState !== 'expired') {
+    if (!isStillExpired(locked?.lifecycleState ?? null)) {
       throw new ChangedSinceAutomaticChange('The record has changed since it expired.');
     }
     return this.restore(transaction, access, {

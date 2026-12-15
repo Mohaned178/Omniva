@@ -223,6 +223,36 @@ describe('Expiry', () => {
     expect(expiries).toHaveLength(2);
   });
 
+  describe('a record saved with a date already past', () => {
+    it('is expired at once when created, as Omniva’s own change, without waiting for the worker', async () => {
+      const member = await newMember();
+      omniva.clock.setTo(new Date('2027-03-11T08:00:00Z'));
+
+      const recordId = await create(member, passport('2027-03-10'));
+
+      expect((await recordOf(member, recordId)).lifecycleState).toBe('expired');
+    });
+
+    it('is expired at once when edited to a date already past', async () => {
+      const member = await newMember();
+      omniva.clock.setTo(new Date('2027-03-11T08:00:00Z'));
+      const recordId = await create(member, passport('2037-03-10'));
+
+      await change(member, recordId, { expiresOn: '2027-03-10' });
+
+      expect((await recordOf(member, recordId)).lifecycleState).toBe('expired');
+    });
+
+    it('stays valid when its date is today or later', async () => {
+      const member = await newMember();
+      omniva.clock.setTo(new Date('2027-03-11T08:00:00Z'));
+
+      const recordId = await create(member, passport('2027-03-11'));
+
+      expect((await recordOf(member, recordId)).lifecycleState).toBe('valid');
+    });
+  });
+
   describe('undoing an expiry', () => {
     it('puts the record back as it was, as the user’s change, and Omniva does not expire it again for that date', async () => {
       const member = await newMember();
@@ -242,6 +272,26 @@ describe('Expiry', () => {
         actorUserId: member.userId,
         automaticChangeId,
       });
+    });
+
+    it('offers the undo on the history entry only while the record is still expired', async () => {
+      const member = await newMember();
+      const recordId = await create(member, passport('2027-03-10'));
+      await itIsNow('2027-03-11T08:00:00Z');
+      await expiryOf(member, recordId);
+      const expired = async () =>
+        (await historyOf(member, recordId)).find(({ action }) => action === 'expired');
+      expect((await expired())?.isUndoable).toBe(true);
+
+      await change(member, recordId, { expiresOn: '2037-03-10' });
+      expect((await expired())?.isUndoable).toBe(false);
+
+      omniva.clock.setTo(HARNESS_START);
+      const other = await create(member, passport('2027-03-10'));
+      await itIsNow('2027-03-12T08:00:00Z');
+      await undo(member, await expiryOf(member, other));
+      const entries = await historyOf(member, other);
+      expect(entries.find(({ action }) => action === 'expired')?.isUndoable).toBe(false);
     });
 
     it('refuses to undo an expiry once the user has entered a new date', async () => {

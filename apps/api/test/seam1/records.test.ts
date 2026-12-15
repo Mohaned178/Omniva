@@ -164,7 +164,7 @@ describe('a Vehicle record', () => {
 
     const at = (hoursLater: number) =>
       new Date(createdAt.getTime() + hoursLater * ONE_HOUR).toISOString();
-    const byUser = { id: expect.any(String) as string, automaticChangeId: null };
+    const byUser = { id: expect.any(String) as string, automaticChangeId: null, isUndoable: false };
     const titleChange = { field: 'title', before: FAMILY_CAR.title, after: 'Old faithful' };
     expect(data?.entries).toEqual([
       { ...byUser, action: 'created', actorUserId: user.id, occurredAt: at(0), changes: [] },
@@ -213,6 +213,7 @@ describe('a Vehicle record', () => {
         actorUserId: null,
         occurredAt: expect.any(String) as string,
         automaticChangeId: null,
+        isUndoable: false,
         changes: [],
       },
     ]);

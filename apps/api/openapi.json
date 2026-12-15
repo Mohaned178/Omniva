@@ -74,6 +74,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "The token is genuine, but its address was verified already",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         },
         "summary": "Confirm an email address with the emailed token: sign in, or move to a new address",
@@ -7925,6 +7935,9 @@
             "nullable": true,
             "type": "string"
           },
+          "isUndoable": {
+            "type": "boolean"
+          },
           "changes": {
             "type": "array",
             "items": {
@@ -7938,6 +7951,7 @@
           "actorUserId",
           "occurredAt",
           "automaticChangeId",
+          "isUndoable",
           "changes"
         ],
         "additionalProperties": false

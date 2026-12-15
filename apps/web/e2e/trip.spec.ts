@@ -305,3 +305,37 @@ test.describe('the trip page', () => {
     );
   });
 });
+
+test.describe('a trip with only a booking linked', () => {
+  test('does not say nothing is connected while its booking is listed above', async ({
+    page,
+  }, testInfo) => {
+    await signUpAndEnterApp(page);
+    const trip = await createRecordViaApi(page, {
+      typeKey: 'trip',
+      title: 'Lisbon, March 2027',
+      fields: {
+        destination: 'Portugal',
+        startsOn: dayFromToday(TRIP_STARTS_IN_DAYS),
+        endsOn: dayFromToday(TRIP_STARTS_IN_DAYS + TRIP_LASTS_DAYS),
+      },
+    });
+    const booking = await createRecordViaApi(page, {
+      typeKey: 'booking',
+      title: 'Flight to Lisbon',
+      fields: { provider: 'TAP TP1351' },
+    });
+    await linkViaApi(page, { from: booking, to: trip, relationship: 'part_of' });
+
+    await page.goto(`/app/records/${trip}`);
+
+    await expect(
+      page.getByRole('region', { name: 'Bookings' }).getByText('Flight to Lisbon'),
+    ).toBeVisible();
+    const connected = page.getByRole('region', { name: 'Connected', exact: true });
+    await expect(connected).toContainText('Nothing else is connected yet.');
+    await expect(connected).not.toContainText('Nothing is linked');
+    await keepScreenshot(page, 'trip-bookings-only', testInfo.project.name);
+    await expectNoAccessibilityViolations(page);
+  });
+});
