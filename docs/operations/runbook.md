@@ -196,8 +196,14 @@ Expect `omniva_app`, `f`, and `0` (no workspace is set, so no row is visible).
 
 ### Logs and the server's memory
 
-Each container keeps its newest 30 log files of 10 MB (about 30 days at Omniva's expected
-volume); logs hold IDs and technical detail, never user content. Memory limits: PostgreSQL 2 GB,
+Every container, Caddy included (its access log has no query string and no Referer), writes
+to the host's journal, which keeps 30 days and no more: `server-setup.sh` sets
+`MaxRetentionSec=30day` and `SystemMaxUse=2G` in `/etc/systemd/journald.conf.d/omniva.conf`
+(`OMNIVA_JOURNAL_MAX_USE` changes the size; at the size the oldest logs go first, so the cap
+is a floor on how little 30 days can use, not a promise). Read them with
+`docker logs <container>` or `journalctl CONTAINER_NAME=<container> --since '1 hour ago'`.
+Logs hold IDs and technical detail, never user content; the Seam 1 test
+`logs-and-error-reports.test.ts` fails if a marker word a user wrote reaches one. Memory limits: PostgreSQL 2 GB,
 ClamAV 2.5 GB, API 1 GB, worker 768 MB, web 512 MB, Valkey 256 MB, per environment, and Caddy
 256 MB: about 15 GB with both environments up, from 24 GB.
 
@@ -245,21 +251,32 @@ kept 14 days.)
   API and worker refuse a DSN outside the EU, and production refuses to start without one.
 - Keep the server-side data scrubbing on, and turn on *Prevent storing of IP addresses*.
   Omniva sends no request, user, cookie or breadcrumb data in any case.
+- The web app reports browser errors to its own Browser JavaScript projects, whose DSNs are
+  `WEB_SENTRY_DSN` in each environment's `.env` (leave it out and the web app reports
+  nothing). The DSN is read from the running web container, so the one image serves both
+  environments. Only the error's type, its stack and the page's path with ids replaced are
+  sent: never the message, the query, cookies, a user or breadcrumbs. Caddy's
+  `connect-src` allows `https://*.ingest.de.sentry.io` and nothing else.
 - Alert rules:
   - *A new issue is created* → email the operators.
   - *An event's `context` tag is `OperationalAlert`* → email on every event. These are the
-    alerts below.
+    alerts below. The API and worker raise them through their logs; the hourly capacity check
+    on the server (`check-capacity.sh`) sends the same kind of event to production's DSN.
 - The `restore-drill` cron monitor appears with the drill's first check-in. Set it to alert on
   a missed or failed check-in.
 
 ### Uptime monitor
 
-A free uptime monitor watches two addresses every 5 minutes and emails the operators when
-either fails:
+A free uptime monitor (UptimeRobot's free plan; Better Stack's works the same) watches two
+addresses and emails the operators when either fails. Make a *Keyword* monitor for each:
 
-- `<API>/v1/health`, which answers healthy only while the database, Redis and the worker all
-  are;
-- the web app's home page.
+- `https://<production host>/v1/health` and `https://<staging host>/v1/health`, which answer
+  `"status":"ok"` only while the database, Redis and the worker all are;
+- keyword `"status":"ok"`, alert when it does **not** exist, interval 5 minutes, alert contact
+  the operators' email.
+
+Make them after the first deploy, or they alert on a site that is not up yet. `setup-wizard.sh`
+walks through it.
 
 ### GitHub
 
@@ -289,15 +306,21 @@ because it would fail on every merge. When both do:
 
 ## Alerts
 
-Every alert reaches Sentry and holds IDs and counts only, never anyone's content.
+Every alert reaches Sentry (or, for the uptime monitor, email) and holds IDs and counts only,
+never anyone's content. Each of the Sentry ones is an error event tagged `context:
+OperationalAlert`, so the one alert rule above emails them all.
 
-| Alert | Raised when | Where |
-| --- | --- | --- |
-| `reminders.late` | A reminder is not in the app 5 minutes after it was due, or an urgent reminder's email has not gone out 5 minutes on, outside quiet hours | Worker, every minute |
-| `reminders.schedule-repaired` | Reconciliation found a difference and repaired the reminder schedule | Worker, reconciliation |
-| `email.delivery-failures-spiking` | 10 or more emails failed within an hour | Worker, every 5 minutes |
-| `restore-drill.failed` | The monthly drill could not restore, or its checks failed | `restore-drill.yml`; also the cron monitor |
-| Uptime | `/v1/health` or the home page fails | Uptime monitor |
+| Alert | Raised when | Where | What to do |
+| --- | --- | --- | --- |
+| `reminders.late` | A reminder is not in the app 5 minutes after it was due, or an urgent reminder's email has not gone out 5 minutes on, outside quiet hours | Worker, every minute | Check `/v1/health` (is the worker up?), the worker's logs and the mail provider's status; the reminder is sent on the next check once the cause is gone |
+| `reminders.schedule-repaired` | Reconciliation found a difference and repaired the reminder schedule | Worker, reconciliation | Nothing is lost: it was repaired. Find why it differed (a failed job, a deploy mid-change) in the logs around the time |
+| `email.delivery-failures-spiking` | 10 or more emails failed within an hour | Worker, every 5 minutes | Look at Brevo's dashboard (blocked sender, a suspended account, the quota) and the sending domain's DNS |
+| `email.daily-quota-near` | 80% of `EMAIL_DAILY_QUOTA` (default 300, Brevo's free plan) is sent today (UTC day); once a day | Worker, every 15 minutes | Look for a flood of sign-ups (`SITE_SIGN_UPS_PER_DAY` caps them); lower that cap, or move to a paid plan and raise `EMAIL_DAILY_QUOTA` |
+| `capacity.disk-near` | Disk use is 80% or more on `/` or on Docker's data root | `check-capacity.sh`, hourly (systemd timer `omniva-capacity.timer`) | `docker system df`, `docker image prune -a`, `journalctl --disk-usage`; grow the boot volume if it keeps filling |
+| `capacity.r2-near` | The R2 buckets together hold 80% of the free 10 GB | `check-capacity.sh`, hourly | Delete old backups, or move to R2's paid storage, a few cents a GB |
+| `restore-drill.failed` | The monthly drill could not restore, or its checks failed | `restore-drill.yml`; also the cron monitor | The restore drill section |
+| Backup failed or missing, backup size anomaly | See the backups section | V07: `backup.sh` and the restore-drill workflow, through Sentry | The backups section |
+| Uptime | `/v1/health` does not answer `"status":"ok"` on production or staging | Uptime monitor, every 5 minutes, by email | `docker compose ps`, the API's and worker's logs; the health body says which part is down |
 
 ## The restore drill
 

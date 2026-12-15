@@ -39,11 +39,11 @@ services:
       retries: 4
       start_period: 15s
     mem_limit: 256m
+    # The host's journal keeps it 30 days (see compose.production.yml).
     logging:
-      driver: json-file
+      driver: journald
       options:
-        max-size: 10m
-        max-file: '30'
+        tag: '{{.Name}}'
 
 networks:
   edge:

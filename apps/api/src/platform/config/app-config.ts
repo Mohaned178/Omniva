@@ -24,6 +24,8 @@ const DEFAULT_TRUSTED_PROXY_HOPS = 0;
 const DEFAULT_CLIENT_RATE_LIMIT_SCALE = 1;
 /** The most accounts made in a day, all together: Brevo's free plan sends 300 emails a day (ADR 0023). */
 const DEFAULT_SITE_SIGN_UPS_PER_DAY = 50;
+/** Brevo's free plan sends 300 emails a day; operators are warned at 80% of what is set here. */
+const DEFAULT_EMAIL_DAILY_QUOTA = 300;
 /** Sentry's EU region (ADR 0017): every DSN of it ingests at a host under this one. */
 const SENTRY_EU_INGEST_HOST = '.ingest.de.sentry.io';
 /** Where Omniva runs: on a developer's machine, under test, or deployed (ADR 0023). */
@@ -82,6 +84,8 @@ const EnvironmentSchema = z
       .int()
       .positive()
       .default(DEFAULT_SITE_SIGN_UPS_PER_DAY),
+    /** The emails the mail provider lets Omniva send in a day; the operators hear of 80% of it. */
+    EMAIL_DAILY_QUOTA: z.coerce.number().int().positive().default(DEFAULT_EMAIL_DAILY_QUOTA),
     WORKER_PROBE_TIMEOUT_MS: z.coerce
       .number()
       .int()
@@ -234,6 +238,7 @@ export abstract class AppConfig {
   abstract readonly trustedProxyHops: number;
   abstract readonly clientRateLimitScale: number;
   abstract readonly siteSignUpsPerDay: number;
+  abstract readonly emailDailyQuota: number;
   abstract readonly workerProbeTimeoutMs: number;
   abstract readonly reminderCheckIntervalMs: number;
   abstract readonly smtpUrl: string;
@@ -318,6 +323,7 @@ export function loadAppConfig(
     trustedProxyHops: parsed.TRUSTED_PROXY_HOPS,
     clientRateLimitScale: parsed.CLIENT_RATE_LIMIT_SCALE,
     siteSignUpsPerDay: parsed.SITE_SIGN_UPS_PER_DAY,
+    emailDailyQuota: parsed.EMAIL_DAILY_QUOTA,
     workerProbeTimeoutMs: parsed.WORKER_PROBE_TIMEOUT_MS,
     reminderCheckIntervalMs: parsed.REMINDER_CHECK_INTERVAL_MS,
     smtpUrl: parsed.SMTP_URL,

@@ -8,7 +8,10 @@ import {
   FAILURE_PROBE_CONTENT,
   FAILURE_PROBE_PATH,
   FailureProbeModule,
+  RECORD_CONTENT,
+  WorkerFailureProbeModule,
 } from './support/failure-probe.module.js';
+import { PDF_BYTES, uploadedFile } from './support/files.js';
 import { signedInboundEmail } from './support/inbound-email.js';
 import { OmnivaHarness } from './support/omniva-harness.js';
 import { RecordingLogger } from './support/recording-logger.js';
@@ -134,6 +137,60 @@ describe('logs and error reports', () => {
       expect(reported.toLowerCase()).not.toContain(MARKER);
       expect(reported).not.toContain(FAILURE_PROBE_CONTENT);
       expect(reported).not.toMatch(/"(request|user|cookies|breadcrumbs)"/);
+    });
+
+    it('hold no field of a record when the API or the worker fails, whatever the error quotes', async () => {
+      const reports = sentryReports();
+      omniva = await OmnivaHarness.start({
+        logger: new QuietOmnivaLogger(reports),
+        apiModules: [FailureProbeModule],
+        workerModules: [WorkerFailureProbeModule],
+      });
+      const user = await signedInUser(omniva);
+      const { personalWorkspace } = await currentSessionOf(user);
+      const workspaceId = personalWorkspace.id;
+      await user.api.POST('/v1/workspaces/{workspaceId}/records', {
+        params: { path: { workspaceId } },
+        body: {
+          typeKey: 'cost',
+          title: RECORD_CONTENT.title,
+          fields: {
+            amount: Number(RECORD_CONTENT.amount),
+            currency: 'EUR',
+            spentOn: RECORD_CONTENT.date,
+            category: RECORD_CONTENT.note,
+          },
+        },
+      });
+      await user.api.POST('/v1/workspaces/{workspaceId}/records', {
+        params: { path: { workspaceId } },
+        body: {
+          typeKey: 'passport',
+          title: 'My passport',
+          fields: { documentNumber: RECORD_CONTENT.sensitive, expiresOn: '2032-01-01' },
+        },
+      });
+      await uploadedFile(user, workspaceId, {
+        name: RECORD_CONTENT.fileName,
+        mediaType: 'application/pdf',
+        bytes: PDF_BYTES,
+      });
+      await omniva.recordChangesPassedOn();
+      // The API's endpoint fails on a request that carries the content, and the worker's job fails.
+      await user.raw('POST', FAILURE_PROBE_PATH, {
+        body: RECORD_CONTENT,
+        query: { title: RECORD_CONTENT.title },
+      });
+      await omniva.recordChangesPassedOn();
+      await reports.flush();
+
+      const reported = sent.join('\n');
+      expect(reported).toContain('Unhandled Error');
+      expect(reported).toContain('failure-probe');
+      expect(reported).toContain('The failure probe failed: Error');
+      for (const content of [...Object.values(RECORD_CONTENT), FAILURE_PROBE_CONTENT]) {
+        expect(reported).not.toContain(content);
+      }
     });
 
     it('reach Sentry for every operational alert, grouped by the alert', async () => {
