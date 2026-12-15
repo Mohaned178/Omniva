@@ -2252,6 +2252,7 @@ export interface components {
             recurringKeyDateField?: components["schemas"]["FieldKey"];
             expiryKeyDateField?: components["schemas"]["FieldKey"];
             moneyFields?: components["schemas"]["MoneyField"][];
+            purchasePriceField?: components["schemas"]["FieldKey"];
             cycleCost?: components["schemas"]["CycleCost"];
         };
         TypeList: {
@@ -2555,7 +2556,6 @@ export interface components {
             mainCurrency: components["schemas"]["CurrencyCode"] | null;
             recorded: components["schemas"]["MoneySubtotal"];
             projected: components["schemas"]["MoneySubtotal"];
-            total: components["schemas"]["MoneySubtotal"];
             isApproximate: boolean;
             conversions: components["schemas"]["AppliedExchangeRate"][];
             included: components["schemas"]["IncludedCost"][];

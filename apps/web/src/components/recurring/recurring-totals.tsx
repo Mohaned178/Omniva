@@ -1,17 +1,15 @@
 'use client';
 
 import type { RecurringView } from '@omniva/schemas';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useId, type ReactNode } from 'react';
 import type { CalendarDate } from '@omniva/schemas';
 import { useDayWording } from '@/components/ui/use-day-wording';
+import { useRateText } from '@/components/ui/use-rate-text';
 import { areaInk } from '@/lib/modules';
 import { SETTINGS_PATH } from '@/lib/routes';
 import { useSubtotalText } from './use-subtotal-text';
-
-/** A conversion rate is shown to four places, so a small difference between two rates stays visible. */
-const RATE_DECIMALS = 4;
 
 type Subtotal = RecurringView['monthly'];
 
@@ -131,16 +129,13 @@ function Conversions({
 }) {
   const t = useTranslations('recurring.totals');
   const dates = useDayWording(today);
-  const format = useFormatter();
+  const rateText = useRateText();
   return conversions.map(({ from, to, rate, publishedOn, source }) => (
     <p key={from} className="text-secondary text-faint-foreground">
       {t('conversion', {
         from,
         to,
-        rate: format.number(rate, {
-          minimumFractionDigits: RATE_DECIMALS,
-          maximumFractionDigits: RATE_DECIMALS,
-        }),
+        rate: rateText(rate),
         date: dates.short(publishedOn),
         source,
       })}

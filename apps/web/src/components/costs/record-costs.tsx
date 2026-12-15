@@ -7,27 +7,25 @@ import { useId, type ReactNode } from 'react';
 import { SectionCard } from '@/components/ui/section-card';
 import { areaInk } from '@/lib/modules';
 import { useCostOfOwnership, useProjectedMoney } from './costs-queries';
+import { useRateText } from '@/components/ui/use-rate-text';
 import { useDayWording } from '@/components/ui/use-day-wording';
 import { useTidyMoneyFormat } from './use-money-format';
 
 /** The id the Jump to chips lead to. */
 export const COSTS_ID = 'record-costs';
 
-/** What the card would say: an Obligation's own coming cycles, or what its linked ones will cost. */
+/** What the card would say: an Obligation's own coming cycles, or what its cost of ownership holds. */
 function useCostFacts(recordId: string) {
   const own = useProjectedMoney(recordId).data ?? [];
   const cost = useCostOfOwnership(recordId).data;
   const hasOwnership = cost !== undefined && cost.included.length > 0;
-  const linkedProjected =
-    cost !== undefined &&
-    ((cost.projected.converted?.minorUnits ?? 0) > 0 || cost.projected.unconverted.length > 0);
-  return { own, cost, hasOwnership, linkedProjected };
+  return { own, cost, hasOwnership };
 }
 
 /** Whether the Costs card has anything to say, so Jump to can leave it out when it has not. */
 export function useHasCosts(recordId: string): boolean {
-  const { own, hasOwnership, linkedProjected } = useCostFacts(recordId);
-  return own.length > 0 || hasOwnership || linkedProjected;
+  const { own, hasOwnership } = useCostFacts(recordId);
+  return own.length > 0 || hasOwnership;
 }
 
 /**
@@ -36,8 +34,8 @@ export function useHasCosts(recordId: string): boolean {
  */
 export function RecordCosts({ recordId }: { readonly recordId: string }) {
   const t = useTranslations('costs.card');
-  const { own, cost, hasOwnership, linkedProjected } = useCostFacts(recordId);
-  if (own.length === 0 && !hasOwnership && !linkedProjected) return null;
+  const { own, cost, hasOwnership } = useCostFacts(recordId);
+  if (own.length === 0 && !hasOwnership) return null;
 
   return (
     <SectionCard
@@ -48,12 +46,13 @@ export function RecordCosts({ recordId }: { readonly recordId: string }) {
       className="scroll-mt-6"
     >
       <div className="grid items-start gap-3 sm:grid-cols-2">
-        {own.length > 0 ? (
-          <OwnCycles projected={own} />
-        ) : cost !== undefined && linkedProjected ? (
-          <LinkedUpcoming cost={cost} />
+        {own.length > 0 ? <OwnCycles projected={own} /> : null}
+        {cost !== undefined && hasOwnership ? (
+          <>
+            <SoFarTile cost={cost} recordId={recordId} />
+            <ExpectedTile cost={cost} />
+          </>
         ) : null}
-        {cost !== undefined && hasOwnership ? <CostOfOwnership cost={cost} /> : null}
       </div>
     </SectionCard>
   );
@@ -153,105 +152,137 @@ function OwnCycles({ projected }: { readonly projected: ProjectedMoney['projecte
   );
 }
 
-/** What the commitments linked to the record are expected to cost soon. */
-function LinkedUpcoming({ cost }: { readonly cost: CostOfOwnership }) {
-  const t = useTranslations('costs.projected');
+/** How many names the line gives before it says "and 2 more". */
+const MADE_OF_NAMES = 3;
+
+/** What is recorded so far: the record's own purchase price and the costs entered. Never a total with Expected. */
+export function SoFarTile({
+  cost,
+  recordId,
+}: {
+  readonly cost: CostOfOwnership;
+  /** The record the card is on, whose own purchase price is one of the parts. */
+  readonly recordId?: string | undefined;
+}) {
+  const t = useTranslations('costs.soFar');
   const headingId = useId();
   const money = useTidyMoneyFormat();
-  const text = (amount: MoneyAmount) => money(amount.minorUnits, amount.currency);
-  const { converted, unconverted } = cost.projected;
-  const figure = converted === null ? unconverted.map(text).join(', ') : text(converted);
-  const titles = cost.included
-    .filter(({ kind }) => kind === 'projected')
-    .map(({ title }) => title)
-    .join(', ');
-
-  return (
-    <CostTile label={t('heading')} headingId={headingId} figure={figure}>
-      <Meta>{t('expectedFrom', { titles })}</Meta>
-    </CostTile>
-  );
-}
-
-function CostOfOwnership({ cost }: { readonly cost: CostOfOwnership }) {
-  const t = useTranslations('costs.ownership');
-  const headingId = useId();
-  const money = useTidyMoneyFormat();
-  const text = (amount: MoneyAmount) => money(amount.minorUnits, amount.currency);
-  const { total, recorded, projected } = cost;
+  const included = cost.included.filter(({ kind }) => kind === 'recorded');
+  if (included.length === 0) return null;
+  const { converted } = cost.recorded;
 
   return (
     <CostTile
       label={t('heading')}
       headingId={headingId}
-      figure={total.converted === null ? undefined : text(total.converted)}
-      workedOut={
-        <>
-          {recorded.converted === null ? null : (
-            <Meta>{t('recordedPart', { amount: text(recorded.converted) })}</Meta>
-          )}
-          {projected.converted === null || projected.converted.minorUnits === 0 ? null : (
-            <Meta>{t('projectedPart', { amount: text(projected.converted) })}</Meta>
-          )}
-          <Inclusions cost={cost} />
-        </>
-      }
+      figure={converted === null ? undefined : money(converted.minorUnits, converted.currency)}
+      workedOut={<Inclusions cost={cost} kind="recorded" recordId={recordId} />}
     >
       <Meta>
-        <MadeOf cost={cost} />
+        <MadeOf included={included} recordId={recordId} />
       </Meta>
-      <TotalNotes cost={cost} />
+      <FigureNotes cost={cost} subtotal={cost.recorded} />
     </CostTile>
   );
 }
 
-/** What a total must own up to: no main currency, amounts it leaves out, or a conversion. */
-export function TotalNotes({ cost }: { readonly cost: CostOfOwnership }) {
+/** What the Obligations are projected to cost, with the days that covers. Expected, never paid. */
+export function ExpectedTile({ cost }: { readonly cost: CostOfOwnership }) {
+  const t = useTranslations('costs.expected');
+  const headingId = useId();
+  const { dated: dayText } = useDayWording();
+  const money = useTidyMoneyFormat();
+  const included = cost.included.filter(({ kind }) => kind === 'projected');
+  if (included.length === 0) return null;
+  const { converted } = cost.projected;
+
+  return (
+    <CostTile
+      label={t('heading')}
+      headingId={headingId}
+      figure={converted === null ? undefined : money(converted.minorUnits, converted.currency)}
+      workedOut={<Inclusions cost={cost} kind="projected" />}
+    >
+      <Meta>
+        <MadeOf included={included} />
+      </Meta>
+      <Meta>
+        {t('window', { from: dayText(cost.projectedFrom), until: dayText(cost.projectedUntil) })}
+      </Meta>
+      <FigureNotes cost={cost} subtotal={cost.projected} />
+    </CostTile>
+  );
+}
+
+/** What a figure must own up to: no main currency, amounts it leaves out, or a conversion. */
+function FigureNotes({
+  cost,
+  subtotal,
+}: {
+  readonly cost: CostOfOwnership;
+  readonly subtotal: CostOfOwnership['recorded'];
+}) {
   const t = useTranslations('costs.ownership');
   const money = useTidyMoneyFormat();
   const text = (amount: MoneyAmount) => money(amount.minorUnits, amount.currency);
-  const { total } = cost;
+  const { converted, unconverted } = subtotal;
   return (
     <>
-      {total.converted === null ? (
+      {converted === null ? (
         <Meta>{t('noMainCurrency')}</Meta>
-      ) : total.unconverted.length > 0 ? (
-        // A total that leaves amounts out must not read as the whole.
+      ) : unconverted.length > 0 ? (
+        // A figure that leaves amounts out must not read as the whole.
         <Meta>
           {t('partialTotal', {
-            amount: text(total.converted),
-            amounts: total.unconverted.map(text).join(', '),
+            amount: text(converted),
+            amounts: unconverted.map(text).join(', '),
           })}
         </Meta>
       ) : cost.isApproximate ? (
-        <Meta>{t('approximateTotal', { amount: text(total.converted) })}</Meta>
+        <Meta>{t('approximateTotal', { amount: text(converted) })}</Meta>
       ) : null}
-      {total.converted === null && total.unconverted.length > 0 ? (
-        <Meta>{t('unconverted', { amounts: total.unconverted.map(text).join(', ') })}</Meta>
+      {converted === null && unconverted.length > 0 ? (
+        <Meta>{t('unconverted', { amounts: unconverted.map(text).join(', ') })}</Meta>
       ) : null}
     </>
   );
 }
 
 /** The figure's one line: what it counts, by name ("Counts New brakes and Car insurance"). */
-function MadeOf({ cost }: { readonly cost: CostOfOwnership }) {
+function MadeOf({
+  included,
+  recordId,
+}: {
+  readonly included: CostOfOwnership['included'];
+  readonly recordId?: string | undefined;
+}) {
   const t = useTranslations('costs.ownership');
   const format = useFormatter();
-  const titles = [...new Set(cost.included.map(({ title }) => title))];
-  const shown = titles.slice(0, MADE_OF_NAMES);
-  const rest = titles.length - shown.length;
+  const names = [
+    ...new Set(
+      included.map(({ title, recordId: id }) => (id === recordId ? t('purchasePrice') : title)),
+    ),
+  ];
+  const shown = names.slice(0, MADE_OF_NAMES);
+  const rest = names.length - shown.length;
   return t(rest > 0 ? 'madeOfMore' : 'madeOf', { titles: format.list(shown), count: rest });
 }
 
-/** How many names the line gives before it says "and 2 more". */
-const MADE_OF_NAMES = 3;
-
-/** What the total is made of, so it never has to be taken on trust. */
-export function Inclusions({ cost }: { readonly cost: CostOfOwnership }) {
+/** What a figure is made of, so it never has to be taken on trust, and the rates it was converted at. */
+export function Inclusions({
+  cost,
+  kind,
+  recordId,
+}: {
+  readonly cost: CostOfOwnership;
+  readonly kind: 'recorded' | 'projected';
+  /** The record the card is on: its own entry is its purchase price. */
+  readonly recordId?: string | undefined;
+}) {
   const t = useTranslations('costs.ownership');
   const { dated: dayText } = useDayWording();
+  const rateText = useRateText();
   const listId = useId();
-  const hasProjected = cost.included.some(({ kind }) => kind === 'projected');
 
   return (
     <div className="space-y-1.5">
@@ -259,20 +290,21 @@ export function Inclusions({ cost }: { readonly cost: CostOfOwnership }) {
         {t('includes')}
       </h4>
       <ul aria-labelledby={listId} className="text-secondary text-muted-foreground space-y-0.5">
-        {cost.included.map(({ recordId, title, kind, parts }) => (
-          <li key={`${kind}-${recordId}`}>
-            {kind === 'recorded' ? title : t('includedProjected', { title, count: parts })}
-          </li>
-        ))}
+        {cost.included
+          .filter((source) => source.kind === kind)
+          .map(({ recordId: id, title, parts }) => (
+            <li key={id}>
+              {kind === 'projected'
+                ? t('includedProjected', { title, count: parts })
+                : id === recordId
+                  ? t('purchasePrice')
+                  : title}
+            </li>
+          ))}
       </ul>
-      {hasProjected ? (
-        <Meta>
-          {t('window', { from: dayText(cost.projectedFrom), until: dayText(cost.projectedUntil) })}
-        </Meta>
-      ) : null}
       {cost.conversions.map(({ from, to, rate, publishedOn, source }) => (
         <Meta key={from}>
-          {t('conversion', { from, to, rate, date: dayText(publishedOn), source })}
+          {t('conversion', { from, to, rate: rateText(rate), date: dayText(publishedOn), source })}
         </Meta>
       ))}
     </div>

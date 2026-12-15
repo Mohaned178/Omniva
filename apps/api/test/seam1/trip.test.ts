@@ -422,7 +422,7 @@ describe('a trip', () => {
         { params: { path: { workspaceId: user.workspaceId, recordId: trip } } },
       );
 
-      expect(data?.total.converted).toEqual({ minorUnits: 730_50, currency: 'EUR' });
+      expect(data?.recorded.converted).toEqual({ minorUnits: 730_50, currency: 'EUR' });
       expect(data?.included.map(({ title }) => title).sort()).toEqual(['Flights', 'Hotel']);
     });
 
@@ -455,7 +455,7 @@ describe('a trip', () => {
 
       const cost = await costOf(user, trip);
 
-      expect(cost.total.converted).toEqual({ minorUnits: 440_50, currency: 'EUR' });
+      expect(cost.recorded.converted).toEqual({ minorUnits: 440_50, currency: 'EUR' });
       expect(cost.included.map(({ title }) => title).sort()).toEqual(['Hotel', 'Taxi']);
     });
 
@@ -469,7 +469,7 @@ describe('a trip', () => {
       const cost = await costOf(user, car);
 
       expect(cost.included).toEqual([]);
-      expect(cost.total.converted).toEqual({ minorUnits: 0, currency: 'EUR' });
+      expect(cost.recorded.converted).toEqual({ minorUnits: 0, currency: 'EUR' });
     });
   });
 });

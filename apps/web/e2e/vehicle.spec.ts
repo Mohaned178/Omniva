@@ -3,6 +3,8 @@ import { expectNoAccessibilityViolations } from './support/accessibility';
 import { signUpAndEnterApp } from './support/session';
 import { openAppLink } from './support/app-nav';
 import { addInArea } from './support/area';
+import { dayFromToday } from './support/days';
+import { createRecordViaApi, linkViaApi } from './support/records-api';
 import { pngOf } from './support/png';
 import { keepScreenshot } from './support/screenshot';
 
@@ -157,6 +159,50 @@ test.describe('a vehicle in Assets & Possessions', () => {
       'Header picture: a photo → nothing',
     );
     await expectNoAccessibilityViolations(page);
+  });
+
+  test('a car shows what it has cost so far, with its price, and what is expected, side by side', async ({
+    page,
+  }, testInfo) => {
+    await signUpAndEnterApp(page);
+    await openAppLink(page, 'Settings');
+    await page.getByLabel('Main currency').selectOption('EUR');
+    await page.getByRole('button', { name: 'Save settings' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Settings saved' })).toBeVisible();
+    const carId = await createRecordViaApi(page, {
+      typeKey: 'vehicle',
+      title: 'Family car',
+      fields: { purchasePrice: 1850000, currency: 'EUR' },
+    });
+    const loanId = await createRecordViaApi(page, {
+      typeKey: 'loan',
+      title: 'Car loan',
+      fields: {
+        lender: 'City Bank',
+        amount: 1500000,
+        monthlyPayment: 40000,
+        currency: 'EUR',
+        startedOn: dayFromToday(-30),
+        nextPaymentOn: dayFromToday(10),
+        endsOn: dayFromToday(400),
+      },
+      recurrence: { rule: 'FREQ=MONTHLY', isAutoRenewing: true },
+    });
+    await linkViaApi(page, { from: loanId, to: carId, relationship: 'costs' });
+    await page.goto(`/app/records/${carId}`);
+
+    const costs = page.getByRole('region', { name: 'Costs', exact: true });
+    const soFar = costs.getByRole('region', { name: 'So far' });
+    await expect(soFar).toContainText('€18,500');
+    await expect(soFar).toContainText('Counts Purchase price');
+    // The loan's payments are expected, never part of what it has cost so far.
+    await expect(soFar).not.toContainText('Car loan');
+    const expected = costs.getByRole('region', { name: 'Expected' });
+    await expect(expected).toContainText('Counts Car loan');
+    await expect(expected).toContainText(/Expected payments are those from .* up to /);
+    await expect(costs).not.toContainText(/\bpaid\b(?!\.)/);
+    await expectNoAccessibilityViolations(page);
+    await keepScreenshot(page, 'vehicle-costs', testInfo.project.name);
   });
 
   test('a user is told plainly when a field holds something it cannot', async ({ page }) => {

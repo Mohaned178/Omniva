@@ -116,6 +116,11 @@ const TypeDefinitionShape = z.object({
   expiryKeyDateField: FieldKeySchema.optional(),
   /** The fields that hold money; any other number is just a number. */
   moneyFields: z.array(MoneyFieldSchema).optional(),
+  /**
+   * The amount field of the money field that holds what the Item cost to buy. Its cost of
+   * ownership counts that price as a recorded part (GLOSSARY.md, Cost of ownership).
+   */
+  purchasePriceField: FieldKeySchema.optional(),
   /** Set on an Obligation Type whose cycles each cost something. */
   cycleCost: CycleCostSchema.optional(),
 });
@@ -212,6 +217,16 @@ const DEFINITION_CHECKS: readonly DefinitionCheck[] = [
             },
           ]),
     ]),
+  ({ purchasePriceField, moneyFields, block }) => {
+    if (purchasePriceField === undefined) return [];
+    const path = ['purchasePriceField'];
+    return [
+      ...((moneyFields ?? []).some(({ amountField }) => amountField === purchasePriceField)
+        ? []
+        : [{ path, message: 'A purchase price must be one of the Type’s money fields' }]),
+      ...(block === 'item' ? [] : [{ path, message: 'Only an Item has a purchase price' }]),
+    ];
+  },
   ({ cycleCost, moneyFields, block, recurringKeyDateField, fields }) => {
     if (cycleCost === undefined) return [];
     const path = ['cycleCost'];
