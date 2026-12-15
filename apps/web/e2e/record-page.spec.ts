@@ -78,7 +78,7 @@ test.describe('a record’s page', () => {
 
   test('a snoozed reminder shows the day it comes back, up to its date, and can be brought back', async ({
     page,
-  }) => {
+  }, testInfo) => {
     await signUpAndEnterApp(page);
     const id = await createRecordViaApi(page, {
       typeKey: 'vehicle',
@@ -95,6 +95,7 @@ test.describe('a record’s page', () => {
     // A week would pass the date, which is in three days, so the snooze ends on the date.
     await expect(page.getByText(`Snoozed until ${shortDayWording(dayFromToday(3))}`)).toBeVisible();
     await expectNoAccessibilityViolations(page);
+    await keepScreenshot(page, 'u04-record-snoozed', testInfo.project.name);
 
     await page
       .getByRole('button', { name: 'Bring back the reminder for Registration expires' })

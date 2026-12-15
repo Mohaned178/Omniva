@@ -5,6 +5,7 @@ import { comingUp, longDayWording } from './support/overview';
 import { signUpAndEnterApp } from './support/session';
 import { addInArea } from './support/area';
 import { dayFromToday } from './support/days';
+import { keepScreenshot } from './support/screenshot';
 
 async function addVehicle(page: Page, name: string, registrationExpires: string | null) {
   await openAppLink(page, 'Assets & Possessions');
@@ -51,7 +52,7 @@ test.describe('Overview: Coming up and Next 14 days', () => {
 
   test('Handled and Snooze say what they did, with Undo, and a snooze stops at the date', async ({
     page,
-  }) => {
+  }, testInfo) => {
     await signUpAndEnterApp(page);
     await addVehicle(page, 'Runabout', dayFromToday(20));
     await addVehicle(page, 'Tourer', dayFromToday(3));
@@ -63,6 +64,7 @@ test.describe('Overview: Coming up and Next 14 days', () => {
     await expect(runabout).toHaveCount(0);
     const snoozed = page.getByRole('listitem').filter({ hasText: 'Noted. You will be reminded' });
     await expect(snoozed).toContainText(`Runabout again on ${longDayWording(dayFromToday(7))}.`);
+    await keepScreenshot(page, 'u04-snooze-toast', testInfo.project.name);
     await snoozed.getByRole('button', { name: 'Undo' }).click();
     await expect(runabout).toBeVisible();
 

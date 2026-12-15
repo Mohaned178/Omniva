@@ -5,6 +5,7 @@ import { comingUp, decisionCard } from './support/overview';
 import { signUpAndEnterApp } from './support/session';
 import { addInArea } from './support/area';
 import { dayFromToday } from './support/days';
+import { keepScreenshot } from './support/screenshot';
 
 /** A monthly subscription with a price, renewing in `days` days: what the decision card asks about. */
 async function addRenewal(page: Page, name: string, days: number): Promise<void> {
@@ -90,7 +91,7 @@ test.describe('The Overview decision card', () => {
 
   test('Ask me on… asks again on the day the user chooses, up to the renewal date', async ({
     page,
-  }) => {
+  }, testInfo) => {
     await signUpAndEnterApp(page);
     await addRenewal(page, 'Netflix', 3);
     await openOverview(page);
@@ -103,6 +104,7 @@ test.describe('The Overview decision card', () => {
     await expect(dialog.getByLabel('Day')).toHaveAttribute('min', dayFromToday(1));
     await expect(dialog.getByLabel('Day')).toHaveAttribute('max', dayFromToday(3));
     await expectNoAccessibilityViolations(page);
+    await keepScreenshot(page, 'u04-ask-me-on', testInfo.project.name);
     await dialog.getByLabel('Day').fill(dayFromToday(3));
     await dialog.getByRole('button', { name: 'Ask me then' }).click();
 
