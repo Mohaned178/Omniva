@@ -146,6 +146,15 @@ test.describe('the sidebar, on a tablet and a computer', () => {
     await page.keyboard.press('Control+K');
     await expect(pageSearch).toBeFocused();
     await expect(sidebarSearch).not.toBeFocused();
+    // The focused box has a visible ring, in ink: the field itself draws none inside its box.
+    for (const field of [pageSearch, sidebarSearch]) {
+      await field.focus();
+      const box = field.locator('xpath=ancestor::form');
+      await expect(box).toHaveCSS('outline-style', 'solid');
+      await expect(box).toHaveCSS('outline-width', '3px');
+      await expect(box).toHaveCSS('outline-color', 'rgb(43, 38, 32)');
+    }
+    await pageSearch.focus();
 
     await pageSearch.fill('passport');
     await pageSearch.press('Enter');

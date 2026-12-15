@@ -648,6 +648,7 @@
       "dates": "Dates and reminders",
       "extras": "Extras",
       "nextRenewal": "Next renewal",
+      "nextPayment": "Next payment",
       "echo": {
         "exact": "{words}, on {day}.",
         "renews": "Renews {words}, on {day}."
@@ -710,6 +711,7 @@
         "noReminder": "It will show on your Overview and Calendar. No reminder is set.",
         "reminderPassed": "It will show on your Overview and Calendar. The reminder day has already passed.",
         "noDate": "Add the date and it will show on your Overview and Calendar, with a reminder if you want one.",
+        "monthOnly": "It will show on your Overview and Calendar for that month. Add the exact day and Omniva can remind you on it.",
         "noDates": "It will be kept in {area}. It has no dates to show."
       },
       "hurry": {
@@ -1292,8 +1294,8 @@
       "heading": "Maintenance and repairs",
       "empty": "No work is logged for this item yet.",
       "kinds": {
-        "maintenance": "maintenance",
-        "repair": "repair"
+        "maintenance": "Maintenance",
+        "repair": "Repair"
       },
       "logHeading": "Log work done",
       "title": "What was done",
@@ -1368,7 +1370,7 @@
       },
       "costs": {
         "forward": "costs",
-        "inverse": "has cost"
+        "inverse": "incurs"
       },
       "covers": {
         "forward": "covers",
@@ -1445,6 +1447,10 @@
           "question": "Does this document belong to one of these?",
           "reason": "receipts, invoices and warranties belong to something you own."
         },
+        "document-attached-to-commitment": {
+          "question": "Is this a receipt or invoice for one of these?",
+          "reason": "receipts and invoices are often proof of a subscription, a loan or another commitment you pay for."
+        },
         "property-covered-by-insurance": {
           "question": "Is this property covered by a policy you already have?",
           "reason": "properties are usually covered by an insurance policy."
@@ -1477,6 +1483,7 @@
       "candidate": "{type} · {relationship} this record"
     },
     "removeShort": "Remove",
+    "itemNoun": "item",
     "description": "Everything linked to this {type}, in one place.",
     "line": "{area} · {relationship} this {type}",
     "connect": "Connect something",
@@ -1640,11 +1647,14 @@
     },
     "cycleField": {
       "label": "How often it renews",
+      "paymentLabel": "How often you pay",
       "none": "Not set",
       "hint": "Needs an exact renewal date.",
+      "paymentHint": "Needs an exact payment date.",
       "autoRenewing": "Renews automatically",
       "autoRenewingHint": "Leave this off if you have to renew it yourself.",
       "needsDate": "Add the exact renewal date so Omniva can work out the cycle.",
+      "needsPaymentDate": "Add the exact payment date so Omniva can work out the cycle.",
       "reminderTooEarly": "That reminder would come before the previous renewal. Choose a shorter one.",
       "every": "Every",
       "week": "Week",
@@ -1884,6 +1894,11 @@
       "continue": "Continue",
       "reminderNote": "{days, plural, =0 {Omniva will remind you on the day.} one {Omniva will remind you 1 day before.} other {Omniva will remind you # days before.}} You can change this.",
       "noReminder": "Omniva will not remind you about this date.",
+      "cycle": {
+        "label": "Is it charged every month or every year?",
+        "month": "Every month",
+        "year": "Every year"
+      },
       "unmadeLinks": "Your answer is saved, but a connection could not be made. You can add it later from the record’s page."
     },
     "prompts": {
@@ -2366,6 +2381,8 @@
     "showArchived": "Show archived ({count})",
     "expected": "{amount} expected",
     "nextCard": {
+      "trial": "Trial ends",
+      "loan": "Next payment",
       "in": "{words} · {amount} expected",
       "inNoAmount": "{words}",
       "title": "{title}, {date}"

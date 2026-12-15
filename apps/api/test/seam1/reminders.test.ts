@@ -121,7 +121,7 @@ describe('Reminders', () => {
     expect(dayBefore).toEqual([]);
     const reminder = await omniva.mail.waitForMessageTo(user.email, { subject: 'Reminder:' });
     expect(reminder.subject).toBe('Reminder: Van');
-    expect(reminder.text).toContain('Van has an important date in 3 days, on 20 March 2027.');
+    expect(reminder.text).toContain('Van: the registration expires in 3 days, on 20 March 2027.');
     expect(reminder.text).toContain(`http://localhost:3000/app/records/${recordId}`);
   });
 
@@ -153,7 +153,26 @@ describe('Reminders', () => {
 
     expect(dayBefore).toEqual([]);
     const reminder = await omniva.mail.waitForMessageTo(user.email, { subject: 'Reminder:' });
-    expect(reminder.text).toContain('Hatchback has an important date sometime in April 2027.');
+    expect(reminder.text).toContain('Hatchback: the next inspection is due sometime in April 2027.');
+  });
+
+  it('names the date, so a free trial says that the trial ends', async () => {
+    const user = await newUser();
+    const trial = await user.visitor.api.POST('/v1/workspaces/{workspaceId}/records', {
+      params: { path: { workspaceId: user.workspaceId } },
+      body: {
+        typeKey: 'free_trial',
+        title: 'Disney+ trial',
+        fields: { trialEndsOn: '2027-03-08' },
+        reminderRules: [{ keyDateField: 'trialEndsOn', daysBefore: 1 }],
+      },
+    });
+    expect(trial.data?.id).toBeDefined();
+    await omniva.recordChangesPassedOn();
+
+    await daysPass(6);
+    const reminder = await omniva.mail.waitForMessageTo(user.email, { subject: 'Reminder:' });
+    expect(reminder.text).toContain('Disney+ trial: the trial ends in 1 day, on 8 March 2027.');
   });
 
   it('lists a missing date for attention but never reminds of it', async () => {

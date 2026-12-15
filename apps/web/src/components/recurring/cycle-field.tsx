@@ -40,6 +40,8 @@ interface CycleFieldProps {
   readonly error?: string | undefined;
   /** Whether the renewal date is not yet an exact day, which the cycle needs. */
   readonly needsExactDate: boolean;
+  /** Whether it is a payment (a loan), which is paid on a cycle rather than renewed. */
+  readonly isPayment?: boolean;
 }
 
 /**
@@ -55,6 +57,7 @@ export function CycleField({
   onAutoRenewingChange,
   error,
   needsExactDate,
+  isPayment = false,
 }: CycleFieldProps) {
   const t = useTranslations('recurring.cycleField');
   const isRepeats = variant === 'repeats';
@@ -72,7 +75,7 @@ export function CycleField({
         {t(isRepeats ? 'repeats' : 'every')}
       </span>
       <SegmentedControl
-        label={t(isRepeats ? 'repeatsLabel' : 'label')}
+        label={t(isRepeats ? 'repeatsLabel' : isPayment ? 'paymentLabel' : 'label')}
         gridBelow="narrow"
         aria-describedby={[noteId, error && errorId].filter(Boolean).join(' ')}
         value={showsOther ? OTHER : segment === undefined ? unchosen : SEGMENT_RULES[segment]}
@@ -91,7 +94,9 @@ export function CycleField({
       ) : null}
       <p id={noteId} className="text-secondary text-muted-foreground">
         {t(isRepeats ? 'repeatsNote' : 'note')}
-        {rule !== '' && needsExactDate ? ` ${t(isRepeats ? 'repeatsHint' : 'hint')}` : ''}
+        {rule !== '' && needsExactDate
+          ? ` ${t(isRepeats ? 'repeatsHint' : isPayment ? 'paymentHint' : 'hint')}`
+          : ''}
       </p>
       {error ? (
         <p id={errorId} className="text-secondary text-destructive">

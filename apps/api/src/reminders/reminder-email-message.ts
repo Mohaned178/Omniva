@@ -1,4 +1,5 @@
 import type { DatedKeyDate } from '@omniva/domain-rules';
+import { keyDatePhrase } from './key-date-phrase.js';
 import { whenInWords } from '../notifications/when-in-words.js';
 import type { EmailMessage } from '../platform/email/email-sender.js';
 
@@ -6,6 +7,8 @@ import type { EmailMessage } from '../platform/email/email-sender.js';
 export interface ReminderEmailContent {
   readonly to: string;
   readonly recordTitle: string;
+  /** Which date of the record it is, so the email can say what happens on it. */
+  readonly fieldKey: string;
   readonly keyDate: DatedKeyDate;
   /** Whole days from today to the date; a month-only date counts from its first day. */
   readonly daysLeft: number;
@@ -24,7 +27,7 @@ export function reminderEmailMessage(content: ReminderEmailContent): EmailMessag
     to: content.to,
     subject: `Reminder: ${content.recordTitle}`,
     text: [
-      `${content.recordTitle} has an important date ${whenInWords(content.keyDate, content.daysLeft)}.`,
+      `${content.recordTitle}: ${keyDatePhrase(content.fieldKey)} ${whenInWords(content.keyDate, content.daysLeft)}.`,
       '',
       `See it in Omniva: ${content.recordUrl}`,
       '',
