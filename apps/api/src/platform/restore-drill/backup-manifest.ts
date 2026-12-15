@@ -29,11 +29,10 @@ export const BackupManifestSchema = z.object({
   createdAt: z.iso.datetime(),
   /** The release (commit SHA) that was running. */
   release: z.string().min(1),
-  /** Each file of the backup. `sha256` is of the encrypted object kept in the bucket. */
+  /** Each file of the backup, as the encrypted object kept in the bucket: its size and its sha256. */
   artifacts: z.array(
     z.object({
       name: z.string().min(1),
-      bytes: z.number().int().nonnegative(),
       encryptedBytes: z.number().int().nonnegative(),
       sha256: Sha256Schema,
     }),

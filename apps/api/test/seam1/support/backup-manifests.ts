@@ -29,9 +29,7 @@ export async function manifestOf(connectionString: string): Promise<BackupManife
       version: 1,
       createdAt: '2027-03-01T02:30:00.000Z',
       release: 'a'.repeat(40),
-      artifacts: [
-        { name: 'database.dump', bytes: 1000, encryptedBytes: 1100, sha256: '0'.repeat(64) },
-      ],
+      artifacts: [{ name: 'database.dump', encryptedBytes: 1100, sha256: '0'.repeat(64) }],
       migrations: migrations.map(({ migration_name }) => migration_name),
       rows,
       files: { entries: 0 },

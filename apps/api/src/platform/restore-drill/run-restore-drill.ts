@@ -23,7 +23,8 @@ const DrillEnvironmentSchema = z.object({
 /**
  * Checks a restored backup once (spec, Operations): logs each check by name and count, raises
  * the `restore-drill.failed` alert (an error that reaches Sentry) on a failure, and exits
- * non-zero so the script and the monthly workflow fail too. Sentry's free plan has one cron
+ * non-zero (1) so the script and the monthly workflow fail too. A check that could not run at
+ * all, for example a setting that is missing, exits 2, so the script alerts in its place. Sentry's free plan has one cron
  * monitor, and the nightly backup holds it, so the drill sends no check-in.
  */
 async function main(): Promise<void> {
@@ -50,4 +51,10 @@ async function main(): Promise<void> {
   process.exitCode = outcome.passed ? 0 : 1;
 }
 
-await main();
+await main().catch((error: unknown) => {
+  // Only the kind of error: its message could hold the address of the database.
+  console.error(
+    `The restore drill could not run: ${error instanceof Error ? error.name : 'unknown error'}`,
+  );
+  process.exitCode = 2;
+});
