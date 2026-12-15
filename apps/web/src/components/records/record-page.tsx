@@ -13,6 +13,7 @@ import { FILES_ID, RecordFiles } from '@/components/files/record-files';
 import { CONNECTED_ID, RecordLinksSection } from '@/components/links/record-links-section';
 import { HolderSection } from '@/components/people/holder-section';
 import { RecordRecurring } from '@/components/recurring/record-recurring';
+import { TaskDoneButton } from '@/components/tasks/task-done-button';
 import { TripBody } from '@/components/trips/trip-record-page';
 import { TripHeader } from '@/components/trips/trip-header';
 import { QueryStatus } from '@/components/ui/query-status';
@@ -56,6 +57,7 @@ function RecordPageContent({
   const type = useTypes().data?.find(({ key }) => key === record.typeKey);
   const hasHolder = type?.hasHolder === true;
   const isItem = type?.block === 'item';
+  const isTask = type?.block === 'task';
   const jumpSections = useJumpSections(record, (type?.keyDateFields.length ?? 0) > 0);
   const isTrip = record.typeKey === TRIP_TYPE_KEY;
   const Header = isTrip ? TripHeader : RecordHeader;
@@ -71,6 +73,7 @@ function RecordPageContent({
         }}
         isArchiving={archive.isPending}
         hasArchiveFailed={archive.isError}
+        {...(isTask && { actions: <TaskDoneButton task={record} /> })}
       />
       {isTrip ? (
         <TripBody record={record} type={type} hasUnmadeLinks={hasUnmadeLinks} />

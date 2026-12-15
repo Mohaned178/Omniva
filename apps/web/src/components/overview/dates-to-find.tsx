@@ -14,7 +14,7 @@ import { TEXT_ACTION_CLASS } from './coming-up-row';
 
 /**
  * Dates the user marked missing, shown gently (spec D44): one line each, with a way to add the
- * date and a way to make a Task to find it. It sits at the foot of Coming up in a quiet panel.
+ * date and a way to make a Task to find it, or, once there is one, a way to it. It sits at the foot of Coming up in a quiet panel.
  */
 export function DatesToFind({ items }: { readonly items: readonly MissingKeyDateItem[] }) {
   if (items.length === 0) return null;
@@ -42,8 +42,9 @@ function DateToFind({ item }: { readonly item: MissingKeyDateItem }) {
     void makeTask
       .mutateAsync({ title: t('taskTitle', { title: item.recordTitle, field }), item })
       .then(
-        (task) => {
-          toast(t('taskMade', { title: item.recordTitle }), {
+        ({ task, isNew }) => {
+          // A Task made elsewhere a moment ago is pointed to, not made again.
+          toast(t(isNew ? 'taskMade' : 'taskExists', { title: item.recordTitle }), {
             link: { label: t('openTask'), href: recordPath(task.id) },
           });
         },
@@ -64,14 +65,24 @@ function DateToFind({ item }: { readonly item: MissingKeyDateItem }) {
         >
           {t('add')}
         </Link>
-        <LinkButton
-          aria-describedby={textId}
-          disabled={makeTask.isPending}
-          onClick={makeFindTask}
-          className="px-1"
-        >
-          {t('makeTask')}
-        </LinkButton>
+        {item.findTaskId === undefined ? (
+          <LinkButton
+            aria-describedby={textId}
+            disabled={makeTask.isPending}
+            onClick={makeFindTask}
+            className="px-1"
+          >
+            {t('makeTask')}
+          </LinkButton>
+        ) : (
+          <Link
+            href={recordPath(item.findTaskId)}
+            aria-describedby={textId}
+            className={TEXT_ACTION_CLASS}
+          >
+            {t('seeTask')}
+          </Link>
+        )}
       </span>
       {makeTask.isError ? <FormAlert>{t('taskFailed')}</FormAlert> : null}
     </li>

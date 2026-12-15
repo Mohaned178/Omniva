@@ -90,7 +90,10 @@ function useHistoryEntries(
 
   // The API gives them oldest first; the page reads newest first.
   return [...entries].reverse().map((entry) => {
-    const action = t('action', { action: entry.action });
+    // A repeating Task done says the date it moved on to.
+    const moved = entry.changes.find(({ field }) => field === 'fields.dueOn');
+    const date = moved === undefined ? '' : valueOf(moved.field, moved.after);
+    const action = t('action', { action: entry.action, date });
     const detail = detailOf(entry);
     const onUndo = undoing(entry, action);
     return {

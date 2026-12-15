@@ -160,7 +160,9 @@ export function RecordForm({
               <p className="text-muted-foreground">{t('partOf', { plan: partOf.title })}</p>
             )}
             <BasicsSection type={type} groups={groups} onCycleChange={fitReminderTo} />
-            {groups.dates.length === 0 ? null : <DatesSection type={type} groups={groups} />}
+            {groups.dates.length === 0 ? null : (
+              <DatesSection type={type} groups={groups} onCycleChange={fitReminderTo} />
+            )}
             <SectionCard title={t('extras')} icon={List} className="gap-4">
               <TagsField />
               <CustomFieldsField />

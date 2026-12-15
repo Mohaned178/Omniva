@@ -5,6 +5,7 @@ import type { LifeModule, RecordView, TypeDefinition } from '@omniva/schemas';
 import { useTranslations } from 'next-intl';
 import { useCurrentSession } from '@/components/app/use-current-session';
 import { useWorkspaceToday } from '@/components/overview/use-workspace-today';
+import { TASK_ROW_ROOM_CLASS, TaskDoneButton } from '@/components/tasks/task-done-button';
 import { AreaRecordRow } from './area-record-row';
 import { areaRowFactsOf, sortedByNextDate, type AreaRowFacts } from './area-row-facts';
 
@@ -57,10 +58,46 @@ export function RecordRows({
   return (
     <ul className="grid grid-cols-[minmax(0,1fr)] gap-3">
       {rows.map((facts) => (
-        <li key={facts.record.id}>
-          <AreaRecordRow facts={facts} module={module} today={today} showsType={showsType} />
-        </li>
+        <RecordRowItem
+          key={facts.record.id}
+          facts={facts}
+          module={module}
+          today={today}
+          showsType={showsType}
+        />
       ))}
     </ul>
+  );
+}
+
+/**
+ * One row of the list. A Task's row carries its Mark done (or Reopen) button over its end, outside
+ * the row's link, since the whole row is one link.
+ */
+function RecordRowItem({
+  facts,
+  module,
+  today,
+  showsType,
+}: {
+  readonly facts: AreaRowFacts;
+  readonly module: LifeModule;
+  readonly today: ReturnType<typeof useWorkspaceToday>['today'];
+  readonly showsType: boolean;
+}) {
+  const { record, isTask } = facts;
+  const hasButton =
+    isTask && (record.lifecycleState === 'open' || record.lifecycleState === 'done');
+  return (
+    <li className={hasButton ? '@container relative' : undefined}>
+      <AreaRecordRow
+        facts={facts}
+        module={module}
+        today={today}
+        showsType={showsType}
+        {...(hasButton && { className: TASK_ROW_ROOM_CLASS })}
+      />
+      {hasButton ? <TaskDoneButton task={record} isOnRow /> : null}
+    </li>
   );
 }

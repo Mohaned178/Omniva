@@ -108,6 +108,35 @@ test.describe('Overview: Coming up and Next 14 days', () => {
     await expectNoAccessibilityViolations(page);
   });
 
+  test('once the Task exists the Overview points to it instead of offering to make another', async ({
+    page,
+  }, testInfo) => {
+    await signUpAndEnterApp(page);
+    await addVehicle(page, 'Family car', null);
+    await page.getByRole('link', { name: 'Overview' }).click();
+
+    const toFind = comingUp(page).locator('[data-slot="dates-to-find"]');
+    await toFind.getByRole('button', { name: 'Make a task to find it' }).click();
+    await expect(page.getByRole('listitem').filter({ hasText: 'Made a task' })).toBeVisible();
+
+    // The button is gone, so a second click cannot make a duplicate; a link to the task is there.
+    await expect(toFind.getByRole('button', { name: 'Make a task to find it' })).toHaveCount(0);
+    await expect(toFind.getByRole('link', { name: 'See the task' })).toBeVisible();
+    await keepScreenshot(page, 'u05-dates-to-find', testInfo.project.name);
+    await expectNoAccessibilityViolations(page);
+    await page.reload();
+    await expect(toFind.getByRole('button', { name: 'Make a task to find it' })).toHaveCount(0);
+
+    await toFind.getByRole('link', { name: 'See the task' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      'Find a date for Family car',
+    );
+    // Done, it is no longer the task finding the date, so the Overview offers to make one again.
+    await page.getByRole('button', { name: /^Mark done: Find a date/ }).click();
+    await page.getByRole('link', { name: 'Overview' }).click();
+    await expect(toFind.getByRole('button', { name: 'Make a task to find it' })).toBeVisible();
+  });
+
   test('the page asks for the calendar once, and a failed calendar leaves Coming up alone', async ({
     page,
   }) => {
