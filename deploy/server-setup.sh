@@ -188,16 +188,24 @@ install_deploy_files() {
   done
   chmod 0750 "$OMNIVA_HOME_DIR"/*.sh 2>/dev/null || true
 
+  # path:example:environment. The environment's name is written in when the file is made, so
+  # staging can never start out as production: the two would share network names and traffic.
   local target missing=false
-  for target in "$OMNIVA_HOME_DIR/production/.env:.env.production.example" \
-    "$OMNIVA_HOME_DIR/staging/.env:.env.production.example" \
-    "$OMNIVA_HOME_DIR/edge.env:edge.env.example"; do
-    local path=${target%%:*} example=${target##*:}
+  for target in "$OMNIVA_HOME_DIR/production/.env:.env.production.example:production" \
+    "$OMNIVA_HOME_DIR/staging/.env:.env.production.example:staging" \
+    "$OMNIVA_HOME_DIR/edge.env:edge.env.example:"; do
+    local path example environment
+    IFS=: read -r path example environment <<<"$target"
     if [ -e "$path" ]; then
       chmod 0600 "$path"
       chown "$OMNIVA_USER:$OMNIVA_USER" "$path"
     elif [ -f "$SOURCE_DIR/$example" ]; then
       install -m 0600 -o "$OMNIVA_USER" -g "$OMNIVA_USER" "$SOURCE_DIR/$example" "$path"
+      if [ -n "$environment" ]; then
+        sed -i "s/^OMNIVA_ENVIRONMENT=.*/OMNIVA_ENVIRONMENT=$environment/" "$path"
+        chown "$OMNIVA_USER:$OMNIVA_USER" "$path"
+        chmod 0600 "$path"
+      fi
       note "created $path from $example"
       missing=true
     else
