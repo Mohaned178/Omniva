@@ -5,6 +5,7 @@ import { comingUp, decisionCard } from './support/overview';
 import { signUpAndEnterApp } from './support/session';
 import { addInArea } from './support/area';
 import { dayFromToday } from './support/days';
+import { keepScreenshot } from './support/screenshot';
 
 /** A monthly subscription with a price, renewing in `days` days: what the decision card asks about. */
 async function addRenewal(page: Page, name: string, days: number): Promise<void> {
@@ -88,7 +89,9 @@ test.describe('The Overview decision card', () => {
     await expect(page.getByText('Subscription · Active')).toBeVisible();
   });
 
-  test('Ask me on… asks again on the day the user chooses', async ({ page }) => {
+  test('Ask me on… asks again on the day the user chooses, up to the renewal date', async ({
+    page,
+  }, testInfo) => {
     await signUpAndEnterApp(page);
     await addRenewal(page, 'Netflix', 3);
     await openOverview(page);
@@ -96,9 +99,13 @@ test.describe('The Overview decision card', () => {
     const card = decisionCard(page);
     await card.getByRole('button', { name: 'Ask me on…' }).click();
     const dialog = page.getByRole('dialog', { name: 'Ask me on…' });
-    await expect(dialog.getByLabel('Day')).toHaveValue(dayFromToday(7));
+    // The day before it renews, and the picker goes no further than the renewal itself.
+    await expect(dialog.getByLabel('Day')).toHaveValue(dayFromToday(2));
+    await expect(dialog.getByLabel('Day')).toHaveAttribute('min', dayFromToday(1));
+    await expect(dialog.getByLabel('Day')).toHaveAttribute('max', dayFromToday(3));
     await expectNoAccessibilityViolations(page);
-    await dialog.getByLabel('Day').fill(dayFromToday(10));
+    await keepScreenshot(page, 'u04-ask-me-on', testInfo.project.name);
+    await dialog.getByLabel('Day').fill(dayFromToday(3));
     await dialog.getByRole('button', { name: 'Ask me then' }).click();
 
     await expect(
@@ -107,6 +114,35 @@ test.describe('The Overview decision card', () => {
     await card.getByRole('button', { name: 'Okay' }).click();
     await expect(card).toHaveCount(0);
     await expect(comingUp(page).getByText('Netflix')).toHaveCount(0);
+  });
+
+  test('Ask me on… starts a day before a renewal that is further off, and refuses a day past it', async ({
+    page,
+  }) => {
+    await signUpAndEnterApp(page);
+    await addRenewal(page, 'Spotify', 6);
+    await openOverview(page);
+
+    await decisionCard(page).getByRole('button', { name: 'Ask me on…' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Ask me on…' });
+    await expect(dialog.getByLabel('Day')).toHaveValue(dayFromToday(5));
+    await dialog.getByLabel('Day').fill(dayFromToday(7));
+    await expect(dialog.getByRole('button', { name: 'Ask me then' })).toBeDisabled();
+    await dialog.getByLabel('Day').fill(dayFromToday(6));
+    await expect(dialog.getByRole('button', { name: 'Ask me then' })).toBeEnabled();
+  });
+
+  test('a renewal that is due today is asked about with Keep and Cancel only, as no day is left to ask on', async ({
+    page,
+  }) => {
+    await signUpAndEnterApp(page);
+    await addRenewal(page, 'Netflix', 0);
+    await openOverview(page);
+
+    const card = decisionCard(page);
+    await expect(card.getByRole('button', { name: 'Keep it' })).toBeVisible();
+    await expect(card.getByRole('button', { name: 'Cancel it' })).toBeVisible();
+    await expect(card.getByRole('button', { name: 'Ask me on…' })).toHaveCount(0);
   });
 
   test('the three answers are reachable and usable from the keyboard alone', async ({ page }) => {

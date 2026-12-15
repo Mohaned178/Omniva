@@ -88,7 +88,17 @@ export {
   type DueNoticeSources,
   type ReminderHandling,
 } from './reminders/outstanding-due-notices.js';
-export { isOnAttentionList, isSnoozeAhead } from './reminders/snooze.js';
+export {
+  askAgainDefaultDay,
+  cappedAtItsDate,
+  isOnAttentionList,
+  isSnoozeAhead,
+  isSnoozeWithinDate,
+  snoozeEndHolding,
+  snoozeWindow,
+  weekSnoozeEnd,
+  type SnoozeWindow,
+} from './reminders/snooze.js';
 export { instantAt, type TimeOfDayIn } from './timed/instant-at.js';
 export {
   formatTimedValue,

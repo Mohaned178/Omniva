@@ -73,9 +73,19 @@ test.describe('Reminders', () => {
     await runabout.getByRole('button', { name: 'Actions for Runabout' }).click();
     await page.getByRole('menuitem', { name: 'Handled' }).click();
     await expect(runabout).toBeHidden();
+    await expect(
+      page
+        .getByRole('listitem')
+        .filter({ hasText: /Noted\. You won’t be reminded about Runabout/ }),
+    ).toBeVisible();
     await tourer.getByRole('button', { name: 'Actions for Tourer' }).click();
     await page.getByRole('menuitem', { name: 'Snooze for a week' }).click();
     await expect(tourer).toBeHidden();
+    await expect(
+      page
+        .getByRole('listitem')
+        .filter({ hasText: /Noted\. You will be reminded about Tourer again on/ }),
+    ).toBeVisible();
     await expect(page.getByText('Nothing is coming up.')).toBeVisible();
   });
 });

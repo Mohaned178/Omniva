@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Fragment, type ReactNode } from 'react';
 import { useTidyMoneyFormat } from '@/components/costs/use-money-format';
 import { useKeyDatePhrase } from '@/components/key-dates/use-key-date-phrase';
-import { useReminderAction } from '@/components/key-dates/key-date-queries';
+import { useNotedReminderAnswers } from '@/components/key-dates/use-noted-reminder-answers';
 import { useUpcomingWords } from '@/components/key-dates/upcoming-words';
 import { useTaskSteps } from '@/components/tasks/task-queries';
 import { useShortAreaName } from '@/components/ui/area-name';
@@ -168,29 +168,11 @@ function MenuShell({
 
 function ReminderMenu({ row }: { readonly row: ComingUpRow }) {
   const t = useTranslations('keyDates.attention');
-  const action = useReminderAction(row);
-  function answer(choice: 'handled' | 'snoozed'): void {
-    // Awaited, so a failure is told even though the row may be gone by then.
-    void action.mutateAsync(choice).catch(() => {
-      toast(t('actionFailed'));
-    });
-  }
+  const { isBusy, canSnooze, handle, snooze } = useNotedReminderAnswers(row);
   return (
-    <MenuShell title={row.recordTitle} isBusy={action.isPending}>
-      <DropdownMenuItem
-        onSelect={() => {
-          answer('handled');
-        }}
-      >
-        {t('handled')}
-      </DropdownMenuItem>
-      <DropdownMenuItem
-        onSelect={() => {
-          answer('snoozed');
-        }}
-      >
-        {t('snooze')}
-      </DropdownMenuItem>
+    <MenuShell title={row.recordTitle} isBusy={isBusy}>
+      <DropdownMenuItem onSelect={handle}>{t('handled')}</DropdownMenuItem>
+      {canSnooze ? <DropdownMenuItem onSelect={snooze}>{t('snooze')}</DropdownMenuItem> : null}
     </MenuShell>
   );
 }

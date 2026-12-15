@@ -14,6 +14,11 @@ export const OccurrenceSchema = z
     precision: z.enum(['exact', 'month']),
     startsAt: z.iso.datetime().nullable(),
     timeZone: z.string().nullable(),
+    /**
+     * The day the occurrence's reminder is snoozed until, while the snooze still holds it back;
+     * null otherwise. Never later than the occurrence's date (GLOSSARY.md, Snoozed).
+     */
+    snoozedUntil: z.iso.date().nullable(),
   })
   .meta({ id: 'Occurrence' });
 export type Occurrence = z.infer<typeof OccurrenceSchema>;

@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { withDatabaseAdmin } from './support/database-admin.js';
 import { OmnivaHarness } from './support/omniva-harness.js';
 import { currentSessionOf, signedInUser } from './support/users.js';
 import type { Visitor } from './support/visitor.js';
@@ -187,6 +188,34 @@ describe('Overview and calendar', () => {
         attention.upcoming.find(({ recordId }) => recordId === id)?.amount;
       expect(amountOf(netflix)).toEqual({ minorUnits: 15_99, currency: 'EUR' });
       expect(amountOf(car)).toBeNull();
+    });
+
+    it('asks about a renewal again on its date at the latest, even for a snooze stored past it', async () => {
+      const member = await newMember();
+      const spotify = await subscribe(member, 'Spotify', '2027-03-10');
+      // A snooze made before the rule, which the API no longer takes: to four days past the date.
+      await withDatabaseAdmin((admin) =>
+        admin.query(
+          `INSERT INTO reminder_handling
+             (id, workspace_id, record_id, field_key, occurs_on, status, snoozed_until, changed_at)
+           VALUES (gen_random_uuid()::text, $1, $2, 'renewsOn', '2027-03-10',
+                   'snoozed', '2027-03-14', now())`,
+          [member.workspaceId, spotify],
+        ),
+      );
+
+      omniva.clock.setTo(new Date('2027-03-09T09:00:00.000Z'));
+      const theDayBefore = await overviewOf(member);
+      omniva.clock.setTo(new Date('2027-03-10T09:00:00.000Z'));
+      const onTheDate = await overviewOf(member);
+
+      expect(theDayBefore.decision).toBeNull();
+      expect(theDayBefore.attention.upcoming.map(({ recordId }) => recordId)).not.toContain(
+        spotify,
+      );
+      expect(onTheDate.decision).toEqual(
+        expect.objectContaining({ recordId: spotify, daysUntil: 0 }),
+      );
     });
 
     it('offers the soonest of two renewals first, and the other once that one is handled', async () => {

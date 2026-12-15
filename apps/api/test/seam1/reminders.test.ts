@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { withDatabaseAdmin } from './support/database-admin.js';
 import type { CaughtMessage } from './support/mail-catcher.js';
 import { OmnivaHarness } from './support/omniva-harness.js';
 import { currentSessionOf, signedInUser } from './support/users.js';
@@ -350,6 +351,139 @@ describe('Reminders', () => {
 
       expect(attempt.response.status).toBe(400);
       expect(attempt.error?.code).toBe('SNOOZE_NOT_AHEAD');
+    });
+
+    it('refuses a snooze that ends after the date it is about, and accepts one ending on it', async () => {
+      const user = await newUser();
+      const recordId = await createCar(user, 'Pickup', { registrationExpiresOn: '2027-03-25' });
+
+      const pastTheDate = await setReminder(user, recordId, {
+        date: '2027-03-25',
+        status: 'snoozed',
+        until: '2027-03-26',
+      });
+      const onTheDate = await setReminder(user, recordId, {
+        date: '2027-03-25',
+        status: 'snoozed',
+        until: '2027-03-25',
+      });
+
+      expect(pastTheDate.response.status).toBe(400);
+      expect(pastTheDate.error?.code).toBe('SNOOZE_PAST_DATE');
+      expect(onTheDate.data).toEqual(
+        expect.objectContaining({ status: 'snoozed', snoozedUntil: '2027-03-25' }),
+      );
+    });
+
+    it('counts a month-only date as its last day when it limits a snooze', async () => {
+      const user = await newUser();
+      const recordId = await createCar(user, 'Hatchback', { registrationExpiresOn: '2027-04' });
+
+      const pastTheMonth = await setReminder(user, recordId, {
+        date: '2027-04-01',
+        status: 'snoozed',
+        until: '2027-05-01',
+      });
+      const onTheLastDay = await setReminder(user, recordId, {
+        date: '2027-04-01',
+        status: 'snoozed',
+        until: '2027-04-30',
+      });
+
+      expect(pastTheMonth.error?.code).toBe('SNOOZE_PAST_DATE');
+      expect(onTheLastDay.data?.status).toBe('snoozed');
+    });
+
+    it('brings a reminder snoozed to its date back on that date, and sends the email held for it', async () => {
+      const user = await newUser();
+      const recordId = await createCar(
+        user,
+        'Sports car',
+        { registrationExpiresOn: '2027-03-20' },
+        [
+          { keyDateField: 'registrationExpiresOn', daysBefore: 7 },
+          { keyDateField: 'registrationExpiresOn', daysBefore: 2 },
+        ],
+      );
+      await daysPass(12);
+      const atAWeek = await remindersTo(user);
+
+      await setReminder(user, recordId, {
+        date: '2027-03-20',
+        status: 'snoozed',
+        until: '2027-03-20',
+      });
+      await daysPass(6);
+      const theDayBefore = {
+        reminders: await remindersTo(user),
+        attention: await attentionFor(user, recordId),
+      };
+      await daysPass(1);
+
+      expect(atAWeek).toHaveLength(1);
+      expect(theDayBefore.reminders).toHaveLength(1);
+      expect(theDayBefore.attention.upcoming).toEqual([]);
+      await expect.poll(() => remindersTo(user), { timeout: DELIVERY_TIMEOUT_MS }).toHaveLength(2);
+      expect((await attentionFor(user, recordId)).upcoming).toEqual([
+        expect.objectContaining({ date: '2027-03-20', daysUntil: 0, remindedVia: 'email' }),
+      ]);
+    });
+
+    it('caps a snooze stored past its date when it is read, so the reminder and its email are not lost', async () => {
+      const user = await newUser();
+      const recordId = await createCar(user, 'Coupe', { registrationExpiresOn: '2027-03-20' }, [
+        { keyDateField: 'registrationExpiresOn', daysBefore: 2 },
+      ]);
+      // Snoozes made before the rule, which the API no longer takes.
+      await withDatabaseAdmin((admin) =>
+        admin.query(
+          `INSERT INTO reminder_handling
+             (id, workspace_id, record_id, field_key, occurs_on, status, snoozed_until, changed_at)
+           VALUES (gen_random_uuid()::text, $1, $2, 'registrationExpiresOn', '2027-03-20',
+                   'snoozed', '2027-03-25', now())`,
+          [user.workspaceId, recordId],
+        ),
+      );
+      await omniva.scheduleReconciled();
+      await daysPass(18);
+      const theDayBefore = {
+        reminders: await remindersTo(user),
+        attention: await attentionFor(user, recordId),
+      };
+      await daysPass(1);
+
+      expect(theDayBefore.reminders).toEqual([]);
+      expect(theDayBefore.attention.upcoming).toEqual([]);
+      await expect.poll(() => remindersTo(user), { timeout: DELIVERY_TIMEOUT_MS }).toHaveLength(1);
+      expect((await attentionFor(user, recordId)).upcoming).toEqual([
+        expect.objectContaining({ date: '2027-03-20', daysUntil: 0, remindedVia: 'email' }),
+      ]);
+    });
+
+    it('shows a record’s snoozed reminder with the day it comes back, until it is reopened', async () => {
+      const user = await newUser();
+      const recordId = await createCar(user, 'Estate', { registrationExpiresOn: '2027-03-25' });
+      const snoozedUntilOf = async () => {
+        const { data } = await user.visitor.api.GET(
+          '/v1/workspaces/{workspaceId}/records/{recordId}/occurrences',
+          { params: { path: { workspaceId: user.workspaceId, recordId } } },
+        );
+        return data?.occurrences.map(({ fieldKey, snoozedUntil }) => ({ fieldKey, snoozedUntil }));
+      };
+
+      const before = await snoozedUntilOf();
+      await setReminder(user, recordId, {
+        date: '2027-03-25',
+        status: 'snoozed',
+        until: '2027-03-24',
+      });
+      const snoozed = await snoozedUntilOf();
+      await setReminder(user, recordId, { date: '2027-03-25', status: 'open' });
+      const reopened = await snoozedUntilOf();
+
+      expect(before).toEqual([{ fieldKey: 'registrationExpiresOn', snoozedUntil: null }]);
+      expect(snoozed).toEqual([{ fieldKey: 'registrationExpiresOn', snoozedUntil: '2027-03-24' }]);
+      expect(reopened).toEqual([{ fieldKey: 'registrationExpiresOn', snoozedUntil: null }]);
     });
 
     it('refuses to handle a date the record does not have', async () => {
