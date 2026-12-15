@@ -25,8 +25,10 @@
 #   preview, served by the API at this origin with its own frame-ancestors for this origin.
 #   A PDF framed under object-src 'none' still renders in Chrome's viewer (tried with this
 #   policy), so object-src stays 'none'.
-# - connect-src 'self': the browser talks to this origin and nowhere else. If the web app
-#   reports errors to Sentry, its EU ingest host is added here (V08).
+# - connect-src 'self' https://*.ingest.de.sentry.io: the browser talks to this origin, and
+#   reports its errors, scrubbed of anything a user wrote, to Sentry's EU region and nowhere
+#   else (ADR 0017; apps/web/src/lib/error-reports). It sends nothing where WEB_SENTRY_DSN is
+#   unset.
 (security_headers) {
 	header {
 		Strict-Transport-Security "max-age=31536000"
@@ -39,7 +41,7 @@
 }
 
 (page_headers) {
-	header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-src 'self'; manifest-src 'self'; worker-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+	header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.ingest.de.sentry.io; frame-src 'self'; manifest-src 'self'; worker-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
 }
 
 # One environment: {args[0]} is production or staging.
@@ -47,7 +49,7 @@
 	import security_headers
 	encode zstd gzip
 
-	# One line a request, to stdout (docker keeps 30 days of them). Logs carry no user content: a
+	# One line a request, to stdout (the host's journal keeps 30 days of them). Logs carry no user content: a
 	# file's name travels in the query string (and a download link's token too), so the whole query
 	# string is cut off, and so is the Referer. Cookies and Authorization are already redacted.
 	log {

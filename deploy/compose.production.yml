@@ -20,13 +20,14 @@
 
 name: omniva-production
 
-# json-file keeps the newest 30 files of 10 MB for each container, about 30 days of Omniva's
-# logs at its expected volume. Logs carry IDs and technical detail, never user content.
+# Every container's output goes to the host's journal, which keeps it for 30 days and no longer
+# (server-setup.sh sets MaxRetentionSec=30day), however much the containers say. Read it with
+# `docker logs <container>` or `journalctl CONTAINER_NAME=<container>`. Logs carry IDs and
+# technical detail, never user content.
 x-logging: &logging
-  driver: json-file
+  driver: journald
   options:
-    max-size: 10m
-    max-file: '30'
+    tag: '{{.Name}}'
 
 # The settings the API and the worker share. A setting that is not set in the .env file is not
 # passed on at all (no empty value), so the application's own defaults apply.
@@ -46,6 +47,8 @@ x-app-environment: &app-environment
   - COOKIE_DOMAIN
   - SENTRY_DSN
   - SENTRY_ENVIRONMENT
+  # The emails the mail provider lets through a day; the worker alerts at 80% of it.
+  - EMAIL_DAILY_QUOTA
   - FILE_STORAGE_DRIVER=${FILE_STORAGE_DRIVER:-disk}
   - FILE_STORAGE_DIRECTORY=/var/lib/omniva/files
   - FILE_STORAGE_ENDPOINT
@@ -207,6 +210,11 @@ services:
     init: true
     environment:
       - CONTACT_EMAIL
+      # Where browsers report errors, read when the browser asks (apps/web, error-report-settings).
+      # Unset, the web app reports nothing.
+      - WEB_SENTRY_DSN
+      - OMNIVA_ENVIRONMENT=${OMNIVA_ENVIRONMENT:?set OMNIVA_ENVIRONMENT}
+      - OMNIVA_RELEASE=${OMNIVA_IMAGE_TAG:?OMNIVA_IMAGE_TAG is the commit to run, set by deploy.sh}
     networks:
       edge:
         aliases:

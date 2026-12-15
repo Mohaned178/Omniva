@@ -7,7 +7,9 @@
 #   sudo DEPLOY_PUBLIC_KEY="ssh-ed25519 AAAA… github-deploy" ./server-setup.sh
 #
 # What it sets up:
-#   - Docker, from Docker's own apt repository, with log rotation
+#   - Docker, from Docker's own apt repository, logging to the journal
+#   - the journal keeps 30 days of logs, and no more than JOURNAL_MAX_USE of disk
+#   - an hourly capacity check (check-capacity.sh): disk and R2 over 80% alert through Sentry
 #   - the firewall: ufw allows 22, 80 and 443 (Oracle's security list is set in its console)
 #   - unattended security upgrades
 #   - fail2ban for SSH, and SSH by key only, root login off
@@ -19,6 +21,8 @@
 # Settings (environment variables, all optional):
 #   DEPLOY_PUBLIC_KEY   the PUBLIC half of the deploy key GitHub Actions connects with
 #   OMNIVA_SWAP_SIZE    swap file size, default 4G
+#   OMNIVA_JOURNAL_MAX_USE  the most disk the journal (every log) may use, default 2G. Past it the
+#                       oldest logs go, even if they are under 30 days old.
 #   OMNIVA_AUTO_REBOOT  "true" to let unattended-upgrades reboot at 04:30 when a kernel update
 #                       needs it. Default "false": reboot by hand (the runbook says when), so
 #                       the server never goes down at a moment you did not choose.
@@ -30,6 +34,7 @@ OMNIVA_HOME_DIR=/srv/omniva
 SWAP_FILE=/swapfile
 SWAP_SIZE=${OMNIVA_SWAP_SIZE:-4G}
 AUTO_REBOOT=${OMNIVA_AUTO_REBOOT:-false}
+JOURNAL_MAX_USE=${OMNIVA_JOURNAL_MAX_USE:-2G}
 SOURCE_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
 # Things you still have to do, printed at the end.
@@ -109,12 +114,13 @@ EOF
   DEBIAN_FRONTEND=noninteractive apt-get install -y -qq docker-ce docker-ce-cli containerd.io \
     docker-buildx-plugin docker-compose-plugin >/dev/null
 
-  # Rotate the logs of every container, whatever its compose file says: 30 files of 10 MB.
+  # Every container's output goes to the host's journal, whatever its compose file says. The
+  # journal keeps it 30 days (setup_journal), which json-file's count of files cannot promise.
   local restart_docker=false
   if write_file /etc/docker/daemon.json 0644 <<'EOF'; then
 {
-  "log-driver": "json-file",
-  "log-opts": { "max-size": "10m", "max-file": "30" }
+  "log-driver": "journald",
+  "log-opts": { "tag": "{{.Name}}" }
 }
 EOF
     restart_docker=true
@@ -131,6 +137,24 @@ EOF
     note "created the docker network omniva-edge"
   fi
   note "$(docker --version); $(docker compose version)"
+}
+
+# The journal keeps every log (the containers', Caddy's access log, the system's) for 30 days
+# (spec, Operations), kept on disk across reboots, within a size that cannot fill it. The
+# containers log IDs and technical detail only, never user content (CODING_STANDARDS §7).
+setup_journal() {
+  log "Logs: kept 30 days in the journal"
+  install -d -m 2755 /var/log/journal
+  install -d -m 0755 /etc/systemd/journald.conf.d
+  if write_file /etc/systemd/journald.conf.d/omniva.conf 0644 <<EOF; then
+[Journal]
+Storage=persistent
+MaxRetentionSec=30day
+SystemMaxUse=${JOURNAL_MAX_USE}
+EOF
+    systemctl restart systemd-journald
+    note "journald keeps 30 days, at most ${JOURNAL_MAX_USE}"
+  fi
 }
 
 create_user_and_directories() {
@@ -181,7 +205,7 @@ install_deploy_files() {
   log "Deploy files in ${OMNIVA_HOME_DIR}"
   local file
   for file in compose.production.yml compose.edge.yml Caddyfile .env.production.example \
-    edge.env.example deploy.sh server-setup.sh; do
+    edge.env.example deploy.sh server-setup.sh check-capacity.sh; do
     if [ -f "$SOURCE_DIR/$file" ]; then
       install -m 0640 -o "$OMNIVA_USER" -g "$OMNIVA_USER" "$SOURCE_DIR/$file" "$OMNIVA_HOME_DIR/$file"
     fi
@@ -215,6 +239,41 @@ install_deploy_files() {
   if [ "$missing" = true ] || grep -qs 'replace-with\|your-omniva\|example.com' "$OMNIVA_HOME_DIR"/*/.env "$OMNIVA_HOME_DIR/edge.env"; then
     PENDING+=("Fill in ${OMNIVA_HOME_DIR}/production/.env, ${OMNIVA_HOME_DIR}/staging/.env and ${OMNIVA_HOME_DIR}/edge.env: each placeholder says how to make its value. Staging gets its own secrets.")
   fi
+}
+
+# Checks the disk and R2 every hour (check-capacity.sh); each one over 80% is a Sentry alert.
+# Persistent, so a check missed while the server was down runs when it is up again.
+setup_capacity_check() {
+  log "Hourly capacity check"
+  local changed=false
+  if write_file /etc/systemd/system/omniva-capacity.service 0644 <<EOF; then
+[Unit]
+Description=Omniva capacity check (disk and R2 over 80% alert through Sentry)
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=${OMNIVA_HOME_DIR}/check-capacity.sh
+EOF
+    changed=true
+  fi
+  if write_file /etc/systemd/system/omniva-capacity.timer 0644 <<'EOF'; then
+[Unit]
+Description=Omniva capacity check, every hour
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=300
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
+    changed=true
+  fi
+  if [ "$changed" = true ]; then systemctl daemon-reload; fi
+  systemctl enable --now omniva-capacity.timer >/dev/null 2>&1
+  note "runs every hour; look at it with: journalctl -u omniva-capacity.service"
 }
 
 setup_firewall() {
@@ -404,8 +463,10 @@ main() {
   check_system
   install_packages
   install_docker
+  setup_journal
   create_user_and_directories
   install_deploy_files
+  setup_capacity_check
   setup_firewall
   setup_unattended_upgrades
   setup_fail2ban
