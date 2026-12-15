@@ -37,7 +37,7 @@ export class CaptureSearch {
       FROM capture c
       WHERE c.workspace_id = ${workspaceId}
         AND c.sorted_at IS NULL
-        AND to_tsvector('simple', concat_ws(' ', c.text, c.email_subject, c.email_sender))
+        AND to_tsvector('simple', search_text(concat_ws(' ', c.text, c.email_subject, c.email_sender)))
               @@ to_tsquery('simple', ${query})
       ORDER BY c.captured_at DESC, c.id ASC
       LIMIT ${MAX_FOUND_CAPTURES}`;
