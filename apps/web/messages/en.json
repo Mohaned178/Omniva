@@ -657,7 +657,11 @@
           "insurance_policy": "insurance policies",
           "membership": "memberships",
           "service_contract": "service contracts",
-          "free_trial": "free trials"
+          "free_trial": "free trials",
+          "electronics": "electronics",
+          "appliance": "appliances",
+          "furniture": "furniture",
+          "valuable": "valuables"
         }
       },
       "tags": {
