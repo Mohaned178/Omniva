@@ -17,15 +17,18 @@ export class LocalKeyService extends KeyService {
     const key = randomBytes(WORKSPACE_KEY_BYTES);
     return Promise.resolve({
       key,
-      wrapped: sealBytes(this.masterKey, key, contextOf(workspaceId)),
+      wrapped: sealBytes(this.masterKey, key, workspaceKeyContext(workspaceId)),
     });
   }
 
   unwrap(workspaceId: string, wrapped: Uint8Array): Promise<Buffer> {
-    return Promise.resolve().then(() => openBytes(this.masterKey, wrapped, contextOf(workspaceId)));
+    return Promise.resolve().then(() =>
+      openBytes(this.masterKey, wrapped, workspaceKeyContext(workspaceId)),
+    );
   }
 }
 
-function contextOf(workspaceId: string): string {
+/** What a wrapped key is bound to, so it opens for its own workspace only. */
+export function workspaceKeyContext(workspaceId: string): string {
   return `workspace ${workspaceId} key`;
 }
