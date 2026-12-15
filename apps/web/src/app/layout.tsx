@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Bricolage_Grotesque, Plus_Jakarta_Sans } from 'next/font/google';
 import type { ReactNode } from 'react';
+import { ErrorReporter } from '@/components/error-reporter';
 import { PAPER } from '@/lib/paper';
 import { Providers } from './providers';
 import './globals.css';
@@ -38,6 +39,7 @@ export default async function RootLayout({ children }: { readonly children: Reac
   return (
     <html lang={locale} dir="ltr" className={`${headingFont.variable} ${bodyFont.variable}`}>
       <body>
+        <ErrorReporter />
         <NextIntlClientProvider>
           <Providers>{children}</Providers>
         </NextIntlClientProvider>
