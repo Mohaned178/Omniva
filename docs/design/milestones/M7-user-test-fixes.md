@@ -51,9 +51,9 @@ Wave 1 has seven items. They still run at most three at a time (see the README).
 
 ## Progress
 
-- U01, U02, U03, U04, U05, U06, U07, U08, U09, U11, U12 merged (15 Dec). Built-in Type wording now lives in packages/schemas/src/records/built-in-type-wording.en.json.
+- U01, U02, U03, U04, U05, U06, U07, U08, U09, U10, U11, U12 merged (15 Dec). Built-in Type wording now lives in packages/schemas/src/records/built-in-type-wording.en.json.
 - U14 box 1 done on the milestone branch (spec story 47 reworded, 15 Dec).
-- In progress (15 Dec): U10, U13 with U14 box 2.
+- In progress (15 Dec): U13 with U14 box 2.
 
 ## Items
 
@@ -195,11 +195,11 @@ Effort high · story 111 · specs it touches: money, vehicle
 - It left out the €18,500 purchase price.
 - The exchange rate shows as `0.017050298380221655`.
 
-- [ ] Run `/domain-modeling` first. `GLOSSARY.md` "Cost of ownership" says that the item's own purchase price counts as a recorded part.
-- [ ] Two figures: "So far" (the purchase price and entered costs) and "Expected" (projected payments, with their window). Each says what it includes.
-- [ ] It counts the purchase-price fields of every Item Type with one, including U12's.
-- [ ] The rate is shown to 4 significant figures, with its date and source.
-- [ ] Seam 2 property tests for the arithmetic, and a Seam 1 test.
+- [x] Run `/domain-modeling` first. `GLOSSARY.md` "Cost of ownership" says that the item's own purchase price counts as a recorded part.
+- [x] Two figures: "So far" (the purchase price and entered costs) and "Expected" (projected payments, with their window). Each says what it includes.
+- [x] It counts the purchase-price fields of every Item Type with one, including U12's.
+- [x] The rate is shown to 4 significant figures, with its date and source.
+- [x] Seam 2 property tests for the arithmetic, and a Seam 1 test.
 
 ### U11 A password reset ends every session and lifts the pause
 Effort medium · stories 11, 13, 16 · specs it touches: sign-in-security
