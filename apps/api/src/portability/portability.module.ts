@@ -5,6 +5,7 @@ import { IdentityModule } from '../identity/identity.module.js';
 import { OverviewModule } from '../overview/overview.module.js';
 import { RecordDeletionSteps } from '../records/record-deletion-steps.js';
 import { RecordsModule } from '../records/records.module.js';
+import { WorkspacesModule } from '../workspaces/workspaces.module.js';
 import { CalendarFeedController } from './calendar-feed/calendar-feed.controller.js';
 import { CalendarFeedSettingsController } from './calendar-feed/calendar-feed-settings.controller.js';
 import { CalendarFeedSettingsStore } from './calendar-feed/calendar-feed-settings.js';
@@ -25,7 +26,14 @@ import { SpreadsheetImports } from './spreadsheet-imports.js';
  * calendar feed, the full export) and what comes in from a spreadsheet, as one batch.
  */
 @Module({
-  imports: [FilesModule, HistoryModule, IdentityModule, OverviewModule, RecordsModule],
+  imports: [
+    FilesModule,
+    HistoryModule,
+    IdentityModule,
+    OverviewModule,
+    RecordsModule,
+    WorkspacesModule,
+  ],
   controllers: [
     CalendarFeedController,
     CalendarFeedSettingsController,

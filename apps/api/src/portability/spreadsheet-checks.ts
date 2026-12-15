@@ -4,8 +4,9 @@ import type { ImportColumn, ImportFormat, ImportMapping, TypeDefinition } from '
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { Clock } from '../platform/clock/clock.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
+import { WorkspaceMainCurrency } from '../workspaces/workspace-main-currency.js';
 import { WorkspaceTypes } from '../records/workspace-types.js';
-import { suggestedMapping, suggestedTargets } from './column-matching.js';
+import { hasImportableCycle, suggestedMapping, suggestedTargets } from './column-matching.js';
 import { InvalidImportMapping } from './errors/invalid-import-mapping.js';
 import { UnknownImportType } from './errors/unknown-import-type.js';
 import { checkedRowsOf, type CheckedRow } from './import-rows.js';
@@ -36,6 +37,7 @@ export class SpreadsheetChecks {
     private readonly database: ScopedDatabase,
     private readonly types: WorkspaceTypes,
     private readonly clock: Clock,
+    private readonly mainCurrency: WorkspaceMainCurrency,
   ) {}
 
   async check(
@@ -56,11 +58,12 @@ export class SpreadsheetChecks {
     if (chosen === null) return { type, columns, mapping: null, rows: [] };
     assertMappingFits(type, chosen, columns.length);
     const today = calendarDateOf(this.clock.now());
+    const mainCurrency = await this.mainCurrency.of(access.workspaceId);
     return {
       type,
       columns,
       mapping: chosen,
-      rows: checkedRowsOf(grid, { type, mapping: chosen, today }),
+      rows: checkedRowsOf(grid, { type, mapping: chosen, today, mainCurrency }),
     };
   }
 
@@ -80,6 +83,12 @@ function assertMappingFits(
   columnCount: number,
 ): void {
   const columns = [mapping.title, ...Object.values(mapping.fields)];
+  if (mapping.cycle !== undefined) {
+    if (!hasImportableCycle(type)) {
+      throw new InvalidImportMapping('The mapping names a cycle the Type does not have.');
+    }
+    columns.push(mapping.cycle);
+  }
   if (columns.some((column) => column >= columnCount)) {
     throw new InvalidImportMapping('The mapping names a column the file does not have.');
   }

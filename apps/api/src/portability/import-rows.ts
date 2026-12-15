@@ -1,7 +1,18 @@
 import {
+  cycleOfWord,
+  formatRecurrenceRule,
+  keyDateValueOf,
+  minorUnitDigits,
+  minorUnitsOfAmountText,
+} from '@omniva/domain-rules';
+import {
+  CYCLE_TARGET,
   RecordTitleSchema,
   TITLE_TARGET,
   implausibleDatesIn,
+  isCurrencyField,
+  isKnownCurrency,
+  moneyFieldOf,
   recordFieldsSchemaFor,
   type CalendarDate,
   type CreateRecordRequest,
@@ -10,6 +21,7 @@ import {
   type ImportProblem,
   type ImportRowProblem,
   type RecordFields,
+  type RecordRecurrence,
   type TypeDefinition,
 } from '@omniva/schemas';
 import type { z } from 'zod';
@@ -31,6 +43,8 @@ interface RowCheck {
   readonly type: TypeDefinition;
   readonly mapping: ImportMapping;
   readonly today: CalendarDate;
+  /** The workspace's main currency, which prices with no currency of their own are read in. */
+  readonly mainCurrency: string | null;
 }
 
 /**
@@ -51,22 +65,29 @@ function isBlank(cells: readonly SpreadsheetCell[]): boolean {
 function checkedRow(
   cells: readonly SpreadsheetCell[],
   rowNumber: number,
-  { type, mapping, today }: RowCheck,
+  { type, mapping, today, mainCurrency }: RowCheck,
 ): CheckedRow {
   const title = titleOf(cells[mapping.title] ?? null);
-  const fieldsRead = fieldsOf(type, mapping, cells);
+  const fieldsRead = fieldsOf(type, mapping, cells, mainCurrency);
   const { fields } = fieldsRead;
+  const cycleRead = cycleOf(type, mapping, cells, fieldsRead);
   const problems = [
     ...titleProblems(title),
     ...fieldsRead.problems,
-    ...fieldProblems(type, fields, fieldsRead.problems),
+    ...cycleRead.problems,
+    ...fieldProblems(type, fields, [...fieldsRead.problems, ...cycleRead.problems]),
     ...typoProblems(type, fields, today),
   ];
   return {
     rowNumber,
     title,
     problems,
-    request: { typeKey: type.key, title: title ?? '', fields },
+    request: {
+      typeKey: type.key,
+      title: title ?? '',
+      fields,
+      ...(cycleRead.recurrence !== undefined && { recurrence: cycleRead.recurrence }),
+    },
   };
 }
 
@@ -92,24 +113,110 @@ function fieldsOf(
   type: TypeDefinition,
   mapping: ImportMapping,
   cells: readonly SpreadsheetCell[],
+  mainCurrency: string | null,
 ): FieldsRead {
   const fields: Record<string, string | number> = {};
   const problems: ImportRowProblem[] = [];
   for (const { key, kind } of type.fields) {
-    const column = mapping.fields[key];
-    if (column === undefined) continue;
-    const cell = cells[column] ?? null;
-    if (cell === null || textOf(cell) === '') continue;
+    const cell = cellOf(mapping, cells, key);
+    if (cell === undefined || moneyFieldOf(type, key) !== undefined) continue;
     const value = valueOf(kind, cell);
     if (value === undefined) {
       problems.push({ target: key, problem: kind === 'number' ? 'not_a_number' : 'not_a_date' });
-    } else fields[key] = value;
+    } else fields[key] = isCurrencyField(type, key) ? String(value).toUpperCase() : value;
+  }
+  for (const { amountField, currencyField } of type.moneyFields ?? []) {
+    const cell = cellOf(mapping, cells, amountField);
+    if (cell === undefined) continue;
+    const read = amountOf(textOf(cell), fields[currencyField] ?? mainCurrency);
+    if ('problem' in read) {
+      problems.push({
+        target: read.isCurrencyAtFault ? currencyField : amountField,
+        problem: read.problem,
+      });
+    } else {
+      fields[amountField] = read.minorUnits;
+      fields[currencyField] = read.currency;
+    }
   }
   return { fields, problems };
 }
 
+/** An Obligation renews by itself unless it says otherwise, as the record form defaults. */
+const IMPORTED_OBLIGATION_RENEWS_ITSELF = true;
+
+interface CycleRead {
+  readonly recurrence?: RecordRecurrence;
+  readonly problems: readonly ImportRowProblem[];
+}
+
+/**
+ * The cycle the row's cycle column names, as the recurrence of its repeating Key date. A cycle
+ * counts from an exact day, so a row naming one without such a day has a problem too.
+ */
+function cycleOf(
+  type: TypeDefinition,
+  mapping: ImportMapping,
+  cells: readonly SpreadsheetCell[],
+  { fields, problems }: FieldsRead,
+): CycleRead {
+  const cell = mapping.cycle === undefined ? null : (cells[mapping.cycle] ?? null);
+  const dateField = type.recurringKeyDateField;
+  if (cell === null || textOf(cell) === '' || dateField === undefined) return { problems: [] };
+  const rule = cycleOfWord(textOf(cell));
+  if (rule === undefined) return { problems: [{ target: CYCLE_TARGET, problem: 'not_a_cycle' }] };
+  if (problems.some(({ target }) => target === dateField)) return { problems: [] };
+  const day = fields[dateField];
+  const precision = typeof day === 'string' ? keyDateValueOf(day)?.precision : undefined;
+  if (day === undefined) return { problems: [{ target: dateField, problem: 'missing' }] };
+  if (precision !== 'exact') return { problems: [{ target: dateField, problem: 'invalid' }] };
+  return {
+    recurrence: {
+      rule: formatRecurrenceRule(rule),
+      isAutoRenewing: IMPORTED_OBLIGATION_RENEWS_ITSELF,
+    },
+    problems: [],
+  };
+}
+
+/** The cell that fills a field, when the mapping has a column for it and the cell is not blank. */
+function cellOf(
+  mapping: ImportMapping,
+  cells: readonly SpreadsheetCell[],
+  key: string,
+): SpreadsheetCell | undefined {
+  const column = mapping.fields[key];
+  const cell = column === undefined ? null : (cells[column] ?? null);
+  return cell === null || textOf(cell) === '' ? undefined : cell;
+}
+
 function textOf(cell: SpreadsheetCell): string {
   return cell === null ? '' : String(cell).trim();
+}
+
+type AmountRead =
+  | { readonly minorUnits: number; readonly currency: string }
+  | { readonly problem: ImportProblem; readonly isCurrencyAtFault: boolean };
+
+/**
+ * An amount as it is written, with a dot for decimals, in the minor units of its row's currency,
+ * or of the main currency when the row has none. The problem says whether the currency or the
+ * amount is what cannot be read.
+ */
+function amountOf(text: string, rowCurrency: string | number | null | undefined): AmountRead {
+  if (rowCurrency === undefined || rowCurrency === null) {
+    return { problem: 'missing', isCurrencyAtFault: true };
+  }
+  const currency = String(rowCurrency);
+  if (!isKnownCurrency(currency)) return { problem: 'invalid', isCurrencyAtFault: true };
+  if (!PLAIN_NUMBER.test(text)) return { problem: 'not_a_number', isCurrencyAtFault: false };
+  const minorUnits = minorUnitsOfAmountText(text, currency);
+  if (minorUnits !== undefined) return { minorUnits, currency };
+  const decimals = text.split('.')[1]?.length ?? 0;
+  return {
+    problem: decimals > minorUnitDigits(currency) ? 'too_many_decimals' : 'invalid',
+    isCurrencyAtFault: false,
+  };
 }
 
 /**

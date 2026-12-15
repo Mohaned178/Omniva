@@ -19,17 +19,32 @@ export const ImportBatchIdSchema = z.uuid().meta({ id: 'ImportBatchId' });
 /** The mapping names the record's title with this instead of a field key. */
 export const TITLE_TARGET = 'title';
 
-/** What a spreadsheet column fills in: the record's title, or one of the Type's fields. */
-export const ImportTargetSchema = z.union([z.literal(TITLE_TARGET), FieldKeySchema]);
+/**
+ * The mapping names the record's cycle (how often it renews) with this. It starts with a point,
+ * which no field key can, so it never stands for a field.
+ */
+export const CYCLE_TARGET = '.cycle';
+
+/**
+ * What a spreadsheet column fills in: the record's title, its cycle, or one of the Type's
+ * fields.
+ */
+export const ImportTargetSchema = z.union([
+  z.literal(TITLE_TARGET),
+  z.literal(CYCLE_TARGET),
+  FieldKeySchema,
+]);
 export type ImportTarget = z.infer<typeof ImportTargetSchema>;
 
 /**
  * Which column (counting from 0) fills each part of a new record. The title is required; a
- * field with no column stays empty.
+ * field with no column stays empty. An Obligation's cycle may come from a column of its own,
+ * which is not a field: it holds a word such as "monthly".
  */
 export const ImportMappingSchema = z
   .object({
     title: z.int().min(0),
+    cycle: z.int().min(0).optional(),
     fields: z.record(FieldKeySchema, z.int().min(0)),
   })
   .meta({ id: 'ImportMapping' });
@@ -83,6 +98,8 @@ export const IMPORT_PROBLEMS = [
   'not_a_number',
   'not_a_date',
   'looks_like_a_typo',
+  'too_many_decimals',
+  'not_a_cycle',
   'invalid',
 ] as const;
 export type ImportProblem = (typeof IMPORT_PROBLEMS)[number];

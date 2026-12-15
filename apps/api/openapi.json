@@ -10723,6 +10723,11 @@
             "minimum": 0,
             "maximum": 9007199254740991
           },
+          "cycle": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
           "fields": {
             "type": "object",
             "additionalProperties": {
@@ -10759,6 +10764,12 @@
                 ]
               },
               {
+                "type": "string",
+                "enum": [
+                  ".cycle"
+                ]
+              },
+              {
                 "$ref": "#/components/schemas/FieldKey"
               }
             ]
@@ -10783,6 +10794,12 @@
                 ]
               },
               {
+                "type": "string",
+                "enum": [
+                  ".cycle"
+                ]
+              },
+              {
                 "$ref": "#/components/schemas/FieldKey"
               }
             ]
@@ -10795,6 +10812,8 @@
               "not_a_number",
               "not_a_date",
               "looks_like_a_typo",
+              "too_many_decimals",
+              "not_a_cycle",
               "invalid"
             ]
           }
