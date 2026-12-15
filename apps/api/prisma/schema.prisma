@@ -350,10 +350,17 @@ model Record {
   /// picture; null when it has none. The composite key keeps it inside the record's workspace, and
   /// the migration makes a deleted file set only this column to null (Prisma cannot say so here).
   coverFileId         String?         @map("cover_file_id")
+  /// For a Task made to find a missing Key date: the record whose date it finds, and which of its
+  /// dates. Null for any other record. The migration makes a deleted record set only this column
+  /// to null (Prisma cannot say so here).
+  findsRecordId       String?         @map("finds_record_id")
+  findsFieldKey       String?         @map("finds_field_key")
   createdAt           DateTime        @default(now()) @map("created_at")
   updatedAt           DateTime        @updatedAt @map("updated_at")
 
   workspace          Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  findsRecord        Record?             @relation("FindsKeyDate", fields: [workspaceId, findsRecordId], references: [workspaceId, id], onDelete: NoAction)
+  findingTasks       Record[]            @relation("FindsKeyDate")
   coverFile          StoredFile?         @relation("RecordCoverFile", fields: [workspaceId, coverFileId], references: [workspaceId, id], onDelete: NoAction)
   member             Member?
   activityEntries    ActivityEntry[]
@@ -374,6 +381,7 @@ model Record {
   @@unique([workspaceId, id])
   @@index([workspaceId])
   @@index([workspaceId, homeModule])
+  @@index([findsRecordId])
   @@index([tags], type: Gin)
   @@map("record")
 }

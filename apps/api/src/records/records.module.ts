@@ -27,6 +27,7 @@ import { RecordViews } from './record-views.js';
 import { SensitiveFields } from './sensitive-fields.js';
 import { RecordsController } from './records.controller.js';
 import { TripRecords } from './trip-records.js';
+import { FindTaskMarkers } from './find-task-markers.js';
 import { TypeCatalog } from './type-catalog.js';
 import { UntouchedRecordRemoval } from './untouched-record-removal.js';
 import { TypesController } from './types.controller.js';
@@ -44,6 +45,7 @@ import { WorkspaceTypes } from './workspace-types.js';
     CoverPhotoFiles,
     CoverRecords,
     DocumentRecords,
+    FindTaskMarkers,
     KeyDateCollection,
     KeyDateReader,
     MoneyRecords,
@@ -73,6 +75,7 @@ import { WorkspaceTypes } from './workspace-types.js';
     CoverPhotoFiles,
     CoverRecords,
     DocumentRecords,
+    FindTaskMarkers,
     KeyDateReader,
     MoneyRecords,
     PersonRecords,

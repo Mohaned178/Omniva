@@ -182,6 +182,12 @@ export {
   type CreateRecordRequest,
 } from './records/create-record-request.js';
 export {
+  FindDateTaskRequestSchema,
+  FindDateTaskSchema,
+  type FindDateTask,
+  type FindDateTaskRequest,
+} from './records/find-date-task.js';
+export {
   KeyDateAttentionListSchema,
   type KeyDateAttentionItem,
   type KeyDateAttentionList,

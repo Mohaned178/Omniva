@@ -24,6 +24,8 @@ import { FINANCE_PACK } from './finance/finance-pack.js';
 import { MainCurrencyRates } from './finance/main-currency-rates.js';
 import { HOME_PACK } from './home/home-pack.js';
 import { PRODUCTIVITY_PACK } from './productivity/productivity-pack.js';
+import { FindDateTasks } from './productivity/find-date-tasks.js';
+import { FindDateTasksController } from './productivity/find-date-tasks.controller.js';
 import { TaskLibrary } from './productivity/task-library.js';
 import { TasksController } from './productivity/tasks.controller.js';
 import { SOCIAL_PACK } from './social/social-pack.js';
@@ -60,6 +62,7 @@ const BUILT_IN_PACKS = [
     CostsController,
     DisposalController,
     DocumentsController,
+    FindDateTasksController,
     PriceHistoryController,
     SubscriptionsController,
     TasksController,
@@ -73,6 +76,7 @@ const BUILT_IN_PACKS = [
     CostLibrary,
     DisposalLibrary,
     DocumentLibrary,
+    FindDateTasks,
     ItemRecords,
     MaintenanceLibrary,
     MainCurrencyRates,

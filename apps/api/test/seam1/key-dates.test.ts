@@ -260,4 +260,84 @@ describe('Key dates', () => {
       expect(item?.daysUntil).toBe(2);
     });
   });
+
+  describe('a task to find a missing date', () => {
+    async function makeFindTask(recordId: string, fieldKey = 'inspectionDueOn') {
+      return me.api.POST('/v1/workspaces/{workspaceId}/key-dates/find-task', {
+        params: { path: { workspaceId } },
+        body: { recordId, fieldKey, title: 'Find the inspection date' },
+      });
+    }
+
+    async function linksOf(recordId: string) {
+      const { data } = await me.api.GET('/v1/workspaces/{workspaceId}/records/{recordId}/links', {
+        params: { path: { workspaceId, recordId } },
+      });
+      return data?.links ?? [];
+    }
+
+    it('makes a Task linked to the record, and says which Task finds the date', async () => {
+      const car = await createdCarId({ inspectionDueOn: 'missing' });
+
+      const { data, response } = await makeFindTask(car);
+
+      expect(response.status).toBe(200);
+      expect(data?.isNew).toBe(true);
+      expect(data?.task).toMatchObject({ typeKey: 'task', title: 'Find the inspection date' });
+      expect(await linksOf(car)).toEqual([
+        expect.objectContaining({
+          relationship: 'related_to',
+          record: expect.objectContaining({ id: data?.task.id }),
+        }),
+      ]);
+      expect(await missingFor(car)).toEqual([
+        expect.objectContaining({ fieldKey: 'inspectionDueOn', findTaskId: data?.task.id }),
+      ]);
+    });
+
+    it('makes one Task only, however often it is asked for', async () => {
+      const car = await createdCarId({ inspectionDueOn: 'missing' });
+
+      const first = await makeFindTask(car);
+      const again = await makeFindTask(car);
+
+      expect(again.data?.isNew).toBe(false);
+      expect(again.data?.task.id).toBe(first.data?.task.id);
+      expect(await linksOf(car)).toHaveLength(1);
+    });
+
+    it('keeps one Task for each date that is missing', async () => {
+      const car = await createdCarId({ inspectionDueOn: 'missing', registrationExpiresOn: 'missing' });
+
+      const inspection = await makeFindTask(car);
+      const registration = await makeFindTask(car, 'registrationExpiresOn');
+
+      expect(registration.data?.isNew).toBe(true);
+      expect(registration.data?.task.id).not.toBe(inspection.data?.task.id);
+    });
+
+    it('makes another once the Task has been done and the date is still missing', async () => {
+      const car = await createdCarId({ inspectionDueOn: 'missing' });
+      const first = await makeFindTask(car);
+      await me.api.POST('/v1/workspaces/{workspaceId}/records/{recordId}/done', {
+        params: { path: { workspaceId, recordId: first.data?.task.id ?? '' } },
+      });
+
+      expect((await missingFor(car))[0]?.findTaskId).toBeUndefined();
+      const second = await makeFindTask(car);
+
+      expect(second.data?.isNew).toBe(true);
+      expect(second.data?.task.id).not.toBe(first.data?.task.id);
+    });
+
+    it('refuses a record that is not there, and a field that is not one of its Key dates', async () => {
+      const car = await createdCarId({ inspectionDueOn: 'missing' });
+
+      const missingRecord = await makeFindTask(crypto.randomUUID());
+      const notAKeyDate = await makeFindTask(car, 'make');
+
+      expect(missingRecord.response.status).toBe(404);
+      expect(notAKeyDate.response.status).toBe(400);
+    });
+  });
 });

@@ -1,11 +1,14 @@
 import type { TypeDefinition } from '@omniva/schemas';
 import { DAY_BEFORE_REMINDER_DAYS } from '../reminder-leads.js';
 
+/** The Type every Task is. */
+export const TASK_TYPE_KEY = 'task';
+
 /** The Task field holding when it is due, its one Key date. */
 export const TASK_DUE_FIELD = 'dueOn';
 
 const TASK: TypeDefinition = {
-  key: 'task',
+  key: TASK_TYPE_KEY,
   block: 'task',
   homeModule: 'productivity',
   fields: [
