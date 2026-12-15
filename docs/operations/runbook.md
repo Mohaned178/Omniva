@@ -31,10 +31,9 @@ migrations only expand until a later release contracts them.
 
 Everything here is done once, by a person, in each provider's dashboard. Accounts are in the EU
 or Frankfurt region throughout. ADR 0017 asks for the plans and costs to be confirmed at this
-point; two need a decision:
+point; one needs a decision. (Neon's history window is settled: ADR 0023 replaces it with
+nightly backups kept 14 days.)
 
-- **Neon's history window.** Neon offers a 14-day history only on its Scale plan; its Launch
-  plan stops at 7 days. Either take Scale for production, or change ADR 0017's 14 days.
 - **The staging worker.** Render has no free plan for background workers. clamd needs about
   1 GB of memory for its signatures, so the worker needs a 2 GB plan on staging too. Either pay
   for it, or decide staging runs without a worker.

@@ -325,15 +325,16 @@ Actor: **visitor** (not signed in), **user** (signed in; Owner of their personal
 
 - First-party, aggregate, content-free product events sufficient to compute the M8 criteria: items added in week one, first reminder set in the first session and time to it, share of records with at least one link, monthly return at 3 months, reminders acted on before their date ("saves"), first-session trigger chosen, capture channel, identity-document uploads. No third-party trackers in the app; cookie-free analytics on the public website.
 
-### Operations (D6–D8; ADRs 0013, 0017)
+### Operations (D6–D8; ADRs 0013, 0017, 0023)
 
-- Environments: local (Docker: PostgreSQL, Redis, MinIO, Mailpit, ClamAV), staging (free tiers, synthetic data only), production (beta). Real user data only in production.
-- Production: Neon PostgreSQL Frankfurt with a 14-day history window; Render Frankfurt (web, API, worker, Key Value); R2 EU; Mailgun EU; AWS KMS Frankfurt; Sentry EU with content scrubbing; uptime monitor.
-- Daily encrypted backups with 14-day point-in-time recovery; automated monthly restore drill into a temporary Neon branch.
+- Environments: local (Docker: PostgreSQL, Redis, MinIO, Mailpit, ClamAV); staging, a second compose project on the production VM, with synthetic data only; production. Real user data only in production.
+- Providers (ADR 0023): one Oracle Cloud Always Free ARM VM in Frankfurt runs Caddy, web, API, worker, PostgreSQL 17, Valkey and ClamAV; files on the server's disk; Brevo SMTP for email; Sentry EU with content scrubbing; a free uptime monitor on `/health`. Cloudflare R2 (EU) holds only the encrypted backups.
+- Nightly encrypted backups (`pg_dump` plus the files, encrypted with `age` to the owner's public key), kept 14 days. A monthly restore drill restores the newest backup into a throwaway PostgreSQL. The restore window is up to one day: data written since the last nightly backup is lost.
 - Logs never contain user content; 30-day retention.
 - Migrations forward-only and expand–contract, run before new code starts, rehearsed on staging, including the isolation policies.
-- Alerts: any reminder more than 5 minutes late, reconciliation differences, delivery-failure spikes, failed restore drill.
-- Secrets only in a managed secrets store; the repository is public.
+- Alerts: any reminder more than 5 minutes late, reconciliation differences, delivery-failure spikes, failed restore drill; and a failed or missing backup, and disk, Brevo-quota and R2-quota use over 80%.
+- Secrets only in the server's secret file (`/srv/omniva/.env`, mode 600) and GitHub environment secrets; the repository is public.
+- Cost: $0 a month.
 
 ---
 
