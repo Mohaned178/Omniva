@@ -156,6 +156,7 @@ export { duplicateCaptureRule } from './capture/duplicate-capture-rule.js';
 export { knownSenderRule } from './capture/known-sender-rule.js';
 export { suggestForCapture } from './capture/suggest-for-capture.js';
 export { MAX_SEARCH_TERMS, prefixQueryOf, searchTermsOf } from './search/search-terms-of.js';
+export { searchableTextOf } from './search/searchable-text-of.js';
 
 export {
   bookingStartOf,
