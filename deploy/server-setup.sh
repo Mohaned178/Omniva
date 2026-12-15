@@ -15,6 +15,8 @@
 #   - fail2ban for SSH, and SSH by key only, root login off
 #   - a swap file
 #   - the `omniva` user (in the docker group) and /srv/omniva
+#   - age, the restore drill's own key, and the nightly backup timer (backup.sh), which is
+#     switched on once /srv/omniva/backup/backup.env has no placeholder left
 #
 # It never creates a secret. It prints what is left for you to do when it finishes.
 #
@@ -87,7 +89,7 @@ install_packages() {
   export DEBIAN_FRONTEND=noninteractive
   apt-get update -qq
   apt-get install -y -qq ca-certificates curl gnupg ufw fail2ban unattended-upgrades \
-    apt-listchanges iptables-persistent >/dev/null
+    apt-listchanges iptables-persistent age >/dev/null
 }
 
 install_docker() {
@@ -205,7 +207,8 @@ install_deploy_files() {
   log "Deploy files in ${OMNIVA_HOME_DIR}"
   local file
   for file in compose.production.yml compose.edge.yml Caddyfile .env.production.example \
-    edge.env.example deploy.sh server-setup.sh check-capacity.sh; do
+    edge.env.example deploy.sh server-setup.sh check-capacity.sh backup.sh restore-drill.sh \
+    backup-lib.sh; do
     if [ -f "$SOURCE_DIR/$file" ]; then
       install -m 0640 -o "$OMNIVA_USER" -g "$OMNIVA_USER" "$SOURCE_DIR/$file" "$OMNIVA_HOME_DIR/$file"
     fi
@@ -274,6 +277,91 @@ EOF
   if [ "$changed" = true ]; then systemctl daemon-reload; fi
   systemctl enable --now omniva-capacity.timer >/dev/null 2>&1
   note "runs every hour; look at it with: journalctl -u omniva-capacity.service"
+}
+
+# The nightly backup and the monthly restore drill (backup.sh, restore-drill.sh; ADR 0023).
+# Makes the backup folder, the drill's own age key (its private half never leaves the server)
+# and backup.env, and installs the systemd timer. The timer is switched on only when backup.env
+# has no placeholder left, so a half-set-up server does not fail every night; run this script
+# again after filling it in.
+setup_backups() {
+  log "Backups (age, the drill key, the nightly timer)"
+  local backup_dir="$OMNIVA_HOME_DIR/backup" env_file="$OMNIVA_HOME_DIR/backup/backup.env"
+  install -d -m 0700 -o "$OMNIVA_USER" -g "$OMNIVA_USER" "$backup_dir" "$backup_dir/state"
+
+  if [ ! -s "$backup_dir/drill.key" ]; then
+    # age-keygen refuses to overwrite a key. Made as the omniva user, mode 600.
+    rm -f "$backup_dir/drill.key"
+    runuser -u "$OMNIVA_USER" -- age-keygen -o "$backup_dir/drill.key" 2>/dev/null
+    note "made the drill key $backup_dir/drill.key (mode 600): the monthly drill decrypts with it"
+  fi
+  chmod 0600 "$backup_dir/drill.key"
+  chown "$OMNIVA_USER:$OMNIVA_USER" "$backup_dir/drill.key"
+
+  if [ ! -e "$env_file" ]; then
+    if [ -f "$SOURCE_DIR/backup.env.example" ]; then
+      install -m 0600 -o "$OMNIVA_USER" -g "$OMNIVA_USER" "$SOURCE_DIR/backup.env.example" "$env_file"
+      note "created $env_file from backup.env.example"
+    else
+      PENDING+=("Create $env_file from backup.env.example (mode 600, owner $OMNIVA_USER).")
+    fi
+  fi
+  if [ -f "$env_file" ]; then
+    chmod 0600 "$env_file"
+    chown "$OMNIVA_USER:$OMNIVA_USER" "$env_file"
+    # The drill's PUBLIC key, written in so you do not have to copy it.
+    local drill_public
+    drill_public=$(age-keygen -y "$backup_dir/drill.key")
+    if grep -q '^BACKUP_AGE_DRILL_RECIPIENT=' "$env_file"; then
+      sed -i "s|^BACKUP_AGE_DRILL_RECIPIENT=.*|BACKUP_AGE_DRILL_RECIPIENT=$drill_public|" "$env_file"
+    else
+      printf 'BACKUP_AGE_DRILL_RECIPIENT=%s\n' "$drill_public" >>"$env_file"
+    fi
+  fi
+
+  local changed=false
+  if write_file /etc/systemd/system/omniva-backup.service 0644 <<EOF; then
+[Unit]
+Description=Omniva nightly backup of production
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=$OMNIVA_USER
+Group=$OMNIVA_USER
+ExecStart=$OMNIVA_HOME_DIR/backup.sh
+TimeoutStartSec=90min
+Nice=10
+IOSchedulingClass=idle
+EOF
+    changed=true
+  fi
+  if write_file /etc/systemd/system/omniva-backup.timer 0644 <<EOF; then
+[Unit]
+Description=Run Omniva's nightly backup at 02:30 UTC
+
+[Timer]
+OnCalendar=*-*-* 02:30:00 UTC
+# A night the server was off is made up for when it is back on.
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
+    changed=true
+  fi
+  if [ "$changed" = true ]; then
+    systemctl daemon-reload
+  fi
+  if [ -f "$env_file" ] && ! grep -qs 'replace-with\|example\.com' "$env_file"; then
+    systemctl enable --now omniva-backup.timer >/dev/null 2>&1
+    note "the nightly backup timer is on"
+  else
+    systemctl disable --now omniva-backup.timer >/dev/null 2>&1 || true
+    PENDING+=("Fill in $env_file (the R2 bucket and token, and YOUR age public key), then run this script again: the nightly backup timer stays off until nothing in that file is a placeholder.")
+  fi
 }
 
 setup_firewall() {
@@ -467,6 +555,7 @@ main() {
   create_user_and_directories
   install_deploy_files
   setup_capacity_check
+  setup_backups
   setup_firewall
   setup_unattended_upgrades
   setup_fail2ban

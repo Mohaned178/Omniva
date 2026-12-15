@@ -329,7 +329,7 @@ Actor: **visitor** (not signed in), **user** (signed in; Owner of their personal
 
 - Environments: local (Docker: PostgreSQL, Redis, MinIO, Mailpit, ClamAV); staging, a second compose project on the production VM, with synthetic data only; production. Real user data only in production.
 - Providers (ADR 0023): one Oracle Cloud Always Free ARM VM in Frankfurt runs Caddy, web, API, worker, PostgreSQL 17, Valkey and ClamAV; files on the server's disk; Brevo SMTP for email; Sentry EU with content scrubbing; a free uptime monitor on `/health`. Cloudflare R2 (EU) holds only the encrypted backups.
-- Nightly encrypted backups (`pg_dump` plus the files, encrypted with `age` to the owner's public key), kept 14 days. A monthly restore drill restores the newest backup into a throwaway PostgreSQL. The restore window is up to one day: data written since the last nightly backup is lost.
+- Nightly encrypted backups (`pg_dump` plus the files, encrypted with `age` to the owner's public key and to a drill key held on the server), kept 14 days. A monthly restore drill, run on the server and started by GitHub Actions, restores the newest backup into a throwaway PostgreSQL and checks it against the backup's manifest. The restore window is up to one day: data written since the last nightly backup is lost.
 - Logs never contain user content; 30-day retention.
 - Migrations forward-only and expand–contract, run before new code starts, rehearsed on staging, including the isolation policies.
 - Alerts: any reminder more than 5 minutes late, reconciliation differences, delivery-failure spikes, failed restore drill; and a failed or missing backup, and disk, Brevo-quota and R2-quota use over 80%.

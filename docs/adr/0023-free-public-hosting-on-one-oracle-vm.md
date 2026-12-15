@@ -29,3 +29,15 @@ The master key for per-workspace keys ([ADR 0013](0013-per-workspace-encryption-
   - Users: more people than one server's disk and backup window can serve safely, or a customer who needs an uptime promise.
   - Load: memory or CPU under sustained pressure on the VM, or a reminder more than 5 minutes late because of it.
   - Money: the email quota regularly near 80%, or money for a domain and paid tiers (managed database with history, KMS, a second server).
+
+## Update, 16 Dec 2026: the restore drill runs on the server, with its own key
+
+The monthly restore drill does not run on a GitHub runner. The first design had GitHub Actions download the newest backup, which would have needed the owner's private `age` key (or a copy of it) in GitHub's secrets, and would have put a full copy of every user's data on a runner. We chose to keep both off GitHub. Two decisions follow.
+
+**Every backup is encrypted to two `age` recipients.** One is the owner's key, whose private half stays offline in the owner's password manager and is used for a real restore. The other is a drill key, made on the server (`/srv/omniva/backup/drill.key`, mode 600, owner `omniva`) and never leaving it. GitHub Actions only starts the drill once a month over SSH, with the deploy secrets, and reports whether it passed. The server downloads the newest backup, decrypts it with the drill key and restores it into a throwaway PostgreSQL container with no published port, then removes it. No user data, backup or key reaches GitHub.
+
+**What this costs.** Anyone who gets into the server can decrypt every backup in the bucket with the drill key. They could already read the live data and the master key (ADR 0013), so a server compromise gains them nothing new. The backups' encryption protects the bucket: a leaked R2 token, a mistake in the bucket's settings or a breach at Cloudflare shows encrypted files only. It is encryption at rest for backups, not a protection against Omniva's own server, and Omniva holds the keys.
+
+**The window is 14 days, enforced twice.** The backup script deletes backups older than 14 days after each upload, and the R2 bucket has a lifecycle rule that does the same, which the runbook tells the owner to set. A shredded Workspace key (ADR 0013, its update of 15 Dec 2026) is therefore gone from every backup within 14 days. A rotated master key or backup key follows the same rule: the old one is kept 14 days, until the last backup that needs it has expired, then destroyed.
+
+**Alerting uses Sentry's one free cron monitor for the nightly backup.** The free Developer plan includes one cron monitor, so the backup has it: a night that does not run, or fails, alerts. The restore drill sends an error event instead, and the nightly backup raises an alert if no drill has passed in 40 days, since a scheduled GitHub workflow that has been switched off for lack of activity would otherwise go unnoticed.

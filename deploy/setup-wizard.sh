@@ -207,7 +207,7 @@ finish() {
 
 run_wizard() {
 
-TOTAL_STAGES=12
+TOTAL_STAGES=13
 
 # The wizard keeps nothing in a file: it only reads back the public values you type.
 ENV_FILE=/dev/null
@@ -291,20 +291,45 @@ ask STAGING_HOST "Staging's full name (for example omniva-staging.duckdns.org):"
 pause "Both point at the server?"
 
 # ── 7 ─────────────────────────────────────────────────────────────────────
+stage "Your backup key (age): made on YOUR computer"
+say "Every nightly backup is encrypted to your key before it leaves the server. The private"
+say "half must be held only by you: it is how you restore production when the server is gone."
+say "(The server also holds a second key of its own, for the monthly restore drill.)"
+step "Install age on your own computer: https://github.com/FiloSottile/age#installation"
+step "  (brew install age, scoop install age, or apt install age)."
+step "Make the key pair:   age-keygen -o omniva-backup.key"
+step "  It prints 'Public key: age1...'. That PUBLIC key is safe to share: copy it below."
+step "Put the WHOLE file omniva-backup.key in your password manager (attach it, or paste its"
+step "  three lines), then delete the file from the computer."
+warn "Lose this key and no backup can ever be read again. Never put it on the server."
+ask AGE_PUBLIC_KEY "Your age PUBLIC key (starts with age1):"
+case "${AGE_PUBLIC_KEY:-}" in
+  age1*) ;;
+  *) warn "That does not start with age1. A PRIVATE key starts with AGE-SECRET-KEY: never paste it here." ;;
+esac
+note "It goes into BACKUP_AGE_OWNER_RECIPIENT in /srv/omniva/backup/backup.env on the server."
+pause "Key made, saved in your password manager, and the file deleted?"
+
+# ── 8 ─────────────────────────────────────────────────────────────────────
 stage "Cloudflare R2: the bucket for encrypted backups"
 say "R2 holds only the nightly backups, encrypted before they leave the server (V07)."
 open_url "https://dash.cloudflare.com/sign-up"
 step "Create an account (or sign in), then open R2 Object Storage."
 note "Cloudflare may ask for a card to turn R2 on. The free tier is 10 GB and no egress fees."
 step "Create bucket. Name: omniva-backups. Location: Europe (EU jurisdiction)."
-step "R2 > Manage API Tokens > Create API token: permission 'Object Read & Write',"
-step "  applied to the omniva-backups bucket only."
-step "The next page shows an Access Key ID, a Secret Access Key and the S3 endpoint."
-step "  Put all three in your password manager now: the secret is shown only once."
-note "The backup job (V07) says which file on the server takes them."
-pause "Bucket made and the three values saved in your password manager?"
+step "In the bucket: Settings > Object lifecycle rules > Add rule. Prefix: production/"
+step "  Action: Delete uploaded objects after 14 days. (The backup script deletes old ones too;"
+step "  this is the second line, and what the 14-day promise to users rests on.)"
+step "R2 > Manage API Tokens > Create API token. Permission: 'Object Read & Write'."
+step "  Specify bucket(s): ONLY omniva-backups. No other bucket, no admin permission."
+step "The next page shows an Access Key ID, a Secret Access Key and the S3 endpoint"
+step "  (https://<account id>.eu.r2.cloudflarestorage.com). Put all three in your password"
+step "  manager now: the secret is shown only once."
+note "On the server, /srv/omniva/backup/backup.env takes them as BACKUP_S3_ENDPOINT,"
+note "BACKUP_S3_ACCESS_KEY_ID and BACKUP_S3_SECRET_ACCESS_KEY (the runbook, step 4)."
+pause "Bucket made, lifecycle rule saved, and the three values in your password manager?"
 
-# ── 8 ─────────────────────────────────────────────────────────────────────
+# ── 9 ─────────────────────────────────────────────────────────────────────
 stage "Brevo: email (free, 300 a day)"
 open_url "https://app.brevo.com/account/register"
 step "Create an account and finish its checks."
@@ -320,7 +345,7 @@ say "  production's key in /srv/omniva/production/.env, staging's in /srv/omniva
 note "Mail may land in spam until you own a real domain. The app says so."
 pause "Sender verified and both keys saved?"
 
-# ── 9 ─────────────────────────────────────────────────────────────────────
+# ── 10 ─────────────────────────────────────────────────────────────────────
 stage "Sentry (EU region): error reports"
 open_url "https://de.sentry.io/signup/"
 step "Create the account on the EU region (de.sentry.io). Choose the free Developer plan."
@@ -338,7 +363,7 @@ step "  and a second rule: 'a new issue is created', email you. Disk, R2, Brevo 
 step "  arrive this way."
 pause "Both projects made and their DSNs saved in your password manager?"
 
-# ── 10 ────────────────────────────────────────────────────────────────────
+# ── 11 ────────────────────────────────────────────────────────────────────
 stage "An uptime monitor (UptimeRobot, free)"
 open_url "https://dashboard.uptimerobot.com/"
 step "Create an account. Add New Monitor, type 'Keyword'."
@@ -349,7 +374,7 @@ step "Add a second one for https://${STAGING_HOST:-your staging host}/v1/health,
 note "Do this after the first deploy, or the monitors alert on a site that is not up yet."
 pause "Monitors made (or noted for after the first deploy)?"
 
-# ── 11 ────────────────────────────────────────────────────────────────────
+# ── 12 ────────────────────────────────────────────────────────────────────
 stage "GitHub: the deploy key and the environments"
 say "GitHub Actions connects to the server as the 'omniva' user with a key of its own."
 warn "That user is in the docker group, which is root on the server: treat the deploy key"
@@ -359,18 +384,19 @@ step "  omniva_deploy.pub (public) goes on the server: the runbook passes it to"
 step "  server-setup.sh as DEPLOY_PUBLIC_KEY. omniva_deploy (private) goes to GitHub below."
 step "Host key: ssh-keyscan -t ed25519 ${PUBLIC_IP:-the server IP}   (its output is DEPLOY_KNOWN_HOSTS)"
 open_url "https://github.com/Mohaned178/Omniva/settings/environments"
-step "Create two environments: 'staging' (deploy branch: main) and 'production' (main only,"
-step "  and add yourself as a required reviewer)."
+step "Create three environments: 'staging' (deploy branch: main), 'production' (main only,"
+step "  and add yourself as a required reviewer) and 'restore-drill' (main only, NO reviewer:"
+step "  the monthly drill starts by itself, and a reviewer would make it wait for ever)."
 step "In EACH environment, add these Environment secrets:"
 step "  DEPLOY_HOST        ${PUBLIC_IP:-the server IP}"
 step "  DEPLOY_SSH_KEY     the whole contents of the file omniva_deploy (the private key)"
 step "  DEPLOY_KNOWN_HOSTS the ssh-keyscan line from above"
-step "...and this Environment variable:"
+step "...and this Environment variable (staging and production only; restore-drill needs none):"
 step "  SITE_URL           staging: https://${STAGING_HOST:-staging host}   production: https://${PRODUCTION_HOST:-production host}"
 step "Then delete the private key file from your computer (keep the .pub if you like)."
-pause "Both environments filled in, and the private key file deleted?"
+pause "All three environments filled in, and the private key file deleted?"
 
-# ── 12 ────────────────────────────────────────────────────────────────────
+# ── 13 ────────────────────────────────────────────────────────────────────
 stage "What you have now"
 say "Public values you gave (not secrets; they go in /srv/omniva/edge.env on the server):"
 note "  PRODUCTION_HOST=${PRODUCTION_HOST:-?}"
@@ -378,9 +404,12 @@ note "  STAGING_HOST=${STAGING_HOST:-?}"
 note "  server IP: ${PUBLIC_IP:-?}"
 say ""
 say "In your password manager there should now be: Oracle sign-in, the DuckDNS token, R2's"
-say "key pair, Brevo's two SMTP keys, Sentry's two DSNs and the admin SSH key's passphrase."
+say "key pair, your backup key (omniva-backup.key), Brevo's two SMTP keys, Sentry's two"
+say "DSNs and the admin SSH key's passphrase."
 say "Still to make in the runbook, on the server: POSTGRES_PASSWORD, AUTH_SECRET and"
-say "LOCAL_MASTER_KEY (put LOCAL_MASTER_KEY in the password manager at once)."
+say "LOCAL_MASTER_KEY (put LOCAL_MASTER_KEY in the password manager at once), and the backup"
+say "settings in /srv/omniva/backup/backup.env: the R2 values and your PUBLIC age key"
+say "(${AGE_PUBLIC_KEY:-?})."
 say ""
 say "Next: docs/operations/runbook.md, 'Set up a server from scratch', step 3."
 pause "Press Enter to finish"

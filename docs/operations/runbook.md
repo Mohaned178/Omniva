@@ -91,7 +91,8 @@ It is safe to run again, and prints what is left for you at the end. It installs
 firewall (22, 80, 443), turns on unattended security upgrades, fail2ban for SSH, SSH by key only
 with root login off, a 4 GB swap file, the `omniva` user and `/srv/omniva`, and the Docker network
 `omniva-edge`. It copies the deploy files into `/srv/omniva` and starts each env file from its
-example, mode 600.
+example, mode 600. It installs `age`, makes the restore drill's own key, and installs the nightly
+backup timer, which stays off until `/srv/omniva/backup/backup.env` is filled in (step 4).
 
 - **Do not close your first SSH session yet.** Open a second one (`ssh -i ... ubuntu@<IP>`) and
   check you can still sign in, before you close the first. The script will not turn passwords off
@@ -119,6 +120,11 @@ openssl rand -base64 32     # LOCAL_MASTER_KEY
 
 - Put `LOCAL_MASTER_KEY` in your password manager the moment you make it. Without it every stored
   file and sensitive field is unreadable, and no backup helps.
+- **The backup settings** are a fourth file, `/srv/omniva/backup/backup.env` (made by
+  `server-setup.sh`; see "Backups" below). Fill in the R2 bucket, token and endpoint, and **your age
+  public key** (made on your own computer with `age-keygen`; the private half goes in your password
+  manager and never on the server). Then run `sudo ./server-setup.sh` again: it switches the nightly
+  backup on. Production only; staging is not backed up.
 - Staging gets its own values for every secret. Never copy production's.
 - Check nothing is left to fill in: `grep -l 'replace-with\|example.com\|your-omniva' /srv/omniva/*/.env /srv/omniva/edge.env` prints nothing.
 - Check the modes: `stat -c '%a %U %n' /srv/omniva/*/.env /srv/omniva/edge.env` shows `600 omniva` for each.
@@ -225,12 +231,23 @@ kept 14 days.)
   add the public half to `~omniva/.ssh/authorized_keys` on the server, and keep the private half
   for the GitHub environments below. Get the host key lines with `ssh-keyscan -t ed25519 <host>`.
 
-### Cloudflare R2 (files)
+### Cloudflare R2 (encrypted backups)
 
-- One bucket per environment, with EU jurisdiction.
-- An API token limited to that bucket gives `FILE_STORAGE_ACCESS_KEY_ID` and
-  `FILE_STORAGE_SECRET_ACCESS_KEY`.
-- `FILE_STORAGE_ENDPOINT` is the bucket's EU-jurisdiction S3 endpoint.
+R2 holds only the nightly backups, encrypted before they leave the server (ADR 0023). Files
+live on the server's disk, not here.
+
+- One bucket for production (staging holds synthetic data only and is not backed up): name
+  `omniva-backups`, location **Europe** (EU jurisdiction).
+- An API token limited to that one bucket, permission **Object Read & Write** (the nightly
+  backup also deletes backups past the window, which that permission allows). It gives
+  `BACKUP_S3_ACCESS_KEY_ID` and `BACKUP_S3_SECRET_ACCESS_KEY` in `/srv/omniva/backup/backup.env`
+  (below). The bucket's EU S3 endpoint is `BACKUP_S3_ENDPOINT`.
+- **A lifecycle rule, as a second line behind the backup script's own pruning.** Bucket →
+  Settings → Object lifecycle rules → Add rule: prefix `production/`, *Delete uploaded objects*
+  after **14 days**. Backups past the window must not linger, because shredding a Workspace key
+  only reaches backups once the last one holding it has gone (ADR 0013, its update of
+  15 Dec 2026).
+- The free tier is 10 GB. Look at the bucket's size now and then; an alert at 80% is V08's.
 
 ### Mailgun EU (email in and out)
 
@@ -261,9 +278,13 @@ kept 14 days.)
   - *A new issue is created* → email the operators.
   - *An event's `context` tag is `OperationalAlert`* → email on every event. These are the
     alerts below. The API and worker raise them through their logs; the hourly capacity check
-    on the server (`check-capacity.sh`) sends the same kind of event to production's DSN.
-- The `restore-drill` cron monitor appears with the drill's first check-in. Set it to alert on
-  a missed or failed check-in.
+    on the server (`check-capacity.sh`) and the backup scripts (`backup.sh`, `restore-drill.sh`)
+    send the same kind of event to production's DSN.
+- The `backup` cron monitor appears with the first nightly backup's check-in (02:30 UTC every
+  day). Set it to alert on a missed or failed check-in. **The free Developer plan includes one
+  cron monitor** ([sentry.io/pricing](https://sentry.io/pricing/): "1 cron monitor"), so the
+  nightly backup has it. The restore drill sends an error event instead, and the backup alerts
+  if no drill has passed in 40 days. Do not add a second monitor: it is billed.
 
 ### Uptime monitor
 
@@ -284,13 +305,16 @@ walks through it.
 | --- | --- | --- | --- |
 | `staging` | `main` only | `DEPLOY_HOST`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS` | `SITE_URL` |
 | `production` | `main` only, a required reviewer | as staging | `SITE_URL` |
-| `restore-drill` | `main` only, no reviewer | `DRILL_DATABASE_URL`, `NEON_API_KEY`, `SENTRY_DSN` | `NEON_PROJECT_ID`, `NEON_DATABASE_NAME`, `NEON_ROLE_NAME` |
+| `restore-drill` | `main` only, **no** reviewer | as staging | — |
 
 - `DEPLOY_HOST` is the server's address, `DEPLOY_SSH_KEY` the private deploy key, and
   `DEPLOY_KNOWN_HOSTS` the `ssh-keyscan` output for that address. The host key is checked on
   every deploy; nothing is trusted on first use.
 - `SITE_URL` is the environment's public address with no trailing slash, for example
   `https://staging.example.org`. Deploys and the promote check ask `<SITE_URL>/v1/health`.
+- `restore-drill` has the same three secrets and no reviewer, so the monthly schedule runs
+  unattended (`production` has a reviewer, and a scheduled run would wait for ever). It only
+  starts `restore-drill.sh` on the server over SSH: no backup, key or user data reaches GitHub.
 - Staging and production may be the same server with different keys, or two servers.
 
 ### Switching deploys on (go-live)
@@ -318,25 +342,222 @@ OperationalAlert`, so the one alert rule above emails them all.
 | `email.daily-quota-near` | 80% of `EMAIL_DAILY_QUOTA` (default 300, Brevo's free plan) is sent today (UTC day); once a day | Worker, every 15 minutes | Look for a flood of sign-ups (`SITE_SIGN_UPS_PER_DAY` caps them); lower that cap, or move to a paid plan and raise `EMAIL_DAILY_QUOTA` |
 | `capacity.disk-near` | Disk use is 80% or more on `/` or on Docker's data root | `check-capacity.sh`, hourly (systemd timer `omniva-capacity.timer`) | `docker system df`, `docker image prune -a`, `journalctl --disk-usage`; grow the boot volume if it keeps filling |
 | `capacity.r2-near` | The R2 buckets together hold 80% of the free 10 GB | `check-capacity.sh`, hourly | Delete old backups, or move to R2's paid storage, a few cents a GB |
-| `restore-drill.failed` | The monthly drill could not restore, or its checks failed | `restore-drill.yml`; also the cron monitor | The restore drill section |
-| Backup failed or missing, backup size anomaly | See the backups section | V07: `backup.sh` and the restore-drill workflow, through Sentry | The backups section |
+| `restore-drill.failed` | The monthly drill could not restore, or its checks failed | `restore-drill.sh` on the server, started by `restore-drill.yml`; the run also fails | The restore drill section |
+| `restore-drill.overdue` | No drill has passed in 40 days (the schedule may be off: GitHub stops scheduled workflows after 60 days without activity in the repository) | `backup.sh`, every night | Run the drill by hand from Actions; re-enable the workflow if GitHub switched it off |
+| `backup.failed` | A step of the nightly backup failed (the event names the step) | `backup.sh`; also the cron monitor's failed check-in | The backups section |
+| `backup.size-anomaly` | A backup is under 50% or over 300% of the last one's size | `backup.sh` | Compare the manifest's row counts with the last one; a sudden drop can mean lost data |
+| `backup.prune-failed` | Backups past 14 days could not be deleted | `backup.sh` | Check the R2 token and the lifecycle rule: the 14-day promise depends on it |
+| Missed backup | No check-in within 2 hours of 02:30 UTC | Sentry cron monitor `backup` | `systemctl status omniva-backup.timer`, `journalctl -u omniva-backup.service` |
 | Uptime | `/v1/health` does not answer `"status":"ok"` on production or staging | Uptime monitor, every 5 minutes, by email | `docker compose ps`, the API's and worker's logs; the health body says which part is down |
+
+## Backups
+
+Every night at 02:30 UTC `backup.sh` (started by the systemd timer `omniva-backup.timer`, as the
+`omniva` user) backs up **production**. Staging holds synthetic data only and is not backed up.
+
+1. It takes one consistent snapshot of the database. The row count of every table and the list
+   of applied migrations are read inside that snapshot, so the manifest matches the dump.
+2. It dumps the database (`pg_dump -Fc`) and the roles (without passwords), and archives the files
+   volume. Each is encrypted with `age` as it streams, to **two** keys, and no plaintext touches
+   the disk. Files are already encrypted per workspace; this is a second layer.
+3. It writes the manifest (time, release, size and sha256 of each file, migrations, row counts,
+   the number of entries in the files archive), encrypted the same way.
+4. It uploads to the R2 bucket under `production/<UTC time>/`, the manifest **last**, so a folder
+   with a manifest is a whole backup.
+5. It deletes backups older than **14 days**, which is the backup window (ADR 0013, its update of
+   15 Dec 2026): a shredded Workspace key is gone from every backup within 14 days.
+
+The two keys:
+
+| Key | Private half | Used for |
+| --- | --- | --- |
+| Yours (`BACKUP_AGE_OWNER_RECIPIENT`) | In your password manager only, **offline**, never on the server | A real restore, when the server is gone |
+| The drill's (`BACKUP_AGE_DRILL_RECIPIENT`) | `/srv/omniva/backup/drill.key`, mode 600, owner `omniva`, made by `server-setup.sh` | The monthly restore drill on the server |
+
+**What this protects against.** The drill key sits on the server, so anyone who gets into the
+server can read the backups. They could already read the live data and the master key, so this
+costs nothing more. What the encryption protects is the bucket: a leaked R2 token, a mistake in
+the bucket's settings or a breach at Cloudflare shows only encrypted files. It is encryption at
+rest for the backups, not a promise that Omniva cannot read your data: Omniva holds the keys.
+
+**The files on the server** (`/srv/omniva/backup/`, mode 700):
+
+- `backup.env`: the R2 bucket, the token, and the two public keys (made from `backup.env.example`
+  by `server-setup.sh`; you fill in the R2 values and your public key, then run
+  `sudo ./server-setup.sh` again, which switches the timer on).
+- `drill.key`: the drill's private key.
+- `state/`: the sizes of the last backup, when the backups began and when the drill last passed.
+
+**Watching it.** Sentry gets a check-in on every run (the cron monitor `backup`), so a night that
+does not run, or fails, alerts. It also gets an error event when a step fails
+(`backup.failed`, naming the step), when a backup is under 50% or over 300% of the last one's size
+(`backup.size-anomaly`, the thresholds are `MIN_PERCENT_OF_LAST` and `MAX_PERCENT_OF_LAST` in
+`backup.sh`; sizes under 1 MB are not compared), and when old backups could not be deleted
+(`backup.prune-failed`). The events hold step names and sizes, never content. On the server:
+
+```
+systemctl list-timers omniva-backup.timer          # when it runs next, and last ran
+journalctl -u omniva-backup.service -n 50          # what the last run said
+sudo -iu omniva /srv/omniva/backup.sh              # run one now
+```
 
 ## The restore drill
 
-On the 1st of every month, `restore-drill.yml`:
+On the 1st of every month, `restore-drill.yml` connects to the server over SSH (with the deploy
+secrets of the `restore-drill` environment) and starts `/srv/omniva/restore-drill.sh`. Everything
+else happens **on the server**, with the drill's own key. GitHub learns only whether the script
+passed. No backup, key or user data ever reaches it. The script:
 
-1. Restores production to an hour ago in a temporary Neon branch.
-2. Checks the branch:
-   - every migration production had then is there;
-   - the user, workspace, member, record, link, reminder-delivery, file and activity tables
-     hold at least the rows production still has from before that moment;
-   - none of those tables holds a row from after it.
-3. Deletes the branch.
+1. Finds the newest backup that has a manifest, downloads it, decrypts the manifest with the drill
+   key, and checks the size and sha256 of every downloaded file against it.
+2. Starts a throwaway PostgreSQL 17 container on a network of its own, with no published port and
+   its data in memory. It restores the roles, then the database (`pg_restore --exit-on-error`).
+3. Checks that the files archive decrypts and holds the number of entries the manifest says.
+4. Runs the API image's `run-restore-drill` against the restored database:
+   - **migrations**: exactly the ones the manifest lists;
+   - **isolation**: every table with a `workspace_id` (and `workspace`) has row-level security
+     enabled, forced and at least one policy;
+   - **row counts**: every table holds exactly as many rows as the manifest counted in the
+     backup's own snapshot, and no table is missing from the manifest.
+5. Removes the container, the network and the downloads, whatever happened.
 
-The drill reads counts only. It reads with row-level security off, as a role that bypasses
-it (Neon's owner role). A role it would filter fails the drill instead of passing on a partial
-count. Run it by hand from Actions → **Restore drill** → *Run workflow*.
+It reads counts and names only. It never connects to production's database. A pass writes the
+time to `/srv/omniva/backup/state/last-drill-ok`; a failure raises `restore-drill.failed` in
+Sentry (an error event naming the step) and fails the run, which GitHub emails you about.
+
+Run it by hand: Actions → **Restore drill** → *Run workflow*, or on the server
+`sudo -iu omniva /srv/omniva/restore-drill.sh`. Do it once after the first nightly backup, and
+after any change to the backup or the database's roles.
+
+If it fails, the output says the step. A sha256 or size mismatch means the object in the bucket
+is damaged: run a backup now and the drill again. A row count that differs means the backup does
+not match what it was taken from: treat the backups as untrusted until you find out why.
+
+GitHub switches scheduled workflows off after 60 days without any activity in the repository.
+Sentry cannot see a drill that never starts, so the nightly backup raises
+`restore-drill.overdue` after 40 days without a pass. If it does, open the Actions tab and
+re-enable the workflow.
+
+## Restore production from a backup
+
+For a lost server, or damaged data. You need, from your password manager: **your age private key**
+(the offline half of `BACKUP_AGE_OWNER_RECIPIENT`), the R2 token (or open the bucket in
+Cloudflare's dashboard), and the `LOCAL_MASTER_KEY` that was in use when the backup was taken.
+Nothing on the old server is needed.
+
+1. **Choose where.** A new server: do "Set up a server from scratch" steps 1 to 4, putting the
+   same `LOCAL_MASTER_KEY` in `production/.env` (a backup's wrapped Workspace keys open only with
+   the master key of the time; after a rotation, the old one, see below). A new `POSTGRES_PASSWORD`
+   and `AUTH_SECRET` are fine: everyone is signed in again. The same server: stop the app
+   (`docker compose -p omniva-production ... stop api worker web`) and keep the damaged database
+   (step 5) until the restore is checked.
+2. **Download the newest folder** of `production/` from the bucket (Cloudflare dashboard → the
+   bucket → Objects, or `rclone`): `database.dump.age`, `roles.sql.age`, `files.tar.age` and
+   `manifest.json.age`. A folder without a `manifest.json.age` was cut short: take the one before.
+3. **Decrypt** on a computer you trust, with your key in a file you delete afterwards:
+
+   ```
+   for f in manifest.json roles.sql database.dump files.tar; do age -d -i omniva-backup.key "$f.age" > "$f"; done
+   sha256sum *.age        # each must equal the sha256 the manifest lists for it
+   ```
+
+4. **Start only the database** on the server (compose needs `OMNIVA_IMAGE_TAG` exported, any tag):
+
+   ```
+   docker compose -p omniva-production --env-file production/.env -f compose.production.yml up -d postgres
+   ```
+
+5. **On the same server only**, set the damaged database aside: `docker exec omniva-production-postgres-1 psql -U omniva -d postgres -c 'ALTER DATABASE omniva RENAME TO omniva_damaged' -c 'CREATE DATABASE omniva'`.
+6. **Restore** the roles, the database and the files (copy the decrypted files to the server first):
+
+   ```
+   docker exec -i omniva-production-postgres-1 psql -U omniva -d postgres < roles.sql      # "role omniva already exists" is expected
+   docker exec -i omniva-production-postgres-1 pg_restore -U omniva -d omniva --exit-on-error < database.dump
+   docker run --rm -i --user 0 --entrypoint tar -v omniva-production_files:/data ghcr.io/mohaned178/omniva-api:<sha> -xf - -C /data < files.tar
+   ```
+
+7. **Check it against the manifest**: the counts in `manifest.json` under `rows` against
+   `docker exec omniva-production-postgres-1 psql -U omniva -d omniva -c 'select count(*) from "user"'`
+   (and `record`, `workspace`), and `ls | wc -l` of the files volume against `files.entries`.
+8. **Bring the app up**: run the deploy for the release the manifest names (or any newer one),
+   which applies the migrations and starts the services: `deploy.sh production <sha>`.
+   Check `https://<site>/v1/health`, sign in, open a Record and a file.
+9. **A new server** has a new address: point the DuckDNS name at it, and Caddy gets a certificate
+   when the name answers.
+10. Take a backup at once (`/srv/omniva/backup.sh`) and run the restore drill.
+
+Reminders: the worker sends what came due while Omniva was down once it is back (ADR 0012).
+
+## What is lost
+
+**Up to one day.** Everything written since the last nightly backup (02:30 UTC) is lost on a
+restore: Records, files, sign-ups and changes made in those hours. Anyone who signed up in that
+window has to sign up again. What the last backup holds is restored exactly (the drill proves it every month); older
+backups reach back 14 days, and no further.
+
+Not lost, because it lives elsewhere: the code and images (GitHub), the keys (your password
+manager), and the backups themselves (R2).
+
+## Rotate the master key
+
+The master key (`LOCAL_MASTER_KEY`, ADR 0013) wraps every Workspace key. Rotate it if it may have
+been seen, or once a year. KMS is not used, so there is nothing to rotate there. About 10 minutes,
+with a short outage of the API and the worker.
+
+1. Make a new key: `openssl rand -base64 32`. Put it in your password manager now, as a new item.
+   **Keep the old key too**, labelled with today's date: see step 7.
+2. Take a backup (`sudo -iu omniva /srv/omniva/backup.sh`), so the state before the change is
+   safe in the bucket.
+3. Stop the API and the worker: `docker compose -p omniva-production --env-file production/.env -f compose.production.yml stop api worker`
+   (with `OMNIVA_IMAGE_TAG` exported).
+4. Put the NEW key in `LOCAL_MASTER_KEY` in `/srv/omniva/production/.env`.
+5. Rewrap the Workspace keys. The old key is read from your shell, not typed into a file:
+
+   ```
+   read -rsp 'Old master key: ' OLD_LOCAL_MASTER_KEY; export OLD_LOCAL_MASTER_KEY
+   docker compose -p omniva-production --env-file production/.env -f compose.production.yml \
+     run --rm --no-deps -e OLD_LOCAL_MASTER_KEY api node dist/platform/encryption/run-rotate-master-key.js
+   unset OLD_LOCAL_MASTER_KEY
+   ```
+
+   It prints `rewrapped N, already rotated 0, shredded S, failed 0`, never a key. It is safe to
+   run again after an interruption: keys the new key already opens are left alone. If `failed` is
+   not 0, it names the workspaces and exits non-zero: put the old key back in `.env`, start the
+   services (step 6) and look into it before trying again.
+6. Start the services: `docker compose ... up -d api worker`. Check `/v1/health`, sign in, open a
+   Record with a Sensitive field and a file.
+7. Take another backup. **Keep the old master key in your password manager for 14 days**, then
+   delete it. Backups made before today hold Workspace keys wrapped with the old one, and a
+   restore from one needs it (put it in `LOCAL_MASTER_KEY` for that restore). They are all gone
+   after 14 days.
+
+Staging has its own master key: rotate it the same way, in its own `.env`, with `-p omniva-staging`.
+Rotating a key that leaked does not take back what was already read with it.
+
+## Rotate the backup and drill keys
+
+**Your key (offline).** Rotate it if the private key may have been seen, or if you lose
+confidence in where it is kept.
+
+1. On your own computer: `age-keygen -o omniva-backup-<year>.key`. It prints `Public key: age1...`.
+   Put the whole file in your password manager as a new item, then delete the file.
+2. On the server, in `/srv/omniva/backup/backup.env`, set `BACKUP_AGE_OWNER_RECIPIENT` to the new
+   public key.
+3. Run a backup now: `sudo -iu omniva /srv/omniva/backup.sh`. From this one on, backups open with
+   the new key only.
+4. **Backups already in the bucket stay readable with the OLD private key until they expire in
+   14 days.** Keep the old private key until then, then destroy it (delete it from the password
+   manager). If the old key leaked, anyone holding it can read those backups until then; to cut
+   that short, delete the older folders in the bucket once the new backup is there.
+
+**The drill's key (on the server).** Rotate it at the same time, or alone.
+
+1. As `omniva`: `cd /srv/omniva/backup && mv drill.key drill.key.old && age-keygen -o drill.key`.
+2. Put its public half into `backup.env`: `age-keygen -y drill.key` prints it (or run
+   `sudo ./server-setup.sh`, which writes it in).
+3. Run a backup (`/srv/omniva/backup.sh`), then the restore drill (Actions → **Restore drill**).
+   When it passes, `shred -u drill.key.old`: the drill reads only the newest backup, and your key
+   is the one for restoring older ones.
 
 ## Measuring
 
