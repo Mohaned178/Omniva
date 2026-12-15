@@ -2018,6 +2018,7 @@ export interface components {
             /** Format: date-time */
             occurredAt: string;
             automaticChangeId: string | null;
+            isUndoable: boolean;
             changes: components["schemas"]["FieldChange"][];
         };
         RecordHistory: {
@@ -3077,6 +3078,15 @@ export interface operations {
             };
             /** @description The token is invalid or expired */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The token is genuine, but its address was verified already */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

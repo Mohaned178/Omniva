@@ -64,11 +64,18 @@ export const ActivityEntrySchema = z
      * null for the user's own changes.
      */
     automaticChangeId: z.string().nullable(),
+    /**
+     * Whether the member can undo the automatic change now: it is not undone already, the record
+     * still shows what it left, and the member may undo. False for every other entry.
+     */
+    isUndoable: z.boolean(),
     /** What the change altered, before and after; empty when it altered nothing shown here. */
     changes: z.array(FieldChangeSchema),
   })
   .meta({ id: 'ActivityEntry' });
 export type ActivityEntry = z.infer<typeof ActivityEntrySchema>;
+/** An entry as the timeline keeps it, before the record says whether its change can be undone. */
+export type StoredActivityEntry = Omit<ActivityEntry, 'isUndoable'>;
 
 /** A record's own changes, oldest first (GLOSSARY.md, Activity Timeline). */
 export const RecordHistorySchema = z
