@@ -9,7 +9,7 @@ import Link from 'next/link';
 import { useId } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { useDayText } from '@/components/costs/use-day-text';
+import { useDayWording } from '@/components/ui/use-day-wording';
 import { useRecordLinks } from '@/components/links/link-queries';
 import { Button } from '@/components/ui/button';
 import { FormAlert } from '@/components/ui/form-alert';
@@ -41,7 +41,7 @@ function requestOf({ title, referenceNumber, notes, followUpOn }: FormValues): T
 /** The claims tracked for an Item, and a way to track one with its notes and follow-up date (spec H2 100). */
 export function ItemClaims({ record }: { readonly record: RecordView }) {
   const t = useTranslations('assets.claims');
-  const dayText = useDayText();
+  const { dated: dayText } = useDayWording();
   const links = useRecordLinks(record.id);
   const claims = useClaims();
   const linkedIds = new Set((links.data ?? []).map((link) => link.record.id));

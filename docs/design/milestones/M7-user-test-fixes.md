@@ -51,9 +51,9 @@ Wave 1 has seven items. They still run at most three at a time (see the README).
 
 ## Progress
 
-- U01, U02, U03, U04, U05, U06, U07, U11, U12 merged (15 Dec). Built-in Type wording now lives in packages/schemas/src/records/built-in-type-wording.en.json.
+- U01, U02, U03, U04, U05, U06, U07, U08, U11, U12 merged (15 Dec). Built-in Type wording now lives in packages/schemas/src/records/built-in-type-wording.en.json.
 - U14 box 1 done on the milestone branch (spec story 47 reworded, 15 Dec).
-- In progress (15 Dec): U08, U09 (built; boundary fix and Seam 3 pending), U10, U13 with U14 box 2.
+- In progress (15 Dec): U09 (built; boundary fix and Seam 3 pending), U10, U13 with U14 box 2.
 
 ## Items
 
@@ -162,8 +162,8 @@ Effort medium · stories 41, 42 · specs it touches: sign-in-security, recurring
 - Costs, price history, claims and the trip check write "Dec 23, 2026".
 - On Recurring, a month-only date shows as "(1 February 2027)" instead of "(Feb 2027)".
 
-- [ ] Every date and time the app shows uses the workspace's time zone and the one app format.
-- [ ] A month-only date reads as a month everywhere it appears.
+- [x] Every date and time the app shows uses the workspace's time zone and the one app format.
+- [x] A month-only date reads as a month everywhere it appears.
 
 ### U09 The record page and Inbox tell the truth
 Effort medium · stories 134, 86, 34 · specs it touches: record-page, inbox, files, assets, trip

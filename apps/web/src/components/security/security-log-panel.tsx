@@ -1,14 +1,15 @@
 'use client';
 
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useId } from 'react';
+import { useWorkspaceWhen } from '@/components/overview/use-workspace-when';
 import { QueryStatus } from '@/components/ui/query-status';
 import { useSecurityLog } from './security-queries';
 
 /** The Security log: what happened to the user's sign-in, seen by them alone. */
 export function SecurityLogPanel() {
   const t = useTranslations('security.log');
-  const format = useFormatter();
+  const when = useWorkspaceWhen();
   const headingId = useId();
   const log = useSecurityLog();
 
@@ -27,10 +28,7 @@ export function SecurityLogPanel() {
               {entry.device === null ? null : ` · ${entry.device}`}
               {' · '}
               <time dateTime={entry.occurredAt} className="text-muted-foreground">
-                {format.dateTime(new Date(entry.occurredAt), {
-                  dateStyle: 'medium',
-                  timeStyle: 'short',
-                })}
+                {when.instant(entry.occurredAt)}
               </time>
             </li>
           ))}

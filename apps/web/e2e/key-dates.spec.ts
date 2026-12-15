@@ -26,7 +26,7 @@ test.describe('Key dates', () => {
     await notSure.first().click();
     await page.getByLabel(PRECISION).nth(0).selectOption('month');
     await page.getByLabel('Registration expires').fill('2027-06');
-    await expect(page.getByText(/sometime in June 2027/)).toBeVisible();
+    await expect(page.getByText(/sometime in Jun 2027/)).toBeVisible();
     await page.getByLabel(PRECISION).nth(1).selectOption('missing');
     await expect(page.getByText('date missing', { exact: true })).toBeVisible();
     await expectNoAccessibilityViolations(page);
@@ -34,7 +34,7 @@ test.describe('Key dates', () => {
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Family car');
     await expect(page.getByRole('heading', { name: 'Important dates' })).toBeVisible();
-    await expect(page.getByText('June 2027', { exact: true })).toBeVisible();
+    await expect(page.getByText('Jun 2027', { exact: true })).toBeVisible();
     await expectNoAccessibilityViolations(page);
 
     await page.goto('/app');

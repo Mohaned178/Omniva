@@ -1,5 +1,5 @@
 import type { CalendarDate } from '@omniva/schemas';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 
 /** The parts of a day a phrase words: which of weekday, day and month, and how long. */
 interface PartOptions {
@@ -18,6 +18,7 @@ interface PartOptions {
 export function useDayWording(today?: CalendarDate) {
   const t = useTranslations('dayWording');
   const format = useFormatter();
+  const locale = useLocale();
   const asDay = (iso: string): Date => new Date(`${iso}T00:00:00Z`);
   const part = (day: Date, options: PartOptions): string =>
     format.dateTime(day, { ...options, timeZone: 'UTC' });
@@ -26,6 +27,17 @@ export function useDayWording(today?: CalendarDate) {
     today === undefined || yearOf(iso) === today.year
       ? date
       : t('withYear', { date, year: yearOf(iso) });
+  const instantIn = (instant: Date | string, timeZone: string): string => {
+    const at = new Date(instant);
+    const date = t('short', {
+      day: format.dateTime(at, { day: 'numeric', timeZone }),
+      month: format.dateTime(at, { month: 'short', timeZone }),
+    });
+    return t('instant', {
+      date: t('withYear', { date, year: format.dateTime(at, { year: 'numeric', timeZone }) }),
+      time: format.dateTime(at, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone }),
+    });
+  };
   return {
     /** "Wednesday 9 December", for a screen reader. */
     fullDay: (iso: string): string => {
@@ -112,6 +124,27 @@ export function useDayWording(today?: CalendarDate) {
         day: part(day, { day: 'numeric' }),
       });
     },
+    /** "23 Dec 2026, 23:51": an instant, always with its year, in the zone it is read in. */
+    instant: instantIn,
+    /** "23 Dec 2026, 23:51 (Africa/Cairo)": an instant that names the zone it is read in. */
+    instantInZone: (instant: Date | string, timeZone: string): string =>
+      t('instantInZone', { instant: instantIn(instant, timeZone), zone: timeZone }),
+    /** "3 Jan 2027": the calendar day an instant falls on in the zone it is read in. */
+    dayOf: (instant: Date | string, timeZone: string): string => {
+      const at = new Date(instant);
+      return t('withYear', {
+        date: t('short', {
+          day: format.dateTime(at, { day: 'numeric', timeZone }),
+          month: format.dateTime(at, { month: 'short', timeZone }),
+        }),
+        year: format.dateTime(at, { year: 'numeric', timeZone }),
+      });
+    },
+    /** "GMT+1": the short name of a zone at an instant, for a time that keeps its own zone. */
+    zoneName: (instant: Date | string, timeZone: string): string =>
+      new Intl.DateTimeFormat(locale, { timeZoneName: 'short', timeZone })
+        .formatToParts(new Date(instant))
+        .find(({ type }) => type === 'timeZoneName')?.value ?? timeZone,
     /** "10:30", the start of a timed Event in the zone it keeps. */
     time: (instant: string, timeZone: string): string =>
       format.dateTime(new Date(instant), {

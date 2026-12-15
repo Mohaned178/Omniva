@@ -11,11 +11,12 @@ import {
   startRegistration,
   type PublicKeyCredentialCreationOptionsJSON,
 } from '@simplewebauthn/browser';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
 import { usePasskeySupport } from '@/components/auth/use-passkey-support';
+import { useWorkspaceWhen } from '@/components/overview/use-workspace-when';
 import { FormField } from '@/components/ui/form-field';
 import { api } from '@/lib/api';
 import {
@@ -146,7 +147,7 @@ function PasskeyItem({
   readonly onRemoved: () => Promise<void>;
 }) {
   const t = useTranslations('security.passkeys');
-  const format = useFormatter();
+  const when = useWorkspaceWhen();
   const name = passkey.name ?? t('unnamed');
   return (
     <li className="space-y-2">
@@ -154,7 +155,7 @@ function PasskeyItem({
         <span className="font-medium">{name}</span>{' '}
         <span className="text-muted-foreground text-secondary">
           {t('addedAt', {
-            date: format.dateTime(new Date(passkey.addedAt), { dateStyle: 'medium' }),
+            date: when.day(passkey.addedAt),
           })}
         </span>
       </p>

@@ -2,7 +2,7 @@
 
 import type { Capture, TypeDefinition } from '@omniva/schemas';
 import { isoDayOf, parseDateValue } from '@omniva/domain-rules';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useId, useRef, useState } from 'react';
 import { useTypeWording } from '@/components/records/use-type-wording';
@@ -27,7 +27,6 @@ export function CaptureCard({
   readonly types: readonly TypeDefinition[];
 }) {
   const t = useTranslations('inbox');
-  const format = useFormatter();
   const wording = useTypeWording();
   const selectId = useId();
   const errorId = useId();
@@ -37,7 +36,6 @@ export function CaptureCard({
   const { now, timeZone } = useWorkspaceToday();
   const days = useDayWording();
   const whenWords = useWhenWords(now, timeZone, { capitalise: false });
-  const capturedAt = new Date(capture.capturedAt);
   const isForwarded = capture.email !== null;
 
   /** The day or month the Capture likely concerns, with its year: "1 Jan 2027", "Jan 2027". */
@@ -61,7 +59,7 @@ export function CaptureCard({
         </span>
         <time
           dateTime={capture.capturedAt}
-          title={format.dateTime(capturedAt, { dateStyle: 'medium', timeStyle: 'short', timeZone })}
+          title={days.instant(capture.capturedAt, timeZone)}
           className="text-secondary text-faint-foreground"
         >
           {whenWords(capture.capturedAt)}

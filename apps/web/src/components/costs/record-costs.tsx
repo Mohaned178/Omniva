@@ -8,7 +8,7 @@ import { SectionCard } from '@/components/ui/section-card';
 import { areaInk } from '@/lib/modules';
 import { useCostOfOwnership, useProjectedMoney } from './costs-queries';
 import { useRateText } from '@/components/ui/use-rate-text';
-import { useDayText } from './use-day-text';
+import { useDayWording } from '@/components/ui/use-day-wording';
 import { useTidyMoneyFormat } from './use-money-format';
 
 /** The id the Jump to chips lead to. */
@@ -119,7 +119,7 @@ export function Meta({ children }: { readonly children: ReactNode }) {
 function OwnCycles({ projected }: { readonly projected: ProjectedMoney['projected'] }) {
   const t = useTranslations('costs.projected');
   const headingId = useId();
-  const dayText = useDayText();
+  const { dated: dayText } = useDayWording();
   const money = useTidyMoneyFormat();
   const [next, ...later] = projected;
   if (next === undefined) return null;
@@ -190,7 +190,7 @@ export function SoFarTile({
 export function ExpectedTile({ cost }: { readonly cost: CostOfOwnership }) {
   const t = useTranslations('costs.expected');
   const headingId = useId();
-  const dayText = useDayText();
+  const { dated: dayText } = useDayWording();
   const money = useTidyMoneyFormat();
   const included = cost.included.filter(({ kind }) => kind === 'projected');
   if (included.length === 0) return null;
@@ -280,7 +280,7 @@ export function Inclusions({
   readonly recordId?: string | undefined;
 }) {
   const t = useTranslations('costs.ownership');
-  const dayText = useDayText();
+  const { dated: dayText } = useDayWording();
   const rateText = useRateText();
   const listId = useId();
 

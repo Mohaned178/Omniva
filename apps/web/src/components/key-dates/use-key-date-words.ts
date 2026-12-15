@@ -1,13 +1,15 @@
 import {
   daysUntil,
   distanceInWords,
+  isoDayOf,
   keyDateValueOf,
   parseDateValue,
   parseTimedValue,
 } from '@omniva/domain-rules';
 import type { DateValue } from '@omniva/schemas';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useWorkspaceToday } from '@/components/overview/use-workspace-today';
+import { useDayWording } from '@/components/ui/use-day-wording';
 
 /**
  * Says a Key date in plain words (spec D46): "in 3 days", "7 months ago", "sometime in March
@@ -43,25 +45,15 @@ export function useKeyDateWords() {
   };
 }
 
-/** Shows a date as the user gave it, in their locale: "Jun 30, 2027", "March 2027". */
+/** Shows a date as the user gave it, in the app's format: "30 Jun 2027", "Mar 2027". */
 export function useKeyDateText() {
   const t = useTranslations('keyDates.words');
-  const format = useFormatter();
-  const monthName = useMonthName();
+  const dates = useDayWording();
   return (text: string): string => {
     const timed = parseTimedValue(text);
     // A Timed Event keeps its own time zone (GLOSSARY.md, Timed Event), so it is shown in it.
     if (timed !== undefined) {
-      // `timeZoneName` cannot be combined with `dateStyle` or `timeStyle`, so the parts are named.
-      return format.dateTime(timed.instant, {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-        timeZone: timed.timeZone,
-        timeZoneName: 'short',
-      });
+      return `${dates.instant(timed.instant, timed.timeZone)} ${dates.zoneName(timed.instant, timed.timeZone)}`;
     }
     const value = parseDateValue(text);
     if (!value) return text;
@@ -69,15 +61,11 @@ export function useKeyDateText() {
       case 'missing':
         return t('missing');
       case 'month':
-        return monthName(value.year, value.month);
+        return dates.month(monthIso(value.year, value.month));
       case 'exact': {
         // A calendar date has no time zone (CODING_STANDARDS §6): shown as UTC, so it is the
         // same day everywhere.
-        const { year, month, day } = value.date;
-        return format.dateTime(new Date(Date.UTC(year, month - 1, day)), {
-          dateStyle: 'medium',
-          timeZone: 'UTC',
-        });
+        return dates.dated(isoDayOf(value.date));
       }
       default: {
         const unknownPrecision: never = value;
@@ -88,11 +76,11 @@ export function useKeyDateText() {
 }
 
 function useMonthName() {
-  const format = useFormatter();
-  return (year: number, month: number): string =>
-    format.dateTime(new Date(Date.UTC(year, month - 1, 1)), {
-      month: 'long',
-      year: 'numeric',
-      timeZone: 'UTC',
-    });
+  const dates = useDayWording();
+  return (year: number, month: number): string => dates.month(monthIso(year, month));
+}
+
+/** The first day of a month, which is how a month is handed to the day wording. */
+function monthIso(year: number, month: number): string {
+  return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-01`;
 }
