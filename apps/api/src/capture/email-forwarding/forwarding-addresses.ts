@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { Clock } from '../../platform/clock/clock.js';
 import { AppConfig } from '../../platform/config/app-config.js';
 import { ScopedDatabase } from '../../platform/database/scoped-database.js';
+import { EmailForwardingOff } from './errors/email-forwarding-off.js';
 
 const TOKEN_BYTES = 16;
 
@@ -19,6 +20,11 @@ export class ForwardingAddresses {
     private readonly config: AppConfig,
     private readonly clock: Clock,
   ) {}
+
+  /** Whether forwarding is on: this server has a domain to receive forwarded email at. */
+  get isAvailable(): boolean {
+    return this.config.emailIntakeDomain !== undefined;
+  }
 
   /** The user's address; they get one the first time they ask. */
   async forwardingAddressOf(userId: string): Promise<string> {
@@ -57,7 +63,14 @@ export class ForwardingAddresses {
   }
 
   private addressOf(token: string): string {
-    return `${token}@${this.config.emailIntakeDomain}`;
+    return `${token}@${this.intakeDomain()}`;
+  }
+
+  /** The domain forwarded email arrives at; callers have checked that forwarding is on. */
+  private intakeDomain(): string {
+    const { emailIntakeDomain } = this.config;
+    if (emailIntakeDomain === undefined) throw new EmailForwardingOff('Forwarding email is off.');
+    return emailIntakeDomain;
   }
 
   /** The name before the `@`, when the address is at the intake domain. */

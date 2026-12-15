@@ -1,4 +1,14 @@
-import { Controller, Delete, Get, Header, HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
+import {
+  Controller,
+  Delete,
+  Get,
+  Header,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import {
   AddForwardingSenderRequestSchema,
@@ -17,6 +27,7 @@ import { CurrentUser } from '../../identity/current-user.decorator.js';
 import { ApiSchemaParam } from '../../platform/http/api-schema-param.js';
 import { ApiZodResponse } from '../../platform/http/api-zod-response.js';
 import { ApiZodBody, ZodBody } from '../../platform/http/zod-body.js';
+import { EmailForwardingOnGuard } from './email-forwarding-on.guard.js';
 import { ForwardingSettings } from './forwarding-settings.js';
 
 const SENDER_ID_PARAM = 'senderId';
@@ -47,6 +58,7 @@ export class EmailForwardingController {
 
   @Post('address')
   @HttpCode(HttpStatus.OK)
+  @UseGuards(EmailForwardingOnGuard)
   @ApiOperation({
     operationId: 'changeForwardingAddress',
     summary: 'Replace the forwarding address with a new one; the old one stops working at once',
@@ -56,12 +68,18 @@ export class EmailForwardingController {
     description: 'The new address',
     schema: ForwardingAddressSchema,
   })
+  @ApiZodResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'Forwarding email is off on this server',
+    schema: ApiErrorSchema,
+  })
   async changeForwardingAddress(@CurrentUser() user: SignedInUser): Promise<ForwardingAddress> {
     return this.settings.replaceAddress(user);
   }
 
   @Post('senders')
   @HttpCode(HttpStatus.OK)
+  @UseGuards(EmailForwardingOnGuard)
   @ApiOperation({
     operationId: 'addForwardingSender',
     summary: 'Add an address to forward from; Omniva emails it a link to verify it',
@@ -77,6 +95,11 @@ export class EmailForwardingController {
     description: 'Too many verification emails have been requested lately',
     schema: ApiErrorSchema,
   })
+  @ApiZodResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'Forwarding email is off on this server',
+    schema: ApiErrorSchema,
+  })
   async addForwardingSender(
     @CurrentUser() user: SignedInUser,
     @ZodBody(AddForwardingSenderRequestSchema) body: AddForwardingSenderRequest,
@@ -86,6 +109,7 @@ export class EmailForwardingController {
 
   @Post('senders/verify')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @UseGuards(EmailForwardingOnGuard)
   @ApiOperation({
     operationId: 'verifyForwardingSender',
     summary: 'Confirm an address with the token from the link Omniva emailed to it',
@@ -97,6 +121,11 @@ export class EmailForwardingController {
     description: 'Not a link Omniva sent this user, or it has expired',
     schema: ApiErrorSchema,
   })
+  @ApiZodResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'Forwarding email is off on this server',
+    schema: ApiErrorSchema,
+  })
   async verifyForwardingSender(
     @CurrentUser() user: SignedInUser,
     @ZodBody(VerifyForwardingSenderRequestSchema) body: VerifyForwardingSenderRequest,
@@ -106,6 +135,7 @@ export class EmailForwardingController {
 
   @Delete(`senders/:${SENDER_ID_PARAM}`)
   @HttpCode(HttpStatus.NO_CONTENT)
+  @UseGuards(EmailForwardingOnGuard)
   @ApiOperation({
     operationId: 'removeForwardingSender',
     summary: 'Stop accepting mail from an address the user added',
@@ -114,7 +144,7 @@ export class EmailForwardingController {
   @ApiResponse({ status: HttpStatus.NO_CONTENT, description: 'The address is removed' })
   @ApiZodResponse({
     status: HttpStatus.NOT_FOUND,
-    description: 'No such sender among the user’s own',
+    description: 'Forwarding email is off, or no such sender among the user’s own',
     schema: ApiErrorSchema,
   })
   async removeForwardingSender(

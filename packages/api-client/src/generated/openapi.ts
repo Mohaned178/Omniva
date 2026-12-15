@@ -1964,8 +1964,9 @@ export interface components {
             status: "sign-in" | "verified" | "pending";
         };
         EmailForwarding: {
+            isAvailable: boolean;
             /** Format: email */
-            forwardingAddress: string;
+            forwardingAddress: string | null;
             senders: components["schemas"]["ForwardingSender"][];
         };
         ForwardingAddress: {
@@ -5450,6 +5451,15 @@ export interface operations {
                     "application/json": components["schemas"]["ForwardingAddress"];
                 };
             };
+            /** @description Forwarding email is off on this server */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
         };
     };
     addForwardingSender: {
@@ -5472,6 +5482,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EmailForwarding"];
+                };
+            };
+            /** @description Forwarding email is off on this server */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
             /** @description Too many verification emails have been requested lately */
@@ -5514,6 +5533,15 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description Forwarding email is off on this server */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
         };
     };
     removeForwardingSender: {
@@ -5534,7 +5562,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description No such sender among the user’s own */
+            /** @description Forwarding email is off, or no such sender among the user’s own */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -5568,6 +5596,15 @@ export interface operations {
             };
             /** @description Not signed by the mail provider, or signed too long ago */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forwarding email is off: this server has no EMAIL_INTAKE_DOMAIN */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

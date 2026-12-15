@@ -37,6 +37,7 @@ import { ReminderDueCheck } from '../../../src/reminders/reminder-due-check.js';
 import { ReminderReconciliation } from '../../../src/reminders/reminder-reconciliation.js';
 import { ScopedDatabase } from '../../../src/platform/database/scoped-database.js';
 import { SecurityLog } from '../../../src/identity/security-log/security-log.js';
+import { EncryptedFileStorage } from '../../../src/platform/storage/encrypted-file-storage.js';
 import { WorkspaceKeys } from '../../../src/platform/encryption/workspace-keys.js';
 import { WorkerModule } from '../../../src/worker.module.js';
 import { ControllableClock } from './controllable-clock.js';
@@ -54,7 +55,7 @@ const QUEUE_POLL_MS = 100;
 
 export interface HarnessOptions {
   /** Environment overrides, for example pointing Redis at an address where nothing listens. */
-  readonly environment?: Readonly<Record<string, string>>;
+  readonly environment?: Readonly<Record<string, string | undefined>>;
   /** Extra modules mounted in the API, such as test-only probe endpoints. */
   readonly apiModules?: readonly Type[];
   /** Extra modules mounted in the worker, such as test-only subscribers to record changes. */
@@ -175,17 +176,23 @@ export class OmnivaHarness {
 
   /** The bytes object storage holds for a file, exactly as kept there. */
   async storedBytesOf(fileId: string): Promise<Buffer> {
-    const objectKey = await withDatabaseAdmin(async (admin) => {
-      const { rows } = await admin.query<{ objectKey: string }>(
-        'SELECT object_key AS "objectKey" FROM stored_file WHERE id = $1',
-        [fileId],
-      );
-      return rows[0]?.objectKey;
-    });
-    if (objectKey === undefined) throw new Error('No such file');
+    const objectKey = await objectKeyOf(fileId);
     const chunks: Buffer[] = [];
     for await (const chunk of await this.fileStorage().read(objectKey))
       chunks.push(chunk as Buffer);
+    return Buffer.concat(chunks);
+  }
+
+  /**
+   * A file's bytes opened with the given workspace's key, as the application opens them: they
+   * come back only for the workspace that owns the file.
+   */
+  async readFileAsWorkspace(workspaceId: string, fileId: string): Promise<Buffer> {
+    const stream = await this.apiApp
+      .get(EncryptedFileStorage)
+      .read(workspaceId, await objectKeyOf(fileId));
+    const chunks: Buffer[] = [];
+    for await (const chunk of stream) chunks.push(chunk as Buffer);
     return Buffer.concat(chunks);
   }
 
@@ -464,4 +471,16 @@ function compile(
       ? builder
       : builder.overrideProvider(EmailSender).useValue(emailSender)
   ).compile();
+}
+
+async function objectKeyOf(fileId: string): Promise<string> {
+  const objectKey = await withDatabaseAdmin(async (admin) => {
+    const { rows } = await admin.query<{ objectKey: string }>(
+      'SELECT object_key AS "objectKey" FROM stored_file WHERE id = $1',
+      [fileId],
+    );
+    return rows[0]?.objectKey;
+  });
+  if (objectKey === undefined) throw new Error('No such file');
+  return objectKey;
 }

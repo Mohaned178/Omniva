@@ -3289,6 +3289,16 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Forwarding email is off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         },
         "summary": "Replace the forwarding address with a new one; the old one stops working at once",
@@ -3318,6 +3328,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/EmailForwarding"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Forwarding email is off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -3366,6 +3386,16 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Forwarding email is off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         },
         "summary": "Confirm an address with the token from the link Omniva emailed to it",
@@ -3396,7 +3426,7 @@
             "description": "The address is removed"
           },
           "404": {
-            "description": "No such sender among the user’s own",
+            "description": "Forwarding email is off, or no such sender among the user’s own",
             "content": {
               "application/json": {
                 "schema": {
@@ -3437,6 +3467,16 @@
           },
           "401": {
             "description": "Not signed by the mail provider, or signed too long ago",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Forwarding email is off: this server has no EMAIL_INTAKE_DOMAIN",
             "content": {
               "application/json": {
                 "schema": {
@@ -7610,7 +7650,11 @@
       "EmailForwarding": {
         "type": "object",
         "properties": {
+          "isAvailable": {
+            "type": "boolean"
+          },
           "forwardingAddress": {
+            "nullable": true,
             "type": "string",
             "format": "email",
             "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
@@ -7623,6 +7667,7 @@
           }
         },
         "required": [
+          "isAvailable",
           "forwardingAddress",
           "senders"
         ],
