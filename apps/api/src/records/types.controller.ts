@@ -52,6 +52,11 @@ export class TypesController {
     description: 'Invalid input, such as a Key date that is not a date',
     schema: ApiErrorSchema,
   })
+  @ApiZodResponse({
+    status: HttpStatus.CONFLICT,
+    description: 'The workspace or the built-in Types already have a Type with this name',
+    schema: ApiErrorSchema,
+  })
   async createCustomType(
     @CurrentWorkspace() access: WorkspaceAccess,
     @ZodBody(CustomTypeRequestSchema) body: CustomTypeRequest,
