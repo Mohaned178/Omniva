@@ -8,3 +8,6 @@ export const SITE_PAGES = [
   { href: '/faq', key: 'faq' },
   { href: '/privacy', key: 'privacy' },
 ] as const;
+
+/** Pages the footer reaches and the header does not (Figma draws the header without them). */
+export const FOOTER_ONLY_PAGES = [{ href: '/terms', key: 'terms' }] as const;

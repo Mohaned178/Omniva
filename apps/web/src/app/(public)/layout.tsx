@@ -4,7 +4,11 @@ import { SiteFooter } from '@/components/site/site-footer';
 import { PageViewBeacon } from '@/components/site/page-view-beacon';
 import { SiteHeader } from '@/components/site/site-header';
 
-/** Public pages: pre-rendered, no session, no user data (ADR 0019), and counted without cookies. */
+/**
+ * Public pages: no session, no user data (ADR 0019), and counted without cookies. The footer
+ * reads the contact address from the server's settings when a page is asked for, so these pages
+ * are rendered per request rather than at build time (lib/site-contact.ts).
+ */
 export default function PublicLayout({ children }: { readonly children: ReactNode }) {
   const t = useTranslations('site');
   return (

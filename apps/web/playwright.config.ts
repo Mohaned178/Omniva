@@ -41,7 +41,9 @@ export default defineConfig({
       // The API address is fixed into the build, so the web app is built for these ports.
       command: `pnpm exec next build && pnpm exec next start --port ${WEB_PORT}`,
       url: WEB_ORIGIN,
-      env: { NEXT_PUBLIC_API_URL: API_URL },
+      // The contact address is read when a page is asked for, so it is a setting of the running
+      // server, as it is in a deployed environment.
+      env: { NEXT_PUBLIC_API_URL: API_URL, CONTACT_EMAIL: 'privacy@omniva.local' },
       reuseExistingServer: !process.env.CI,
       timeout: 300_000,
     },
