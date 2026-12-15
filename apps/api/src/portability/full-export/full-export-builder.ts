@@ -11,6 +11,7 @@ import { ExportedFiles, type ExportedFileRow } from '../../files/exported-files.
 import { Clock } from '../../platform/clock/clock.js';
 import { ScopedDatabase } from '../../platform/database/scoped-database.js';
 import { EncryptedFileStorage } from '../../platform/storage/encrypted-file-storage.js';
+import { builtInTypeDefinition } from '../../life-modules/built-in-packs.js';
 import { RecordExport } from '../../records/record-export.js';
 import { fullExportReadme } from './full-export-readme.js';
 import { recordCsvs } from './record-csvs.js';
@@ -81,8 +82,9 @@ export class FullExportBuilder {
       [`${TOP_FOLDER}/README.txt`]: utf8(fullExportReadme(exportedAt)),
       [`${TOP_FOLDER}/omniva-export.json`]: utf8(JSON.stringify(document, null, 2)),
     };
-    for (const [typeKey, csv] of recordCsvs(held.records.records)) {
-      entries[`${TOP_FOLDER}/csv/${typeKey}.csv`] = utf8(csv);
+    const types = { customTypes: held.records.customTypes, builtIn: builtInTypeDefinition };
+    for (const { fileName, csv } of recordCsvs(held.records.records, types)) {
+      entries[`${TOP_FOLDER}/csv/${fileName}`] = utf8(csv);
     }
     // Files are mostly compressed already, so they are stored as they are.
     for (const { file, path } of placed) {
