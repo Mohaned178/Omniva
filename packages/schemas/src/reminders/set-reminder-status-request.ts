@@ -7,7 +7,7 @@ const OccurrenceDaySchema = z.iso
 
 /**
  * What the user does about a Key date's reminder (GLOSSARY.md, Handled, Snoozed): mark it
- * handled, snooze it until a day ahead, or open it again. It applies to the date the Key date
+ * handled, snooze it until a day ahead (never past the date itself), or open it again. It applies to the date the Key date
  * has now, which the request names so a date that has just changed is not acted on unseen.
  */
 export const SetReminderStatusRequestSchema = z
@@ -17,7 +17,7 @@ export const SetReminderStatusRequestSchema = z
     z.object({
       date: OccurrenceDaySchema,
       status: z.literal('snoozed'),
-      /** The day the reminder comes back; it must be ahead of today. */
+      /** The day the reminder comes back: ahead of today, and not after the date it is about. */
       until: z.iso.date(),
     }),
   ])

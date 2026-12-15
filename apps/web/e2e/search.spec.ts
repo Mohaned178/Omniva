@@ -94,4 +94,26 @@ test.describe('finding things', () => {
     await expectNoAccessibilityViolations(page);
     await keepScreenshot(page, 'search-empty', testInfo.project.name);
   });
+
+  test('a user finds a plate with a hyphen by the whole plate and by its digits', async ({
+    page,
+  }, testInfo) => {
+    await signUpAndEnterApp(page);
+    await openAppLink(page, 'Assets & Possessions');
+    await addInArea(page, 'Add a vehicle');
+    await page.getByLabel('Name').fill('Family wagon');
+    await page.getByLabel('Registration number').fill('ABC-1234');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Family wagon');
+
+    const hits = page.getByRole('list', { name: 'Search results' }).locator(':scope > li');
+    for (const typed of ['ABC-1234', '1234', 'abc1234']) {
+      await page.goto('/app/search');
+      await page.getByLabel('What are you looking for?').fill(typed);
+      await page.getByRole('button', { name: 'Search', exact: true }).click();
+      await expect(hits).toHaveCount(1);
+      await expect(hits).toContainText('Family wagon');
+    }
+    await keepScreenshot(page, 'search-plate', testInfo.project.name);
+  });
 });

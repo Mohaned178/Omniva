@@ -88,7 +88,17 @@ export {
   type DueNoticeSources,
   type ReminderHandling,
 } from './reminders/outstanding-due-notices.js';
-export { isOnAttentionList, isSnoozeAhead } from './reminders/snooze.js';
+export {
+  askAgainDefaultDay,
+  cappedAtItsDate,
+  isOnAttentionList,
+  isSnoozeAhead,
+  isSnoozeWithinDate,
+  snoozeEndHolding,
+  snoozeWindow,
+  weekSnoozeEnd,
+  type SnoozeWindow,
+} from './reminders/snooze.js';
 export { instantAt, type TimeOfDayIn } from './timed/instant-at.js';
 export {
   formatTimedValue,
@@ -156,6 +166,7 @@ export { duplicateCaptureRule } from './capture/duplicate-capture-rule.js';
 export { knownSenderRule } from './capture/known-sender-rule.js';
 export { suggestForCapture } from './capture/suggest-for-capture.js';
 export { MAX_SEARCH_TERMS, prefixQueryOf, searchTermsOf } from './search/search-terms-of.js';
+export { searchableTextOf } from './search/searchable-text-of.js';
 
 export {
   bookingStartOf,

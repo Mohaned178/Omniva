@@ -249,6 +249,7 @@ describe('Recurrence', () => {
         precision: 'exact',
         startsAt: null,
         timeZone: null,
+        snoozedUntil: null,
       });
     });
 
@@ -275,6 +276,7 @@ describe('Recurrence', () => {
           precision: 'exact',
           startsAt: null,
           timeZone: null,
+          snoozedUntil: null,
         },
       ]);
     });
@@ -296,6 +298,7 @@ describe('Recurrence', () => {
           precision: 'exact',
           startsAt: '2027-03-19T17:00:00.000Z',
           timeZone: 'Europe/Berlin',
+          snoozedUntil: null,
         },
         {
           fieldKey: 'startsAt',
@@ -303,6 +306,7 @@ describe('Recurrence', () => {
           precision: 'exact',
           startsAt: '2027-03-26T17:00:00.000Z',
           timeZone: 'Europe/Berlin',
+          snoozedUntil: null,
         },
         {
           fieldKey: 'startsAt',
@@ -310,6 +314,7 @@ describe('Recurrence', () => {
           precision: 'exact',
           startsAt: '2027-04-02T16:00:00.000Z',
           timeZone: 'Europe/Berlin',
+          snoozedUntil: null,
         },
       ]);
     });
