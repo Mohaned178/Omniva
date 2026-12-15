@@ -319,6 +319,7 @@ export {
   type RecentChange,
   type SetAreaCardsRequest,
 } from './overview/overview.js';
+export { hasImportableCycle } from './portability/has-importable-cycle.js';
 export {
   IMPORT_FORMATS,
   IMPORT_PROBLEMS,

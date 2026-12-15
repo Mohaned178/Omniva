@@ -1,6 +1,7 @@
 import {
   CYCLE_TARGET,
   TITLE_TARGET,
+  hasImportableCycle,
   type ImportMapping,
   type TypeDefinition,
 } from '@omniva/schemas';
@@ -16,14 +17,6 @@ const CYCLE_HEADINGS: ReadonlySet<string> = new Set([
   'frequency',
   'howoftenitrenews',
 ]);
-
-/**
- * Whether a column can fill the Type's cycle: only an Obligation with a date that repeats has
- * one, and an import makes it renew by itself.
- */
-export function hasImportableCycle(type: TypeDefinition): boolean {
-  return type.block === 'obligation' && type.recurringKeyDateField !== undefined;
-}
 
 /** A heading compared without case, spacing or punctuation: "Expiry date" is `expirydate`. */
 function comparable(text: string): string {

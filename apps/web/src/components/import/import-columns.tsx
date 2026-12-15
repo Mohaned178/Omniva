@@ -1,6 +1,12 @@
 'use client';
 
-import { TITLE_TARGET, type ImportColumn, type TypeDefinition } from '@omniva/schemas';
+import {
+  CYCLE_TARGET,
+  TITLE_TARGET,
+  hasImportableCycle,
+  type ImportColumn,
+  type TypeDefinition,
+} from '@omniva/schemas';
 import { Upload } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { useTypeWording } from '@/components/records/use-type-wording';
@@ -27,6 +33,7 @@ export function ImportColumns({ type, columns, targets, onChange }: ImportColumn
   const wording = useTypeWording();
   const options = [
     { value: TITLE_TARGET, label: t('title') },
+    ...(hasImportableCycle(type) ? [{ value: CYCLE_TARGET, label: t('cycle') }] : []),
     ...type.fields.map(({ key }) => ({ value: key, label: wording.fieldLabel(type.key, key) })),
   ];
 

@@ -1,12 +1,18 @@
 import { Injectable } from '@nestjs/common';
 import { calendarDateOf } from '@omniva/domain-rules';
-import type { ImportColumn, ImportFormat, ImportMapping, TypeDefinition } from '@omniva/schemas';
+import {
+  hasImportableCycle,
+  type ImportColumn,
+  type ImportFormat,
+  type ImportMapping,
+  type TypeDefinition,
+} from '@omniva/schemas';
 import type { WorkspaceAccess } from '../identity/workspace-access.js';
 import { Clock } from '../platform/clock/clock.js';
 import { ScopedDatabase } from '../platform/database/scoped-database.js';
 import { WorkspaceMainCurrency } from '../workspaces/workspace-main-currency.js';
 import { WorkspaceTypes } from '../records/workspace-types.js';
-import { hasImportableCycle, suggestedMapping, suggestedTargets } from './column-matching.js';
+import { suggestedMapping, suggestedTargets } from './column-matching.js';
 import { InvalidImportMapping } from './errors/invalid-import-mapping.js';
 import { UnknownImportType } from './errors/unknown-import-type.js';
 import { checkedRowsOf, type CheckedRow } from './import-rows.js';
