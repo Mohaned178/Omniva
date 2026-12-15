@@ -3,7 +3,8 @@
 import { useTranslations } from 'next-intl';
 import { CircleHelp, Check, Hourglass, TriangleAlert } from '@/components/icons';
 import { StatusPill, type PillTone } from '@/components/ui/status-pill';
-import { useWorkspaceWhen } from '@/components/overview/use-workspace-when';
+import { deviceTimeZone } from '@/components/settings/time-zones';
+import { useDayWording } from '@/components/ui/use-day-wording';
 import { LogoMark } from '@/components/art/logo-mark';
 import { SectionCard } from '@/components/ui/section-card';
 import { type HealthReport, useHealthReport } from './use-health-report';
@@ -24,7 +25,7 @@ const PILL_FOR_STATUS: Readonly<Record<DisplayedStatus, { tone: PillTone; icon: 
 export function HealthPanel() {
   const t = useTranslations('health');
   const app = useTranslations('app');
-  const when = useWorkspaceWhen();
+  const dates = useDayWording();
   const { data: report, isError, isPending } = useHealthReport();
 
   const statusOf = (name: ComponentName): DisplayedStatus => {
@@ -70,7 +71,8 @@ export function HealthPanel() {
         {report && (
           <p className="text-muted-foreground text-sm">
             {t('checkedAt', {
-              time: when.instant(report.checkedAt),
+              // The page is public, so no workspace: the time is read in the device's own zone.
+              time: dates.time(report.checkedAt, deviceTimeZone()),
             })}
           </p>
         )}
