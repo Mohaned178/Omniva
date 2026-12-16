@@ -21,7 +21,7 @@ services:
 
   # Valkey matches Render Key Value in production (ADR 0017, ADR 0020).
   redis:
-    image: valkey/valkey:8-alpine
+    image: valkey/valkey:9-alpine
     ports:
       - '${OMNIVA_REDIS_PORT:-56379}:6379'
     healthcheck:
