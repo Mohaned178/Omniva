@@ -130,38 +130,48 @@ them, or the API settings in `.env.example`, by copying values into a `.env` fil
 
 ## Architecture
 
+This is how the live site runs, on free plans:
+
 ```mermaid
 flowchart LR
   browser([Browser])
-  caddy["Caddy<br/>HTTPS, in production"]
-  web["Web app<br/>Next.js"]
-  api["API<br/>NestJS, /v1"]
-  worker["Worker<br/>NestJS, same codebase"]
-  pg[("PostgreSQL<br/>records and the job queue")]
-  valkey[("Valkey<br/>rate limits, sessions, cache")]
-  files[("File storage<br/>MinIO locally")]
-  clam["ClamAV<br/>virus scan"]
-  mail["Email<br/>Mailpit locally"]
+  web["Web app, Next.js<br/>Vercel"]
+  api["API, NestJS /v1<br/>Render"]
+  worker["Worker, same codebase<br/>Render, same instance"]
+  pg[("PostgreSQL<br/>Supabase, EU<br/>records and the job queue")]
+  kv[("Valkey / Redis<br/>Render Key Value<br/>rate limits, sessions")]
+  mail["Email<br/>Brevo"]
 
-  browser --> caddy
-  caddy --> web
-  caddy --> api
+  browser --> web
+  web -- "/v1, same origin" --> api
   api --> pg
-  api --> valkey
-  api --> files
+  api --> kv
   worker --> pg
-  worker --> files
-  worker --> clam
   worker --> mail
 ```
 
-The live site runs these parts on free managed services: the web app on Vercel, which forwards
-`/v1` to the API so the browser sees one address; the API and the worker together on Render, with
-Render's Key Value for Valkey; and PostgreSQL on Supabase. Omniva can also run on one server of
-your own, with Caddy, the web app, the API, the worker, PostgreSQL, Valkey and ClamAV in Docker
-(`deploy/`). Locally, files go to MinIO and email to Mailpit. The web app holds no user data:
-the browser gets its data from the API. The API and the worker are one codebase run as two
-processes, and the worker also queues its jobs in PostgreSQL.
+- **The web app holds no user data** ([ADR 0019](docs/adr/0019-web-server-holds-no-user-data.md)). It
+  forwards `/v1` to the API, so the browser sees one address and the session cookie stays
+  first-party.
+- **The API and the worker are one codebase run as two processes** ([ADR 0006](docs/adr/0006-modular-monolith.md)).
+  On the free plan they share one Render instance: it applies the database migrations, then
+  starts the worker beside the API (`apps/api/render-start.sh`). The worker queues its jobs in
+  PostgreSQL with pg-boss, so no separate queue service is needed.
+- **Every query runs as a restricted database role** that row-level security always applies to,
+  and a transaction refuses to run if the connection could bypass it
+  ([ADR 0009](docs/adr/0009-workspace-isolation-in-two-layers.md)).
+- **Locally**, `pnpm dev` runs the same parts in Docker, plus MinIO for files, ClamAV to scan them
+  and Mailpit to catch email.
+
+## Run your own copy
+
+- **Free, on managed services** (what the live site uses): Vercel, Render and Supabase, set up
+  from `render.yaml` and `apps/web/vercel.json`. Follow
+  [`docs/operations/free-managed-hosting.md`](docs/operations/free-managed-hosting.md). It takes
+  about 30 minutes, and every account and secret stays yours.
+- **On one server of your own**: Caddy, the web app, the API, the worker, PostgreSQL, Valkey and
+  ClamAV in Docker, with backups and file uploads. See [`deploy/`](deploy/) and the
+  [runbook](docs/operations/runbook.md).
 
 Decisions are recorded in [`docs/adr/`](docs/adr/). The ones to read first:
 
