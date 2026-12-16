@@ -53,6 +53,7 @@ export class JobQueue implements OnModuleInit, OnModuleDestroy {
     this.boss = new PgBoss({
       connectionString: config.databaseUrl,
       application_name: `omniva-${role}`,
+      max: config.databasePoolSize,
       supervise: isWorker,
       schedule: isWorker,
     });

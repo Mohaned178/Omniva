@@ -20,6 +20,7 @@ export class DatabaseClient extends PrismaClient implements OnModuleDestroy {
     const pool = new pg.Pool({
       connectionString: config.databaseUrl,
       options: `-c role=${APPLICATION_ROLE}`,
+      max: config.databasePoolSize,
     });
     // A connection pooler may drop the startup options above (Supabase's does), so each new
     // connection also switches by statement. A client runs its queries in order, so this runs

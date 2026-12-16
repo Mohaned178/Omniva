@@ -57,6 +57,10 @@ services:
       # No virus scanner on the free plan: an address that never answers holds every upload.
       - key: CLAMAV_HOST
         value: clamav.invalid
+      # Supabase's free session pooler allows 15 connections. Two processes, each with a Prisma
+      # pool and a pg-boss pool of 2, use 8, which leaves room for a deploy's overlap.
+      - key: DATABASE_POOL_SIZE
+        value: '2'
       - key: SITE_SIGN_UPS_PER_DAY
         value: '50'
 
