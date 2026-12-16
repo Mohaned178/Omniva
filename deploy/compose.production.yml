@@ -93,7 +93,7 @@ services:
   # Disposable (ADR 0020): rate limits, session lookups and cache, every key with an expiry. It
   # keeps nothing on disk, and the application keeps working while it restarts.
   valkey:
-    image: valkey/valkey:8-alpine
+    image: valkey/valkey:9-alpine
     restart: unless-stopped
     init: true
     command:
