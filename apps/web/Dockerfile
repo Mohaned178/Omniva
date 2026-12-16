@@ -8,7 +8,7 @@
 # NEXT_PUBLIC_API_URL is left unset on purpose: the browser calls the API at the same origin
 # (`/v1`, routed by Caddy), so one image serves staging and production alike.
 
-FROM node:24-bookworm-slim AS build
+FROM node:26-bookworm-slim AS build
 WORKDIR /omniva
 RUN corepack enable
 COPY . .
@@ -20,7 +20,7 @@ RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
   && pnpm build:packages \
   && pnpm --filter @omniva/web build
 
-FROM node:24-bookworm-slim AS web
+FROM node:26-bookworm-slim AS web
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 WORKDIR /omniva
 # The standalone server and the workspace code it traced, then the files it does not copy itself.
