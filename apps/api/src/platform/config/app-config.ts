@@ -24,6 +24,8 @@ const DEFAULT_TRUSTED_PROXY_HOPS = 0;
 const DEFAULT_CLIENT_RATE_LIMIT_SCALE = 1;
 /** The most accounts made in a day, all together: Brevo's free plan sends 300 emails a day (ADR 0023). */
 const DEFAULT_SITE_SIGN_UPS_PER_DAY = 50;
+/** node-postgres's own default: each process's Prisma pool and pg-boss pool may open this many. */
+const DEFAULT_DATABASE_POOL_SIZE = 10;
 /** Brevo's free plan sends 300 emails a day; operators are warned at 80% of what is set here. */
 const DEFAULT_EMAIL_DAILY_QUOTA = 300;
 /** Sentry's EU region (ADR 0017): every DSN of it ingests at a host under this one. */
@@ -84,6 +86,11 @@ const EnvironmentSchema = z
       .int()
       .positive()
       .default(DEFAULT_SITE_SIGN_UPS_PER_DAY),
+    /**
+     * The most connections each pool opens: the application's and pg-boss's, in each process. A
+     * connection pooler with a small limit (Supabase's free session pooler allows 15) needs it low.
+     */
+    DATABASE_POOL_SIZE: z.coerce.number().int().positive().default(DEFAULT_DATABASE_POOL_SIZE),
     /** The emails the mail provider lets Omniva send in a day; the operators hear of 80% of it. */
     EMAIL_DAILY_QUOTA: z.coerce.number().int().positive().default(DEFAULT_EMAIL_DAILY_QUOTA),
     WORKER_PROBE_TIMEOUT_MS: z.coerce
@@ -244,6 +251,7 @@ export abstract class AppConfig {
   abstract readonly trustedProxyHops: number;
   abstract readonly clientRateLimitScale: number;
   abstract readonly siteSignUpsPerDay: number;
+  abstract readonly databasePoolSize: number;
   abstract readonly emailDailyQuota: number;
   abstract readonly workerProbeTimeoutMs: number;
   abstract readonly reminderCheckIntervalMs: number;
@@ -329,6 +337,7 @@ export function loadAppConfig(
     trustedProxyHops: parsed.TRUSTED_PROXY_HOPS,
     clientRateLimitScale: parsed.CLIENT_RATE_LIMIT_SCALE,
     siteSignUpsPerDay: parsed.SITE_SIGN_UPS_PER_DAY,
+    databasePoolSize: parsed.DATABASE_POOL_SIZE,
     emailDailyQuota: parsed.EMAIL_DAILY_QUOTA,
     workerProbeTimeoutMs: parsed.WORKER_PROBE_TIMEOUT_MS,
     reminderCheckIntervalMs: parsed.REMINDER_CHECK_INTERVAL_MS,
