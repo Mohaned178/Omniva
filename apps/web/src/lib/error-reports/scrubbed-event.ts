@@ -9,7 +9,7 @@ const FALLBACK_PATH = '/';
  * `:n`, and the query and fragment, where a search or a download token may travel, are cut off.
  * Anything that is not a web address gives the front page.
  */
-export function pathOnly(address: string | undefined, base = 'http://omniva.invalid'): string {
+function pathOnly(address: string | undefined, base = 'http://omniva.invalid'): string {
   if (address === undefined) return FALLBACK_PATH;
   try {
     return new URL(address, base).pathname.replace(UUID, ':id').replace(NUMBER, ':n');

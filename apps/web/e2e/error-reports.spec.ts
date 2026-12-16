@@ -69,7 +69,8 @@ test.describe('error reports from the browser', () => {
   test('are not started where the server has no Sentry DSN', async ({ page }) => {
     const sentry: string[] = [];
     page.on('request', (request) => {
-      if (request.url().includes('sentry.io')) sentry.push(request.url());
+      const host = new URL(request.url()).hostname;
+      if (host === 'sentry.io' || host.endsWith('.sentry.io')) sentry.push(request.url());
     });
     const settings = page.waitForResponse('**/error-report-settings');
 

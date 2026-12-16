@@ -167,5 +167,5 @@ The owner creates every account and holds every password and key. The agent prep
 
 - [ ] Every item above is ticked, with the README's shared boxes. The Figma boxes apply only to V04's spam note and V09's screens.
 - [ ] Production has served for 7 days with uptime alerts and no missed reminders, and the monthly cost reads $0.
-- [ ] `/code-review` shows no hard violations; `graphify update .` run
-- [ ] PR open with the owner's answers and the risks table
+- [x] `/code-review` shows no hard violations; `graphify update .` run
+- [x] PR open with the owner's answers and the risks table
