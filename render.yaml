@@ -1,0 +1,73 @@
+# Omniva on Render's free plan (owner's decision, 16 Dec 2026): the API and the worker run in
+# one free web service, beside a free Render Key Value (Redis). PostgreSQL is a Supabase project
+# and the web app is on Vercel, which forwards /v1 to this service (apps/web/next.config.ts).
+#
+# Free-plan limits this accepts for now: the service sleeps after 15 minutes without requests
+# (an uptime monitor on /v1/health keeps it awake), files live on a disk that is wiped on every
+# restart, and there is no virus scanner, so uploads are never released. See
+# docs/operations/free-managed-hosting.md.
+services:
+  - type: web
+    name: omniva-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    # Render's free plan has no pre-deploy step, so migrations run before the API starts. The
+    # worker shares the instance's 512 MB with the API, so each gets a heap limit.
+    dockerCommand: >-
+      sh -c "./node_modules/.bin/prisma migrate deploy
+      && (node --max-old-space-size=160 dist/worker.js &
+      exec node --max-old-space-size=200 dist/main.js)"
+    healthCheckPath: /v1/health
+    envVars:
+      - key: OMNIVA_ENVIRONMENT
+        value: staging
+      - key: API_PORT
+        value: '10000'
+      # Supabase's session pooler (IPv4, port 5432), with the postgres user's password.
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: omniva-keyvalue
+          property: connectionString
+      # The Vercel address, such as https://omniva-xyz.vercel.app: the browser's only origin.
+      - key: WEB_ORIGIN
+        sync: false
+      - key: API_PUBLIC_URL
+        sync: false
+      # Render's proxy and Vercel's stand in front of the API.
+      - key: TRUSTED_PROXY_HOPS
+        value: '2'
+      - key: AUTH_SECRET
+        generateValue: true
+      # 32 random bytes, base64: what Render generates. Copy it into a password manager.
+      - key: LOCAL_MASTER_KEY
+        generateValue: true
+      # smtp://LOGIN:KEY@smtp-relay.brevo.com:2525 (Render's free plan blocks port 587).
+      - key: SMTP_URL
+        sync: false
+      - key: MAIL_FROM_ADDRESS
+        sync: false
+      - key: MAIL_FROM_NAME
+        value: Omniva
+      - key: FILE_STORAGE_DRIVER
+        value: disk
+      - key: FILE_STORAGE_DIRECTORY
+        value: /var/lib/omniva/files
+      # No virus scanner on the free plan: an address that never answers holds every upload.
+      - key: CLAMAV_HOST
+        value: clamav.invalid
+      - key: SITE_SIGN_UPS_PER_DAY
+        value: '50'
+
+  - type: keyvalue
+    name: omniva-keyvalue
+    plan: free
+    region: frankfurt
+    # Every key Omniva writes has an expiry (ADR 0020).
+    maxmemoryPolicy: volatile-lru
+    ipAllowList: []
