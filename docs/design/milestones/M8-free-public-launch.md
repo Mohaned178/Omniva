@@ -41,7 +41,7 @@ M8 puts Omniva on the internet so that anybody can sign up and use it, at **$0 a
 
 ## Progress
 
-- Wave 1: V01 and V03 merged 15 Dec 2026; V02 merged (live link added at V10). Wave 2: V05 and V06 merged (V05 proven locally on amd64; arm64, the real VM and the first real deploy come at V10). V04 merged. Wave 3: V09 merged (the owner approved the V04 and V09 screens on 16 Dec; they had no Figma frames); V08 merged; V07 next. Stale branches, old worktrees and #73 cleaned up.
+- Wave 1: V01 and V03 merged 15 Dec 2026; V02 merged (live link added at V10). Wave 2: V05 and V06 merged (V05 proven locally on amd64; arm64, the real VM and the first real deploy come at V10). V04 merged. Wave 3: V09 merged (the owner approved the V04 and V09 screens on 16 Dec; they had no Figma frames); V08 and V07 merged 16 Dec. Review fixes, CodeQL fix and the verification-email batch (CI) followed; PR #121 is ready. V10 is the owner's, 17 Dec. Stale branches, old worktrees and #73 cleaned up.
 
 ## Items
 
