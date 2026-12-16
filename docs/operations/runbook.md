@@ -249,18 +249,24 @@ live on the server's disk, not here.
   15 Dec 2026).
 - The free tier is 10 GB. Look at the bucket's size now and then; an alert at 80% is V08's.
 
-### Mailgun EU (email in and out)
+### Brevo (email out)
 
-- A sending domain in the EU region. `SMTP_URL` points at `smtp.eu.mailgun.org`.
-- An inbound route for `EMAIL_INTAKE_DOMAIN` that posts to `<API>/v1/email-intake`.
-- Event webhooks that post to `<API>/v1/email-events`.
-- The webhook signing key gives `EMAIL_EVENTS_SIGNING_KEY` and `EMAIL_INTAKE_SIGNING_KEY`.
+- A free account. **Senders & IP → Senders**: add and confirm an address you can read. It is
+  `MAIL_FROM_ADDRESS`; Brevo refuses mail from any other sender.
+- **SMTP & API → SMTP**: one SMTP key per environment (`omniva-production`, `omniva-staging`).
+  Each gives that environment's `SMTP_URL`:
+  `smtp://<login>:<key>@smtp-relay.brevo.com:587`, with `@` or `/` in either percent-encoded.
+- The free plan sends 300 emails a day. `EMAIL_DAILY_QUOTA` (300) is what the 80% alert counts
+  against, and the site-wide sign-up cap keeps verification emails inside it.
+- Forwarding email into the Inbox stays off: leave `EMAIL_INTAKE_DOMAIN` and the two webhook
+  signing keys unset until there is a real domain.
 
-### AWS KMS (encryption keys)
+### Encryption keys
 
-- One symmetric key in `eu-central-1` per environment. Its ARN or alias is `KMS_KEY_ID`.
-- An IAM user that can only `kms:Encrypt`, `kms:Decrypt` and `kms:GenerateDataKey` with that
-  key gives `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
+There is no key service account: the deployed environments use the local key service with
+`LOCAL_MASTER_KEY`, kept only in the server's env file and your password manager (ADR 0013, its
+update for ADR 0023). Moving to AWS KMS later means setting `KMS_KEY_ID` and the AWS credentials
+instead, as ADR 0017 describes.
 
 ### Sentry EU (errors and alerts)
 
