@@ -53,7 +53,7 @@
     "@omniva/api-client": "workspace:*",
     "@swc/core": "^1.16.22",
     "@types/express": "^5.0.6",
-    "@types/node": "^24.19.2",
+    "@types/node": "^26.6.12",
     "@types/nodemailer": "8.0.2",
     "@types/pg": "^8.23.1",
     "typescript": "6.0.3",
