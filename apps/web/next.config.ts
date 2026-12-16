@@ -24,7 +24,8 @@ const nextConfig: NextConfig = {
     outputFileTracingRoot: fileURLToPath(new URL('../..', import.meta.url)),
   }),
   ...(apiProxyUrl !== undefined && {
-    rewrites: async () => [{ source: '/v1/:path*', destination: `${apiProxyUrl}/v1/:path*` }],
+    rewrites: () =>
+      Promise.resolve([{ source: '/v1/:path*', destination: `${apiProxyUrl}/v1/:path*` }]),
   }),
   // Staging's noindex header is added by Caddy (deploy/Caddyfile), not here: headers set in this
   // file are fixed at build time, and one image is built once and promoted from staging to
