@@ -121,21 +121,6 @@ describe('limits on sign-in, sign-up and password reset', () => {
     expect(error).toMatchObject({ code: 'TOO_MANY_ATTEMPTS' });
   });
 
-  it('limits how many sign-ups one internet address may make', async () => {
-    const visitor = omniva.visitor();
-
-    const statuses = [];
-    for (let attempt = 0; attempt < 11; attempt += 1) {
-      const { response } = await visitor.api.POST('/v1/auth/sign-up', {
-        body: { email: newEmail(), password: PASSWORD },
-      });
-      statuses.push(response.status);
-    }
-
-    expect(statuses.slice(0, 10)).toEqual(Array(10).fill(202));
-    expect(statuses.at(-1)).toBe(429);
-  });
-
   it('limits password reset requests from one internet address, and links sent to one address', async () => {
     const { email } = await passwordUser(omniva);
     const visitor = omniva.visitor();

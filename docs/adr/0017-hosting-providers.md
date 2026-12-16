@@ -13,3 +13,7 @@ From the beta: Neon PostgreSQL in Frankfurt with a 14-day history window; Render
 ## Consequences
 
 - Neon is a US company; data stays in Frankfurt. EU-owned providers can be researched if sovereignty becomes a requirement.
+
+## Update, 15 Dec 2026: superseded for now by ADR 0023
+
+[ADR 0023](0023-free-public-hosting-on-one-oracle-vm.md) puts the first public launch on one free Oracle VM instead of Neon, Render, Mailgun and AWS KMS. This record stays as the paid set-up Omniva moves back to when users, load or money call for it. ADR 0023 lists the triggers.

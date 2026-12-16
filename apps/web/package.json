@@ -2,6 +2,7 @@
   "name": "@omniva/web",
   "version": "0.0.0",
   "private": true,
+  "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
     "dev": "next dev --port 3000",
@@ -15,6 +16,7 @@
     "@omniva/api-client": "workspace:*",
     "@omniva/domain-rules": "workspace:*",
     "@omniva/schemas": "workspace:*",
+    "@sentry/browser": "11.23.0",
     "@simplewebauthn/browser": "13.3.0",
     "@tanstack/react-query": "5.108.4",
     "class-variance-authority": "^0.7.1",

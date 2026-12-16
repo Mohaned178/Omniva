@@ -1,0 +1,264 @@
+# One Omniva environment on the server (ADR 0023): the web app, the API, the worker, PostgreSQL 17,
+# Valkey and ClamAV. The same file runs both environments, as two compose projects with their
+# own volumes, database and secrets:
+#
+#   docker compose -p omniva-production --env-file /srv/omniva/production/.env -f compose.production.yml up -d
+#   docker compose -p omniva-staging    --env-file /srv/omniva/staging/.env    -f compose.production.yml up -d
+#
+# Nothing here is published to the internet: only Caddy (compose.edge.yml) is, and it reaches
+# `web` and `api` over the shared `omniva-edge` network (create it once; server-setup.sh does).
+#
+# Every setting comes from the environment's .env file (see .env.production.example), and each
+# container is given only the settings it needs. OMNIVA_IMAGE_TAG, the commit to run, is set by
+# deploy.sh rather than the .env file.
+#
+# Networks:
+#   data    internal: no route out of the host. PostgreSQL and Valkey are only on it.
+#   egress  an ordinary bridge, for the containers that must call out: ClamAV downloads its
+#           signatures, the API and the worker send email through the SMTP service.
+#   edge    shared with Caddy; only `web` and `api` join it, under per-environment names.
+
+name: omniva-production
+
+# Every container's output goes to the host's journal, which keeps it for 30 days and no longer
+# (server-setup.sh sets MaxRetentionSec=30day), however much the containers say. Read it with
+# `docker logs <container>` or `journalctl CONTAINER_NAME=<container>`. Logs carry IDs and
+# technical detail, never user content.
+x-logging: &logging
+  driver: journald
+  options:
+    tag: '{{.Name}}'
+
+# The settings the API and the worker share. A setting that is not set in the .env file is not
+# passed on at all (no empty value), so the application's own defaults apply.
+x-app-environment: &app-environment
+  - OMNIVA_ENVIRONMENT=${OMNIVA_ENVIRONMENT:?set OMNIVA_ENVIRONMENT to staging or production}
+  # The image tag is the commit SHA; /v1/health reports it as the release.
+  - OMNIVA_RELEASE=${OMNIVA_IMAGE_TAG:?OMNIVA_IMAGE_TAG is the commit to run, set by deploy.sh}
+  - DATABASE_URL=postgresql://omniva:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/omniva
+  - REDIS_URL=redis://valkey:6379
+  - WEB_ORIGIN=${WEB_ORIGIN:?set WEB_ORIGIN}
+  - API_PUBLIC_URL=${API_PUBLIC_URL:?set API_PUBLIC_URL}
+  - API_PORT=4000
+  - TRUSTED_PROXY_HOPS=${TRUSTED_PROXY_HOPS:-1}
+  - AUTH_SECRET=${AUTH_SECRET:?set AUTH_SECRET}
+  - LOCAL_MASTER_KEY
+  - KMS_KEY_ID
+  - COOKIE_DOMAIN
+  - SENTRY_DSN
+  - SENTRY_ENVIRONMENT
+  # The emails the mail provider lets through a day; the worker alerts at 80% of it.
+  - EMAIL_DAILY_QUOTA
+  - FILE_STORAGE_DRIVER=${FILE_STORAGE_DRIVER:-disk}
+  - FILE_STORAGE_DIRECTORY=/var/lib/omniva/files
+  - FILE_STORAGE_ENDPOINT
+  - FILE_STORAGE_BUCKET
+  - FILE_STORAGE_ACCESS_KEY_ID
+  - FILE_STORAGE_SECRET_ACCESS_KEY
+  - SMTP_URL=${SMTP_URL:?set SMTP_URL}
+  - MAIL_FROM_ADDRESS=${MAIL_FROM_ADDRESS:?set MAIL_FROM_ADDRESS}
+  - MAIL_FROM_NAME
+  - EMAIL_INTAKE_DOMAIN
+  - EMAIL_INTAKE_SIGNING_KEY
+  - EMAIL_EVENTS_SIGNING_KEY
+  - CLAMAV_HOST=clamav
+  - CLAMAV_PORT=3310
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    init: true
+    environment:
+      # The owner of the database. The migrations run as it, and so does the application's
+      # login; the application then switches to the omniva_app role, which row-level security
+      # always applies to (ADR 0009). See the runbook, "Database roles".
+      POSTGRES_USER: omniva
+      POSTGRES_DB: omniva
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    command: ['postgres', '-c', 'shared_buffers=512MB', '-c', 'max_connections=100']
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks: [data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U omniva -d omniva']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    stop_grace_period: 60s
+    mem_limit: 2g
+    logging: *logging
+
+  # Disposable (ADR 0020): rate limits, session lookups and cache, every key with an expiry. It
+  # keeps nothing on disk, and the application keeps working while it restarts.
+  valkey:
+    image: valkey/valkey:8-alpine
+    restart: unless-stopped
+    init: true
+    command:
+      [
+        'valkey-server',
+        '--save',
+        '',
+        '--appendonly',
+        'no',
+        '--maxmemory',
+        '128mb',
+        '--maxmemory-policy',
+        'allkeys-lru',
+      ]
+    networks: [data]
+    healthcheck:
+      test: ['CMD', 'valkey-cli', 'ping']
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    mem_limit: 256m
+    logging: *logging
+
+  # ClamAV's Debian image: the Alpine one (clamav/clamav) is built for amd64 only, and the Oracle
+  # server is arm64. The first start downloads the signatures, which takes a few minutes; until
+  # clamd answers, uploaded files wait to be scanned and nothing else is held up.
+  clamav:
+    image: clamav/clamav-debian:stable
+    restart: unless-stopped
+    environment:
+      CLAMAV_NO_MILTERD: 'true'
+    volumes:
+      - clamav-data:/var/lib/clamav
+    networks: [data, egress]
+    healthcheck:
+      test: ['CMD', '/usr/local/bin/clamdcheck.sh']
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 600s
+    mem_limit: 2560m
+    logging: *logging
+
+  api:
+    image: ${OMNIVA_IMAGE_REGISTRY:-ghcr.io/mohaned178}/omniva-api:${OMNIVA_IMAGE_TAG:?OMNIVA_IMAGE_TAG is the commit to run, set by deploy.sh}
+    restart: unless-stopped
+    init: true
+    environment: *app-environment
+    volumes:
+      - files:/var/lib/omniva/files
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    networks:
+      data: {}
+      egress: {}
+      edge:
+        aliases:
+          - ${OMNIVA_ENVIRONMENT:?set OMNIVA_ENVIRONMENT}-api
+    healthcheck:
+      # 200 while Omniva works (Valkey down only degrades it), 503 when it does not.
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:4000/v1/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 30s
+      timeout: 10s
+      retries: 4
+      start_period: 60s
+    stop_grace_period: 30s
+    mem_limit: 1g
+    logging: *logging
+
+  worker:
+    image: ${OMNIVA_IMAGE_REGISTRY:-ghcr.io/mohaned178}/omniva-worker:${OMNIVA_IMAGE_TAG:?OMNIVA_IMAGE_TAG is the commit to run, set by deploy.sh}
+    restart: unless-stopped
+    init: true
+    environment: *app-environment
+    volumes:
+      - files:/var/lib/omniva/files
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      # Reminders must not wait for ClamAV's first signature download: only uploads do.
+      clamav:
+        condition: service_started
+    networks: [data, egress]
+    healthcheck:
+      # The worker has no port. Ask the API, which sends a job through the queue and waits for
+      # the worker to complete it (the "worker" component of /v1/health).
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://api:4000/v1/health').then((r) => r.json()).then((h) => process.exit(h.components.worker === 'up' ? 0 : 1), () => process.exit(1))"
+      interval: 60s
+      timeout: 15s
+      retries: 3
+      start_period: 90s
+    stop_grace_period: 30s
+    mem_limit: 768m
+    logging: *logging
+
+  # The Next.js server never touches user data (ADR 0019); it needs no secret and no network but
+  # the edge.
+  web:
+    image: ${OMNIVA_IMAGE_REGISTRY:-ghcr.io/mohaned178}/omniva-web:${OMNIVA_IMAGE_TAG:?OMNIVA_IMAGE_TAG is the commit to run, set by deploy.sh}
+    restart: unless-stopped
+    init: true
+    environment:
+      - CONTACT_EMAIL
+      # Where browsers report errors, read when the browser asks (apps/web, error-report-settings).
+      # Unset, the web app reports nothing.
+      - WEB_SENTRY_DSN
+      - OMNIVA_ENVIRONMENT=${OMNIVA_ENVIRONMENT:?set OMNIVA_ENVIRONMENT}
+      - OMNIVA_RELEASE=${OMNIVA_IMAGE_TAG:?OMNIVA_IMAGE_TAG is the commit to run, set by deploy.sh}
+    networks:
+      edge:
+        aliases:
+          - ${OMNIVA_ENVIRONMENT:?set OMNIVA_ENVIRONMENT}-web
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 30s
+      timeout: 10s
+      retries: 4
+      start_period: 30s
+    mem_limit: 512m
+    logging: *logging
+
+  # Applies the migrations as the database's owner, then exits 0. deploy.sh runs it before it
+  # starts a new release: `docker compose … run --rm migrate`.
+  migrate:
+    profiles: [tools]
+    image: ${OMNIVA_IMAGE_REGISTRY:-ghcr.io/mohaned178}/omniva-api:${OMNIVA_IMAGE_TAG:?OMNIVA_IMAGE_TAG is the commit to run, set by deploy.sh}
+    restart: 'no'
+    init: true
+    command: ['./node_modules/.bin/prisma', 'migrate', 'deploy']
+    environment:
+      # The same owner login the application uses, unless a different one is set.
+      - DATABASE_URL=${MIGRATION_DATABASE_URL:-postgresql://omniva:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/omniva}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [data]
+    mem_limit: 512m
+    logging: *logging
+
+networks:
+  data:
+    internal: true
+  egress: {}
+  edge:
+    name: omniva-edge
+    external: true
+
+volumes:
+  postgres-data:
+  files:
+  clamav-data:

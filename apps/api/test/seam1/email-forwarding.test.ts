@@ -1,5 +1,7 @@
+import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { aNewMailbox, HARNESS_START, linkTokenSentTo } from './support/forwarding.js';
+import { signedInboundEmail } from './support/inbound-email.js';
 import { OmnivaHarness } from './support/omniva-harness.js';
 import { currentSessionOf, signedInUser } from './support/users.js';
 import type { Visitor } from './support/visitor.js';
@@ -28,6 +30,12 @@ describe('Email forwarding', () => {
   }
 
   describe('the forwarding address', () => {
+    it('is on in the session of every user where the server has a domain to receive it at', async () => {
+      const user = await signedInUser(omniva);
+
+      expect((await currentSessionOf(user)).isEmailForwardingAvailable).toBe(true);
+    });
+
     it('gives each user a private address of their own, the same every time they ask', async () => {
       const [first, second] = await Promise.all([signedInUser(omniva), signedInUser(omniva)]);
 
@@ -175,5 +183,70 @@ describe('Email forwarding', () => {
       expect(nextDay.response.status).toBe(200);
       omniva.clock.setTo(HARNESS_START);
     });
+  });
+});
+
+/**
+ * A server with no domain to receive forwarded email at, as the free public deployment is until
+ * a real domain is bought (ADR 0023): forwarding is off everywhere, and says so.
+ */
+describe('Email forwarding where the server has no domain to receive it at', () => {
+  let omniva: OmnivaHarness;
+
+  beforeAll(async () => {
+    omniva = await OmnivaHarness.start({ environment: { EMAIL_INTAKE_DOMAIN: undefined } });
+  });
+  afterAll(async () => {
+    await omniva.stop();
+  });
+
+  it('tells the web app, in the session it loads first, that forwarding is not available', async () => {
+    const user = await signedInUser(omniva);
+
+    expect((await currentSessionOf(user)).isEmailForwardingAvailable).toBe(false);
+  });
+
+  it('shows no address and no senders: asking for them is answered 404', async () => {
+    const user = await signedInUser(omniva);
+
+    const { error, response } = await user.api.GET('/v1/email-forwarding');
+
+    expect(response.status).toBe(404);
+    expect(error?.code).toBe('EMAIL_FORWARDING_OFF');
+  });
+
+  it('refuses to make a new address, add a sender, confirm one or remove one', async () => {
+    const user = await signedInUser(omniva);
+    const mailbox = aNewMailbox();
+
+    const changed = await user.api.POST('/v1/email-forwarding/address');
+    const added = await user.api.POST('/v1/email-forwarding/senders', {
+      body: { address: mailbox },
+    });
+    const verified = await user.api.POST('/v1/email-forwarding/senders/verify', {
+      body: { token: 'a-token-that-is-long-enough-to-be-one' },
+    });
+
+    const removed = await user.api.DELETE('/v1/email-forwarding/senders/{senderId}', {
+      params: { path: { senderId: randomUUID() } },
+    });
+
+    expect([changed, added, verified, removed].map(({ response }) => response.status)).toEqual([
+      404, 404, 404, 404,
+    ]);
+    expect(removed.error?.code).toBe('EMAIL_FORWARDING_OFF');
+    expect(await omniva.mail.messagesTo(mailbox)).toEqual([]);
+  });
+
+  it('refuses mail at the webhook, even signed by the provider', async () => {
+    const post = signedInboundEmail({
+      to: 'a1b2c3d4e5f600000000000000000000@inbox.omniva.local',
+      from: aNewMailbox(),
+      subject: 'Your booking is confirmed',
+    });
+
+    const response = await omniva.postInboundEmail(post);
+
+    expect(response.status).toBe(404);
   });
 });

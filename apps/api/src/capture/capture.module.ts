@@ -11,6 +11,7 @@ import { EmailCaptures } from './email-forwarding/email-captures.js';
 import { EmailForwardingController } from './email-forwarding/email-forwarding.controller.js';
 import { EmailIntake } from './email-forwarding/email-intake.js';
 import { EmailIntakeController } from './email-forwarding/email-intake.controller.js';
+import { EmailForwardingOnGuard } from './email-forwarding/email-forwarding-on.guard.js';
 import { EmailIntakeRateGuard } from './email-forwarding/email-intake-rate.guard.js';
 import { ForwardingAddresses } from './email-forwarding/forwarding-addresses.js';
 import { ForwardingSenders } from './email-forwarding/forwarding-senders.js';
@@ -34,6 +35,7 @@ import { SuggestionRequests } from './suggestions/suggestion-requests.js';
     Captures,
     EmailCaptures,
     EmailIntake,
+    EmailForwardingOnGuard,
     EmailIntakeRateGuard,
     ForwardingAddresses,
     ForwardingSenders,

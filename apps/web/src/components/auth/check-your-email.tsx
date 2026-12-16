@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { FocusedHeading } from '@/components/ui/focused-heading';
 import { FormAlert } from '@/components/ui/form-alert';
+import { SpamFolderNote } from '@/components/ui/spam-folder-note';
 import { api } from '@/lib/api';
 import { SIGN_IN_PATH } from '@/lib/routes';
 import { AuthCard, AuthHeading, AuthShell } from './auth-shell';
@@ -51,6 +52,7 @@ export function CheckYourEmail({ email }: { readonly email: string }) {
           title={<FocusedHeading className={AUTH_TITLE_CLASS_NAME}>{t('heading')}</FocusedHeading>}
           intro={t('body', { email })}
         />
+        <SpamFolderNote />
         {failure ? <FormAlert>{failure}</FormAlert> : null}
         {hasResent ? (
           <p role="status" className="text-secondary text-success font-bold">

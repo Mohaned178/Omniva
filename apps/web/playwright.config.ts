@@ -31,6 +31,8 @@ export default defineConfig({
         EMAIL_EVENTS_SIGNING_KEY,
         // Every journey signs up and in from this one machine.
         CLIENT_RATE_LIMIT_SCALE: '100',
+        // The same machine makes every journey's account; the real cap would stop them by noon.
+        SITE_SIGN_UPS_PER_DAY: '1000000',
       },
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
@@ -39,7 +41,9 @@ export default defineConfig({
       // The API address is fixed into the build, so the web app is built for these ports.
       command: `pnpm exec next build && pnpm exec next start --port ${WEB_PORT}`,
       url: WEB_ORIGIN,
-      env: { NEXT_PUBLIC_API_URL: API_URL },
+      // The contact address is read when a page is asked for, so it is a setting of the running
+      // server, as it is in a deployed environment.
+      env: { NEXT_PUBLIC_API_URL: API_URL, CONTACT_EMAIL: 'privacy@omniva.local' },
       reuseExistingServer: !process.env.CI,
       timeout: 300_000,
     },

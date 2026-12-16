@@ -38,11 +38,13 @@
       "howItWorks": "How it works",
       "pricing": "Pricing",
       "privacy": "Privacy",
-      "faq": "FAQ"
+      "faq": "FAQ",
+      "terms": "Terms"
     },
     "footer": {
       "tagline": "A calm, private home for the important parts of your life.",
-      "copyright": "© Omniva"
+      "copyright": "© Omniva",
+      "contact": "Contact"
     },
     "footerNav": "Footer"
   },
@@ -168,11 +170,11 @@
   "pricing": {
     "title": "Pricing",
     "heading": "Pricing",
-    "intro": "Plans and prices have not been announced yet. Whatever they turn out to be, these promises hold.",
+    "intro": "Omniva is free. There is no plan to pick and no card to enter. These promises hold.",
     "promise": {
       "heading": "What will not change",
       "items": {
-        "read": "You keep read-only access and export with no time limit, even if you stop paying.",
+        "read": "You keep read-only access and export with no time limit.",
         "ads": "We never sell your data or show you ads.",
         "export": "You can export everything, anytime."
       }
@@ -189,13 +191,36 @@
       "export": "You can export everything, anytime.",
       "delete": "Deleting your data really deletes it: gone from live systems at once and from backups within 14 days.",
       "share": "Nothing is shared unless you share it.",
-      "readOnly": "You keep read-only access and export with no time limit, even if you stop paying."
+      "readOnly": "You keep read-only access and export with no time limit."
     },
     "analytics": {
       "heading": "On this website",
       "body": "This public website sets no cookies and uses no third-party trackers."
     },
-    "commitmentsLabel": "Our commitments"
+    "commitmentsLabel": "Our commitments",
+    "processors": {
+      "heading": "Where your data lives",
+      "intro": "Your records live on a server in Germany. A few companies help run Omniva, and this is the full list.",
+      "listLabel": "Companies that handle your data",
+      "items": {
+        "oracle": {
+          "name": "Oracle Cloud, Frankfurt, Germany",
+          "what": "Runs Omniva: the app, the database and your files. This is where your data lives."
+        },
+        "cloudflare": {
+          "name": "Cloudflare R2, European Union",
+          "what": "Holds encrypted backups, kept for 14 days and then deleted. It holds nothing else."
+        },
+        "brevo": {
+          "name": "Brevo",
+          "what": "Sends Omniva’s emails: verification links, reminders and digests. A reminder can name a record, so Brevo sees what the emails it sends say."
+        },
+        "sentry": {
+          "name": "Sentry, European Union",
+          "what": "Receives error reports when something breaks. What you wrote in your records is scrubbed out before a report is sent."
+        }
+      }
+    }
   },
   "faq": {
     "title": "FAQ",
@@ -211,7 +236,7 @@
       },
       "cost": {
         "q": "How much does it cost?",
-        "a": "Pricing has not been announced yet. You will always keep read-only access and export."
+        "a": "Nothing. Omniva is free. You will always keep read-only access and export."
       },
       "data": {
         "q": "Who can see my data?",
@@ -223,6 +248,9 @@
       }
     },
     "intro": "Short answers to what people ask first."
+  },
+  "mail": {
+    "spamNote": "Can’t find it? Check your spam folder."
   },
   "auth": {
     "email": "Email address",
@@ -239,6 +267,7 @@
       "unexpected": "Something went wrong on our side. Try again in a moment.",
       "signInLocked": "Sign-in to this account is paused for a few minutes after several wrong passwords or codes. Try again later, or reset your password.",
       "tooManyAttempts": "That was tried too many times. Wait a few minutes and try again.",
+      "signUpLimitReached": "We’ve reached today’s limit for new accounts. Nothing is wrong with what you entered. Please try again tomorrow.",
       "invalidSecondFactor": "That code didn’t work. Check it and try again.",
       "signInNotStarted": "Your sign-in timed out. Start again with your email address and password.",
       "passkeyNotRecognised": "That passkey isn’t linked to an Omniva account.",
@@ -726,6 +755,21 @@
         "noText": "This capture has no text."
       },
       "partOf": "This will be part of {plan}."
+    },
+    "delete": {
+      "action": "Delete",
+      "title": "Delete “{title}”?",
+      "description": "This deletes the record for good. It cannot be undone.",
+      "linksHeading": "Its links",
+      "linksLabel": "Links that will be removed",
+      "noLinks": "Nothing is linked to it.",
+      "whatGoes": "Links are removed; the other records stay. Its files, and the Capture it was sorted from, are deleted with it. The Activity Timeline keeps only that a record was deleted. To put it away and keep it, Archive it instead.",
+      "exportsEnded": "Exports you made before are ended, since they still hold it. Make a new one if you need a copy.",
+      "keep": "Keep it",
+      "confirm": "Delete for good",
+      "linksChanged": "Its links changed since you looked. Check the list below, then confirm again.",
+      "failed": "That didn’t work, and nothing was deleted. Try again in a moment.",
+      "deleted": "{title} was deleted."
     }
   },
   "documents": {
@@ -923,7 +967,7 @@
       "goesTo": "Reminders are emailed to {address}.",
       "send": "Send a test notification",
       "sending": "Sending…",
-      "sent": "A test notification was sent to {address}. If it isn’t in your inbox in a few minutes, look in your spam folder.",
+      "sent": "A test notification was sent to {address}. It can take a few minutes to arrive.",
       "refused": "The mail server refused {address}. Check that the address is right.",
       "failed": "The test notification couldn’t be sent just now. Try again in a few minutes."
     },
@@ -947,7 +991,9 @@
       "emailDelivery": "Email delivery",
       "emailForwarding": "Email forwarding",
       "security": "Security",
-      "signIn": "Your sign-in"
+      "signIn": "Your sign-in",
+      "calendarFeed": "Calendar feed",
+      "yourData": "Your data"
     },
     "notifications": {
       "heading": "Notifications",
@@ -1000,6 +1046,76 @@
       "failedHeading": "That link didn’t work",
       "failedBody": "It may have expired, been used already, or been sent for another account. Add the sender again in Settings to get a new link.",
       "back": "Back to Settings"
+    },
+    "calendarFeed": {
+      "heading": "Calendar feed",
+      "intro": "Show your dates in the calendar app you already use. It is off until you turn it on.",
+      "switch": "Show my dates in another calendar app",
+      "switchOff": "Off. Nothing leaves Omniva.",
+      "switchOn": "On. Anyone who has the link can read what it shows.",
+      "titles": {
+        "label": "What the feed shows for each date",
+        "minimal": "Minimal titles",
+        "full": "Full titles",
+        "minimalHint": "Only the date, and whether it is an event or an important date. Never a name from your records.",
+        "fullHint": "Each record’s own title, so the calendar app can show “Passport expires”."
+      },
+      "linkLabel": "Your secret link",
+      "copy": "Copy",
+      "copied": "Link copied.",
+      "copyFailed": "The link couldn’t be copied. Select it and copy it yourself.",
+      "replace": "Make a new link",
+      "replaceTitle": "Make a new link?",
+      "replaceBody": "The old link stops working at once, so any calendar app that has it stops updating. Copies that app already holds are not taken back. You will need to give the new link to the calendar app again.",
+      "replaceKeep": "Keep the old link",
+      "replaceConfirm": "Make a new link",
+      "replaceFailed": "The link couldn’t be replaced. Try again in a moment.",
+      "changeFailed": "That change couldn’t be saved. Try again in a moment."
+    },
+    "yourData": {
+      "heading": "Your data",
+      "intro": "Take everything with you, or delete your account and all of its records for good.",
+      "download": {
+        "heading": "Download my data",
+        "intro": "Everything you have in Omniva, as one ZIP file you can keep.",
+        "holdsLabel": "What is in the ZIP",
+        "holds": {
+          "records": "Your records, including archived ones and their sensitive fields, in one file Omniva can read back and as a spreadsheet for each kind of record",
+          "types": "The kinds of record you made yourself",
+          "links": "The links between your records",
+          "captures": "Your Captures",
+          "files": "Your original files, as you uploaded them"
+        },
+        "leavesOutLabel": "What is left out",
+        "leavesOut": {
+          "derived": "What Omniva works out again from your records: reminder schedules, search, insights and digests",
+          "activity": "The Activity Timeline",
+          "reminders": "What you snoozed or marked handled on a reminder",
+          "searches": "Your saved searches",
+          "settings": "Your settings",
+          "files": "Files still being scanned, or found to hold malware"
+        },
+        "keepSafe": "The ZIP is plain files that anyone who has it can read, so keep it safe. Its download link works for a day.",
+        "action": "Download my data",
+        "confirm": "Prepare my export",
+        "confirmNote": "Confirm it’s you. Omniva also emails you a note that an export was made, so you would notice if it wasn’t you.",
+        "preparing": "Preparing your export. This page shows when it is ready, so you can wait here or come back later.",
+        "ready": "Your export is ready ({size}). You can download it until {until}.",
+        "save": "Download the ZIP",
+        "saveFailed": "The download couldn’t start. Try again, or ask for a new export.",
+        "failed": "Your last export couldn’t be made. Ask for it again.",
+        "expired": "Your last export is no longer available. Its day was up, or you deleted a record since, which ends every export made before it. Ask for a new one."
+      },
+      "delete": {
+        "heading": "Delete my account",
+        "intro": "This deletes your account and everything in it. It cannot be undone.",
+        "action": "Delete account",
+        "confirm": "Delete my account for good",
+        "statementTitle": "What deleting means",
+        "statement": "Everything you have in Omniva is deleted: your records, files, Captures and your sign-in. It is gone from live systems at once and from backups within 14 days. It cannot be brought back, and you are signed out everywhere.",
+        "downloadFirst": "Want a copy first?",
+        "downloadFirstLink": "Download my data"
+      }
     }
   },
   "digest": {
@@ -1264,7 +1380,8 @@
     "phone": {
       "weekLabel": "Days of {month}",
       "itemsAfterDay": "{count, plural, =0 {} one {, 1 item} other {, # items}}"
-    }
+    },
+    "feedLink": "Show these dates in your own calendar"
   },
   "assets": {
     "warranty": {
@@ -2510,5 +2627,49 @@
     "archivedCard": "Archived in {area}",
     "filterLabelArchived": "Filter archived records",
     "emptyArchivedHint": "Records you put away are kept here, and you can bring them back."
+  },
+  "contact": {
+    "heading": "Contact",
+    "privacy": "For a question or a request about your privacy or your data, write to",
+    "security": "To report a security problem, please use",
+    "securityLink": "a private security report on GitHub"
+  },
+  "terms": {
+    "title": "Terms",
+    "heading": "Terms",
+    "intro": "How using Omniva works, in plain words. This is a short summary and is not legal advice.",
+    "sections": {
+      "what": {
+        "heading": "What Omniva is",
+        "body": "Omniva keeps the important parts of your life in one connected place and reminds you before dates that matter. It is open source software, and this site is one running copy of it."
+      },
+      "free": {
+        "heading": "Free to use",
+        "body": "Using Omniva costs nothing. Whatever happens later, you keep read-only access and export with no time limit."
+      },
+      "asIs": {
+        "heading": "Provided as it is",
+        "body": "Omniva is offered as it is. It may be down for a while, and it may have mistakes. A reminder is help, not a guarantee: for a date that matters a great deal, such as a visa or a medical appointment, check it yourself as well."
+      },
+      "yours": {
+        "heading": "Your data is yours",
+        "body": "What you put into Omniva belongs to you. We use it only to run Omniva for you. We never sell it, share it, or use it to train AI models. The Privacy page says who handles it and where."
+      },
+      "leave": {
+        "heading": "Export and delete anytime",
+        "body": "In Settings you can download everything you have in Omniva, and delete your account. Deleting is final: your data is gone from live systems at once and from backups within 14 days."
+      },
+      "misuse": {
+        "heading": "Please do not misuse it",
+        "body": "Do not try to break into Omniva or to reach anyone else’s data, do not make accounts in bulk or by program, and do not upload malware or anything unlawful. An account used this way may be limited or closed."
+      }
+    }
+  },
+  "accountDeleted": {
+    "title": "Account deleted",
+    "heading": "Your account is deleted",
+    "intro": "Everything you had in Omniva is gone from live systems, and from backups within 14 days. We have signed you out on every device.",
+    "cta": "Back to the start",
+    "again": "Changed your mind? You can make a new account anytime."
   }
 }

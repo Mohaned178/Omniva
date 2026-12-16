@@ -2,12 +2,17 @@ import { expect, test, type Locator } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { keepScreenshot } from './support/screenshot';
 
+/** What playwright.config.ts gives the web server as CONTACT_EMAIL. */
+const CONTACT_EMAIL = 'privacy@omniva.local';
+const SECURITY_ADVISORY_URL = 'https://github.com/Mohaned178/Omniva/security/advisories/new';
+
 const PUBLIC_PAGES = [
   { path: '/', heading: /keep track of what matters/i },
   { path: '/features', heading: /features/i },
   { path: '/how-it-works', heading: /how it works/i },
   { path: '/pricing', heading: /pricing/i },
   { path: '/privacy', heading: /privacy/i },
+  { path: '/terms', heading: /terms/i },
   { path: '/faq', heading: /questions/i },
 ] as const;
 
@@ -112,6 +117,100 @@ test.describe('a visitor browsing the public website without an account', () => 
     await expect(page.getByText('This public website sets no cookies')).toBeVisible();
   });
 
+  test('names on Privacy the companies that handle the data, and where it lives', async ({
+    page,
+  }) => {
+    await page.goto('/privacy');
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Where your data lives' }),
+    ).toBeVisible();
+    const processors = page.getByRole('list', { name: 'Companies that handle your data' });
+    await expect(processors.getByRole('listitem')).toHaveCount(4);
+    await expect(processors.getByRole('listitem').nth(0)).toContainText(
+      'Oracle Cloud, Frankfurt, Germany',
+    );
+    await expect(processors.getByRole('listitem').nth(0)).toContainText(
+      'the app, the database and your files',
+    );
+    await expect(processors.getByRole('listitem').nth(1)).toContainText(
+      'Cloudflare R2, European Union',
+    );
+    await expect(processors.getByRole('listitem').nth(1)).toContainText(
+      'encrypted backups, kept for 14 days',
+    );
+    await expect(processors.getByRole('listitem').nth(2)).toContainText('Brevo');
+    await expect(processors.getByRole('listitem').nth(3)).toContainText('Sentry, European Union');
+    await expect(processors.getByRole('listitem').nth(3)).toContainText('scrubbed');
+    // Encrypted at rest and on the way, never described as end-to-end.
+    await expect(page.getByText(/end[- ]to[- ]end/i)).toHaveCount(0);
+  });
+
+  test('gives the contact address for privacy requests and the private way to report a security problem', async ({
+    page,
+  }) => {
+    await page.goto('/privacy');
+    const contact = page.getByRole('region', { name: 'Contact' });
+    await expect(contact.getByRole('link', { name: CONTACT_EMAIL })).toHaveAttribute(
+      'href',
+      `mailto:${CONTACT_EMAIL}`,
+    );
+    await expect(contact.getByRole('link', { name: /private security report/i })).toHaveAttribute(
+      'href',
+      SECURITY_ADVISORY_URL,
+    );
+  });
+
+  test('has a short Terms page that says what Omniva is, that it is free, as is, and yours to export and delete', async ({
+    page,
+  }) => {
+    await page.goto('/terms');
+    await expect(page.getByRole('heading', { level: 1, name: 'Terms' })).toBeVisible();
+    for (const heading of [
+      'What Omniva is',
+      'Free to use',
+      'Provided as it is',
+      'Your data is yours',
+      'Export and delete anytime',
+      'Please do not misuse it',
+      'Contact',
+    ]) {
+      await expect(page.getByRole('heading', { level: 2, name: heading })).toBeVisible();
+    }
+    await expect(page.getByText('not legal advice')).toBeVisible();
+    await expect(
+      page.getByRole('region', { name: 'Contact' }).getByRole('link', { name: CONTACT_EMAIL }),
+    ).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+  });
+
+  test('links Terms and the contact address in the footer of every public page, and not in the header', async ({
+    page,
+  }) => {
+    for (const { path } of PUBLIC_PAGES) {
+      await page.goto(path);
+      const footer = page.getByRole('navigation', { name: 'Footer' });
+      await expect(footer.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms');
+      await expect(footer.getByRole('link', { name: 'Contact' })).toHaveAttribute(
+        'href',
+        `mailto:${CONTACT_EMAIL}`,
+      );
+      await expect(
+        page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: /Terms|Contact/ }),
+      ).toHaveCount(0);
+    }
+  });
+
+  test('says on Pricing that Omniva is free, and no longer that plans are still to come', async ({
+    page,
+  }) => {
+    await page.goto('/pricing');
+    await expect(page.getByText('Omniva is free.')).toBeVisible();
+    await expect(page.getByText(/not been announced|stop paying/i)).toHaveCount(0);
+    await page.goto('/faq');
+    await page.getByText('How much does it cost?').click();
+    await expect(page.getByText(/Nothing\. Omniva is free\./)).toBeVisible();
+  });
+
   test('lists the three promises on Pricing and goes on to sign up', async ({ page }) => {
     await page.goto('/pricing');
     await expect(
@@ -209,8 +308,10 @@ test.describe('a visitor browsing the public website without an account', () => 
   });
 
   test('sets no cookies', async ({ page, context }) => {
-    await page.goto('/');
-    expect(await context.cookies()).toEqual([]);
+    for (const { path } of PUBLIC_PAGES) {
+      await page.goto(path);
+      expect(await context.cookies()).toEqual([]);
+    }
   });
 
   test('counts each page viewed by its name alone, sending and setting no cookie', async ({

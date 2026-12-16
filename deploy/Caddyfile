@@ -1,0 +1,98 @@
+# Omniva's front door (ADR 0023): HTTPS from Let's Encrypt, the security headers, and one origin
+# per environment. /v1 goes to that environment's API, everything else to its web app.
+#
+# The host names and the contact address come from /srv/omniva/edge.env (see edge.env.example).
+# Production and staging are separate compose projects, reached by the names their `web` and
+# `api` containers have on the shared omniva-edge network (compose.production.yml):
+# production-web, production-api, staging-web and staging-api.
+
+{
+	email {$ACME_EMAIL}
+	# Ports 80 and 443 over TCP are all the firewall opens, so HTTP/3 (UDP) stays off.
+	servers {
+		protocols h1 h2
+	}
+}
+
+# What the web app needs, and nothing more (checked by running every page in a browser):
+# - script-src 'unsafe-inline': Next.js pre-renders each page (ADR 0019) and puts its start-up
+#   data in inline scripts. A nonce would need pages rendered on every request, which the web
+#   server never does. Scripts still load only from this origin.
+# - style-src 'unsafe-inline': React and Radix set style attributes.
+# - No 'unsafe-eval': zod probes with Function('') inside a try/catch, so the browser may report
+#   one blocked eval on a page; nothing breaks and nothing is lost.
+# - img-src data: blob:, for inline icons and image previews. frame-src 'self': the PDF
+#   preview, served by the API at this origin with its own frame-ancestors for this origin.
+#   A PDF framed under object-src 'none' still renders in Chrome's viewer (tried with this
+#   policy), so object-src stays 'none'.
+# - connect-src 'self' https://*.ingest.de.sentry.io: the browser talks to this origin, and
+#   reports its errors, scrubbed of anything a user wrote, to Sentry's EU region and nowhere
+#   else (ADR 0017; apps/web/src/lib/error-reports). It sends nothing where WEB_SENTRY_DSN is
+#   unset.
+(security_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()"
+		-Server
+		-X-Powered-By
+	}
+}
+
+(page_headers) {
+	header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.ingest.de.sentry.io; frame-src 'self'; manifest-src 'self'; worker-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+}
+
+# One environment: {args[0]} is production or staging.
+(environment) {
+	import security_headers
+	encode zstd gzip
+
+	# One line a request, to stdout (the host's journal keeps 30 days of them). Logs carry no user content: a
+	# file's name travels in the query string (and a download link's token too), so the whole query
+	# string is cut off, and so is the Referer. Cookies and Authorization are already redacted.
+	log {
+		output stdout
+		format filter {
+			wrap json
+			request>uri regexp \?.* ""
+			request>headers>Referer delete
+		}
+	}
+
+	# The API sets its own Content-Security-Policy on a file it serves (a preview may be framed
+	# by this origin; a download is sandboxed). Anything else it sends gets the closed policy.
+	@api path /v1/*
+	handle @api {
+		# 25 MiB is the biggest file (apps/api/src/files/file-size-limit.ts); the rest is room
+		# for the request's own overhead.
+		request_body {
+			max_size 30MiB
+		}
+		header ?Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
+		# Only Caddy is in front of the API, so the API reads one hop of X-Forwarded-For
+		# (TRUSTED_PROXY_HOPS=1). Caddy sets it from the connection and never trusts one a client
+		# sent, because no trusted_proxies are configured.
+		reverse_proxy {args[0]}-api:4000
+	}
+
+	handle {
+		import page_headers
+		request_body {
+			max_size 1MiB
+		}
+		reverse_proxy {args[0]}-web:3000
+	}
+}
+
+{$PRODUCTION_HOST} {
+	import environment production
+}
+
+{$STAGING_HOST} {
+	# Staging holds synthetic data only and stays out of search engines. The header is added here,
+	# not in the web image, so the image tested on staging is the one promoted to production.
+	header X-Robots-Tag "noindex, nofollow"
+	import environment staging
+}

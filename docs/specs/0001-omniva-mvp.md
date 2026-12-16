@@ -35,7 +35,7 @@ Actor: **visitor** (not signed in), **user** (signed in; Owner of their personal
 ### A. Public website and access
 
 1. As a visitor, I want to see a home page explaining what Omniva does, so that I can decide whether it is for me.
-2. As a visitor, I want to see features, how it works, pricing, privacy and FAQ pages, so that I understand the product before creating an account.
+2. As a visitor, I want to see features, how it works, pricing, privacy, FAQ and terms pages, so that I understand the product before creating an account.
 3. As a visitor, I want screenshots and short videos of the app, so that I can see what is inside without signing up.
 4. As a visitor, I want to be asked to sign up or sign in as soon as I try to use the app, so that my data is always protected by an account.
 5. As a visitor, I want to sign up with my email address and a password, so that I can start using Omniva.
@@ -282,7 +282,7 @@ Actor: **visitor** (not signed in), **user** (signed in; Owner of their personal
 - Password reset by email link with notification; lost second factor without recovery codes uses an email reset with a 72-hour wait, announced on every channel and cancellable.
 - Every API action checks membership and role in the target workspace, even though the MVP has only personal workspaces where the user is Owner.
 - Isolation in two layers: an application gate that scopes every data access to the workspace, and PostgreSQL row-level security that refuses rows from other workspaces. With Prisma, isolation policies are written in hand-written SQL migrations and each request's transaction carries the workspace through a Prisma client extension.
-- Re-authentication for full export, email, password and two-factor changes, and account deletion. Rate limits (Redis, falling back to PostgreSQL) on sign-in, sign-up, password reset and email intake; temporary lockout with notification.
+- Re-authentication for full export, email, password and two-factor changes, and account deletion. Rate limits (Redis, falling back to PostgreSQL) on sign-in, sign-up, password reset and email intake; temporary lockout with notification. Sign-ups are also capped at 3 a day per internet address and 50 a day site-wide (ADR 0023), which protects the email quota without a CAPTCHA.
 - No routine staff access to user content; support access only by the user's time- and scope-limited grant, recorded in their Security log.
 - The public website is reachable without an account; every app route and API endpoint except the public, sign-up, sign-in, recovery, email-intake, email-events (the mail provider's signed delivery reports) and calendar-feed endpoints requires a session.
 
@@ -299,7 +299,7 @@ Actor: **visitor** (not signed in), **user** (signed in; Owner of their personal
 
 - Each user has a private random forwarding address (changeable). Inbound email arrives through the provider's inbound webhook, is accepted only from the user's verified sender addresses, and becomes a Capture with attachments as files.
 - Rule-based suggestions for Captures and duplicates run in the worker, are deterministic, and are always confirmed by the user.
-- Files are stored in Cloudflare R2 (EU jurisdiction) separately from the database, scanned with ClamAV in the worker before becoming available, served through short-lived download links, with per-plan size limits and image/PDF previews. Files and designated sensitive fields are encrypted with a per-workspace data key protected by an AWS KMS master key (crypto-shredding on deletion).
+- Files are stored separately from the database: on the server's disk in production (ADR 0023) and in MinIO (S3-compatible) locally, scanned with ClamAV in the worker before becoming available, served through short-lived download links, with per-plan size limits and image/PDF previews. Files and designated sensitive fields are encrypted with a per-workspace key wrapped by a master key. A key service holds the master key: AWS KMS, or, in the free hosting, the local key service with a master key kept as a server secret (ADR 0013 update, ADR 0023). Omniva holds the keys, so this is not end-to-end encryption. Crypto-shredding on deletion.
 - Search uses PostgreSQL full-text search over titles, Types, tags, fields and the titles of linked records, filtered by workspace, including Captures. Document text is not indexed in the MVP.
 - Spreadsheet import (CSV, Excel): upload, column matching to a Type, preview, then one batch with one timeline entry, undoable as a whole.
 - Full export: a background job produces one ZIP with re-importable JSON, CSV per Type, original files and a README; the download link expires; re-authentication required.
@@ -325,15 +325,16 @@ Actor: **visitor** (not signed in), **user** (signed in; Owner of their personal
 
 - First-party, aggregate, content-free product events sufficient to compute the M8 criteria: items added in week one, first reminder set in the first session and time to it, share of records with at least one link, monthly return at 3 months, reminders acted on before their date ("saves"), first-session trigger chosen, capture channel, identity-document uploads. No third-party trackers in the app; cookie-free analytics on the public website.
 
-### Operations (D6–D8; ADRs 0013, 0017)
+### Operations (D6–D8; ADRs 0013, 0017, 0023)
 
-- Environments: local (Docker: PostgreSQL, Redis, MinIO, Mailpit, ClamAV), staging (free tiers, synthetic data only), production (beta). Real user data only in production.
-- Production: Neon PostgreSQL Frankfurt with a 14-day history window; Render Frankfurt (web, API, worker, Key Value); R2 EU; Mailgun EU; AWS KMS Frankfurt; Sentry EU with content scrubbing; uptime monitor.
-- Daily encrypted backups with 14-day point-in-time recovery; automated monthly restore drill into a temporary Neon branch.
+- Environments: local (Docker: PostgreSQL, Redis, MinIO, Mailpit, ClamAV); staging, a second compose project on the production VM, with synthetic data only; production. Real user data only in production.
+- Providers (ADR 0023): one Oracle Cloud Always Free ARM VM in Frankfurt runs Caddy, web, API, worker, PostgreSQL 17, Valkey and ClamAV; files on the server's disk; Brevo SMTP for email; Sentry EU with content scrubbing; a free uptime monitor on `/health`. Cloudflare R2 (EU) holds only the encrypted backups.
+- Nightly encrypted backups (`pg_dump` plus the files, encrypted with `age` to the owner's public key and to a drill key held on the server), kept 14 days. A monthly restore drill, run on the server and started by GitHub Actions, restores the newest backup into a throwaway PostgreSQL and checks it against the backup's manifest. The restore window is up to one day: data written since the last nightly backup is lost.
 - Logs never contain user content; 30-day retention.
 - Migrations forward-only and expand–contract, run before new code starts, rehearsed on staging, including the isolation policies.
-- Alerts: any reminder more than 5 minutes late, reconciliation differences, delivery-failure spikes, failed restore drill.
-- Secrets only in a managed secrets store; the repository is public.
+- Alerts: any reminder more than 5 minutes late, reconciliation differences, delivery-failure spikes, failed restore drill; and a failed or missing backup, and disk, Brevo-quota and R2-quota use over 80%.
+- Secrets only in the server's secret files (`/srv/omniva/<environment>/.env`, mode 600) and GitHub environment secrets; the repository is public.
+- Cost: $0 a month.
 
 ---
 

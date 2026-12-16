@@ -1,0 +1,55 @@
+# The one thing the internet reaches (ADR 0023): Caddy, on ports 80 and 443. It gets the HTTPS
+# certificates, sets the security headers, and sends /v1 to each environment's API and everything
+# else to its web app, so the two share one origin.
+#
+#   docker compose -p omniva-edge --env-file /srv/omniva/edge.env -f compose.edge.yml up -d
+#
+# Create the shared network once, before the first start (server-setup.sh does):
+#   docker network create omniva-edge
+#
+# Production and staging each join that network from compose.production.yml. Either can be down
+# without affecting the other: Caddy looks a backend up only when a request arrives.
+
+name: omniva-edge
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    init: true
+    environment:
+      PRODUCTION_HOST: ${PRODUCTION_HOST:?set PRODUCTION_HOST in /srv/omniva/edge.env}
+      STAGING_HOST: ${STAGING_HOST:?set STAGING_HOST in /srv/omniva/edge.env}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in /srv/omniva/edge.env}
+    ports:
+      # No 443/udp: HTTP/3 is switched off in the Caddyfile, so the security list needs only TCP.
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # The certificates: keep them, or every re-creation asks Let's Encrypt for new ones and
+      # runs into its rate limits.
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [edge]
+    healthcheck:
+      test: ['CMD', 'wget', '--spider', '-q', 'http://127.0.0.1:2019/config/']
+      interval: 30s
+      timeout: 5s
+      retries: 4
+      start_period: 15s
+    mem_limit: 256m
+    # The host's journal keeps it 30 days (see compose.production.yml).
+    logging:
+      driver: journald
+      options:
+        tag: '{{.Name}}'
+
+networks:
+  edge:
+    name: omniva-edge
+    external: true
+
+volumes:
+  caddy-data:
+  caddy-config:

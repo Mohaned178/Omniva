@@ -10,23 +10,20 @@ import {
   S3Client,
   S3ServiceException,
 } from '@aws-sdk/client-s3';
-import { Injectable, type OnModuleInit } from '@nestjs/common';
+import type { OnModuleInit } from '@nestjs/common';
 import { Readable } from 'node:stream';
-import { AppConfig, type FileStorageConfig } from '../config/app-config.js';
+import type { S3FileStorageConfig } from '../config/app-config.js';
 import { FileStorage } from './file-storage.js';
 
 const NOT_FOUND_STATUS = 404;
 
-/** The S3 API, which MinIO and Cloudflare R2 both speak (ADR 0017). */
-@Injectable()
+/** The S3 API, which MinIO, Cloudflare R2 and most object stores speak (ADR 0017). */
 export class S3FileStorage extends FileStorage implements OnModuleInit {
-  private readonly settings: FileStorageConfig;
   private readonly client: S3Client;
 
-  constructor(config: AppConfig) {
+  constructor(private readonly settings: S3FileStorageConfig) {
     super();
-    this.settings = config.fileStorage;
-    this.client = clientFor(this.settings);
+    this.client = clientFor(settings);
   }
 
   /** Makes the bucket on first start where the storage allows it, as local MinIO starts empty. */
@@ -81,7 +78,7 @@ export class S3FileStorage extends FileStorage implements OnModuleInit {
   }
 }
 
-function clientFor(settings: FileStorageConfig): S3Client {
+function clientFor(settings: S3FileStorageConfig): S3Client {
   return new S3Client({
     endpoint: settings.endpoint,
     region: settings.region,

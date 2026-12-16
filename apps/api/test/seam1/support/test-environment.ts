@@ -16,13 +16,19 @@ const TEST_CLAMAV_PORT = process.env.TEST_CLAMAV_PORT ?? '53310';
 export const TEST_KMS_URL = process.env.TEST_KMS_URL ?? 'http://localhost:54599';
 export const TEST_WEB_ORIGIN = 'http://localhost:3000';
 
+/** Far more than a test run signs up, so the site-wide daily cap never stops an unrelated test. */
+const SIGN_UPS_PER_DAY_FOR_TESTS = 1_000_000;
+
 /** The worker checks for due reminders this often, so a test needn't wait a real minute. */
 const TEST_REMINDER_CHECK_INTERVAL_MS = 200;
 
 // The worker probe keeps its production timeout: a shorter one made "worker up" flaky on a
 // busy machine, and a test that waits out the timeout is rare.
-export function testConfig(overrides: Readonly<Record<string, string>> = {}): AppConfig {
+export function testConfig(
+  overrides: Readonly<Record<string, string | undefined>> = {},
+): AppConfig {
   return loadAppConfig({
+    OMNIVA_ENVIRONMENT: 'test',
     DATABASE_URL: TEST_DATABASE_URL,
     REDIS_URL: TEST_REDIS_URL,
     WEB_ORIGIN: TEST_WEB_ORIGIN,
@@ -31,6 +37,8 @@ export function testConfig(overrides: Readonly<Record<string, string>> = {}): Ap
     API_PORT: '0',
     // Each test visitor reports an address of its own, as the proxy in front of the API does.
     TRUSTED_PROXY_HOPS: '1',
+    // Every test signs people up on one frozen day; only the sign-up cap tests lower this.
+    SITE_SIGN_UPS_PER_DAY: String(SIGN_UPS_PER_DAY_FOR_TESTS),
     SMTP_URL: TEST_SMTP_URL,
     REMINDER_CHECK_INTERVAL_MS: String(TEST_REMINDER_CHECK_INTERVAL_MS),
     AUTH_SECRET: 'seam1-test-secret-not-used-anywhere-else-0123456789',

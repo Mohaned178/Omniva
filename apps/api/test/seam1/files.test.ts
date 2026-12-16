@@ -14,6 +14,10 @@ import {
 import { OmnivaHarness } from './support/omniva-harness.js';
 import { TEST_WEB_ORIGIN } from './support/test-environment.js';
 import { sharedWorkspaceWith } from './support/shared-workspace.js';
+import {
+  newTestStorageDirectory,
+  removeTestStorageDirectory,
+} from './support/test-storage-directory.js';
 import { currentSessionOf, signedInUser } from './support/users.js';
 import type { Visitor } from './support/visitor.js';
 
@@ -26,19 +30,34 @@ const brokenScanner: MalwareScanner = {
   scan: () => Promise.reject(new Error('ClamAV is not answering')),
 };
 
-/** Files: upload, scan, attach, preview and download (spec H1, stories 85–87). */
-describe('files', () => {
+/**
+ * Files: upload, scan, attach, preview and download (spec H1, stories 85–87). They behave the
+ * same wherever the bytes are kept: in S3-compatible object storage, or on the server's disk
+ * as in the free public deployment (ADR 0023).
+ */
+describe.each([
+  { place: 'in object storage', driver: 's3' },
+  { place: 'on the server’s disk', driver: 'disk' },
+])('files kept $place', ({ driver }) => {
   let omniva: OmnivaHarness;
   let me: Visitor;
   let workspaceId: string;
+  let storageDirectory: string | undefined;
 
   beforeAll(async () => {
-    omniva = await OmnivaHarness.start();
+    storageDirectory = driver === 'disk' ? await newTestStorageDirectory() : undefined;
+    omniva = await OmnivaHarness.start({
+      environment:
+        storageDirectory === undefined
+          ? {}
+          : { FILE_STORAGE_DRIVER: 'disk', FILE_STORAGE_DIRECTORY: storageDirectory },
+    });
     me = await signedInUser(omniva);
     workspaceId = (await currentSessionOf(me)).personalWorkspace.id;
   });
   afterAll(async () => {
     await omniva.stop();
+    if (storageDirectory !== undefined) await removeTestStorageDirectory(storageDirectory);
   });
 
   async function createCar(): Promise<string> {

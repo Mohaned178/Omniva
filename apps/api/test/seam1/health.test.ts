@@ -52,7 +52,7 @@ describe('health', () => {
   describe('when deployed', () => {
     let omniva: OmnivaHarness;
     beforeAll(async () => {
-      omniva = await OmnivaHarness.start({ environment: { RENDER_GIT_COMMIT: DEPLOYED_COMMIT } });
+      omniva = await OmnivaHarness.start({ environment: { OMNIVA_RELEASE: DEPLOYED_COMMIT } });
     });
     afterAll(async () => {
       await omniva.stop();

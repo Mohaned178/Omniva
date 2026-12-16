@@ -276,8 +276,8 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     <div class="tag">Approved · 24 Nov 2026 · Claude's recommendations accepted</div>
     <ul style="margin-top:8px">
       <li><b>Encryption:</b> in transit and at rest; plus per-workspace keys for files and designated sensitive fields, enabling crypto-shredding; not end-to-end and never described as such (<a href="docs/adr/0013-per-workspace-encryption-keys.md">ADR 0013</a>).</li>
-      <li><b>Backups:</b> daily encrypted, 14-day point-in-time recovery, same region, restores tested monthly.</li>
-      <li><b>Deletion:</b> immediate from live systems; account key destroyed so files and sensitive fields are unreadable in backups at once; everything else gone within 14 days; stated plainly in the privacy policy.</li>
+      <li><b>Backups:</b> nightly encrypted (<code>pg_dump</code> plus files, <code>age</code>, Cloudflare R2 EU) and kept 14 days; no point-in-time recovery, so up to one day of data is lost on a restore; restores tested monthly into a throwaway PostgreSQL (<a href="docs/adr/0023-free-public-hosting-on-one-oracle-vm.md">ADR 0023</a>).</li>
+      <li><b>Deletion:</b> immediate from live systems; account key destroyed so files and sensitive fields are unreadable in Omniva at once and gone from backups within 14 days; everything else gone within 14 days; stated plainly in the privacy policy.</li>
       <li><b>Region and compliance:</b> EU hosting; GDPR as the worldwide baseline; data-processing agreements and a public list of providers; no health data in the MVP.</li>
       <li><b>Measurement:</b> first-party, aggregate, no record content; no third-party trackers or ad pixels in the app; cookie-free analytics on the public website.</li>
       <li><b>Logs:</b> never contain user content; 30-day retention; error reports scrubbed.</li>
@@ -314,7 +314,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     <div class="tag">Approved · Round 3 · 24 Nov 2026 · Claude's recommendations accepted</div>
     <ul style="margin-top:8px">
       <li><b>Development:</b> local Docker (PostgreSQL, MinIO, Mailpit); staging on free tiers with no real data. $0.</li>
-      <li><b>Beta providers</b> (<a href="docs/adr/0017-hosting-providers.md">ADR 0017</a>): Neon PostgreSQL, Frankfurt, 14-day history · Render, Frankfurt (web, API, worker) · Cloudflare R2, EU jurisdiction · Mailgun EU for sending and receiving (Lettermint fallback) · AWS KMS, Frankfurt, one master key plus per-workspace data keys · ClamAV in the worker · Sentry EU and a free uptime monitor alerting on outages and failed reminder reconciliation.</li>
+      <li><b>Launch hosting</b> (<a href="docs/adr/0023-free-public-hosting-on-one-oracle-vm.md">ADR 0023</a>, superseding <a href="docs/adr/0017-hosting-providers.md">ADR 0017</a> for now): one Oracle Cloud Always Free ARM VM in Frankfurt running Caddy, web, API, worker, PostgreSQL 17, Valkey and ClamAV · files on the server's disk · Brevo SMTP for email · local key service with a master key kept as a server secret (<a href="docs/adr/0013-per-workspace-encryption-keys.md">ADR 0013</a>) · Cloudflare R2, EU jurisdiction, for encrypted backups only · Sentry EU and a free uptime monitor alerting on outages and failed reminder reconciliation · $0 a month.</li>
       <li><b>Estimated beta cost:</b> about $55–80/month plus a domain; prices to be confirmed at account setup.</li>
     </ul>
   </div>
@@ -324,7 +324,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
       <li><b>Redis (or compatible Valkey)</b> for shared rate limiting, a secondary store for session lookups (PostgreSQL stays the source of truth) and a short-lived cache of non-personal data (<a href="docs/adr/0020-redis-for-rate-limits-sessions-and-cache.md">ADR 0020</a>).</li>
       <li><b>Jobs stay in PostgreSQL:</b> reminder schedule, change notifications and all background jobs remain on pg-boss.</li>
       <li><b>Rules:</b> no record content in Redis; every key expires; encrypted connections; EU only; Redis is disposable and the app keeps working without it.</li>
-      <li><b>Local:</b> Redis in Docker. <b>Provider:</b> Render Key Value (Valkey), Frankfurt, on Render's private network; free instance for staging and beta (contents disposable), paid Starter (~$10/month) only if needed. Rejected: Upstash (region unconfirmed, public internet, extra vendor).</li>
+      <li><b>Local:</b> Redis in Docker. <b>Provider:</b> Valkey in the Docker stack on the VM, on the internal network (ADR 0023); contents disposable. Rejected: Upstash (region unconfirmed, public internet, extra vendor).</li>
     </ul>
   </div>
 </section>
@@ -342,7 +342,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
       <li><b>Production watching:</b> reminder metrics (due, sent, failed, delayed); alerts on more than 5 minutes' delay, reconciliation differences, delivery-failure spikes; health checks; content-free logs.</li>
       <li><b>Migrations:</b> forward-only, expand–contract, run before new code, rehearsed on staging, including hand-written isolation policies.</li>
       <li><b>Incidents:</b> missed reminders and isolation failures logged as incidents, affected users told honestly, short write-up with cause and fix.</li>
-      <li><b>Monthly restore drill:</b> automated restore into a temporary Neon branch, counts and reminder sample checked, alert on failure.</li>
+      <li><b>Monthly restore drill:</b> automated restore of the newest backup into a throwaway PostgreSQL, counts and reminder sample checked, alert on failure.</li>
     </ul>
   </div>
 </section>
@@ -368,6 +368,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   <div class="areahead"><div class="eyebrow">Records</div><h2>Decision log</h2></div>
   <div class="tablewrap"><table id="t-log">
     <tr><th>Date</th><th>Topic</th><th>Decision</th></tr>
+    <tr><td>15 Dec 2026</td><td>Free public hosting (ADR 0023)</td><td>Launch on one Oracle Always Free VM in Frankfurt for $0 a month: whole Docker stack, files on disk, Brevo email, Sentry EU, R2 EU for encrypted backups kept 14 days. Supersedes ADR 0017 for now. ADR 0013 updated: local key service allowed, and shredding reaches backups within 14 days.</td></tr>
     <tr><td>27 Nov 2026</td><td>Reminder delivery (ticket 07)</td><td>User chose a narrow named policy for the worker's cross-workspace check of due reminders: a transaction naming the task reads the due-notice table alone and writes nothing; everything else stays scoped to one workspace (ADR 0021, refining ADR 0009).</td></tr>
     <tr><td>24 Nov 2026</td><td>D7 round 4 (Redis)</td><td>User reversed "no separate store": Redis for rate limiting, session secondary store and non-personal cache; jobs stay on pg-boss in PostgreSQL; no record content in Redis, keys expire, disposable (ADR 0020). Provider: Render Key Value, Frankfurt, free instance (ADR 0017 updated).</td></tr>
     <tr><td>24 Nov 2026</td><td>D9 API &amp; clients</td><td>REST + OpenAPI with generated typed client; /v1 additive versioning; Next.js server holds no user data (ADR 0019); cookie sessions with CSRF protection; TanStack Query, React Hook Form, shadcn/ui; Arabic-ready i18n; responsive mobile web; WCAG 2.2 AA. <b>System Design complete.</b></td></tr>

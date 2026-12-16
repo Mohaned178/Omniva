@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { FormAlert } from '@/components/ui/form-alert';
+import { SpamFolderNote } from '@/components/ui/spam-folder-note';
 import { api } from '@/lib/api';
 import { SIGN_IN_PATH } from '@/lib/routes';
 import { AuthField } from './auth-field';
@@ -86,6 +87,7 @@ export function ForgotPasswordForm() {
             <p className="text-secondary text-muted-foreground">
               {t('forgotPassword.sentBody', { email: sentTo })}
             </p>
+            <SpamFolderNote />
           </div>
         ) : null}
       </AuthCard>

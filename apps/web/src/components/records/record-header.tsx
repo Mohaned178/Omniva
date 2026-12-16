@@ -15,6 +15,7 @@ import { LifecyclePill } from '@/components/ui/lifecycle-pill';
 import { StatusPill } from '@/components/ui/status-pill';
 import { areaInk } from '@/lib/modules';
 import { editRecordPath, modulePath } from '@/lib/routes';
+import { DeleteRecord } from './delete-record';
 import { RecordTile } from './record-tile';
 import { useTypeWording } from './use-type-wording';
 
@@ -100,6 +101,7 @@ export function RecordHeader({
               {record.isArchived ? t('page.unarchive') : t('page.archive')}
             </Button>
           )}
+          {isMe ? null : <DeleteRecord record={record} />}
         </div>
       </header>
       {hasArchiveFailed ? <FormAlert>{t('page.actionFailed')}</FormAlert> : null}

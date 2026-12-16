@@ -8,7 +8,9 @@ import { AppConfig } from './config/app-config.js';
 import { DatabaseClient } from './database/database-client.js';
 import { ScopedDatabase } from './database/scoped-database.js';
 import { withWorkspaceScoping } from './database/workspace-scoping.js';
+import { CountedEmailSender } from './email/counted-email-sender.js';
 import { EmailSender } from './email/email-sender.js';
+import { SentEmails } from './email/sent-emails.js';
 import { SmtpEmailSender } from './email/smtp-email-sender.js';
 import { JobQueue } from './jobs/job-queue.js';
 import { ProductEvents } from './measurement/product-events.js';
@@ -19,7 +21,7 @@ import { FrankfurterExchangeRateSource } from './rates/frankfurter-exchange-rate
 import { ClamdScanner } from './scanning/clamd-scanner.js';
 import { MalwareScanner } from './scanning/malware-scanner.js';
 import { FileStorage } from './storage/file-storage.js';
-import { S3FileStorage } from './storage/s3-file-storage.js';
+import { fileStorageFor } from './storage/file-storage-for.js';
 import { EncryptedFileStorage } from './storage/encrypted-file-storage.js';
 import { KeyHolder } from './encryption/key-holder.js';
 import { KeyService } from './encryption/key-service.js';
@@ -54,9 +56,11 @@ export class PlatformModule {
         },
         RedisClient,
         JobQueue,
-        { provide: EmailSender, useClass: SmtpEmailSender },
+        SmtpEmailSender,
+        SentEmails,
+        { provide: EmailSender, useClass: CountedEmailSender },
         { provide: OperationalAlerts, useClass: LoggedOperationalAlerts },
-        { provide: FileStorage, useClass: S3FileStorage },
+        { provide: FileStorage, useFactory: () => fileStorageFor(config.fileStorage) },
         { provide: KeyService, useFactory: () => keyServiceFor(config.keyService) },
         WorkspaceKeys,
         { provide: KeyHolder, useExisting: WorkspaceKeys },
@@ -75,6 +79,7 @@ export class PlatformModule {
         RedisClient,
         JobQueue,
         EmailSender,
+        SentEmails,
         OperationalAlerts,
         FileStorage,
         KeyHolder,

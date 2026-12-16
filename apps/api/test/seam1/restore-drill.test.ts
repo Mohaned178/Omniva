@@ -2,30 +2,31 @@ import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { BackupManifest } from '../../src/platform/restore-drill/backup-manifest.js';
 import type {
-  DatabaseBranches,
-  RestoredDatabase,
-} from '../../src/platform/restore-drill/database-branches.js';
+  RestoredBackup,
+  RestoredBackups,
+} from '../../src/platform/restore-drill/restored-backups.js';
 import { restoreDrill } from '../../src/platform/restore-drill/restore-drill.js';
+import { manifestOf } from './support/backup-manifests.js';
 import { OmnivaHarness } from './support/omniva-harness.js';
 import { RecordingAlerts } from './support/recording-alerts.js';
 import { TEST_DATABASE_URL } from './support/test-environment.js';
 import { signedInUser } from './support/users.js';
 
-/** Long after anything the tests make, so the whole test database counts as before it. */
-const RESTORE_POINT = new Date('9000-01-01T00:00:00.000Z');
-
-/** Stands in for Neon: "restores" to a database the test chose, and notes each discard. */
-class ChosenDatabase implements DatabaseBranches {
+/** Stands in for the server's restore: "restores" to a database the test chose, and notes each discard. */
+class ChosenRestore implements RestoredBackups {
   discarded = 0;
-  readonly asked: Date[] = [];
 
-  constructor(private readonly connectionString: string) {}
+  constructor(
+    private readonly connectionString: string,
+    private readonly manifest: BackupManifest,
+  ) {}
 
-  restoredTo(point: Date): Promise<RestoredDatabase> {
-    this.asked.push(point);
+  newest(): Promise<RestoredBackup> {
     return Promise.resolve({
       connectionString: this.connectionString,
+      manifest: this.manifest,
       discard: () => {
         this.discarded += 1;
         return Promise.resolve();
@@ -62,18 +63,31 @@ async function anotherDatabase({ migrated }: { migrated: boolean }): Promise<str
   return url.toString();
 }
 
+async function onDatabase(connectionString: string, statement: string): Promise<void> {
+  const client = new pg.Client({ connectionString });
+  await client.connect();
+  try {
+    await client.query(statement);
+  } finally {
+    await client.end();
+  }
+}
+
 /**
- * The automated monthly restore drill (spec, Operations): the database is restored to a past
- * moment in a branch of its own, checked against production, and the branch thrown away.
+ * The monthly restore drill (spec, Operations): the newest backup is restored into a
+ * throwaway PostgreSQL, and the restored database is checked against the backup's manifest:
+ * its migrations, its isolation policies and the number of rows in every table.
  */
 describe('the restore drill', () => {
   const made: string[] = [];
+  let manifest: BackupManifest;
 
   beforeAll(async () => {
     // Production holds at least a user and their workspace.
     const omniva = await OmnivaHarness.start();
     await signedInUser(omniva);
     await omniva.stop();
+    manifest = await manifestOf(TEST_DATABASE_URL);
   });
   afterAll(async () => {
     for (const url of made) {
@@ -81,42 +95,39 @@ describe('the restore drill', () => {
     }
   });
 
-  it('passes for a faithful restore, raises no alert, and throws the branch away', async () => {
-    const branches = new ChosenDatabase(TEST_DATABASE_URL);
+  it('passes for a faithful restore, raises no alert, and throws the restore away', async () => {
+    const restores = new ChosenRestore(TEST_DATABASE_URL, manifest);
     const alerts = new RecordingAlerts();
 
-    const outcome = await restoreDrill({
-      production: TEST_DATABASE_URL,
-      branches,
-      restoreTo: RESTORE_POINT,
-      alerts,
-    });
+    const outcome = await restoreDrill({ restores, alerts });
 
     expect(outcome.checks.filter(({ passed }) => !passed)).toEqual([]);
     expect(outcome.passed).toBe(true);
     expect(outcome.checks.map(({ name }) => name)).toEqual(
-      expect.arrayContaining(['migrations', 'user', 'workspace', 'record']),
+      expect.arrayContaining([
+        'manifest',
+        'migrations',
+        'isolation',
+        'user',
+        'workspace',
+        'record',
+      ]),
     );
-    expect(branches.asked).toEqual([RESTORE_POINT]);
-    expect(branches.discarded).toBe(1);
+    expect(restores.discarded).toBe(1);
     expect(alerts.named('restore-drill.failed')).toEqual([]);
   });
 
-  it('fails, and alerts, when the restore lacks rows production had at that moment', async () => {
+  it('fails, and alerts, when the restore lacks rows the backup held', async () => {
     const restored = await anotherDatabase({ migrated: true });
     made.push(restored);
-    const branches = new ChosenDatabase(restored);
+    const restores = new ChosenRestore(restored, manifest);
     const alerts = new RecordingAlerts();
 
-    const outcome = await restoreDrill({
-      production: TEST_DATABASE_URL,
-      branches,
-      restoreTo: RESTORE_POINT,
-      alerts,
-    });
+    const outcome = await restoreDrill({ restores, alerts });
 
     expect(outcome.passed).toBe(false);
     expect(outcome.checks.find(({ name }) => name === 'migrations')?.passed).toBe(true);
+    expect(outcome.checks.find(({ name }) => name === 'isolation')?.passed).toBe(true);
     expect(outcome.checks.find(({ name }) => name === 'user')?.passed).toBe(false);
     expect(alerts.named('restore-drill.failed')).toEqual([
       {
@@ -124,40 +135,104 @@ describe('the restore drill', () => {
         details: { failed: expect.stringContaining('user') as string },
       },
     ]);
-    expect(branches.discarded).toBe(1);
+    expect(restores.discarded).toBe(1);
   });
 
-  it('fails, and alerts, when the restore has none of production’s tables', async () => {
+  it('fails when the restore holds more rows than the backup counted', async () => {
+    const emptied = await anotherDatabase({ migrated: true });
+    made.push(emptied);
+    // The backup counted no rows, but the database restored holds some: not the one backed up.
+    const restores = new ChosenRestore(TEST_DATABASE_URL, await manifestOf(emptied));
+    const alerts = new RecordingAlerts();
+
+    const outcome = await restoreDrill({ restores, alerts });
+
+    expect(outcome.passed).toBe(false);
+    expect(outcome.checks.find(({ name }) => name === 'user')?.passed).toBe(false);
+  });
+
+  it('fails, and alerts, when the restore has none of the tables', async () => {
     const restored = await anotherDatabase({ migrated: false });
     made.push(restored);
-    const branches = new ChosenDatabase(restored);
+    const restores = new ChosenRestore(restored, manifest);
+    const alerts = new RecordingAlerts();
+
+    const outcome = await restoreDrill({ restores, alerts });
+
+    expect(outcome.passed).toBe(false);
+    expect(
+      outcome.checks
+        .filter(({ name }) => name !== 'manifest' && name !== 'extra-tables')
+        .every(({ passed }) => !passed),
+    ).toBe(true);
+    expect(alerts.named('restore-drill.failed')).toHaveLength(1);
+    expect(restores.discarded).toBe(1);
+  });
+
+  it('fails when a migration the backup held is missing from the restore', async () => {
+    const restores = new ChosenRestore(TEST_DATABASE_URL, {
+      ...manifest,
+      migrations: [...manifest.migrations, '29990101000000_never_applied'],
+    });
+    const alerts = new RecordingAlerts();
+
+    const outcome = await restoreDrill({ restores, alerts });
+
+    expect(outcome.passed).toBe(false);
+    expect(outcome.checks.find(({ name }) => name === 'migrations')).toMatchObject({
+      passed: false,
+      detail: expect.stringContaining('1 of') as string,
+    });
+  });
+
+  it('fails when the restore holds a migration the backup did not', async () => {
+    const [, ...fewer] = manifest.migrations;
+    const restores = new ChosenRestore(TEST_DATABASE_URL, { ...manifest, migrations: fewer });
+    const alerts = new RecordingAlerts();
+
+    const outcome = await restoreDrill({ restores, alerts });
+
+    expect(outcome.checks.find(({ name }) => name === 'migrations')?.passed).toBe(false);
+  });
+
+  it('fails when the restore holds a table the backup did not count', async () => {
+    const { workspace: _workspace, ...withoutWorkspace } = manifest.rows;
+    const restores = new ChosenRestore(TEST_DATABASE_URL, { ...manifest, rows: withoutWorkspace });
+    const alerts = new RecordingAlerts();
+
+    const outcome = await restoreDrill({ restores, alerts });
+
+    expect(outcome.passed).toBe(false);
+    expect(outcome.checks.find(({ name }) => name === 'manifest')?.passed).toBe(false);
+  });
+
+  it('fails when a workspace-owned table in the restore lacks forced row-level security', async () => {
+    const restored = await anotherDatabase({ migrated: true });
+    made.push(restored);
+    await onDatabase(restored, 'CREATE TABLE leaky_note (id int, workspace_id uuid)');
     const alerts = new RecordingAlerts();
 
     const outcome = await restoreDrill({
-      production: TEST_DATABASE_URL,
-      branches,
-      restoreTo: RESTORE_POINT,
+      restores: new ChosenRestore(restored, await manifestOf(restored)),
       alerts,
     });
 
     expect(outcome.passed).toBe(false);
-    expect(outcome.checks.every(({ passed }) => !passed)).toBe(true);
-    expect(alerts.named('restore-drill.failed')).toHaveLength(1);
-    expect(branches.discarded).toBe(1);
+    expect(outcome.checks.find(({ name }) => name === 'isolation')).toEqual({
+      name: 'isolation',
+      passed: false,
+      detail: expect.stringContaining('leaky_note') as string,
+    });
+    expect(alerts.named('restore-drill.failed')[0]?.details.failed).toContain('isolation');
   });
 
-  it('fails, and alerts, when no branch can be restored at all', async () => {
+  it('fails, and alerts, when no backup can be restored at all', async () => {
     const alerts = new RecordingAlerts();
-    const branches: DatabaseBranches = {
-      restoredTo: () => Promise.reject(new Error('The restore window has passed')),
+    const restores: RestoredBackups = {
+      newest: () => Promise.reject(new Error('There is no backup')),
     };
 
-    const outcome = await restoreDrill({
-      production: TEST_DATABASE_URL,
-      branches,
-      restoreTo: RESTORE_POINT,
-      alerts,
-    });
+    const outcome = await restoreDrill({ restores, alerts });
 
     expect(outcome.passed).toBe(false);
     expect(alerts.named('restore-drill.failed')).toEqual([

@@ -40,6 +40,7 @@ const SESSION: CurrentSession = {
   user: { id: 'kit-user', email: 'sam@example.com' },
   personalWorkspace: { id: WORKSPACE_ID, role: 'owner', mePersonId: 'kit-person' },
   pendingSecondFactorReset: null,
+  isEmailForwardingAvailable: true,
 };
 
 const TYPE_FOR = (
