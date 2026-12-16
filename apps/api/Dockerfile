@@ -10,7 +10,7 @@
 # The api image also carries the Prisma CLI, which the compose `migrate` service runs
 # (`prisma migrate deploy`) before a release goes live.
 
-FROM node:24-bookworm-slim AS build
+FROM node:26-bookworm-slim AS build
 WORKDIR /omniva
 # openssl first: Prisma picks the engine it downloads at install by the OpenSSL it finds.
 RUN apt-get update \
@@ -29,7 +29,7 @@ RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
   # Leave the production dependencies alone: the test runner and compilers stay out of the image.
   && pnpm install --frozen-lockfile --prod --filter "@omniva/api..."
 
-FROM node:24-bookworm-slim AS runtime
+FROM node:26-bookworm-slim AS runtime
 # openssl: the Prisma schema engine that applies the migrations needs it.
 RUN apt-get update \
   && apt-get install -y --no-install-recommends ca-certificates openssl \
