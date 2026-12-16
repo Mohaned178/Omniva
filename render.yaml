@@ -14,12 +14,8 @@ services:
     region: frankfurt
     dockerfilePath: ./apps/api/Dockerfile
     dockerContext: .
-    # Render's free plan has no pre-deploy step, so migrations run before the API starts. The
-    # worker shares the instance's 512 MB with the API, so each gets a heap limit.
-    dockerCommand: >-
-      sh -c "./node_modules/.bin/prisma migrate deploy
-      && (node --max-old-space-size=160 dist/worker.js &
-      exec node --max-old-space-size=200 dist/main.js)"
+    # Migrations, then the worker beside the API: see apps/api/render-start.sh.
+    dockerCommand: sh render-start.sh
     healthCheckPath: /v1/health
     envVars:
       - key: OMNIVA_ENVIRONMENT
