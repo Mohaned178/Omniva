@@ -20,6 +20,24 @@ M8 puts Omniva on the internet so that anybody can sign up and use it, at **$0 a
   - Forwarding email into the Inbox stays off until then.
 - **License:** **AGPL-3.0**.
 
+## Hosting change (16 Dec 2026)
+
+The owner could not use the Oracle account, and chose free managed services instead, so nothing runs on their own computer:
+
+- **Web app:** Vercel (Hobby), <https://omniva-seven.vercel.app>. It forwards `/v1` to the API (`OMNIVA_API_PROXY_URL`), so the browser sees one origin.
+- **API and worker:** one free Render web service, `omniva-api` in Frankfurt (`render.yaml`, `apps/api/render-start.sh`): migrations, then the worker beside the API. Redis is Render's free Key Value.
+- **Database:** Supabase free, in the EU (eu-west-1), through the session pooler.
+- **Email:** Brevo over SMTP port 2525, because Render's free plan blocks 25, 465 and 587.
+
+What the owner accepted with it:
+- uploads are held (no ClamAV);
+- files on Render's disk are lost on restart;
+- the API sleeps after 15 idle minutes, and an uptime monitor keeps it awake;
+- no backups and no staging yet;
+- a throwaway Neon database for any restore drill.
+
+The set-up steps are in `docs/operations/free-managed-hosting.md` (PRs #133, #134). ADR 0023, the wizard and the runbook still describe the Oracle server, and get updated in a follow-up.
+
 ## Risks the owner accepts with free hosting
 
 | Risk | Mitigation in M8 |
@@ -41,7 +59,7 @@ M8 puts Omniva on the internet so that anybody can sign up and use it, at **$0 a
 
 ## Progress
 
-- Wave 1: V01 and V03 merged 15 Dec 2026; V02 merged (live link added at V10). Wave 2: V05 and V06 merged (V05 proven locally on amd64; arm64, the real VM and the first real deploy come at V10). V04 merged. Wave 3: V09 merged (the owner approved the V04 and V09 screens on 16 Dec; they had no Figma frames); V08 and V07 merged 16 Dec. Review fixes, CodeQL fix and the verification-email batch (CI) followed; PR #121 is ready. V10 is the owner's, 17 Dec. Stale branches, old worktrees and #73 cleaned up.
+- Wave 1: V01 and V03 merged 15 Dec 2026; V02 merged (live link added at V10). Wave 2: V05 and V06 merged (V05 proven locally on amd64; arm64, the real VM and the first real deploy come at V10). V04 merged. Wave 3: V09 merged (the owner approved the V04 and V09 screens on 16 Dec; they had no Figma frames); V08 and V07 merged 16 Dec. Review fixes, CodeQL fix and the verification-email batch (CI) followed; PR #121 is ready. Stale branches, old worktrees and #73 cleaned up. V10 started 16 Dec on free managed hosting instead of Oracle (see "Hosting change"): live on Vercel + Render + Supabase at 23:36, health ok. Sign-up failed through Supabase's pooler (the role switch was dropped, and the row-level security check refused, as designed); the fix is PR #135.
 
 ## Items
 
@@ -111,7 +129,7 @@ Effort medium · replaces `render.yaml` and the Render steps in `deploy.yml`
   - runs the migrations first, then restarts the services;
   - waits until `/health` reports the database, Redis and the worker as healthy.
 - [x] A failed health check rolls back to the previous images. Migrations are expand–contract, so the old code still runs against the new schema.
-- [ ] `render.yaml`, the Render deploy hooks and the Neon-only restore-drill steps are removed. "Deploy to staging" is re-enabled. (Render removed in V06; the Neon drill steps went in V07; the re-enable happens at V10, once the server and secrets exist.)
+- [ ] `render.yaml`, the Render deploy hooks and the Neon-only restore-drill steps are removed. "Deploy to staging" is re-enabled. (Render removed in V06; the Neon drill steps went in V07. The hosting change of 16 Dec brought `render.yaml` back, for the managed hosting.)
 
 ### V07 Backups and the restore drill
 Effort high · spec Operations "Daily encrypted backups", ADR 0013
@@ -151,17 +169,22 @@ Effort low · owner review I
 
 The owner creates every account and holds every password and key. The agent prepares, checks and documents, and never enters credentials.
 
-- [ ] The owner creates these accounts with the wizard: Oracle Cloud (home region Frankfurt), DuckDNS, Cloudflare R2, Brevo, Sentry, and an uptime monitor.
-- [ ] The owner runs `server-setup.sh` and fills in `/srv/omniva/production/.env`, `/srv/omniva/staging/.env` and `/srv/omniva/edge.env`. The first deploy goes to staging, then production.
-- [ ] The smoke test passes on production, a sanity run of the user-test journeys:
-  - sign up, verify and sign in;
+The Oracle steps below were replaced by the hosting change of 16 Dec 2026. The boxes follow the managed hosting.
+
+- [x] The owner creates the Supabase (EU), Render and Vercel accounts. Render deploys `omniva-api` from the blueprint on `main`, Vercel deploys `apps/web`, and `WEB_ORIGIN` and `API_PUBLIC_URL` name the Vercel address.
+- [x] `/v1/health` through Vercel reports the API, the database, Redis and the worker up (16 Dec, 23:36).
+- [ ] The owner sets up Brevo (a verified sender, SMTP on port 2525) and saves `LOCAL_MASTER_KEY` from Render in their password manager.
+- [ ] An UptimeRobot monitor checks `https://omniva-seven.vercel.app/v1/health` every 5 minutes.
+- [ ] Supabase's Data API is off, so its public key cannot read Omniva's tables.
+- [ ] The smoke test passes on the live site:
+  - sign up, verify and sign in (failed on 16 Dec; fix in PR #135);
   - add a record with a reminder;
-  - upload a file, which gets scanned;
   - get a reminder email;
   - export;
   - delete the account.
-- [ ] The isolation suite passes against staging. A first backup is restored by the drill.
-- [ ] The README's live link and badges are in place. The owner approves the launch.
+- [x] The README's live link is in place.
+- [ ] The owner approves the launch.
+- Deferred on the free plans, until paid hosting or a server exists: uploads with a virus scan, backups and the restore drill, staging, and the isolation suite against staging.
 
 ## Milestone done
 

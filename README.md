@@ -10,7 +10,8 @@ is for individuals, and above all for people with a lot to keep track of: the do
 cars and homes, the subscriptions, the bills, the trips and the people that make up an ordinary,
 busy life. It is useful without any AI, and it grows with you.
 
-**Live site:** launching soon.
+**Live site:** <https://omniva-seven.vercel.app>. It is free to use and runs on free hosting plans,
+so read [what the live site can't do yet](#the-live-site) first.
 
 ![The Overview: what needs a decision, what is coming up, and your areas](docs/design/screenshots/m3/review-e/overview-desktop.png)
 
@@ -72,6 +73,24 @@ The names below are the app's own, defined in [`GLOSSARY.md`](GLOSSARY.md).
 - **Activity**: a history of every change, kept without the values of sensitive fields.
 - **Your data**: import a spreadsheet of subscriptions, take everything out in a full export,
   turn on a second factor, and delete your account and everything in it.
+
+## The live site
+
+<https://omniva-seven.vercel.app> runs on free plans: the web app on Vercel, the API and the
+worker on Render, and the database on Supabase (EU). See
+[`docs/operations/free-managed-hosting.md`](docs/operations/free-managed-hosting.md) for how it is
+set up. The free plans mean, for now:
+
+- **The first visit after a quiet spell can take about a minute** while the API wakes up.
+- **File uploads are held.** There is no virus scanner on the free plan, and Omniva never lets
+  you open a file it has not scanned.
+- **No backups yet.** Keep your own copy of anything important (Settings, Your data, Download my
+  data).
+- **Emails may land in spam.** They come from a free sender, so check your spam folder for the
+  verification link.
+
+Everything else works: records, important dates and reminders, Recurring, Tasks, Plan, People,
+Calendar, Search and the export.
 
 ## Quick start
 
@@ -136,8 +155,11 @@ flowchart LR
   worker --> mail
 ```
 
-In production, one server runs Caddy, the web app, the API, the worker, PostgreSQL, Valkey and
-ClamAV in Docker. Locally, files go to MinIO and email to Mailpit. The web app holds no user data:
+The live site runs these parts on free managed services: the web app on Vercel, which forwards
+`/v1` to the API so the browser sees one address; the API and the worker together on Render, with
+Render's Key Value for Valkey; and PostgreSQL on Supabase. Omniva can also run on one server of
+your own, with Caddy, the web app, the API, the worker, PostgreSQL, Valkey and ClamAV in Docker
+(`deploy/`). Locally, files go to MinIO and email to Mailpit. The web app holds no user data:
 the browser gets its data from the API. The API and the worker are one codebase run as two
 processes, and the worker also queues its jobs in PostgreSQL.
 
@@ -149,7 +171,9 @@ Decisions are recorded in [`docs/adr/`](docs/adr/). The ones to read first:
 - [0013 Per-workspace encryption keys for files and sensitive fields](docs/adr/0013-per-workspace-encryption-keys.md)
 - [0019 The Next.js server never touches user data](docs/adr/0019-web-server-holds-no-user-data.md)
 - [0022 The interface looks like a risograph print on cream paper](docs/adr/0022-riso-visual-direction.md)
-- [0023 Omniva launches publicly on one free Oracle VM, for $0 a month](docs/adr/0023-free-public-hosting-on-one-oracle-vm.md)
+- [0023 Omniva launches publicly on one free Oracle VM, for $0 a month](docs/adr/0023-free-public-hosting-on-one-oracle-vm.md).
+  On 16 Dec 2026 the launch moved to free Vercel, Render and Supabase instead, because the
+  Oracle account could not be used: see [`docs/operations/free-managed-hosting.md`](docs/operations/free-managed-hosting.md).
 
 For the whole design, read [`omniva-system-design.html`](omniva-system-design.html) and the
 [MVP spec](docs/specs/0001-omniva-mvp.md). What Omniva is for is in
